@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/tether_fin_piece.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TetherFinPieceUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ void *unk_08;
-    /* 0x0C */ f32 unk_0C;
-} TetherFinPieceUpdateVars;
 
 extern void DeleteMoby(char *object);
 extern void offset_moby_class_point_pairs(char *object, int mode, int delta);
@@ -20,7 +13,7 @@ extern void func_002A10E8(char *object);
 /* Fin piece update: follows its owner, steps its spin along the point pairs and adds a random scale flicker. (PAL: 0x15 fin limit) */
 void tether_fin_piece_update_pal(Moby *object)
 {
-    TetherFinPieceUpdateVars *state = object->pvars;
+    TetherFinPieceVars *state = object->pvars;
     Moby *other = state->unk_08;
     unsigned char tag = other->state;
 
@@ -60,5 +53,4 @@ void tether_fin_piece_update_pal(Moby *object)
                                              math_wrap_angle_to_pi(state->unk_0C));
     func_002A10E8(object);
 }
-
 

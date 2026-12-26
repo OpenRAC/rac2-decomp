@@ -1,19 +1,20 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "structs/pad.h"
 extern int g_mission_menu_depth __attribute__((sda)), g_mission_select_enabled __attribute__((sda)), g_mission_menu_result __attribute__((sda));
 extern int g_mission_menu_flag __attribute__((sda));
 extern int g_mission_menu_ids[4] __attribute__((sda));
 extern int g_notice_owner MACRO_ADDR;
-extern char *g_resident_data_base MACRO_ADDR;
+extern UiState *g_ui MACRO_ADDR;
 extern char *D_001A8CFC_gp SDATA(D_001A8CFC);
 typedef struct { char pad[0x1C0]; int flags; int pad2[2]; int state; } MenuInput;
 extern PadState g_pad_state;
 extern void menu_update_mission_select_enable_pal(void), RefreshMissionMenuItems_pal(void);
 extern void circle_menu_position_label_pal(void *), circle_menu_set_enabled_pal(void *, int), circle_menu_set_selection_pal(void *, int);
-extern int UpdateDirectionSelection_pal(void *, void *), table_find_last_used_entry(int);
-extern void menu_clear_field_150(void *);
+extern int direction_list_update_pal(void *, void *), table_find_last_used_entry(int);
+extern void direction_list_reset(void *);
 
 /* Updates the mission select menu each frame and returns the chosen mission when the button is released, else -1. */
 int UpdateMissionSelectionMenu_pal(void) {
@@ -36,20 +37,20 @@ int UpdateMissionSelectionMenu_pal(void) {
       g_mission_menu_flag = 0;
       changed = 1;
      }
-     circle_menu_position_label_pal(g_resident_data_base + 0x3F860);
+     circle_menu_position_label_pal(&g_ui->circle_menu);
      enabled = g_mission_menu_flag;
      break;
     default: changed = 0; break;
    }
-   circle_menu_set_enabled_pal(g_resident_data_base + 0x3F860, enabled);
+   circle_menu_set_enabled_pal(&g_ui->circle_menu, enabled);
   }
-  result = UpdateDirectionSelection_pal(g_resident_data_base + 0x3CDF8, (MenuInput *)&g_pad_state);
+  result = direction_list_update_pal(&g_ui->direction_list, (MenuInput *)&g_pad_state);
   if (result >= 0 && table_find_last_used_entry(g_mission_menu_ids[result]) < 0) result = -1;
   if (changed) {
-   menu_clear_field_150(D_001A8CFC_gp + 0x3CDF8);
+   direction_list_reset(D_001A8CFC_gp + 0x3CDF8);
    if (g_mission_menu_result < 0) g_mission_menu_result = result;
   }
-  circle_menu_set_selection_pal(g_resident_data_base + 0x3F860, result);
+  circle_menu_set_selection_pal(&g_ui->circle_menu, result);
   return changed ? result : -1;
  }
  g_mission_menu_depth--;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/big_burst_spark_emitter.h"
 #include "structs/vector.h"
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
 extern void vec_local_offset_to_world(void *, void *, f32, f32, f32);
@@ -19,7 +20,7 @@ extern f32 D_L12_001B1FF0_gp SDATA(D_L12_001B1FF0) __attribute__((sda));
 
 /* Plays a flash and a big burst, then keeps throwing out puffs of sparks for a while before it stops (PAL: 50 Hz timings). */
 void big_burst_spark_emitter_update_pal(u8 *self) {
-    s32 *vars = *(s32 **)(self + 0x68);
+    BigBurstSparkEmitterVars *vars = *(s32 **)(self + 0x68);
     f32 spark_pos[4];
     switch (self[0x20]) {
     case 0:
@@ -27,26 +28,26 @@ void big_burst_spark_emitter_update_pal(u8 *self) {
         *(s16 *)(self + 0x7c) = 0;
         vec_local_offset_to_world(self, spark_pos, D_L12_001B1FF0_gp, g_big_burst_spark_offset[1], g_big_burst_spark_offset[2]);
         SpawnExplosion_pal(spark_pos, 0, 25, 20, 20, 20, 45, 0, 1, 1, 1, 0, *(f32 *)(self + 0x2c)*7.0f, 20.0f);
-        vars[0] = 17;
+        vars->unk_00 = 17;
         moby_set_state(self, 1, -1);
         break;
     case 1:
         if (fast_dec_word_timer(vars)) {
             vec_local_offset_to_world(self, spark_pos, D_L12_001B1FF0_gp, g_big_burst_spark_offset[1], g_big_burst_spark_offset[2]);
             SpawnExplosion_pal(spark_pos, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0, *(f32 *)(self + 0x2c)*3.5f, 20.0f);
-            vars[1] = 100;
+            vars->unk_04 = 100;
             moby_set_state(self, 2, -1);
         }
         break;
     case 2:
-        if (fast_dec_word_timer(vars + 1) || vars[1] >= 76) {
+        if (fast_dec_word_timer((s32 *)&vars->unk_04) || vars->unk_04 >= 76) {
             *(VecQuad *)spark_pos = 0;
             spark_pos[1] = -0.020000001f;
             spark_pos[2] = 0.060000002f;
             matrix_mul_vec3(spark_pos, spark_pos, self + 0xc0);
             part_l00_spawn_spark_burst_pal(self, &D_L12_001B1FF0_gp, spark_pos, 0.0f, 0.040000003f, math_random_int_range(3, 6), 0, 0.5f, 15.0f, 2.0f);
             part_l00_spawn_spark_burst_pal(self, &D_L12_001B1FF0_gp, spark_pos, 0.0f, 0.040000003f, math_random_int_range(3, 6), 1, 0.5f, 15.0f, 2.0f);
-            vars[1] = ((s32)(math_random_int_range(45, 90)) * 5 + 2) / 6;
+            vars->unk_04 = ((s32)(math_random_int_range(45, 90)) * 5 + 2) / 6;
         }
         break;
     }

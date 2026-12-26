@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/barlow_lift.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -67,7 +68,7 @@ extern f32 ApproachValue(f32 *, f32, f32);
 /* Counts the object's state up, easing its timer down while it is over the
    limit, and hands the level's recorder the object's channel when it runs out. */
 void barlow_lift_update_pal(Moby *moby) {
-    u32 *vars = moby->pvars;
+    BarlowLiftVars *vars = moby->pvars;
 
     if (moby->state == 0)
         moby->state = 1;
@@ -84,7 +85,7 @@ void barlow_lift_update_pal(Moby *moby) {
                       0.54f);
         if (55.0f <= moby->position[2]) {
             PlayMobySound(0, 0, (char *)moby);
-            vars[1] = 0;
+            vars->unk_04 = 0;
             moby->state = 1;
         }
     }

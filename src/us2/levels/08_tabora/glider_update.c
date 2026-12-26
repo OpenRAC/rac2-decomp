@@ -1,15 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/glider.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GliderUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 cuboid_index;
-    /* 0x08 */ s32 unk_08;
-} GliderUpdateVars;
 
 extern void DeleteMoby(void *);
 extern u8 g_hero_position_vec[];
@@ -59,7 +53,7 @@ extern f32 FastSin(f32);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself (USA v2.00). */
 void glider_update_us2(Moby *self) {
-    GliderUpdateVars *state = self->pvars;
+    GliderVars *state = self->pvars;
     u8 *entry;
 
     switch (self->state) {

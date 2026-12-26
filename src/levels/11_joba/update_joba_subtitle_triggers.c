@@ -1,15 +1,7 @@
 #include "common.h"
+#include "pvars/joba_subtitle_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateJobaSubtitleTriggersVars {
-    /* 0x00 */ s32 cuboid_index;
-    /* 0x04 */ s32 area_04;
-    /* 0x08 */ s32 timer_08;
-    /* 0x0C */ s32 area_0C;
-    /* 0x10 */ s32 timer_10;
-} UpdateJobaSubtitleTriggersVars;
 
 extern void TriggerSubtitleInCuboid(s32, s32, s32, s32, s32);
 extern s32 IsPointInCuboid(void *, s32);
@@ -25,7 +17,7 @@ extern s32 g_arena_l11_active_flag[] __attribute__((sda));
 
 /* Queues Joba subtitles when inventory and cuboid gates permit, with retry timers. */
 void UpdateJobaSubtitleTriggers(Moby *object) {
-    UpdateJobaSubtitleTriggersVars *state = object->pvars;
+    JobaSubtitleTriggersVars *state = object->pvars;
 
     if (object->state == 0) {
         object->state = 1;
@@ -43,7 +35,7 @@ void UpdateJobaSubtitleTriggers(Moby *object) {
         g_level_id_word = 0xFFFF;
     }
     if (IsPointInCuboid(&g_hero.motion, state->cuboid_index) != 0) {
-        if (fast_dec_word_timer((u8 *)state + 0x8) != 0) {
+        if (fast_dec_word_timer(&state->timer_08) != 0) {
             if (g_level_flag_word == 0) {
                 subtitle_request_voice_line(0xA00, 0x57);
                 state->timer_08 = 0x1A4;
@@ -55,7 +47,7 @@ void UpdateJobaSubtitleTriggers(Moby *object) {
     }
     if (g_inventory_have_flags[0xB]) {
         if (g_arena_flag_word == 0) {
-            if (fast_dec_word_timer((u8 *)state + 0x10) != 0) {
+            if (fast_dec_word_timer(&state->timer_10) != 0) {
                 subtitle_request_voice_line(0xA3D, 0x94);
             }
         }

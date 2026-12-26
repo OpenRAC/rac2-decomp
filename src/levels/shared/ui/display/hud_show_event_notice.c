@@ -1,18 +1,13 @@
 #include "common.h"
+#include "pvars/taxi.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HudShowVars {
-    /* 0x00 */ u8 pad_00[0x100];
-    /* 0x100 */ s32 unk_100;
-} HudShowVars;
 
 extern int g_current_map_index;
 extern int TryClaimNotice(int, int, int);
 
 /* Picks the message to show for an event (0 to 4), depending on the current level and a value in the moby data. */
 void hud_show_event_notice(Moby *moby, unsigned event) {
-    HudShowVars *vars=moby->pvars;
+    TaxiVars *vars=moby->pvars;
     switch(event) {
     case 0:
         if(g_current_map_index==13) {

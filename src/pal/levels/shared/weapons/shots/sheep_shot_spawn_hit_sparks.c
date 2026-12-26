@@ -1,20 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/exploding_trail_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateExplodingTrailProjectileVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ void *unk_34;
-} UpdateExplodingTrailProjectileVars;
 
 extern void func_002E6EF8(void (*f)(char *), char *arg);
 extern char *blue_explosion_spawn_pal(void *pos, int a, int b, int c, int d, int e, int f, int g, int h,
@@ -63,7 +54,6 @@ void sheep_shot_spawn_hit_sparks_pal(float *pos, int unused, int mode)
     }
 }
 
-
 extern void FastVecAdd(void *,void *,void *),vec_transform_or_copy(char *,char *);
 extern void part_steer_effect_direction(int,int *,int),table_clear_entry_flag(int),DeleteMoby(char *);
 extern void ref_L00_004045E8_00(void (*)(char *),char *);
@@ -85,7 +75,7 @@ void UpdateExplodingTrailProjectile_pal(Moby *moby)
 {
     float old[4],delta[4];
     char hit[48] __attribute__((aligned(16)));
-    UpdateExplodingTrailProjectileVars *ctx=moby->pvars;
+    ExplodingTrailProjectileVars *ctx=moby->pvars;
     int hit_count, count, boosted;
     char **objects;
     Moby *target;

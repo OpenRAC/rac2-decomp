@@ -1,22 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/dobbo_orbit_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselOrbitHomingShotVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 timer;
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ u8 pad_20[0xC];
-    /* 0x2C */ void *target;
-    /* 0x30 */ f32 unk_30[4];
-} DamoselOrbitHomingShotVars;
 
 extern float g_shot_l23_speed_scale __attribute__((sda));
 extern float g_shot_min_aim_dot __attribute__((sda));
@@ -40,7 +29,7 @@ extern s32 PlayMobySound(s32, s32, u8 *);
    the aim test, dropping the target when the aim, the range or the helper says so. */
 u8 *SpawnTrackingEffect_pal(u8 *src, VecQuad *pos, u8 *target, s32 track_flag, s32 chase_flag) {
     Moby *follower;
-    u8 *vars;
+    DobboOrbitHomingShotVars *vars;
     VecQuad path_pts[4];
     float target_height;
     float src_height;
@@ -59,54 +48,54 @@ u8 *SpawnTrackingEffect_pal(u8 *src, VecQuad *pos, u8 *target, s32 track_flag, s
         moby_init_child_from_parent(follower, src);
         follower->scale = follower->scale * g_shot_l23_speed_scale;
         follower->flags = follower->flags | MOBY_OWN_MATRIX;
-        *(float *)(vars + 0x1C) = 0.40000004f;
+        vars->unk_1C = 0.40000004f;
         row0 = *(VecQuad *)(src + 0xC0);
         *(VecQuad *)follower->rot_rows = row0;
         row1 = *(VecQuad *)(src + 0xD0);
         *(VecQuad *)follower->rot_rows[1] = row1;
         row2 = *(VecQuad *)(src + 0xE0);
         *(VecQuad *)follower->rot_rows[2] = row2;
-        *(u8 **)(vars + 0x10) = src;
+        *(u8 **)&vars->unk_10 = src;
         qcopy(follower->position, pos);
-        *(s32 *)(vars + 0x14) = 0x7D;
+        vars->timer = 0x7D;
         follower->scale = follower->scale + follower->scale;
-        vars[0x28] = track_flag;
-        vars[0x29] = chase_flag;
+        vars->track_flag = track_flag;
+        vars->chase_flag = chase_flag;
         hero = g_mothership_boss_moby;
         if (target != 0) {
-            *(u8 **)(vars + 0x18) = target;
-            *(s32 *)(vars + 0x24) = 0x890000;
+            vars->target_18 = target;
+            vars->unk_24 = 0x890000;
         } else {
             if (hero != 0) {
-                *(u8 **)(vars + 0x18) = hero;
+                vars->target_18 = hero;
                 if (*(s16 *)(hero + 0xAA) == 0xF7F) {
-                    *(s32 **)(vars + 0x2C) = &g_boss_effect_position;
+                    vars->target_2C = &g_boss_effect_position;
                 } else {
-                    *(u8 **)(vars + 0x2C) = hero + 0x10;
+                    vars->target_2C = hero + 0x10;
                 }
-                *(s32 *)(vars + 0x24) = 0x890000;
+                vars->unk_24 = 0x890000;
             } else {
-                *(s32 *)(vars + 0x18) = 0;
-                *(s32 *)(vars + 0x24) = 0x890000;
-                vars[0x29] = 0;
-                vars[0x28] = 0;
+                *(s32 *)&vars->target_18 = 0;
+                vars->unk_24 = 0x890000;
+                vars->chase_flag = 0;
+                vars->track_flag = 0;
             }
         }
         if (src == g_hero.moby) {
-            vars[0x29] = 1;
+            vars->chase_flag = 1;
         }
-        if (vars[0x28] == 0 && *(s32 *)(vars + 0x18) != 0) {
-            qcopy(path_pts, *(void **)(vars + 0x2C));
+        if (vars->track_flag == 0 && (s32)vars->target_18 != 0) {
+            qcopy(path_pts, (void *)vars->target_2C);
             mothership_project_point_onto_surface(path_pts, 0.0f);
-            FastVecSub(vars + 0x30, *(u8 **)(vars + 0x2C), follower->position);
+            FastVecSub(vars->unk_30, (u8 *)vars->target_2C, follower->position);
             qcopy(&path_pts[1], follower->position);
             mothership_project_point_onto_surface(&path_pts[1], 0.0f);
             FastVecSub(&path_pts[2], path_pts, &path_pts[1]);
             too_far_up = 0;
             vec_scale_to_length(&path_pts[2], &path_pts[2], 1.0f);
-            vec_scale_to_length(vars + 0x30, vars + 0x30, 1.0f);
+            vec_scale_to_length(vars->unk_30, vars->unk_30, 1.0f);
             src_height = gravity_get_center_distance(src + 0x10);
-            target_height = gravity_get_center_distance(*(u8 **)(vars + 0x2C));
+            target_height = gravity_get_center_distance((u8 *)vars->target_2C);
             target_dist = fast_vec_dist(path_pts, &path_pts[1]);
             if (target_dist < 5.0f) {
                 if (math_fabs(src_height - target_height) > 10.0f) {
@@ -115,26 +104,26 @@ u8 *SpawnTrackingEffect_pal(u8 *src, VecQuad *pos, u8 *target, s32 track_flag, s
             }
             qcopy(&path_pts[3], follower->rot_rows);
             dot = FastVecDot(&path_pts[2], &path_pts[3]);
-            if ((src == g_hero.moby && *(*(u8 **)(vars + 0x18) + 0x31) == 0) ||
+            if ((src == g_hero.moby && *((u8 *)vars->target_18 + 0x31) == 0) ||
                 dot < g_shot_min_aim_dot || 50.0f < target_dist || too_far_up != 0 || mothership_is_held() != 0) {
-                *(s32 *)(vars + 0x18) = 0;
+                *(s32 *)&vars->target_18 = 0;
             }
             if (src == g_hero.moby) {
-                if (*(s32 *)(vars + 0x18) != 0) {
-                    g_hero.unk_188C = vars + 0x30;
+                if ((s32)vars->target_18 != 0) {
+                    g_hero.unk_188C = ((u8 *)vars->unk_30);
                 } else if (g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP) {
                     back_row = (VecQuad *)(src + 0xE0);
                     qcopy(&g_hero_back_dir, back_row);
                     FastVecScale(&g_hero_back_dir, &g_hero_back_dir, -1.0f);
                     g_hero.unk_188C = (u8 *)&g_hero_back_dir;
-                    qcopy(vars + 0x30, &g_hero_back_dir);
-                    vars[0x28] = 0;
-                    *(s32 *)(vars + 0x18) = 1;
-                    vars[0x29] = 0;
+                    qcopy(vars->unk_30, &g_hero_back_dir);
+                    vars->track_flag = 0;
+                    *(s32 *)&vars->target_18 = 1;
+                    vars->chase_flag = 0;
                 }
             }
         }
-        *(s32 *)(vars + 0x20) = 0;
+        vars->unk_20 = 0;
         PlayMobySound(1, 0, follower);
         follower->flags = follower->flags | (MOBY_HIDDEN | MOBY_NO_ANIM);
         follower->unk_BC = 0;
@@ -192,7 +181,7 @@ void homing_l23_shot_update_pal(Moby *shot) {
     float vec_b[4] __attribute__((aligned(16)));
     float vec_c[4] __attribute__((aligned(16)));
     L23Rec rec;
-    DamoselOrbitHomingShotVars *vars;
+    DobboOrbitHomingShotVars *vars;
     u8 *ray_hit;
     u8 *hit_target;
     float quat_len;
@@ -213,19 +202,19 @@ void homing_l23_shot_update_pal(Moby *shot) {
     quat[3] = -square_root(1.0f - quat_len * quat_len);
     quaternion_to_rotation_basis(quat, basis);
     multiply_matrix3x3(shot->rot_rows, basis, shot->rot_rows);
-    if (vars->unk_18 != 0) {
-        if (((u8 *)vars)[0x28] != 0) {
-            FastVecScale(vec_c, ((u8 *)vars->unk_18) + 0xE0, g_homing_shot_vec_scale);
-            FastVecAdd(vec_b, ((u8 *)vars->unk_18) + 0x10, vec_c);
-            vec_turn_toward_target(shot->position, shot->rot_rows, vec_b, (u8 *)vars + 0x20, up, vec_a,
+    if ((void *)vars->target_18 != 0) {
+        if (vars->track_flag != 0) {
+            FastVecScale(vec_c, ((u8 *)(void *)vars->target_18) + 0xE0, g_homing_shot_vec_scale);
+            FastVecAdd(vec_b, ((u8 *)(void *)vars->target_18) + 0x10, vec_c);
+            vec_turn_toward_target(shot->position, shot->rot_rows, vec_b, &vars->unk_20, up, vec_a,
                               g_homing_shot_param_a, g_homing_shot_param_b, 0.0f, g_homing_shot_param_d);
             vec_scale_to_length(shot->rot_rows, shot->rot_rows, 1.0f);
             FastVecScale(vel, shot->rot_rows, vars->unk_1C);
-        } else if (((u8 *)vars)[0x29] != 0) {
+        } else if (vars->chase_flag != 0) {
             if (vars->timer < 0x79) {
-                FastVecSub(vec_a, shot->position, vars->target);
+                FastVecSub(vec_a, shot->position, (void *)vars->target_2C);
                 if (FastVecDot(vec_a, vel) < 0.0f) {
-                    vec_turn_toward_target(shot->position, shot->rot_rows, vars->target, (u8 *)vars + 0x20, up, vec_b,
+                    vec_turn_toward_target(shot->position, shot->rot_rows, (void *)vars->target_2C, &vars->unk_20, up, vec_b,
                                       g_homing_shot_param_a, g_homing_shot_param_b, 0.0f, g_homing_shot_param_c);
                     vec_scale_to_length(shot->rot_rows, shot->rot_rows, 1.0f);
                     FastVecScale(vel, shot->rot_rows, vars->unk_1C);
@@ -281,7 +270,7 @@ void homing_l23_shot_update_pal(Moby *shot) {
         if (hit_special == 0) {
             PlayMobySound(0, 0, shot);
         }
-    } else if (fast_dec_word_timer((u8 *)vars + 0x14) != 0) {
+    } else if (fast_dec_word_timer(&vars->timer) != 0) {
         DeleteMoby(shot);
         return;
     }

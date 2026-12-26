@@ -1,30 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/falling_chunk.h"
+#include "pvars/thrown_burst.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HeroCheckVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ u8 pad_2C[0xC];
-    /* 0x38 */ s32 lock_mode;
-    /* 0x3C */ u8 pad_3C[0x8];
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ void *player;
-    /* 0x4C */ u8 pad_4C[0x8];
-    /* 0x54 */ s32 unk_54;
-} HeroCheckVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartVars {
-    /* 0x00 */ u8 pad_00[0x48];
-    /* 0x48 */ s32 unk_48;
-} PartVars;
 
 extern long long GetEffectTextureDescriptor(char *p);
 
@@ -38,7 +19,6 @@ extern void FastVecSub(float *off, float *v, char *p);
 
 extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
-
 #define RAC2_T_VEC16_FC936841D
 
 typedef struct {
@@ -47,7 +27,6 @@ typedef struct {
     float y_144;
     float z_148;
 } BootAimVector;
-
 
 typedef struct {
     u8 field00[0x14];
@@ -144,7 +123,6 @@ extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
 /* func_00327380 is in 00327038-ground-g8.c. */
 
-
 /* func_00327A60 uses small data in 00327038-g8.c. */
 
 /* func_00327B40 is in 00327038-push-g8.c. */
@@ -153,17 +131,15 @@ extern void draw_world_quad(char *pkt, float *matrix, int mode);
 
 /* func_00327D50 is in 00327038-ring-g8.c. */
 
-
 /* func_003281F0 is in 003281F0-g8.c. */
 
 /* func_003285C0 is matched in its own unit, src/game/particles/part_spawn_flying_chunk_a.c (-frac2-qcopy -frac2-qcopy-barrier). */
-
 
 /* Checks the player and records in the owner whether he can be hurt; if he can, raises his hit counter. */
 void hero_check_hit_by_object(Moby *self)
 {
     Moby *player = g_hit_result[0];
-    HeroCheckVars *vars = self->pvars;
+    ThrownBurstVars *vars = self->pvars;
     unsigned char *player_vars;
     MusicStreamState *game_state;
     if (player == 0)
@@ -196,7 +172,7 @@ void hero_check_hit_by_object(Moby *self)
 void part_claim_spark_record(Moby *self)
 {
     char *record = g_spark_records;
-    int *vars = self->pvars;
+    ThrownBurstVars *vars = self->pvars;
     int i;
 
     for (i = 0; i < 100; i++) {
@@ -210,7 +186,7 @@ void part_claim_spark_record(Moby *self)
         *(float *)(record + 0x4) = math_random_float_range(-1.0f, 1.0f);
         *(float *)(record + 0x8) = math_random_float_range(-1.0f, 1.0f);
         vec_scale_to_length((float *)record, (float *)record, 0.1275f);
-        vars[0x48 / 4]++;
+        vars->player++;
         break;
     }
 }
@@ -223,7 +199,7 @@ void part_update_orbiting_sparks(Moby *owner)
     char *spark_aux = (char *)(table_addr + 0x20);
     int left = 99;
     char *spark_base = (char *)table_addr;
-    PartVars *vars = owner->pvars;
+    ThrownBurstVars *vars = owner->pvars;
     do {
         if (*(char **)(spark_pos + 0x24) == owner) {
             matrix_mul_vec3(spark_pos, spark_base, owner->rot_rows);
@@ -232,7 +208,7 @@ void part_update_orbiting_sparks(Moby *owner)
             *(float *)(spark_pos + 0x20) += 0.6283186078071594f;
             if (*(float *)(spark_pos + 0x20) >= 6.2831854820251465f) {
                 *(int *)(spark_pos + 0x24) = 0;
-                --vars->unk_48;
+                --vars->player;
             }
         }
         spark_base += 0x40;
@@ -438,8 +414,6 @@ void part_draw_object_particle(char *self)
 
 /* func_00329768 uses small data in 00329768-g8.c. */
 
-
-
 /* Per frame: scales the value one helper returns by the factor another helper returns, stores both scaled samples and a third sample into a three-float record, and hands the record to a setter with two selector results. */
 /* Throws out 48 sparks from the object in random directions. */
 void part_emit_spark_burst(char *self)
@@ -479,7 +453,7 @@ extern int stub_empty_30(void);
 void hero_check_under_falling_object(Moby *self)
 {
     unsigned char *hero_slot = g_hit_result[0];
-    HeroCheckVars *vars = self->pvars;
+    FallingChunkVars *vars = self->pvars;
     Moby *player;
     unsigned char *player_vars;
     char *player_vars2;
@@ -504,7 +478,7 @@ void hero_check_under_falling_object(Moby *self)
                 if (lock_mode != 2)
                     SampleSurfaceHeightMap(ground_vec, aux_vec, self->position[0], self->position[1], self->position[2]);
                 else
-                    SampleSurfaceHeightMap(ground_vec, aux_vec, vars->unk_20, vars->unk_24, vars->unk_28);
+                    SampleSurfaceHeightMap(ground_vec, aux_vec, vars->unk_20[0], vars->unk_20[1], vars->unk_20[2]);
                 player_vars2 = player->pvars;
                 if (self->position[2] > ground_vec[0] && *(float *)(player_vars2 + 0xC) == 0.0f) {
                     vars->player = player;
@@ -557,15 +531,11 @@ void math_init_random_direction_table(void)
     }
 }
 
-
 /* func_0032ABC0 is matched in its own unit, 0032ABC0.c. */
-
 
 /* func_0032AE30 is a near miss: see nonmatching/game/func_0032AE30.c. */
 
 /* func_0032AE30 is in 0032AE30-qcopy.c. */
-
-
 
 /* func_0032B190 is defined in 0032B190-dbg.c (-g). */
 
@@ -697,7 +667,6 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
 
 /* func_0032B7D0 is in 0032B7D0-qcopy.c. */
 
-
 /* func_0032BBF0 is defined in 00316BC8-qcopy.c. */
 
 /* Adds one more point to a line by continuing it from the previous two points. */
@@ -713,11 +682,9 @@ void gfx_extend_line_by_one_point(Vec4f *points, int index)
 
 /* func_0032C2E8 is in 00327038-quads-g8.c. */
 
-
 /* func_0032C700 is in 0032C700-explosion.c. */
 
 /* func_0032CA40 uses small data in 00327038-explosion-g8.c. */
-
 
 /* finds the first matching object pointer in thirty resident32-byte records or returns-1 */
 s32 part_find_effect_slot_by_object(void *object) {
@@ -738,8 +705,5 @@ s32 part_find_effect_slot_by_object(void *object) {
 
 /* func_0032DD40 is in 0032DD40-g8.c. */
 
-
 /* func_0032E4F0 uses small data in 00327038-g8.c. */
-
-
 

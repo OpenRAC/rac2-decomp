@@ -1,22 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/mining_vehicle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct VehicleEndVars {
-    /* 0x00 */ u8 pad_00[0x74];
-    /* 0x74 */ u32 unk_74;
-    /* 0x78 */ u8 pad_78[0x10];
-    /* 0x88 */ s16 unk_88;
-    /* 0x8A */ u8 unk_8A;
-    /* 0x8B */ u8 pad_8B[0x10D];
-    /* 0x198 */ void *request_key;
-    /* 0x19C */ u8 pad_19C[0x4];
-    /* 0x1A0 */ void *request;
-} VehicleEndVars;
-
 
 typedef union L08Scratch {
     VecQuad ti;
@@ -47,7 +34,7 @@ extern int coll_test_point(void *, int, void *, float);
 /* Ends a vehicle ride: resets the hero state and puts the hero back at a safe spot beside the vehicle (v2.00 copy). */
 void vehicle_end_ride_us2(Moby *moby)
 {
-    VehicleEndVars *vars;
+    MiningVehicleVars *vars;
     Hero *hero;
     L08Scratch scratch;
 
@@ -62,11 +49,11 @@ void vehicle_end_ride_us2(Moby *moby)
     pad_clear_port_state();
     hero->motion.platform_delta[2] = 0.16666667f;
     hero->ship_class = -1;
-    if (vars->unk_74 != 0)
-        DeleteMoby((void *)vars->unk_74);
-    vars->unk_74 = 0;
-    vars->unk_88 = 0;
-    vars->unk_8A = 0;
+    if (vars->unk_074 != 0)
+        DeleteMoby((void *)vars->unk_074);
+    vars->unk_074 = 0;
+    vars->unk_088 = 0;
+    vars->unk_08A = 0;
     qcopy(&scratch, g_hero_l08_matrix);
     scratch.s.scale = 0.0f;
     vec_scale_to_length((char *)&scratch, (char *)&scratch, 2.5f);

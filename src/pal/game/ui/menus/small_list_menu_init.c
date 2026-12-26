@@ -1,64 +1,67 @@
-#include "include_asm.h"
-#include "names.h"
-extern void menu_set_settings(void *, int, int);
-extern void object_set_value_float(void *, float);
+#include "common.h"
+#include "structs/ui_pal.h"
+
+extern void option_list_set_row_places(void *, int, int);
+extern void sprite_set_frame(void *, float);
 extern void *pool_alloc_cell(void *);
-extern int *ui_return_second_arg(int, int);
+extern int *ui_use_cell(int, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[];
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern float g_small_list_value_float __attribute__((sda));
-extern void object_init_derived_arrays(void *, void *, void *);
-extern int *object_get_fourth_field(void *);
-extern void object_set_helper_result(void *, void *, int);
-extern void list_menu_reset_attach_items(void *, void *);
-extern int list_menu_set_selection(void *, int);
+extern void sprite_init(void *, void *, void *);
+extern int *widget_get_colors(void *);
+extern void sprite_set_image(void *, void *, int);
+extern void option_list_init(void *, void *);
+extern int small_list_menu_set_selected(void *, int);
 
 /* Sets up the small list menu: position, two widgets and the list, then selects the first entry (PAL). */
-void small_list_menu_init_pal(char *object, void *parent)
+void small_list_menu_init_pal(UiSmallListMenu *object, UiPool *parent)
 {
     int *allocation;
-    char *first, *second, *widget;
-    *(void **)(object + 4) = parent;
+    UiSprite *first;
+    UiSprite *second;
+    UiOptionList *widget;
+    object->pool = parent;
     if (parent) {
-        allocation = ui_return_second_arg(16, pool_alloc_cell(parent));
-        *(int **)object = allocation;
+        allocation = ui_use_cell(16, pool_alloc_cell(parent));
+        object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    **(float **)object = 250.0f;
-    (*(float **)object)[1] = 120.0f;
-    first = object + 0xEC;
-    second = object + 0x138;
-    widget = object + 0x10;
-    object_init_derived_arrays(first, g_menu_widget_desc_first, parent);
-    object_init_derived_arrays(second, g_menu_widget_desc_second, parent);
-    *object_get_fourth_field(first) = 0x60442D00;
-    *object_get_fourth_field(second) = 0x55F0C070;
-    object_set_helper_result(first, g_resident_data_base[0] + 0x8710, 0x73);
-    object_set_helper_result(second, g_resident_data_base[0] + 0x8710, 0x74);
-    object_set_value_float(first, g_small_list_value_float);
-    object_set_value_float(second, g_small_list_value_float);
-    list_menu_reset_attach_items(widget, parent);
-    menu_set_settings(widget, 11, 60);
-    list_menu_set_selection(object, 0);
+    *object->position = 250.0f;
+    (object->position)[1] = 120.0f;
+    first = &object->back;
+    second = &object->frame;
+    widget = &object->list;
+    sprite_init(first, g_menu_widget_desc_first, parent);
+    sprite_init(second, g_menu_widget_desc_second, parent);
+    *widget_get_colors(first) = 0x60442D00;
+    *widget_get_colors(second) = 0x55F0C070;
+    sprite_set_image(first, g_ui[0]->images, 0x73);
+    sprite_set_image(second, g_ui[0]->images, 0x74);
+    sprite_set_frame(first, g_small_list_value_float);
+    sprite_set_frame(second, g_small_list_value_float);
+    option_list_init(widget, parent);
+    option_list_set_row_places(widget, 11, 60);
+    small_list_menu_set_selected(object, 0);
 }
 
-extern void object_set_first_float4(void *, float, float, float, float);
-extern int menu_get_entry_count_pal(void *);
+extern void widget_set_position(void *, float, float, float, float);
+extern int option_list_get_count_pal(void *);
 extern float g_small_list_row_spacing __attribute__((sda));
 extern float g_small_list_text_x_offset __attribute__((sda));
 extern int g_menu_input_flags[];
-extern int list_menu_get_selection_pal(void *);
-extern void gfx_draw_screen_element_stored(void *);
+extern int small_list_menu_get_selected_pal(void *);
+extern void sprite_draw(void *);
 extern void option_list_draw_rows_pal(void *);
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
 
 /* Draws the rows of the small list menu, highlighting the selected one (PAL). */
-void small_list_menu_draw_rows_pal(char *self)
+void small_list_menu_draw_rows_pal(UiSmallListMenu *self)
 {
-    int count = menu_get_entry_count_pal(self + 0x10);
+    int count = option_list_get_count_pal(&self->list);
     int i;
     int *slot;
 
@@ -66,14 +69,14 @@ void small_list_menu_draw_rows_pal(char *self)
         math_ping_pong_blend_values_pal(0, 0, 1, 0, 1);
     for (i = 0; i < count; i++) {
         float step = (float)i;
-        object_set_first_float4(self + 0xEC, (*(float **)self)[0] + g_small_list_text_x_offset,
-                      (*(float **)self)[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
-        object_set_first_float4(self + 0x138, (*(float **)self)[0] + g_small_list_text_x_offset,
-                      (*(float **)self)[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
-        slot = object_get_fourth_field(self + 0x138);
-        *slot = list_menu_get_selection_pal(self) == i ? math_ping_pong_blend_values_pal(0x20FFFEED, 0x70FFFEED, 0x14, 0, 0) : 0x55F0C070;
-        gfx_draw_screen_element_stored(self + 0xEC);
-        gfx_draw_screen_element_stored(self + 0x138);
+        widget_set_position(&self->back, (self->position)[0] + g_small_list_text_x_offset,
+                      (self->position)[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
+        widget_set_position(&self->frame, (self->position)[0] + g_small_list_text_x_offset,
+                      (self->position)[1] + g_small_list_row_spacing * step, 0.0f, 0.0f);
+        slot = widget_get_colors(&self->frame);
+        *slot = small_list_menu_get_selected_pal(self) == i ? math_ping_pong_blend_values_pal(0x20FFFEED, 0x70FFFEED, 0x14, 0, 0) : 0x55F0C070;
+        sprite_draw(&self->back);
+        sprite_draw(&self->frame);
     }
-    option_list_draw_rows_pal(self + 0x10);
+    option_list_draw_rows_pal(&self->list);
 }

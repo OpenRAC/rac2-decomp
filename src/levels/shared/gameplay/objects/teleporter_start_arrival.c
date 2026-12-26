@@ -1,7 +1,7 @@
 #include "common.h"
+#include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/teleporter.h"
 extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
@@ -15,7 +15,7 @@ extern int g_camera_lock_flag;
 /* Starts the hero arriving from a teleporter: places the hero in front of the moby, sets the camera and a sound, and moves the moby to its next state. */
 void teleporter_start_arrival(Moby *moby) {
     float arrive_pos[4], arrive_rot[4], cam_pos[4], cam_rot[4];
-    TeleporterVars *vars = moby->pvars;
+    PlatinumBoltVars *vars = moby->pvars;
     arrive_pos[0] = FastCos(vars->unk_10[3])*2.5f;
     arrive_pos[1] = FastSin(vars->unk_10[3])*2.5f;
     arrive_pos[2] = 0;

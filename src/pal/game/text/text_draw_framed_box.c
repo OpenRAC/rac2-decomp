@@ -1,13 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
+
 /* func_PAL_00339E38, the PAL copy of func_003380B0: the same C, where rename func_003384C0 becomes func_PAL_0033A248. */
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef float f32;
 
-typedef unsigned int u32;
 
  /* text width */
 
@@ -42,7 +40,7 @@ extern void text_box_draw_frame_pal(char *, unsigned int, unsigned int, float, f
 /* Formats text (with up to three extra strings) into a buffer, lays it out in the box with the
    font routine chosen by mode, optionally centres the box vertically on the screen, then draws a
    padded backing rectangle and frame behind it and lays the text out again on top. */
-void text_draw_framed_box_pal(void *object, short *box, int style, char *text, int mode,
+void text_draw_framed_box_pal(UiTextBox *object, short *box, int style, char *text, int mode,
                    int center, int length, int single, char *first, char *second, int third)
 {
     char buffer[768];

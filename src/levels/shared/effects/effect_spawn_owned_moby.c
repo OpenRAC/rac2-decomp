@@ -1,5 +1,6 @@
 /* Creates an owned effect with a scaled lifetime and an orientation from its velocity. */
 #include "common.h"
+#include "pvars/homing_projectile1497.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 extern void gravity_get_up_direction(void *,void *,int);
@@ -21,7 +22,7 @@ char *effect_spawn_owned_moby(void *position,void *velocity,void *unused,void *p
  float view_direction[4];
  int r,g,b;
  Moby *moby=CreateMoby(0xD01 /* moby class 3329 */);
- char *vars;
+ HomingProjectile1497Vars *vars;
  float flight_frames, inverse, speed_per_frame;
  int lifetime_ticks;
  if(moby) {
@@ -31,12 +32,12 @@ char *effect_spawn_owned_moby(void *position,void *velocity,void *unused,void *p
  flight_frames=40.0f/speed_per_frame;
  lifetime_ticks=FloatToInt(flight_frames);
  inverse=1.0f/flight_frames;
- *(int *)((u8 *)vars + 0x74)=(int)preset_target; *(int *)((u8 *)vars + 0x14)=0;*(int *)((u8 *)vars + 0x30)=0; *(int *)((u8 *)vars + 0x24)=0;*(int *)((u8 *)vars + 0x28)=0;*(int *)((u8 *)vars + 0x2C)=0;
- *(int *)((u8 *)vars + 0x78)=5; *(float *)((u8 *)vars + 0x20)=3.141592741f;*(short *)((u8 *)vars + 0x18)=lifetime_ticks;*(float *)((u8 *)vars + 0x34)=inverse;
- *(short *)((u8 *)vars + 0x1A)=math_random_int_below(255);
- *(int *)((u8 *)vars + 0x3C)=0;*(int *)((u8 *)vars + 0x1C)=0;*(int *)((u8 *)vars + 0x7C)=0;*(int *)((u8 *)vars + 0x58)=0;*(float *)((u8 *)vars + 0x50)=0.5f;*(int *)((u8 *)vars + 0x5C)=-1;
+ *(int *)&vars->preset_target=(int)preset_target; *(int *)&vars->target=0;vars->unk_30=0; *(int *)&vars->unk_24=0;vars->unk_28=0;vars->unk_2C=0;
+ vars->mode=5; vars->unk_20=3.141592741f;vars->lifetime_ticks=lifetime_ticks;vars->unk_34=inverse;
+ vars->unk_1A=math_random_int_below(255);
+ vars->unk_3C=0;vars->unk_1C=0;*(int *)&vars->unk_7C=0;vars->unk_58=0;vars->unk_50=0.5f;vars->sound=-1;
  get_moby_color(moby,&r,&g,&b);
- *(int *)((u8 *)vars + 0x38)=(b<<16)|(g<<8)|r;
+ vars->unk_38=(b<<16)|(g<<8)|r;
  moby->scale*=1.5f;
  qcopy(moby->position,position);
  qcopy(vars,velocity);
@@ -47,7 +48,7 @@ char *effect_spawn_owned_moby(void *position,void *velocity,void *unused,void *p
  vec_scale_to_length(moby->rot_rows[1],moby->rot_rows[1],1.0f);
  FastVecCross(moby->rot_rows[2],moby->rot_rows[1],moby->rot_rows);
  anim_start_immediate(moby,2,0);
- *(int *)((u8 *)vars + 0x70)=part_alloc_effect_slot(moby,1.0f,1.0f,1.0f,0);
+ vars->unk_70=part_alloc_effect_slot(moby,1.0f,1.0f,1.0f,0);
  }
  return moby;
 }

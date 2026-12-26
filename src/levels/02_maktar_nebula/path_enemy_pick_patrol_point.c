@@ -1,21 +1,10 @@
 #include "common.h"
+#include "pvars/path_follower_ai.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarPathEnemyVars {
-    /* 0x00 */ u8 pad_00[0x39C];
-    /* 0x39C */ s32 group;
-    /* 0x3A0 */ f32 unk_3A0;
-    /* 0x3A4 */ f32 unk_3A4;
-    /* 0x3A8 */ s32 unk_3A8;
-    /* 0x3AC */ u8 pad_3AC[0x18];
-    /* 0x3C4 */ s32 unk_3C4;
-} MaktarPathEnemyVars;
-
 /* func_L02_003CAE68 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
-
 
 extern Vec4f *g_route_polygons[];
 extern u16 *g_entity_group_lists[];
@@ -43,7 +32,7 @@ extern float vec_distance_xy(void *, u8 *);
 /* The update caller also supplies an output pointer; this body derives it from self. */
 /* Picks a new spot for the enemy to walk to, near the middle of its path, and avoids spots where it would run into something. */
 void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
-    MaktarPathEnemyVars *state = self->pvars;
+    PathFollowerAiVars *state = self->pvars;
     char *rec;
     Vec4f *path;
     Vec4f midPoint, toPoint;

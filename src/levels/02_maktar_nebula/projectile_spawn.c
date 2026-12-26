@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/beam_endpoint_and_particles.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -22,7 +23,7 @@ extern float g_projectile_range __attribute__((sda));
 /* Creates a new moving object (moby class 3336) at the given position, aimed along the given direction, and starts it. Returns the new object, or 0 if none could be made. */
 u8 *projectile_l02_spawn(u8 *position, int owner, u8 *direction, float speed) {
     Moby *spawned = CreateMoby(0xD08 /* moby class 3336 */);
-    u8 *vars;
+    BeamEndpointAndParticlesVars *vars;
     int steps;
     float frameTime;
 
@@ -31,20 +32,20 @@ u8 *projectile_l02_spawn(u8 *position, int owner, u8 *direction, float speed) {
         spawned->update_dist = 0xFF;
         frameTime = g_projectile_l02_speed * 0.016666668f;
         vars = spawned->pvars;
-        *(float *)(vars + 0x64) = speed;
-        vec_scale_to_length(vars + 0x40, direction, frameTime);
+        vars->speed = speed;
+        vec_scale_to_length(vars->unk_40, direction, frameTime);
         *(VecQuad *)spawned->position = *(VecQuad *)position;
-        *(VecQuad *)spawned->rot_rows = *(VecQuad *)(vars + 0x40);
+        *(VecQuad *)spawned->rot_rows = *(VecQuad *)vars->unk_40;
         FastVecCross(spawned->rot_rows[1], spawned->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(spawned->rot_rows[1], spawned->rot_rows[1], -1.0f);
         FastVecCross(spawned->rot_rows[2], spawned->rot_rows[1], spawned->rot_rows);
         frameTime = g_projectile_l02_speed * 0.016666668f;
         steps = FloatToInt(g_projectile_range / frameTime);
-        *(int *)(vars + 0x58) = steps;
-        *(float *)(vars + 0x5C) = 1.0f / IntToFloat(steps);
-        *(int *)(vars + 0x50) = owner;
+        vars->timer = steps;
+        vars->unk_5C = 1.0f / IntToFloat(steps);
+        *(int *)&vars->owner = owner;
         spawned->state = 0;
-        *(float *)(vars + 0x60) = g_projectile_start_value;
+        vars->unk_60 = g_projectile_start_value;
         moby_rebuild_frame_from_transform(spawned);
         PlayMobySound(1, 0, spawned);
     }

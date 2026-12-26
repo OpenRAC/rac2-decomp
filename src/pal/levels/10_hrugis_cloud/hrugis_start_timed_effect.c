@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/mission_target.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HrugisStartTimedEffectVars {
-    /* 0x00 */ u8 pad_00[0x268];
-    /* 0x268 */ s32 unk_268;
-} HrugisStartTimedEffectVars;
 
 extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
@@ -36,7 +31,7 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 /* arms one timed effect slot and records it in the state word, skipping out while the
    object is inactive */
 void hrugis_start_timed_effect_pal(Moby *moby) {
-    HrugisStartTimedEffectVars *state = moby->pvars;
+    MissionTargetVars *state = moby->pvars;
     u8 *motion = (u8 *)func_0037BA88(moby);
     if (motion == 0) return;
     if (*(s32 *)(motion + 0x120) == 0) return;

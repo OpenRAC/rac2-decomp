@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/giant_clank_pad.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -59,7 +60,7 @@ void giant_clank_pad_update(Moby *obj)
     float pos[4];
     float vel[4];
     float tmp[4];
-    int *vars = obj->pvars;
+    GiantClankPadVars *vars = obj->pvars;
     float r;
     float spin;
     float size;
@@ -89,12 +90,12 @@ void giant_clank_pad_update(Moby *obj)
     switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
-        vars[2] = -1;
+        vars->sound = -1;
         break;
     case 1:
-        sound_slot = VOICE_ROW(vars[2]);
+        sound_slot = VOICE_ROW(vars->sound);
         if ((u8 *)sound_slot->voice.moby != obj || sound_slot->voice.state == VOICE_FREE)
-            vars[2] = PlayMobySound(0, 4, obj);
+            vars->sound = PlayMobySound(0, 4, obj);
         if (g_hero.ground_moby != obj || g_hero.air_frames != 0)
             break;
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
@@ -144,7 +145,7 @@ void giant_clank_pad_update(Moby *obj)
             g_game_flag_table[0x87] = 1;
             g_game_flag_table[0x9F] = 1;
         }
-        data_set_small_value_and_refresh(vars[0], 1);
+        data_set_small_value_and_refresh(vars->unk_00, 1);
         break;
     }
     case 5:

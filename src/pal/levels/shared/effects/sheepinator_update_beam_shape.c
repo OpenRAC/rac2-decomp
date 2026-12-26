@@ -6,18 +6,10 @@
  * locals' initialisers and the function-scope declarations of color, count, a and b are part of
  * that. The spawn copies use qcopy_nc: the call that follows reads the copied vector itself. */
 #include "common.h"
+#include "pvars/sheepinator.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SheepinatorUpdateBeamShapeVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *owner;
-    /* 0x14 */ u8 pad_14[0x34];
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-} SheepinatorUpdateBeamShapeVars;
 
 typedef struct {
     unsigned char b0, b1, b2, b3;
@@ -104,7 +96,7 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     float bend_direction[4], segment_delta[4], twist_offset[4], beam_end[4], scratch_a[4];
     char *disabled[128];
     float axis_a[4], axis_b[4];
-    SheepinatorUpdateBeamShapeVars *state;
+    SheepinatorVars *state;
     char *target_info = 0;
     float dist, t = 0.0f, blend, radius, angle, projection, len = 0.0f, scale;
     int n, tries, j = 0, k = 0, kk = 0, q = 0, sign = 0, seg = 0;
@@ -118,9 +110,9 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     sheepinator_reset_beam(moby);
     g_sheepinator_spin_angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_rate);
     FastVecScale(bend_direction, moby->rot_rows[1], -g_sheepinator_segment_length);
-    if (state->owner != 0 && (target_info = moby_get_private_value_0(state->owner)) != 0) {
-        FastVecScale(scratch_a, ((char *)state->owner) + 0xE0, *(float *)(target_info + 0x10));
-        FastVecAdd(beam_end, ((char *)state->owner) + 0x10, scratch_a);
+    if ((void *)state->owner != 0 && (target_info = moby_get_private_value_0((void *)state->owner)) != 0) {
+        FastVecScale(scratch_a, ((char *)(void *)state->owner) + 0xE0, *(float *)(target_info + 0x10));
+        FastVecAdd(beam_end, ((char *)(void *)state->owner) + 0x10, scratch_a);
     } else {
         float x = state->unk_48, y = state->unk_4C;
         vec_build_spherical_offset(beam_end, g_sheepinator_beam_range, x, y);
@@ -129,7 +121,7 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
     n = 0;
     dist = g_sheepinator_beam_range;
     tries = 0;
-    if (state->owner == 0) {
+    if ((void *)state->owner == 0) {
         qcopy(scratch_a, state);
         while (CollLine(scratch_a, beam_end, 0x14, g_hero.moby, 0)) {
             Collision *col;
@@ -158,7 +150,7 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
             *(int *)(disabled[q] + 0x98) = *(int *)(*(char **)(disabled[q] + 0x24) + 0x10);
         }
     } else {
-        FastVecSub(scratch_a, state, ((char *)state->owner) + 0x10);
+        FastVecSub(scratch_a, state, ((char *)(void *)state->owner) + 0x10);
         projection = FastVecDot(g_hero.moby->rot_rows[2], scratch_a);
         FastVecScale(axis_a, g_hero.moby->rot_rows[2], projection);
         FastVecSub(axis_b, scratch_a, axis_a);
@@ -175,8 +167,8 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
         FastVecSub(segment_delta, &g_sheepinator_beam_points[i], &g_sheepinator_beam_points[i - 1]);
         t = IntToFloat(i) * g_sheepinator_beam_step_scale;
         blend = t * -0.49999997f + 0.9f;
-        if (g_sheepinator_beam_min_segments < i && state->owner != 0) {
-            FastVecSub(scratch_a, ((char *)state->owner) + 0x10, &g_sheepinator_beam_points[i]);
+        if (g_sheepinator_beam_min_segments < i && (void *)state->owner != 0) {
+            FastVecSub(scratch_a, ((char *)(void *)state->owner) + 0x10, &g_sheepinator_beam_points[i]);
             vec_scale_to_length(scratch_a, scratch_a, g_sheepinator_segment_length);
             lerp_vector(bend_direction, bend_direction, scratch_a, 0.2f);
         }
@@ -247,10 +239,10 @@ void sheepinator_update_beam_shape_pal(Moby *moby)
         FastVecCross(side, axis_a, g_hero.gravity_dir);
         math_apply_axis_rotation_to_quat(up, up, side, a);
         count = FloatToInt(dist * 1.2f / (g_sheepinator_beam_segment_length * 1.2f));
-        if (state->owner != 0) count *= 3;
-        particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch_a, count, color, 0, sign, up, (int)state->owner);
+        if ((void *)state->owner != 0) count *= 3;
+        particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch_a, count, color, 0, sign, up, (int)(void *)state->owner);
         if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
-        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch_a, count, 0x7F7F7F7F, 1, -sign, up, (int)state->owner);
+        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch_a, count, 0x7F7F7F7F, 1, -sign, up, (int)(void *)state->owner);
         if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
         }
     }

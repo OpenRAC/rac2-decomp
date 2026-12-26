@@ -157,8 +157,8 @@ char *guided_rocket_create(Moby *owner, void *position, int aim_from_view, int s
             FastVecAdd(rocket->position, vars->target + 0x10, offset);
         }
     } else if (from_hero == 0) {
-        char *lock = g_hero.lock_target;
-        if (lock != 0 && ((u8 *)lock)[0x20] != 0xFE && ((u8 *)lock)[0x20] != 0xFD)
+        Moby *lock = g_hero.lock_target;
+        if (lock != 0 && lock->state != 0xFE && lock->state != 0xFD)
             vars->target = lock;
         else
             vars->target = SelectBestTargetInCone(rocket->position, e, 0.174532949924469f, 0.349065899848938f, &found, 0, 0, 0, 30.0f, 0.0f, 0.0f, 0, 0);

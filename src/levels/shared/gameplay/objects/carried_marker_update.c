@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/carried_marker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -24,9 +25,9 @@ extern void FastVecSub(char *, float *, char *);
 void carried_marker_update(Moby *obj) {
     float marker_offset[4];
     float marker_pos[4];
-    char *held_object;
+    Moby *held_object;
 
-    int *vars = obj->pvars;
+    CarriedMarkerVars *vars = obj->pvars;
 
     switch (obj->state) {
     case 0:
@@ -35,8 +36,8 @@ void carried_marker_update(Moby *obj) {
         obj->update_dist = 0xFF;
         return;
     case 1:
-        if (vars[0] != -1) {
-            if (IsPointInCuboid(g_hero_origin_vec, vars[0]) != 0) {
+        if (vars->cuboid_index != -1) {
+            if (IsPointInCuboid(g_hero_origin_vec, vars->cuboid_index) != 0) {
                 g_carried_marker_state = 2;
             } else if (g_carried_marker_state == 2) {
                 g_carried_marker_state = 0;
@@ -47,7 +48,7 @@ void carried_marker_update(Moby *obj) {
         return;
     }
     if (g_hero.state.current == HERO_STATE_RIDE && (held_object = g_hero.ship_moby) != 0) {
-        vec_build_spherical_offset(marker_offset, g_carried_marker_radius, FLD(held_object, float, 0xF8), -FLD(held_object, float, 0xF4) * 0.5f);
+        vec_build_spherical_offset(marker_offset, g_carried_marker_radius, held_object->rot[2], -held_object->rot[1] * 0.5f);
         FastVecAdd(marker_pos, marker_offset, g_hero.ship_moby->position);
         if (g_carried_marker_cam_slot == 0) {
             g_carried_marker_cam_slot = cam_alloc_override_slot(5);

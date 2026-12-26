@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 
@@ -50,7 +51,6 @@ extern struct {
 extern void part_spawn_effect_on_matching_things(void *, s32, s32, f32);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_reset_vars_defaults(void *);
-extern u8 *CreateMoby(s32);
 extern void func_002A0F48(void *);
 extern void hero_copy_field_to_moby(void *);
 extern s32 IsPointInCuboid(void *, s32);
@@ -105,7 +105,8 @@ void UpdateItemVendorMoby(PurchaseMoby *moby)
     u8 origin[16] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     u8 *state = moby->data;
-    u8 *child, *record;
+    Moby *child;
+    u8 *record;
     f32 turnRate, angle, yaw, pitch;
     s32 active;
     u64 flag;
@@ -128,7 +129,7 @@ void UpdateItemVendorMoby(PurchaseMoby *moby)
         child = CreateMoby(0xD7E /* moby class 3454 */);
         STATE_CHILD = child;
         if (child) {
-            child[0x30] = moby->field30;
+            child->update_dist = moby->field30;
             *(u16 *)(STATE_CHILD + 0x32) = moby->field32;
             STATE_CHILD[0x31] = 1;
             func_002A0F48(STATE_CHILD);

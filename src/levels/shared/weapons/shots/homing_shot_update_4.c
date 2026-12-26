@@ -1,8 +1,8 @@
 #include "common.h"
+#include "pvars/homing_shot3209.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/homing_shot.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
@@ -50,8 +50,8 @@ void homing_l00_shot_update_4(Moby *obj)
     float previous[4], scratch[4], delta[4], temp[4];
     unsigned char hit[48];
     float particle[4];
-    HomingShotVars *state = obj->pvars;
-    char *target;
+    HomingShot3209Vars *state = obj->pvars;
+    Moby *target;
     char *info;
     char *sprite;
     float *tracking_delta;
@@ -66,18 +66,18 @@ void homing_l00_shot_update_4(Moby *obj)
     vec_transform_or_copy(obj->position, obj->position);
     qcopy(previous, obj->position);
     gravity_get_up_direction(obj->position, scratch, 1);
-    target = state->target;
+    target = (void *)state->target;
     if (target) {
-        if (*(unsigned char *)(target + 0x20) == 0xFE) goto clear_target;
-        if (*(unsigned char *)(target + 0x20) == 0xFD) goto clear_target;
+        if (target->state == 0xFE) goto clear_target;
+        if (target->state == 0xFD) goto clear_target;
         if (moby_is_target_dead(target)) goto clear_target;
         {
             { float *t = delta;
-            FastVecSub(t, ((char *)state->target) + 0x10, obj->position);
+            FastVecSub(t, ((char *)(void *)state->target) + 0x10, obj->position);
             tracking_delta = t;
-            info = moby_get_private_value_0(state->target);
+            info = moby_get_private_value_0((void *)state->target);
             if (info) {
-                FastVecScale((char *)temp, ((char *)state->target) + 0xE0, *(float *)(info + 0x10));
+                FastVecScale((char *)temp, ((char *)(void *)state->target) + 0xE0, *(float *)(info + 0x10));
                 FastVecAdd(tracking_delta, tracking_delta, temp);
                 length = FastVecLength(tracking_delta);
             } else {
@@ -121,13 +121,13 @@ target_done:
             obj->state = 1;
             state->target = 0;
             obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            state->timer_38 = 6;
-        } else if (fast_dec_word_timer(&state->timer_38)) {
+            state->timer = 6;
+        } else if (fast_dec_word_timer(&state->timer)) {
             rocket_spawn_smoke_burst(obj->position);
             obj->state = 1;
             state->target = 0;
             obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            state->timer_38 = 6;
+            state->timer = 6;
         }
         work = math_random_int_below(255);
         sprite = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x205080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
@@ -158,7 +158,7 @@ target_done:
         ref_L00_0041EE58_00(shot_update_and_draw_trail, obj);
         break;
     case 1:
-        if (fast_dec_word_timer(&state->timer_38)) {
+        if (fast_dec_word_timer(&state->timer)) {
             table_clear_entry_flag(state->unk_34);
             DeleteMoby(obj);
             return;

@@ -3,13 +3,6 @@
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaArenaAssignVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ s16 unk_1F0;
-    /* 0x1F2 */ s16 unk_1F2;
-} JobaArenaAssignVars;
-
 /* Small-data controls: the four measured globals the level's script hooks share. */
 extern s32 g_arena_intro_script_handle_a __attribute__((sda));
 
@@ -78,10 +71,10 @@ s32 arena_l11_is_wave_complete(Moby *obj) {
         same &= (counters[i] == (u32)rec->half[i]);
     }
     if (rec->flag14 != 0) {
-        same &= state->unk_118;
+        same &= (u32)state->unk_118;
     }
     if (rec->flag15 != 0) {
-        same &= state->unk_11C;
+        same &= (u32)state->unk_11C;
     }
     result = 0;
     if (state->active == 0) {
@@ -97,7 +90,6 @@ s32 arena_l11_is_wave_complete(Moby *obj) {
 extern s32 g_tribe_group_limit __attribute__((sda));
 
 extern u8 *D_L11_001B359C_abs[3] __attribute__((sda));
-
 
 extern s32 arena_is_entity_far_in_direction(u8 *);
 
@@ -222,12 +214,12 @@ void arena_start_intro_script(void) {
 /* Turns the script's angle around the actor and hands the result to the level's
    helpers when the angle is small enough. */
 /* Keeps the intro script going and changes the arena state once the camera has turned far enough. */
-void arena_update_intro_script(u8 *obj) {
+void arena_update_intro_script(Moby *obj) {
     s32 objState;
 
     g_arena_script_flags[0] = 1;
     if (func_282E48(g_camera_l11_position, &g_arena_intro_script_handle_a) < 0.01f) {
-        objState = obj[0x20];
+        objState = obj->state;
         if (objState == 4) {
             func_32C9E0(obj, 7, -1);
         } else if (objState == 5) {
@@ -356,7 +348,7 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
    of the group at state word 0x17C. */
 /* Hands waiting fighters to their spawn points until enough of each group are in the arena. */
 void arena_assign_fighters_to_spawns(Moby *object) {
-    JobaArenaAssignVars *state = object->pvars;
+    JobaArenaVars *state = object->pvars;
     JobaClassTableView *entry =
         ((JobaClassTableView **)&g_arena_challenge_table)[state->unk_1F0];
     u8 *rec = (u8 *)&entry->records[state->unk_1F2];
@@ -389,30 +381,28 @@ extern void follow_camera_turn_to_point_at(void *, f32, f32);
 
 /* The object state's guide vector (state +0x170), allocated while the mode byte is 8 or 9:
    it is set from one of five read-only small-data vectors chosen by the target's class. */
-#define GUIDE (*(f32 **)((u8 *)s + 0x170))
-#define SET_GUIDE(x, y, z) (GUIDE[0] = (x), GUIDE[1] = (y), GUIDE[2] = (z))
 
 /* Sets the point the camera guide follows, depending on which kind of boss is fighting. */
 void arena_update_camera_guide(Moby *obj) {
     JobaArenaVars *s = obj->pvars;
 
     if (obj->state == 8 || obj->state == 9) {
-        if (GUIDE == 0) {
-            GUIDE = cam_alloc_override_slot(5);
-        } else if ((void *)s->unk_180 != 0) {
+        if (((f32 *)s->unk_170) == 0) {
+            ((f32 *)s->unk_170) = cam_alloc_override_slot(5);
+        } else if ((void *)s->target != 0) {
             if (s->unk_184 == 0) {
-                SET_GUIDE(g_arena_camera_guide_a_x, g_arena_camera_guide_a_y, g_arena_camera_guide_a_z);
+                (((f32 *)s->unk_170)[0] = g_arena_camera_guide_a_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_a_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_a_z);
                 return;
             }
             if (*(s16 *)(((u8 *)s->unk_184) + 0xAA) == 0xD4A /* moby class 3402 */)
-                SET_GUIDE(g_arena_camera_guide_c_x, g_arena_camera_guide_c_y, g_arena_camera_guide_c_z);
+                (((f32 *)s->unk_170)[0] = g_arena_camera_guide_c_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_c_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_c_z);
             if (*(s16 *)(((u8 *)s->unk_184) + 0xAA) == 0xD4B /* moby class 3403 */)
-                SET_GUIDE(g_arena_camera_guide_e_x, g_arena_camera_guide_e_y, g_arena_camera_guide_e_z);
+                (((f32 *)s->unk_170)[0] = g_arena_camera_guide_e_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_e_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_e_z);
             else if (*(s16 *)(((u8 *)s->unk_184) + 0xAA) == MOBY_CLASS_ARACHNOID)
-                SET_GUIDE(g_arena_camera_guide_d_x, g_arena_camera_guide_d_y, g_arena_camera_guide_d_z);
+                (((f32 *)s->unk_170)[0] = g_arena_camera_guide_d_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_d_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_d_z);
         } else if (obj->state == 9) {
             Hero *player = &g_hero;
-            SET_GUIDE(g_arena_camera_guide_b_x, g_arena_camera_guide_b_y, g_arena_camera_guide_b_z);
+            (((f32 *)s->unk_170)[0] = g_arena_camera_guide_b_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_b_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_b_z);
             if (player->motion.pos[2] > ((f32 *)arena_get_center_point(obj))[2] + 16.0f) {
                 if (obj->state_time < 500)
                     follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.17453295f, 0.0f);
@@ -420,13 +410,11 @@ void arena_update_camera_guide(Moby *obj) {
                     follow_camera_turn_to_point_at(arena_get_center_point(obj), 0.008726647f, 0.0f);
             }
         } else {
-            SET_GUIDE(g_arena_camera_guide_a_x, g_arena_camera_guide_a_y, g_arena_camera_guide_a_z);
+            (((f32 *)s->unk_170)[0] = g_arena_camera_guide_a_x, ((f32 *)s->unk_170)[1] = g_arena_camera_guide_a_y, ((f32 *)s->unk_170)[2] = g_arena_camera_guide_a_z);
         }
     } else {
-        cam_end_override(GUIDE);
-        GUIDE = 0;
+        cam_end_override(((f32 *)s->unk_170));
+        ((f32 *)s->unk_170) = 0;
     }
 }
 
-#undef SET_GUIDE
-#undef GUIDE

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 #include "structs/moby.h"
+#include "pvars/bot.h"
 
 extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
@@ -17,41 +18,33 @@ extern float g_turn_move_speed __attribute__((sda));
 /* Turns the object with its state: it stops when the state has no time left, otherwise it
    spreads the turn over the frame and lets the state and the object react to it. */
 void moby_turn_toward_move_direction_pal(Moby *object) {
-    unsigned char *state = object->pvars;
-    unsigned char *target;
+    BotVars *state = object->pvars;
+    Moby *target;
     float value;
     float length;
 
-    value = FastVecLength((float *)(state + 0x1B0));
+    value = FastVecLength((float *)state->move.velocity);
     if (value <= 0.0f)
         return;
-    length = FastVecLength((float *)(state + 0x1B0));
+    length = FastVecLength((float *)state->move.velocity);
     if (length > 0.020000001f) {
-        value = fast_arc_tan(*(float *)(state + 0x1B0), *(float *)(state + 0x1B4));
+        value = fast_arc_tan(state->move.velocity[0], state->move.velocity[1]);
         value = FastAddRotations(value, 3.14159274f);
         ref_L03_003C4240_00(object, value);
     }
     ref_L03_003C4240_01(object, object->position, 0x10, object->rot[2],
                         g_turn_move_speed * 0.020000001f,
                         g_turn_move_accel * 0.00040000002f);
-    ref_L03_003C4240_02(*(void **)(state + 0x220), object->position, state + 0x368);
-    target = *(unsigned char **)(state + 0x194);
+    ref_L03_003C4240_02((void *)state->route, object->position, &state->route_start);
+    target = (unsigned char *)state->move.wall_moby;
     if (target != 0) {
-        if (*(short *)(target + 0xAA) == 0x940 /* moby class 2368 */ || *(short *)(target + 0xAA) == 0x93C /* moby class 2364 */ ||
-            *(short *)(target + 0xAA) == 0x964 /* moby class 2404 */)
-            ref_L03_003C4240_03(*(unsigned char **)(state + 0x194), object->position);
+        if (target->oclass == 0x940 /* moby class 2368 */ || target->oclass == 0x93C /* moby class 2364 */ ||
+            target->oclass == 0x964 /* moby class 2404 */)
+            ref_L03_003C4240_03((unsigned char *)state->move.wall_moby, object->position);
     }
 }
 
 #include "common.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyPushVars {
-    /* 0x00 */ u8 pad_00[0x198];
-    /* 0x198 */ void *unk_198;
-    /* 0x19C */ u8 pad_19C[0x14];
-    /* 0x1B0 */ f32 unk_1B0[4];
-} MobyPushVars;
 
 extern char *moby_get_private_value_2(u8 *);
 extern float math_fabs(float);
@@ -66,21 +59,21 @@ extern float g_moby_push_clamp __attribute__((sda));
 void moby_push_toward_target_pal(Moby *object, void *target)
 {
     float delta[4];
-    MobyPushVars *state;
+    BotVars *state;
     u8 *attachment;
     if (object->state != 4 && object->state != 2)
         return;
     state = object->pvars;
-    if (state->unk_198 != 0) {
-        attachment = (u8 *)moby_get_private_value_2(state->unk_198);
+    if ((void *)state->move.ground_moby != 0) {
+        attachment = (u8 *)moby_get_private_value_2((void *)state->move.ground_moby);
         if (attachment != 0 && 0.002f < math_fabs(*(float *)(attachment + 0x18)))
             return;
     }
     FastVecSub(delta, object->position, target);
     delta[2] = 0.0f;
     vec_scale_to_length(delta, delta, (g_moby_l03_push_scale + g_moby_l03_push_scale) * 0.00040000002f);
-    FastVecAdd(state->unk_1B0, state->unk_1B0, delta);
-    vec_clamp_length(state->unk_1B0, g_moby_push_clamp * 0.020000001f);
+    FastVecAdd(state->move.velocity, state->move.velocity, delta);
+    vec_clamp_length(state->move.velocity, g_moby_push_clamp * 0.020000001f);
 }
 
 extern float FastSin(float);

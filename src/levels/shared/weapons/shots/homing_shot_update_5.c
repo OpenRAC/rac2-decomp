@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
-#include "pvars/homing_shot.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 extern float math_random_float_range(float, float);
@@ -47,7 +47,7 @@ void homing_l04_shot_update(Moby *moby)
     TurnRecord turn = *(TurnRecord *)g_homing_turn_record;
     HitInfo probe;
     float delta[4], spark_dir[4], spark[4], velocity[4];
-    HomingShotVars *vars = moby->pvars;
+    HomingShot2748Vars *vars = moby->pvars;
     unsigned char *particle;
     int i, trail_index, shot_age;
     unsigned char **trail;
@@ -60,25 +60,25 @@ void homing_l04_shot_update(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    probe.source = vars->unk_18;
+    probe.source = (void *)vars->owner;
     probe.flags = 0x30000;
     probe.damage = 13;
     probe.has_push = 1;
-    *(VecQuad *)probe.push.f = *(VecQuad *)vars;
+    *(VecQuad *)probe.push.f = *(VecQuad *)vars->unk_00;
     vec_set_length_xy(&probe, &probe, 1);
     probe.push.f[2] = 1;
     probe.push.f[3] = HIT_PUSH_MARK;
     probe.kind = 1;
     probe.strength = 1;
     probe.source_class = (u16)moby->oclass;
-    if (fast_dec_word_timer(&vars->timer_10)) {
+    if (fast_dec_word_timer(&vars->timer)) {
         moby_destroy_effects_with_burst(moby, 0);
         DeleteMoby(moby);
         return;
     }
-    if (CollLine(prev_pos, moby->position, 0, vars->unk_18, &probe)) {
+    if (CollLine(prev_pos, moby->position, 0, (void *)vars->owner, &probe)) {
         if (!GetCollHitMaterial()) {
-            if (vars->timer_10 >= 4) vars->timer_10 = 3;
+            if (vars->timer >= 4) vars->timer = 3;
         } else {
             qcopy(moby->position, g_spark_origin_quad);
             for (i = 4; i >= 0; i--) {
@@ -99,16 +99,16 @@ void homing_l04_shot_update(Moby *moby)
         }
     }
     moby->rot[1] = FastAddRotations(moby->rot[1], ((float *)&turn)[1]);
-    shot_age = vars->shot_age - vars->timer_10;
+    shot_age = vars->shot_age - vars->timer;
     if (shot_age < 13) scale = (IntToFloat(shot_age) / IntToFloat(13)) * 0.15f;
     else scale = 0.15f;
     FastVecSub(delta, prev_pos, moby->position);
     vec_scale_to_length((char *)delta, (char *)delta, scale);
     qcopy(spark_dir, moby->position);
-    { unsigned char *head = vars->target;
+    { unsigned char *head = (void *)vars->target;
       if (head) qcopy(head + 0x10, spark_dir); }
     for (trail_index = 0; trail_index < 16; trail_index++) {
-        particle = ((unsigned char **)vars->unk_20)[trail_index];
+        particle = ((unsigned char **)((u8 *)vars + 0x20))[trail_index];
         if (particle) {
             FastVecAdd(particle + 0x10, spark_dir, delta);
             qcopy(spark_dir, (particle + 0x10));

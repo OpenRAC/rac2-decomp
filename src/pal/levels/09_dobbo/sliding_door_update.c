@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/sliding_door.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlidingL09DoorUpdateVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 sound;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-} SlidingL09DoorUpdateVars;
 
 /* func_PAL_L09_0040FD68: the PAL copy of func_L09_0040AC48 (src/levels/09_dobbo/sliding_door_update.c),
    a Dobbo door, with its rates and timings for 50 Hz: the 1/3600 rate is 0.0004, the 240-frame
@@ -36,7 +27,7 @@ extern SoundVoices g_sound_state;
 typedef struct { float value[2]; float rate[2]; } DobboDoorMotion;
 /* Per-frame update of the sliding double door (moby class 3680): it opens, stays open for a while and closes again (PAL: 50 Hz timings). */
 void sliding_l09_door_update_pal(Moby *obj) {
-    SlidingL09DoorUpdateVars *data = obj->pvars;
+    SlidingDoorVars *data = obj->pvars;
     int next, next4, sound, ticks;
     float speed, accel, speed4, accel4;
     VoicePoolRow *entry;
@@ -64,9 +55,9 @@ void sliding_l09_door_update_pal(Moby *obj) {
         speed = g_door_slide_speed * 0.00040000002f;
         accel = g_door_slide_accel * 0.00040000002f;
         if (((DobboDoorMotion *)data)->value[data->unk_14] < 1.0f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)((char *)data+8)+data->unk_14,1.0f,speed,accel,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)&data->unk_08+data->unk_14,1.0f,speed,accel,1.0f);
         if (((DobboDoorMotion *)data)->value[data->unk_14] > 0.6f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next],(float *)((char *)data+8)+next,1.0f,speed,accel,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next],(float *)&data->unk_08+next,1.0f,speed,accel,1.0f);
         dobbo_update_spin_direction(obj);
         if (((DobboDoorMotion *)data)->value[next] >= 1.0f) moby_set_state(obj,3,-1);
         break;
@@ -88,9 +79,9 @@ void sliding_l09_door_update_pal(Moby *obj) {
         speed4 = g_door_slide_speed * 0.00040000002f;
         accel4 = g_door_slide_accel * 0.00040000002f;
         if (((DobboDoorMotion *)data)->value[next4] > 0.2f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next4],(float *)((char *)data+8)+data->unk_14,0.2f,speed4,accel4,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next4],(float *)&data->unk_08+data->unk_14,0.2f,speed4,accel4,1.0f);
         if (((DobboDoorMotion *)data)->value[next4] < 0.6f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)((char *)data+8)+next4,0.2f,speed4,accel4,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)&data->unk_08+next4,0.2f,speed4,accel4,1.0f);
         dobbo_update_spin_direction(obj);
         if (((DobboDoorMotion *)data)->value[data->unk_14] <= 0.2f) {
             obj->unk_BC = 0;

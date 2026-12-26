@@ -2,19 +2,9 @@
 #include "names.h"
 /* func_00327848: func_00327848 with the turn state in the record (+0x34 flag, +0x38 slack). */
 #include "common.h"
+#include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobySteer2Vars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x1C];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ f32 unk_38;
-} MobySteer2Vars;
-
 
 extern char g_camera_basis_matrix[];
 
@@ -41,12 +31,12 @@ void moby_steer_heading_to_target(Moby *moby)
     float turn_axis[4] __attribute__((aligned(16)));
     float turn_quat[4] __attribute__((aligned(16)));
     float rotation[12] __attribute__((aligned(16)));
-    MobySteer2Vars *pvars = moby->pvars;
+    SpiderBotVars *pvars = moby->pvars;
     char *up, *basis;
     float cosine;
 
-    heading[0] = pvars->unk_10;
-    heading[1] = pvars->unk_14;
+    heading[0] = pvars->stick_y;
+    heading[1] = pvars->stick_x;
     heading[2] = 0.0f;
     heading[3] = 0.0f;
     pvars->unk_34 = 0;

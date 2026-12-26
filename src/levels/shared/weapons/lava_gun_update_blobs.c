@@ -1,8 +1,8 @@
 #include "common.h"
+#include "pvars/damosel_lava_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/lava_gun.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
@@ -60,7 +60,7 @@ void lava_gun_update_blobs(Moby *object)
         int pad2, enabled;
         char tail[12];
     } hit;
-    LavaGunVars *state = object->pvars;
+    DamoselLavaGunVars *state = object->pvars;
     int i, index = state->ring_head;
     Hero *hero;
     Entry *entry;

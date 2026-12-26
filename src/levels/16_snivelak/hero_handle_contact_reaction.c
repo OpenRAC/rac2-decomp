@@ -48,7 +48,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
     VecQuad impulse;
     PlayerContactEntry *entry;
     Moby *moby;
-    u8 *contact_moby;
+    Moby *contact_moby;
     s32 fixed_direction;
 
     if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_HURT) {
@@ -109,7 +109,7 @@ s32 hero_handle_contact_reaction(s32 apply_reaction) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         contact_moby = g_hero.damage_source_moby;
-        if (contact_moby != 0 && (*(s16 *)(contact_moby + 0xAA) == 0x4EB /* moby class 1259 */ || *(s16 *)(contact_moby + 0xAA) == 0x558 /* moby class 1368 */)) {
+        if (contact_moby != 0 && (contact_moby->oclass == 0x4EB /* moby class 1259 */ || contact_moby->oclass == 0x558 /* moby class 1368 */)) {
             hero_l16_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }

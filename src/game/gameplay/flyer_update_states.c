@@ -1,5 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/path_walker.h"
+#include "pvars/hover_enemy.h"
+#include "pvars/three_part_turret.h"
+#include "pvars/thrown_shot.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -9,122 +13,12 @@
 #include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct HoverEnemy3Vars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ u8 pad_1C[0x2C];
-    /* 0x48 */ u8 unk_48;
-    /* 0x49 */ u8 pad_49[0x1F];
-    /* 0x68 */ u8 unk_68;
-    /* 0x69 */ u8 pad_69[0x1];
-    /* 0x6A */ u8 unk_6A;
-    /* 0x6B */ u8 pad_6B[0x25];
-    /* 0x90 */ u8 unk_90;
-    /* 0x91 */ u8 pad_91[0x4];
-    /* 0x95 */ u8 unk_95;
-    /* 0x96 */ u8 pad_96[0x6];
-    /* 0x9C */ f32 unk_9C;
-    /* 0xA0 */ f32 unk_A0;
-    /* 0xA4 */ f32 unk_A4;
-    /* 0xA8 */ f32 unk_A8;
-    /* 0xAC */ u8 pad_AC[0x4];
-    /* 0xB0 */ f32 unk_B0;
-    /* 0xB4 */ f32 unk_B4;
-    /* 0xB8 */ u8 pad_B8[0x4];
-    /* 0xBC */ f32 unk_BC;
-    /* 0xC0 */ f32 unk_C0;
-    /* 0xC4 */ u8 pad_C4[0x4];
-    /* 0xC8 */ s32 unk_C8;
-    /* 0xCC */ u8 pad_CC[0xC];
-    /* 0xD8 */ f32 unk_D8;
-    /* 0xDC */ f32 unk_DC;
-    /* 0xE0 */ u8 pad_E0[0x1C];
-    /* 0xFC */ s32 unk_FC;
-    /* 0x100 */ u8 pad_100[0x30];
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ f32 unk_138;
-    /* 0x13C */ f32 unk_13C;
-    /* 0x140 */ f32 unk_140;
-    /* 0x144 */ u8 pad_144[0x18];
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
-    /* 0x164 */ u8 pad_164[0x4];
-    /* 0x168 */ s32 unk_168;
-    /* 0x16C */ u8 pad_16C[0xB4];
-    /* 0x220 */ f32 unk_220[4];
-    /* 0x230 */ f32 unk_230;
-    /* 0x234 */ u8 pad_234[0x8];
-    /* 0x23C */ f32 unk_23C;
-    /* 0x240 */ f32 unk_240;
-    /* 0x244 */ u8 pad_244[0xC];
-    /* 0x250 */ u8 unk_250;
-    /* 0x251 */ u8 unk_251;
-    /* 0x252 */ u8 unk_252;
-    /* 0x253 */ u8 pad_253[0x1D];
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ u8 pad_274[0x18];
-    /* 0x28C */ s32 unk_28C;
-    /* 0x290 */ f32 unk_290;
-    /* 0x294 */ f32 unk_294;
-    /* 0x298 */ u8 pad_298[0x24];
-    /* 0x2BC */ f32 unk_2BC;
-    /* 0x2C0 */ s32 unk_2C0;
-    /* 0x2C4 */ s32 unk_2C4;
-    /* 0x2C8 */ s32 unk_2C8;
-    /* 0x2CC */ s32 unk_2CC;
-    /* 0x2D0 */ u8 pad_2D0[0x8];
-    /* 0x2D8 */ s32 unk_2D8;
-    /* 0x2DC */ u8 pad_2DC[0xC];
-    /* 0x2E8 */ s32 unk_2E8;
-    /* 0x2EC */ u8 pad_2EC[0x4];
-    /* 0x2F0 */ f32 unk_2F0[4];
-    /* 0x300 */ f32 unk_300[4];
-    /* 0x310 */ u8 pad_310[0x30];
-    /* 0x340 */ f32 unk_340[4];
-    /* 0x350 */ u8 pad_350[0x20];
-    /* 0x370 */ s32 unk_370;
-    /* 0x374 */ u8 pad_374[0x8];
-    /* 0x37C */ s32 unk_37C;
-} HoverEnemy3Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GroupPickVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ void *unk_30;
-    /* 0x34 */ u8 pad_34[0x31C];
-    /* 0x350 */ s32 unk_350;
-} GroupPickVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct ThreePartVars {
     /* 0x00 */ u8 pad_00[0x270];
     /* 0x270 */ void *unk_270;
     /* 0x274 */ void *unk_274;
     /* 0x278 */ void *unk_278;
 } ThreePartVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GfxRecordVars {
-    /* 0x00 */ u8 pad_00[0x278];
-    /* 0x278 */ s32 unk_278;
-    /* 0x27C */ u8 pad_27C[0x4];
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ s32 unk_284;
-    /* 0x288 */ s32 unk_288;
-} GfxRecordVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkSpawn3Vars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ s32 unk_1C;
-} SparkSpawn3Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Spark2Vars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ s32 unk_1C;
-} Spark2Vars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartSpawn4Vars {
@@ -532,12 +426,12 @@ extern void moby_scale_owner_words_by_angles(float, float, char *, char *, float
 /* Runs the enemy's small timers and counts the frames it has been in this state. */
 void flyer_tick_timers(Moby *object)
 {
-    char *data = object->pvars;
-    gfx_update_color_fade(object, data + 0x50);
-    FastDecTimer(data + 0x270);
-    if (FastDecTimer(data + 0x272)) {
-        math_update_wrapped_angle_offset(object, 0.1f, 0.08726647496223449707f, data + 0x27C, -1.0f, data + 0x280);
-        moby_scale_owner_words_by_angles(0.13962635397911071777f, 0.026179943233728408813f, object, data + 0x284, 0.026179943233728408813f, data + 0x288);
+    PathWalkerVars *data = object->pvars;
+    gfx_update_color_fade(object, (char *)data + 0x50);
+    FastDecTimer(&data->unk_270);
+    if (FastDecTimer(&data->unk_272)) {
+        math_update_wrapped_angle_offset(object, 0.1f, 0.08726647496223449707f, (char *)data + 0x27C, -1.0f, (char *)data + 0x280);
+        moby_scale_owner_words_by_angles(0.13962635397911071777f, 0.026179943233728408813f, object, (char *)data + 0x284, 0.026179943233728408813f, (char *)data + 0x288);
     }
     if (object->state_time <= 65534)
         (object->state_time)++;
@@ -549,64 +443,64 @@ void flyer_tick_timers(Moby *object)
 /* Sets up the hovering enemy the first time it runs: speeds, sizes, start position and first animation. */
 void hover_enemy_init(Moby *self)
 {
-    HoverEnemy3Vars *d = self->pvars;
-    d->unk_68 = FloatToInt(15.0f);
-    d->unk_6A = FloatToInt(12.0f);
+    HoverEnemyVars *d = self->pvars;
+    d->info.look_range = FloatToInt(15.0f);
+    d->info.look_height = FloatToInt(12.0f);
     self->scale *= 1.1f;
     self->flags |= 0x8100;
-    d->unk_18 = &d->unk_130;
-    d->unk_48=3;
-    d->unk_90=17;
-    d->unk_C8=4;
-    d->unk_FC=d->unk_270;
-    d->unk_95=13;
-    d->unk_DC=0.30000001192092896f;
-    d->unk_D8=0.05000000074505806f;
-    d->unk_A0=0.06666667014360428f;
-    d->unk_A4=0.004166666883975267f;
-    d->unk_A8=0.008333333767950535f;
-    d->unk_B0=0.5f;
-    d->unk_B4=0.5f;
-    d->unk_BC=0.4000000059604645f;
-    d->unk_9C=0.10000000894069672f;
-    if ((float)d->unk_2E8>0.0f) d->unk_C0=(float)d->unk_2E8;
-    d->unk_15C=0.0f;
-    d->unk_140=12.56637191772461f;
-    d->unk_130=0.800000011920929f;
-    d->unk_134=0.5f;
-    d->unk_138=0.4f;
-    d->unk_13C=0.4000000059604645f;
-    d->unk_160=0.523598849773407f;
-    d->unk_168|=5;
+    d->blocks.move = &d->move.radius;
+    d->info.weight=3;
+    d->reaction.state=17;
+    d->reaction.behavior=4;
+    d->reaction.area_path=*(s32 *)&d->unk_220[80];
+    d->reaction.air_anim=13;
+    d->reaction.big_hit=0.30000001192092896f;
+    d->reaction.small_hit=0.05000000074505806f;
+    d->reaction.rise_speed=0.06666667014360428f;
+    d->reaction.gravity=0.004166666883975267f;
+    d->reaction.fall_gravity=0.008333333767950535f;
+    d->reaction.radius=0.5f;
+    d->reaction.height=0.5f;
+    d->reaction.bounce=0.4000000059604645f;
+    d->reaction.speed=0.10000000894069672f;
+    if ((float)*(s32 *)&d->unk_2E4[4]>0.0f) d->reaction.min_height=(float)*(s32 *)&d->unk_2E4[4];
+    d->move.gravity=0.0f;
+    d->move.max_slope=12.56637191772461f;
+    d->move.radius=0.800000011920929f;
+    d->move.clearance=0.5f;
+    d->move.max_step_up=0.4f;
+    d->move.max_step_down=0.4000000059604645f;
+    d->move.walk_angle=0.523598849773407f;
+    d->move.flags|=5;
     moby_set_controller_speed_limits(self,0.0033333334140479565f,0.10000000894069672f,0.0011635529808700085f,0.10471977293491364f);
     qcopy(d->unk_220,self->position);
-    d->unk_230=1.0f;
-    d->unk_23C=3.0f;
-    d->unk_240=10.0f;
-    d->unk_2D8=math_random_int_range(120,700);
-    d->unk_294*=0.01745329424738884f;
-    d->unk_250=176;
-    d->unk_251=128;
-    d->unk_252=64;
-    d->unk_2C4=1;
-    d->unk_2BC=0.0f;
-    d->unk_2C0=0;
+    *(f32 *)&d->unk_220[16]=1.0f;
+    *(f32 *)&d->unk_220[28]=3.0f;
+    *(f32 *)&d->unk_220[32]=10.0f;
+    *(s32 *)&d->unk_2D4[4]=math_random_int_range(120,700);
+    *(f32 *)d->unk_294*=0.01745329424738884f;
+    d->unk_220[48]=176;
+    d->unk_220[49]=128;
+    d->unk_220[50]=64;
+    d->hover_sound=1;
+    *(f32 *)&d->unk_2B0[12]=0.0f;
+    d->air_frames=0;
     qcopy(d->unk_340,self->position);
-    d->unk_290=0.0f;
-    d->unk_2C8=0;
-    d->unk_2CC=0;
-    d->unk_37C=0;
-    moby_transform_joint_to_world(self,0,d->unk_2F0);
-    qcopy(d->unk_300,d->unk_2F0);
-    d->unk_2F0[2]+=20.0f;
-    if (CollLine(d->unk_300,d->unk_2F0,0,self,0))
-        d->unk_2F0[2]=g_coll_ground_height;
-    d->unk_168|=4;
+    d->height_velocity=0.0f;
+    d->claw_hits=0;
+    *(s32 *)d->unk_2CC=0;
+    d->launched=0;
+    moby_transform_joint_to_world(self,0,&d->unk_2E4[12]);
+    qcopy(d->joint_0,&d->unk_2E4[12]);
+    *(f32 *)&d->unk_2E4[20]+=20.0f;
+    if (CollLine(d->joint_0,&d->unk_2E4[12],0,self,0))
+        *(f32 *)&d->unk_2E4[20]=g_coll_ground_height;
+    d->move.flags|=4;
     self->flags|=0x100;
-    d->unk_140=12.56637191772461f;
-    d->unk_168|=1;
-    if (d->unk_28C==0) {
-        if (d->unk_370!=-1) {
+    d->move.max_slope=12.56637191772461f;
+    d->move.flags|=1;
+    if (d->keeps_aiming==0) {
+        if (d->launch_path!=-1) {
             moby_set_state(self,15,3);
             if (self->next_seq!=7) anim_start_blended(self,7,0,0);
         } else {
@@ -626,13 +520,13 @@ extern void value_set_and_smooth(char *, char *, int, int, float);
 /* Runs the hovering enemy's timers and counts its frames. */
 void hover_enemy_tick_timers(Moby *object)
 {
-    char *data = object->pvars;
-    gfx_update_color_fade(object, data + 0x70);
-    FastDecTimer(data + 0x280);
-    FastDecTimer(data + 0x282);
+    HoverEnemyVars *data = object->pvars;
+    gfx_update_color_fade(object, data->unk_070);
+    FastDecTimer(&data->walk_timer);
+    FastDecTimer(data->unk_282);
     if (object->state_time < 65535)
         (object->state_time)++;
-    value_set_and_smooth(object, data + 0x380, 5, 1, 2.0f);
+    value_set_and_smooth(object, data->unk_380, 5, 1, 2.0f);
 }
 
 extern void gfx_draw_beam_between_points(char *);
@@ -708,9 +602,8 @@ void gfx_draw_facing_glow_quad(char *unused, char *p1, float scale, int col0, in
 
 /* Tells whether the object belongs to a group. */
 int group_is_moby_member(unsigned char *object) {
-    return object[0x21] != 255;
+    return ((Moby *)object)->group != 255;
 }
-
 
 extern short *g_moby_group_lists[];
 extern u8 *g_moby_pool_start MACRO_ADDR;
@@ -720,26 +613,25 @@ extern float fast_vec_dist(void *, void *);
    the hero, and records it as the object's target. */
 void group_pick_nearest_target(Moby *self)
 {
-    GroupPickVars *vars = self->pvars;
+    HoverEnemyVars *vars = self->pvars;
     short *list;
     Moby *moby;
     float best;
 
     best = fast_vec_dist(self->position, g_hero.motion.pos);
-    if (self->group == 0xFF && g_moby_group_lists[self->group] == 0 && vars->unk_350 == 0)
+    if (self->group == 0xFF && g_moby_group_lists[self->group] == 0 && vars->takes_turns == 0)
         return;
     list = g_moby_group_lists[self->group];
     do {
         moby = g_moby_pool_start + ((*list & 0x7FFF) << 8);
         if ((s8)moby->state >= 0 && moby->oclass != 0x9B4 /* moby class 2484 */) {
             if (fast_vec_dist(self->position, moby->position) < best) {
-                vars->unk_30 = moby;
+                vars->aim.moby = moby;
                 best = fast_vec_dist(self->position, moby->position);
             }
         }
     } while (*list++ >= 0);
 }
-
 
 /* Works out which way to push the object, away from a wall if one is just ahead. */
 void moby_compute_push_direction(char *self, char *out_dir, int flip)
@@ -767,20 +659,18 @@ extern float moby_turn_toward_direction(void *, unsigned int, void *, int);
 
 /* func_0031AAB0 is matched in 0031AAB0.c. */
 
-
 /* Gets the movement settings the object keeps in its private data. */
 unsigned int moby_get_motion_params(unsigned int moby)
 {
-    unsigned int vars;
+    HoverEnemyVars *vars;
     unsigned int result;
 
     vars = (unsigned int)((Moby *)moby)->pvars;
-    result = *(unsigned int *)(vars + 0x18);
+    result = (unsigned int)vars->blocks.move;
     return result;
 }
 
 /* func_0031AB18 is defined in 0031AB18-zero-ti.c. */
-
 
 /* func_0031BCC8 is in 0031BCC8-g8.c. */
 
@@ -841,14 +731,13 @@ void gfx_init_large_quad_packet(WorldQuad *packet)
     packet->corners[3][3] = 1.0f;
 }
 
-
 /* func_0031CB78 is in its own unit: func_0031C7A0 has different placements. */
 
 /* func_0031CDF8 is defined in 0031CDF8.c. */
 
 /* Saves the current position as the newest point of the trail behind the object. */
 void gfx_record_trail_point(Moby *moby) {
-    GfxRecordVars *state = moby->pvars;
+    ThreePartTurretVars *state = moby->pvars;
 
     state->unk_288 = 0;
     state->unk_284 = (state->unk_284 + 1) % 4;
@@ -856,9 +745,8 @@ void gfx_record_trail_point(Moby *moby) {
         (state->unk_280)++;
     mat_build_rotation_from_angles((char *)state + (state->unk_284 * 16 + 0x4A0), moby->rot);
     qcopy((char *)state + state->unk_284 * 16 + 0x3A0,
-          (char *)(state->unk_278 + 0x10));
+          (char *)((s32)state->target_278 + 0x10));
 }
-
 
 /* func_0031D308 is in the -G8 sibling. */
 
@@ -866,14 +754,13 @@ void gfx_record_trail_point(Moby *moby) {
 
 /* func_0031D588 is in 0031D588-g8.c. */
 
-
 /* Starts a new spark on a free slot, flying toward the target with random spin and speed. */
 void spark_spawn_targeted(Moby *self, char *target, int count)
 {
     int pool = g_spark_slot_pool;
     char *position = self->position;
     char *target_position = target + 0x10;
-    SparkSpawn3Vars *data = self->pvars;
+    ThrownShotVars *data = self->pvars;
     char *p;
     char *info;
     float v[4];
@@ -943,7 +830,7 @@ void spark_update_targeted(Moby *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    Spark2Vars *ctx = owner->pvars;
+    ThrownShotVars *ctx = owner->pvars;
     Slot *slot;
     char *other;
     float ratio;
@@ -1014,10 +901,7 @@ void spark_update_targeted(Moby *owner)
 
 /* func_0031E3A8 is defined in 0031E3A8-update.c. */
 
-
 /* func_0031E560 is defined in 0031E560-dbg.c (-g). */
-
-
 
 /* Resets a draw packet to a small square (size 1) with white colour. */
 void gfx_init_small_quad_packet(WorldQuad *packet)
@@ -1168,7 +1052,6 @@ void gfx_draw_glow_sprite(char *position, int color, float scale, char *opacity,
     gfx_scale_quad_corners((char *)work, scale);
     draw_world_quad(work, work + 0x90, 0);
 }
-
 
 /* func_0031EFC8 uses the profile in 003173B0-qcopy.c. */
 

@@ -1,22 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/falling_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FallingL17ObjectUpdateVars {
-    /* 0x00 */ u8 pad_00[0x90];
-    /* 0x90 */ s32 unk_90;
-    /* 0x94 */ u8 pad_94[0x4];
-    /* 0x98 */ f32 unk_98;
-    /* 0x9C */ s32 unk_9C;
-    /* 0xA0 */ u8 pad_A0[0x4];
-    /* 0xA4 */ s32 unk_A4;
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ s32 unk_AC;
-} FallingL17ObjectUpdateVars;
 
 extern int g_flash_frame_counter MACRO_ADDR;
 extern int g_aim_hit_result NOT_SDA;
@@ -40,7 +28,7 @@ void falling_l17_object_update_pal(Moby *self) {
     Vec4 old_position, delta;
     char collision[0x30];
     char *position;
-    FallingL17ObjectUpdateVars *data = self->pvars;
+    FallingObjectVars *data = self->pvars;
     float ground;
     if (data->unk_AC == 1) return;
     position = self->position;

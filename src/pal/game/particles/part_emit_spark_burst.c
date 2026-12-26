@@ -1,23 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/falling_chunk.h"
 #include "structs/music.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HeroCheckVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ u8 pad_2C[0xC];
-    /* 0x38 */ s32 lock_mode;
-    /* 0x3C */ u8 pad_3C[0x8];
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ void *player;
-    /* 0x4C */ u8 pad_4C[0x8];
-    /* 0x54 */ s32 unk_54;
-} HeroCheckVars;
 
 extern float math_random_angle(void);
 extern float math_random_float_range(float angle, float speed);
@@ -28,8 +14,6 @@ extern int math_random_int_below(int angle);
 extern void *part_spawn_water_drop_pal(char *p, float *q, int angle, int speed);
 
 /* func_00329768 uses small data in 00329768-g8.c. */
-
-
 
 /* Per frame: scales the value one helper returns by the factor another helper returns, stores both scaled samples and a third sample into a three-float record, and hands the record to a setter with two selector results. */
 void part_emit_spark_burst_pal(char *self)
@@ -53,7 +37,6 @@ void part_emit_spark_burst_pal(char *self)
     }
 }
 
-
 extern unsigned char *g_hit_result[];
 extern MusicStreamState g_music_state;
 extern int snd_resume_music_stream(void);
@@ -71,7 +54,7 @@ extern int stub_empty_30(void);
 void hero_check_under_falling_object_pal(Moby *self)
 {
     unsigned char *target = g_hit_result[0];
-    HeroCheckVars *state = self->pvars;
+    FallingChunkVars *state = self->pvars;
     Moby *object;
     unsigned char *obj_state;
     char *object_vars;
@@ -96,7 +79,7 @@ void hero_check_under_falling_object_pal(Moby *self)
                 if (mode != 2)
                     SampleSurfaceHeightMap(surface_point, unused_hit, self->position[0], self->position[1], self->position[2]);
                 else
-                    SampleSurfaceHeightMap(surface_point, unused_hit, state->unk_20, state->unk_24, state->unk_28);
+                    SampleSurfaceHeightMap(surface_point, unused_hit, state->unk_20[0], state->unk_20[1], state->unk_20[2]);
                 object_vars = object->pvars;
                 if (self->position[2] > surface_point[0] && *(float *)(object_vars + 0xC) == 0.0f) {
                     state->player = object;

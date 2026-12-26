@@ -1,44 +1,10 @@
 #include "names.h"
 /* func_PAL_L11_0044D030, the PAL copy of func_L11_004475A0: the same C, where rename func_L11_004484A8 becomes func_PAL_L11_0044DF38; rename func_L11_00448908 becomes func_PAL_L11_0044E398; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L02_003D1588 becomes func_PAL_L02_003D55D8; rename func_L02_00333438 becomes func_PAL_L02_00335630; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_L02_003D1610 becomes func_PAL_L02_003D5660; rename func_L11_00449C70 becomes func_PAL_L11_0044F730; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L11_00448AA8 becomes func_PAL_L11_0044E538; rename func_L11_00340500 becomes func_PAL_L11_00342578; rename func_002B5278 becomes func_PAL_002B5E30; .... */
 #include "common.h"
+#include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SecurityRobotPalVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 health;
-    /* 0x24 */ u8 pad_24[0xC];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0xF8];
-    /* 0x12C */ f32 gravity;
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ u8 pad_134[0x4C];
-    /* 0x180 */ s32 unk_180;
-    /* 0x184 */ u8 pad_184[0x1C];
-    /* 0x1A0 */ f32 motion[4];
-    /* 0x1B0 */ u8 pad_1B0[0x101];
-    /* 0x2B1 */ u8 unk_2B1;
-    /* 0x2B2 */ u8 unk_2B2;
-    /* 0x2B3 */ u8 pad_2B3[0x1D];
-    /* 0x2D0 */ f32 unk_2D0;
-    /* 0x2D4 */ f32 unk_2D4;
-    /* 0x2D8 */ f32 unk_2D8;
-    /* 0x2DC */ u8 pad_2DC[0x14];
-    /* 0x2F0 */ f32 unk_2F0[4];
-    /* 0x300 */ u8 pad_300[0x40];
-    /* 0x340 */ f32 unk_340[4];
-    /* 0x350 */ void *partner;
-    /* 0x354 */ void *unk_354;
-    /* 0x358 */ f32 unk_358;
-    /* 0x35C */ u8 pad_35C[0xA];
-    /* 0x366 */ s16 unk_366;
-    /* 0x368 */ s16 unk_368;
-    /* 0x36A */ u8 pad_36A[0x2];
-    /* 0x36C */ s16 mode;
-    /* 0x36E */ s16 active;
-} SecurityRobotPalVars;
 
 extern void security_robot_deactivate(char *);
 extern int g_hero_l11_input_blocked;
@@ -95,7 +61,7 @@ extern void euler_rotation_basis(void *,void *);
 void security_robot_update_pal(Moby *self)
 {
     float target[4], temp[4], matrix[16];
-    SecurityRobotPalVars *state;
+    SecurityRobotVars *state;
     char *point, *p;
     float angle, difference, distance, time, old, turn;
     int flags = 0, i;
@@ -146,7 +112,7 @@ void security_robot_update_pal(Moby *self)
         }
         if (state->unk_366) moby_start_anim_fast_pal(self);
         if (self->unk_BC==0) {
-            p=(char *)state+0x330;
+            p=((char *)state->unk_330);
             if (vec_distance_squared_xy(point,p)<4.0f) self->unk_BC=1;
             if (state->active) moby_aim_at_target_offset_pal(self,p);
             else moby_l01_turn_toward_target_pal(self,p);
@@ -179,18 +145,18 @@ void security_robot_update_pal(Moby *self)
         else moby_step_at_own_position_factor_pal(self,angle);
         break;
     case 7:
-        flags=moby_dispatch_action_by_kind(self,(char *)state+0x50);
-        if (state->health<=1.0f && state->unk_354) {
-            *(VecQuad *)temp=*(VecQuad *)(((char *)state->unk_354)+0x10);
+        flags=moby_dispatch_action_by_kind(self,&state->reaction.fade.timer);
+        if (state->info.health<=1.0f && (void *)state->child) {
+            *(VecQuad *)temp=*(VecQuad *)(((char *)(void *)state->child)+0x10);
             security_robot_destroy_held_item_pal(self,temp);
         }
-        if (state->health<=0.0f && !state->unk_2B1) {
+        if (state->info.health<=0.0f && !state->unk_2B1) {
             FastMemSet((char *)state+0x2B0,0,0x40);
             AttachManipulator(self,3,(char *)state+0x2B0);
             state->unk_2B2=1;
-            state->unk_2D8=0.0001f;
-            state->unk_2D4=0.0001f;
-            state->unk_2D0=0.0001f;
+            state->unit_2D8=0.0001f;
+            state->unit_2D4=0.0001f;
+            state->unit_2D0=0.0001f;
             vec_random_direction(temp,0.020000001f,0.060000002f);
             part_spawn_masked_debris_pal(self,0x20,temp,3.0f,6.0f,3.0f,6.0f,255);
             if (state->active && !math_random_int_below(2)) {
@@ -199,7 +165,7 @@ void security_robot_update_pal(Moby *self)
             }
         }
 
-        if ((flags&1) || (state->health<=0.0f && self->state_time>50)) {
+        if ((flags&1) || (state->info.health<=0.0f && self->state_time>50)) {
             self->collision=0;
             moby_set_anim_type_three_pal(self,0,-1);
             part_queue_moby_for_glow(self,0,security_robot_deactivate);
@@ -227,14 +193,14 @@ void security_robot_update_pal(Moby *self)
         break;
     case 7:
         if (flag_set_first_pending(self)) self->state_time=0;
-        if (distance<4.0f || self->state_time>375 || state->unk_180>=26) moby_start_anim_fast_pal(self);
+        if (distance<4.0f || self->state_time>375 || state->move.blocked_frames>=26) moby_start_anim_fast_pal(self);
         break;
     case 6:
         if (distance>14.0f) {
             moby_set_controller_speed_limits(self,0.008f,0.124000005f,0.005026549f,0.5026549f);
             moby_set_state(self,7,3);
             if (self->next_seq!=3) anim_start_blended_pal(self,3,0,8);
-        } else if (distance<4.0f || state->unk_180>=26) moby_start_anim_slow_pal(self);
+        } else if (distance<4.0f || state->move.blocked_frames>=26) moby_start_anim_slow_pal(self);
         break;
     case 10:
         time=moby_get_anim_value(self);
@@ -271,9 +237,9 @@ void security_robot_update_pal(Moby *self)
             if (self->next_seq!=6) anim_start_blended_pal(self,6,0,8);
             if (state->active) moby_call_helper_with_blocks_pal(self);else moby_step_at_own_position_pal(self);
         } else if (moby_get_anim_value(self)>5.0f) {
-            old=state->unk_130;state->unk_130=0.01745329424738884f;
+            old=state->move.walk_angle;state->move.walk_angle=0.01745329424738884f;
             if (state->active) coll_check_move_to_point_pal(self,target);else moby_step_at_own_position_factor_pal(self,angle);
-            state->unk_130=old;
+            state->move.walk_angle=old;
         }
         break;
     case 9:
@@ -282,9 +248,9 @@ void security_robot_update_pal(Moby *self)
             if (self->next_seq!=6) anim_start_blended_pal(self,6,0,8);
             if (state->active) moby_call_helper_with_blocks_pal(self);else moby_step_at_own_position_pal(self);
         } else if (moby_get_anim_value(self)>5.0f) {
-            old=state->unk_130;state->unk_130=0.01745329424738884f;
+            old=state->move.walk_angle;state->move.walk_angle=0.01745329424738884f;
             if (state->active) coll_check_move_to_point_pal(self,target);else moby_step_at_own_position_factor_pal(self,angle);
-            state->unk_130=old;
+            state->move.walk_angle=old;
         }
         break;
     case 11:
@@ -305,9 +271,9 @@ void security_robot_update_pal(Moby *self)
         break;
     case 18:
         if (flag_set_first_pending(self)) {
-            FastVecSub(state->motion,arena_get_center_point((int)self->parent),point);
-            state->motion[2]=0;
-            vec_scale_to_length(state->motion,state->motion,math_random_float_range(3.0f,5.0f)*0.020000001f);
+            FastVecSub(state->move.velocity,arena_get_center_point((int)self->parent),point);
+            state->move.velocity[2]=0;
+            vec_scale_to_length(state->move.velocity,state->move.velocity,math_random_float_range(3.0f,5.0f)*0.020000001f);
             state->active=0;
             for(i=0;i<3;i++) {
                 float *spin=state->unk_340;
@@ -318,12 +284,12 @@ void security_robot_update_pal(Moby *self)
             if (self->next_seq!=13) anim_start_blended_pal(self,13,0,25);
             self->flags&=~MOBY_IS_TARGET;
         }
-        { float gravity=state->gravity;
-          state->motion[2]=state->motion[2]-gravity; }
-        hero_set_control_motion_and_step(self,state->motion);
+        { float gravity=state->move.gravity;
+          state->move.velocity[2]=state->move.velocity[2]-gravity; }
+        hero_set_control_motion_and_step(self,state->move.velocity);
         FastVecScale(state->unk_340,state->unk_340,0.98f);
         *(VecQuad *)matrix=0;
-        matrix[2]=state->unk_30;
+        matrix[2]=state->info.aim_height;
         *(VecQuad *)temp=*(VecQuad *)matrix;
         moby_rotate_about_point(self,temp,state->unk_340[0],state->unk_340[1],state->unk_340[2]);
         euler_rotation_basis(self->rot_rows,self->rot);

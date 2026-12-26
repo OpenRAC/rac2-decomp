@@ -499,7 +499,7 @@ void hero_l01_update_state_machine_pal(void) {
     void* temp_s2;
     void* temp_s2_2;
     void* temp_s2_3;
-    void* temp_s2_4;
+    Moby *temp_s2_4;
     void* temp_s2_5;
     void* temp_s4;
     void* temp_s4_2;
@@ -996,7 +996,7 @@ void hero_l01_update_state_machine_pal(void) {
                     work_vec0[3] = 5627.925f;
                     (*(u8*)((u8*)work_vec1+8)) = 0;
                     temp_f22_2 = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)work_vec1+10)) = (*(u16*)((s8 *)(temp_s2_4) + 0xAA));
+                    (*(u16*)((u8*)work_vec1+10)) = ((u16)temp_s2_4->oclass);
                     work_vec3[0] = FastCos(temp_f22_2) * 0.8f;
                     temp_f0_15 = FastSin(temp_f22_2) * 0.8f;
                     work_vec3[2] = 0.55f;

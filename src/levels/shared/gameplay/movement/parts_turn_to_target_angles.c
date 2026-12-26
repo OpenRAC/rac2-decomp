@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/returning_waypoint_mover.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -17,11 +18,11 @@ extern void func_31F7E0(char *moby, f32 *a1, f32 *a2, f32 f12, f32 f13, f32 f14)
 /* Turns the object's parts to follow their target angles. */
 void parts_turn_to_target_angles(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ReturningWaypointMoverVars *vars = moby->pvars;
 
-    func_31F728(moby, (f32 *)(vars + 0x74), (f32 *)(vars + 0x70), g_part_pitch_speed,
+    func_31F728(moby, (f32 *)((char *)vars + 0x74), (f32 *)((char *)vars + 0x70), g_part_pitch_speed,
                 g_part_pitch_limit * 0.000290888245f, -1.0f);
-    func_31F7E0(moby, (f32 *)(vars + 0x78), (f32 *)(vars + 0x7C), g_part_yaw_speed,
+    func_31F7E0(moby, (f32 *)((char *)vars + 0x78), (f32 *)((char *)vars + 0x7C), g_part_yaw_speed,
                 g_part_yaw_limit_min * 0.000290888245f, g_part_yaw_limit_max * 0.000290888245f);
 }
 

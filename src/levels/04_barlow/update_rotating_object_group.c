@@ -32,7 +32,6 @@ extern void anim_start_blended(void *, int, int, int);
 extern void moby_set_state(void *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern void euler_rotation_basis(void *, void *);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void snd_stop_voice(int);
@@ -40,10 +39,10 @@ extern int fast_dec_word_timer(void *);
 extern void STUB_printf(void *);
 
 /* Turns a ring of four linked objects a quarter turn at a time, pausing between turns and playing a sound while they turn. */
-void UpdateRotatingObjectGroup(char *moby_ptr)
+void UpdateRotatingObjectGroup(Moby *moby_ptr)
 {
     Moby *obj = (Moby *)moby_ptr;
-    Private8010 *vars = *(Private8010 **)(moby_ptr + 0x68);
+    Private8010 *vars = moby_ptr->pvars;
     unsigned char part_pos[16] __attribute__((aligned(16))),
         old_pos[16] __attribute__((aligned(16))),
         delta[16] __attribute__((aligned(16))),
@@ -90,12 +89,12 @@ void UpdateRotatingObjectGroup(char *moby_ptr)
         if ((char *)part->voice.moby != moby_ptr || !part->voice.state)
             vars->sound = PlayMobySound(0, 4, moby_ptr);
         if (!vars->direction)
-            math_approach_target_with_direction_mode(moby_ptr + 0xF8, vars->targetAngle, &vars->turnSpeed,
+            math_approach_target_with_direction_mode(&moby_ptr->rot[2], vars->targetAngle, &vars->turnSpeed,
                          0.0001939255f, 0.0001939255f, 0.06981318444013596f, 0);
         else
-            math_approach_target_with_direction_mode(moby_ptr + 0xF8, vars->targetAngle, &vars->turnSpeed,
+            math_approach_target_with_direction_mode(&moby_ptr->rot[2], vars->targetAngle, &vars->turnSpeed,
                          0.0001939255f, 0.0001939255f, 0.06981318444013596f, 0);
-        euler_rotation_basis(moby_ptr + 0xC0, moby_ptr + 0xF0);
+        euler_rotation_basis(moby_ptr->rot_rows, moby_ptr->rot);
         {
             int i;
             for (i = 0; i < 4; i++) {

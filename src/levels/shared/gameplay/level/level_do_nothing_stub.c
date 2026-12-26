@@ -155,7 +155,7 @@ extern int g_save_menu_screen_alias_4;
 
 extern int D_L00_001A904C_1 __attribute__((sda));
 
-extern void menu_set_screen_value_restart_four_fades(int value, int argument);
+extern void hud_show_bolts(int value, int argument);
 
 extern void object_set_field_first(int value, int argument);
 
@@ -171,9 +171,9 @@ extern void hud_update_subsystems(int);
 
 extern void hud_item_bolt_draw(int);
 
-extern int tab_menu_update(int a, int b);
+extern int tab_screen_update(int a, int b);
 
-extern void menu_set_screen_field_2bc(int value, int argument);
+extern void hud_set_bolt_counter(int value, int argument);
 
 extern int D_L00_001A904C_7 __attribute__((sda));
 
@@ -219,11 +219,11 @@ extern int r1_D_L00_001C47B8[];
 
 extern int r1_D_L00_001792B8[];
 
-extern void list_menu_draw_centered_rows(int);
+extern void choice_list_draw(int);
 
-extern void item_grid_menu_draw(int);
+extern void weapon_screen_draw(int);
 
-extern void menu_screen_large_draw_parts(int);
+extern void gadget_screen_draw(int);
 
 extern void mission_screen_draw_parts(int);
 
@@ -231,27 +231,27 @@ extern void list_screen_draw(int);
 
 extern void map_screen_draw(int);
 
-extern void radial_menu_destroy(int);
+extern void planet_screen_draw(int);
 
-extern void menu_screen_draw_parts(int);
+extern void item_screen_draw(int);
 
-extern void tab_menu_draw(int);
+extern void tab_screen_draw(int);
 
-extern void item_menu_draw(int);
+extern void item_list_screen_draw(int);
 
 extern void menu_get_sub_object_value(int);
 
-extern void two_toggle_b_draw(int);
+extern void controls_screen_draw(int);
 
-extern void four_option_menu_draw(int);
+extern void camera_screen_draw(int);
 
-extern void two_toggle_a_draw(int);
+extern void helpdesk_screen_draw(int);
 
-extern void single_toggle_a_draw(int);
+extern void subtitles_screen_draw(int);
 
-extern void onoff_menu_draw_with_help(int);
+extern void progressive_scan_screen_draw(int);
 
-extern void onoff_menu_draw(int);
+extern void widescreen_screen_draw(int);
 
 extern int UpdateFourOptionMenuInput(int, int);
 
@@ -259,21 +259,21 @@ extern int menu_handle_page_input_a(int, int);
 
 extern int menu_handle_page_input_b(int, int);
 
-extern int screen_adjust_menu_update(int, int);
+extern int progressive_scan_screen_update(int, int);
 
-extern int onoff_menu_update(int, int);
+extern int widescreen_screen_update(int, int);
 
 extern int list_page_update(int, int);
 
-extern int audio_menu_update(int, int);
+extern int sound_screen_update(int, int);
 
 extern int menu_update_two_part_flags_a(int, int);
 
 extern int list_menu_update(int, int);
 
-extern int list_menu_set_selection(int, int);
+extern int small_list_menu_set_selected(int, int);
 
-extern int menu_update_eight_item_rows(int, int);
+extern int quick_select_screen_update(int, int);
 
 extern int popup_update_position(int, int);
 
@@ -281,13 +281,13 @@ extern int list_screen_layout(int, int);
 
 extern int map_screen_update_layout(int, int);
 
-extern int info_panel_update(int, int);
+extern int planet_screen_update(int, int);
 
-extern int grid_menu_update(int, int);
+extern int item_screen_update(int, int);
 
-extern int item_menu_update(int, int);
+extern int item_list_screen_update(int, int);
 
-extern int simple_page_update(int, int);
+extern int help_log_screen_update(int, int);
 
 extern int menu_handle_page_input_c(int, int);
 
@@ -913,7 +913,7 @@ void module_call_table_handler(int argument)
     int value = D_L00_001A904C_1;
 
     if (value != 0)
-        menu_set_screen_value_restart_four_fades(value + 0x376C8, argument);
+        hud_show_bolts(value + 0x376C8, argument);
 }
 
 /* Passes both arguments to a handler in the loaded module, if a module is loaded. */
@@ -922,7 +922,7 @@ void module_l00_call_handler_with_arg(int first, int second)
     int value = D_L00_001A904C_1;
 
     if (value != 0)
-        menu_set_screen_value_restart_fades(value + 0x376C8, first, second);
+        hud_show_ammo(value + 0x376C8, first, second);
 }
 
 /* Call the registered handler with a table pointer built from one module base word plus the constant 36808, forwarding the incoming argument; do nothing when the base word is zero. */
@@ -949,7 +949,7 @@ void module_l00_call_handler_with_arg_4(int argument)
     int value = D_L00_001A904C_1;
 
     if (value != 0)
-        menu_set_flag_restart_fades(value + 0x37EB0, argument);
+        meter_show(value + 0x37EB0, argument);
 }
 
 /* Reads a word from a shared global; when it is non-zero, calls a one-argument helper with that word plus a fixed byte offset. */
@@ -1007,7 +1007,7 @@ void module_l00_call_handler_4(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        list_menu_draw_centered_rows(value + 0x39140);
+        choice_list_draw(value + 0x39140);
 }
 
 /* Passes its argument to a handler in the loaded module and returns the result. Returns 0 if no module is loaded. */
@@ -1016,7 +1016,7 @@ int module_l00_call_handler_with_arg_5(int argument)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        return UpdateMenuChoiceListWidgets(value + 0x39140, argument);
+        return choice_list_update(value + 0x39140, argument);
     return 0;
 }
 
@@ -1027,7 +1027,7 @@ void module_l00_call_handler_5(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        item_grid_menu_draw(value + 0x39590);
+        weapon_screen_draw(value + 0x39590);
 }
 
 /* Reads the object base from a shared global and, when it is non-zero, calls the handler at a
@@ -1037,7 +1037,7 @@ void module_l00_call_handler_6(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        menu_screen_large_draw_parts(value + 0x39A98);
+        gadget_screen_draw(value + 0x39A98);
 }
 
 /* Passes its argument to a handler in the loaded module and returns the result. Returns 0 if no module is loaded. */
@@ -1046,7 +1046,7 @@ int module_l00_call_handler_with_arg_6(int argument)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        return UpdateItemGridMenu(value + 0x39590, argument);
+        return weapon_screen_update(value + 0x39590, argument);
     return 0;
 }
 
@@ -1119,7 +1119,7 @@ void module_l00_call_handler_10(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        radial_menu_destroy(value + 0x3B7C0);
+        planet_screen_draw(value + 0x3B7C0);
 }
 
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
@@ -1128,7 +1128,7 @@ int module_l00_call_handler_with_arg_10(int argument)
     int value = D_L00_001A904C_1;
 
     if (value != 0) {
-        return info_panel_update(value + 0x3B7C0, argument);
+        return planet_screen_update(value + 0x3B7C0, argument);
     }
     return 0;
 }
@@ -1140,7 +1140,7 @@ void module_l00_call_handler_11(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        menu_screen_draw_parts(value + 0x39F38);
+        item_screen_draw(value + 0x39F38);
 }
 
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
@@ -1149,7 +1149,7 @@ int module_l00_call_handler_with_arg_11(int argument)
     int value = D_L00_001A904C_1;
 
     if (value != 0) {
-        return grid_menu_update(value + 0x39F38, argument);
+        return item_screen_update(value + 0x39F38, argument);
     }
     return 0;
 }
@@ -1161,7 +1161,7 @@ void module_l00_call_handler_12(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        tab_menu_draw(value + 0x3BE08);
+        tab_screen_draw(value + 0x3BE08);
 }
 
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
@@ -1170,7 +1170,7 @@ int module_l00_call_handler_with_arg_12(int argument)
     int value = D_L00_001A904C_1;
 
     if (value != 0) {
-        return tab_menu_update(value + 0x3BE08, argument);
+        return tab_screen_update(value + 0x3BE08, argument);
     }
     return 0;
 }
@@ -1182,7 +1182,7 @@ void module_l00_call_handler_13(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        tab_menu_draw(value + 0x3BE08);
+        tab_screen_draw(value + 0x3BE08);
 }
 
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
@@ -1191,7 +1191,7 @@ int module_l00_call_handler_with_arg_13(int argument)
     int value = D_L00_001A904C_1;
 
     if (value != 0) {
-        return tab_menu_update(value + 0x3BE08, argument);
+        return tab_screen_update(value + 0x3BE08, argument);
     }
     return 0;
 }
@@ -1203,7 +1203,7 @@ void module_l00_call_handler_14(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        item_menu_draw(value + 0x3C108);
+        item_list_screen_draw(value + 0x3C108);
 }
 
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
@@ -1212,7 +1212,7 @@ int module_l00_call_handler_with_arg_14(int argument)
     int value = D_L00_001A904C_1;
 
     if (value != 0) {
-        return item_menu_update(value + 0x3C108, argument);
+        return item_list_screen_update(value + 0x3C108, argument);
     }
     return 0;
 }
@@ -1233,7 +1233,7 @@ int module_l00_call_handler_with_arg_15(int argument)
     int value = D_L00_001A904C_1;
 
     if (value != 0) {
-        return simple_page_update(value + 0x3C440, argument);
+        return help_log_screen_update(value + 0x3C440, argument);
     }
     return 0;
 }
@@ -1245,7 +1245,7 @@ void module_l00_call_handler_16(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        two_toggle_b_draw(value + 0x3CDB0);
+        controls_screen_draw(value + 0x3CDB0);
 }
 
 /* Reads a bound global word; when it is non-zero it calls a helper with that value plus a fixed base offset as the first argument and the function's own argument as the second, otherwise returns 0. */
@@ -1278,7 +1278,7 @@ void module_l00_call_handler_17(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        four_option_menu_draw(value + 0x3D060);
+        camera_screen_draw(value + 0x3D060);
 }
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
@@ -1298,7 +1298,7 @@ void module_l00_call_handler_18(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        two_toggle_a_draw(value + 0x3D310);
+        helpdesk_screen_draw(value + 0x3D310);
 }
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
@@ -1318,7 +1318,7 @@ void module_l00_call_handler_19(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        single_toggle_a_draw(value + 0x3D900);
+        subtitles_screen_draw(value + 0x3D900);
 }
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
@@ -1327,7 +1327,7 @@ int module_l00_call_handler_with_arg_20(int argument)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        return screen_adjust_menu_update(value + 0x3DBB0, argument);
+        return progressive_scan_screen_update(value + 0x3DBB0, argument);
     return 0;
 }
 
@@ -1338,7 +1338,7 @@ void level_l00_call_module_handler(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        onoff_menu_draw_with_help(value + 0x3DBB0);
+        progressive_scan_screen_draw(value + 0x3DBB0);
 }
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
@@ -1347,7 +1347,7 @@ int level_l00_call_module_handler_with_arg(int argument)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        return onoff_menu_update(value + 0x3DE60, argument);
+        return widescreen_screen_update(value + 0x3DE60, argument);
     return 0;
 }
 
@@ -1358,7 +1358,7 @@ void level_l00_call_module_handler_2(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        onoff_menu_draw(value + 0x3DE60);
+        widescreen_screen_draw(value + 0x3DE60);
 }
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
@@ -1386,7 +1386,7 @@ int level_l00_call_module_handler_with_arg_3(int argument)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        return audio_menu_update(value + 0x3D5C0, argument);
+        return sound_screen_update(value + 0x3D5C0, argument);
     return 0;
 }
 
@@ -1396,7 +1396,7 @@ void level_l00_call_module_handler_4(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        audio_menu_draw(value + 0x3D5C0);
+        sound_screen_draw(value + 0x3D5C0);
 }
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
@@ -1415,7 +1415,7 @@ void level_l00_call_module_handler_5(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        single_toggle_c_draw(value + 0x3E5A8);
+        vibration_screen_draw(value + 0x3E5A8);
 }
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
@@ -1443,7 +1443,7 @@ int level_l00_call_module_handler_with_arg_6(int argument)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        return list_menu_set_selection(value + 0x3E430, argument);
+        return small_list_menu_set_selected(value + 0x3E430, argument);
     return 0;
 }
 
@@ -1462,7 +1462,7 @@ void level_l00_call_module_handler_with_arg_7(int argument)
     int value = D_L00_001A904C_1;
 
     if (value != 0)
-        menu_set_screen_field_2bc(value + 0x376C8, argument);
+        hud_set_bolt_counter(value + 0x376C8, argument);
 }
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
@@ -1471,7 +1471,7 @@ int level_l00_call_module_handler_with_arg_8(int argument)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        return menu_update_eight_item_rows(value + 0x3A388, argument);
+        return quick_select_screen_update(value + 0x3A388, argument);
     return 0;
 }
 
@@ -1481,7 +1481,7 @@ void level_l00_call_module_handler_8(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        radial_menu_draw(value + 0x3A388);
+        quick_select_screen_draw(value + 0x3A388);
 }
 
 /* Reads a bound global word; when it is zero it returns its first argument, otherwise it calls a helper with that value plus a fixed base offset and both of its arguments. */
@@ -1523,7 +1523,7 @@ void menu_draw_module_prompts(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        menu_draw_with_prompts(value + 0x3CAA8);
+        popup_draw(value + 0x3CAA8);
 }
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/visibomb_missile172.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -27,7 +28,7 @@ int cam_follow_update_target(Camera *self, Moby *target)
     Vec4 offset, pos;
     char *cam = self->state_buf;
     float *orbit = (float *)(cam + 0x64);
-    char *info;
+    VisibombMissile172Vars *info;
     float angle;
     float d;
 
@@ -39,16 +40,16 @@ int cam_follow_update_target(Camera *self, Moby *target)
         info = target->pvars;
         matrix_mul_vec3(&offset, &offset, target->rot_rows);
         FastVecAdd(&pos, target->position, &offset);
-        if (*(int *)(info + 0x10) == -1) {
+        if (info->unk_10 == -1) {
             vec_copy5_blend_first(orbit, &self->type_data[16], 0.0f);
             orbit[2] = 6.0f;
             orbit[1] = orbit[3];
             orbit[3] = 0.0f;
             cam_set_target_and_weight(self, orbit, 0.0f, &pos);
         }
-        if (*(int *)(info + 0x10) <= 0) {
-            *(float *)(cam + 0xAC) = FastAddRotations(*(float *)(cam + 0xAC), *(float *)(info + 0x18));
-            *(float *)(info + 0x18) *= 0.97f;
+        if (info->unk_10 <= 0) {
+            *(float *)(cam + 0xAC) = FastAddRotations(*(float *)(cam + 0xAC), info->unk_18);
+            info->unk_18 *= 0.97f;
             angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos.f[0] - g_hero.motion.pos[0],
                                                 g_camera_l00_state.pos.f[1] - g_hero.motion.pos[1]),
                                   g_camera_l00_state.yaw);
@@ -59,13 +60,13 @@ int cam_follow_update_target(Camera *self, Moby *target)
             if (d < 0.77f) {
                 if (angle < 1.5707965f) {
                     *(float *)(cam + 0x1C) -= 0.7f - d;
-                    *(int *)(info + 4) = 0;
+                    *(int *)&info->unk_04 = 0;
                 } else {
                     *(float *)(cam + 0x1C) += 0.7f - d;
                 }
             } else {
-                *(float *)(cam + 0x1C) += *(float *)(info + 4);
-                *(float *)(info + 4) *= 0.97f;
+                *(float *)(cam + 0x1C) += info->unk_04;
+                info->unk_04 *= 0.97f;
             }
             qcopy(cam + 0x80, &pos);
             vec_transform_or_copy(cam + 0x80, cam + 0x80);

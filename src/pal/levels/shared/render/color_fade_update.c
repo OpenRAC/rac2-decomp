@@ -1,30 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/color.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ColorVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 angle;
-    /* 0x10 */ s32 red;
-    /* 0x14 */ s32 target_14;
-    /* 0x18 */ s32 target_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ u8 pad_20[0x10];
-    /* 0x30 */ s32 color_a;
-    /* 0x34 */ s32 color_b;
-    /* 0x38 */ u8 pad_38[0x8];
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ u8 pad_4C[0x18];
-    /* 0x64 */ s32 cuboid_index;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-} ColorVars;
 
 extern float FastAddRotations(float a0, float a1);
 typedef struct {
@@ -72,17 +50,17 @@ void color_l00_fade_update_pal(Moby *obj)
 
     switch (obj->state) {
     case 0:
-        group = *(int *)vars;
+        group = vars->group;
         if (group >= g_tie_group_count || g_level_reloc_record[group] == 0 || group == -1) {
             DeleteMoby(obj);
             return;
         }
         vars->unk_08 = vars->unk_08 * 0.017453294f;
         vars->unk_04 = vars->unk_04 * 0.0003490659f;
-        vars->target_14 = ((unsigned char *)vars)[0x22] << 16 | ((unsigned char *)vars)[0x21] << 8 | ((unsigned char *)vars)[0x20];
-        vars->target_18 = ((unsigned char *)vars)[0x25] << 16 | ((unsigned char *)vars)[0x24] << 8 | ((unsigned char *)vars)[0x23];
-        if (vars->unk_68 != 0) {
-            stamp = ((unsigned char *)vars)[0x68];
+        vars->target_14 = vars->unk_22 << 16 | vars->unk_21 << 8 | vars->unk_20;
+        vars->target_18 = vars->unk_25 << 16 | vars->unk_24 << 8 | vars->unk_23;
+        if (vars->stamp != 0) {
+            stamp = *(unsigned char *)&vars->stamp;
             obj->update_dist = stamp;
         } else {
             stamp = 0xFF;
@@ -92,13 +70,13 @@ void color_l00_fade_update_pal(Moby *obj)
             obj->state = 1;
             return;
         }
-        word_a = ((unsigned char *)vars)[0x29] << 24 | ((unsigned char *)vars)[0x28] << 16;
-        word_a |= ((unsigned char *)vars)[0x27] << 8;
-        word_a |= ((unsigned char *)vars)[0x26];
+        word_a = vars->unk_29 << 24 | vars->unk_28 << 16;
+        word_a |= vars->unk_27 << 8;
+        word_a |= vars->unk_26;
         vars->color_a = word_a;
-        word_b = ((unsigned char *)vars)[0x2D] << 24 | ((unsigned char *)vars)[0x2C] << 16;
-        word_b |= ((unsigned char *)vars)[0x2B] << 8;
-        word_b |= ((unsigned char *)vars)[0x2A];
+        word_b = vars->unk_2D << 24 | vars->unk_2C << 16;
+        word_b |= vars->unk_2B << 8;
+        word_b |= vars->unk_2A;
         vars->color_b = word_b;
         if (vars->unk_40 == 0.0f && vars->unk_44 == 0.0f &&
             vars->unk_48 == 0.0f)
@@ -125,11 +103,11 @@ void color_l00_fade_update_pal(Moby *obj)
         }
         if (vars->red == prev_color)
             return;
-        group_list = g_level_reloc_record[*(int *)vars];
+        group_list = g_level_reloc_record[vars->group];
         r = vars->red & 0xFF;
         g = (vars->red >> 8) & 0xFF;
         b = (vars->red >> 16) & 0xFF;
-        for (; group_list != 0 && ((short)group_list[-1] >= 0 || group_list == g_level_reloc_record[*(int *)vars]) &&
+        for (; group_list != 0 && ((short)group_list[-1] >= 0 || group_list == g_level_reloc_record[vars->group]) &&
                (tie = g_tie_table + ((*group_list & 0x7FFF) << 5)) != 0;
              group_list++)
             func_L00_0036EF68((char *)tie, r, g, b);

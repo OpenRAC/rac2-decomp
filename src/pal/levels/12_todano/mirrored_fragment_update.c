@@ -1,19 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/mirrored_fragment.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MirroredFragmentUpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x10];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ void *tracked;
-} MirroredFragmentUpdateVars;
 
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void FastVecAdd(void *,void *,void *);
@@ -28,7 +18,7 @@ extern void DeleteMoby(void *);
 
 /* Mirrors its linked object, then moves and destroys the detached fragment. */
 void mirrored_fragment_update_pal(Moby *moby) {
-    MirroredFragmentUpdateVars *vars=moby->pvars;Moby *tracked=vars->tracked;
+    MirroredFragmentVars *vars=moby->pvars;Moby *tracked=vars->tracked;
     if(tracked && tracked->oclass==0x184 && tracked->state!=MOBY_FREE && tracked->state!=MOBY_DELETED) {
         moby->flags&=~(MOBY_HIDDEN | MOBY_NO_UPDATE);
         moby->flags|=*(u16 *)(((u8 *)vars->tracked)+0x34)&3;

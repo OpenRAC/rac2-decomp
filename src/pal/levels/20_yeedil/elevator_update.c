@@ -1,39 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/cycling_platform.h"
+#include "pvars/elevator.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ElevatorVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ f32 acceleration;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s32 slot_index;
-} ElevatorVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CyclingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 speed;
-    /* 0x74 */ s32 duration;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s32 unk_7C;
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ s32 timer;
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ f32 unk_8C;
-} CyclingPlatformVars;
 
 extern void moby_set_state(int, int, int);
 extern void FastVecSub(void *, void *, void *);
@@ -119,7 +92,6 @@ void elevator_l20_update_pal(Moby *moby) {
     mat_combine_and_store((char *)state+0x20,&delta,&rot,moby->rot);
 }
 
-
 extern int fast_dec_word_timer(void *);
 extern void moby_set_flag_bit(char *, int);
 extern void yeedil_destroy_group_protopets_pal(char *);
@@ -150,7 +122,7 @@ void cycling_platform_update_pal(Moby *moby) {
             state->unk_88 = 0;
             state->timer = state->duration;
         }
-        if (fast_dec_word_timer((char *)state + 0x84) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 2, -1);
         }
         {
@@ -166,7 +138,7 @@ void cycling_platform_update_pal(Moby *moby) {
         if (flag_set_first_pending(moby) != 0) {
             state->timer = state->unk_78;
         }
-        if (fast_dec_word_timer((char *)state + 0x84) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 3, -1);
         }
         break;
@@ -175,7 +147,7 @@ void cycling_platform_update_pal(Moby *moby) {
             state->unk_88 = 0;
             state->timer = state->unk_7C;
         }
-        if (fast_dec_word_timer((char *)state + 0x84) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 4, -1);
         }
         {
@@ -191,7 +163,7 @@ void cycling_platform_update_pal(Moby *moby) {
         if (flag_set_first_pending(moby) != 0) {
             state->timer = state->unk_80;
         }
-        if (fast_dec_word_timer((char *)state + 0x84) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 1, -1);
         }
         break;
@@ -205,5 +177,4 @@ void cycling_platform_update_pal(Moby *moby) {
     FastVecSub(&delta, moby->position, &pos);
     mat_combine_and_store((char *)state + 0x20, &delta, &rot, moby->rot);
 }
-
 

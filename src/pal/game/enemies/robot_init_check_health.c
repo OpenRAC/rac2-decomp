@@ -44,7 +44,7 @@ int robot_init_check_health_pal(Moby *object)
     float matrix[16];
     HoveringRobotVars *data = object->pvars;
     int status, special;
-    char *child;
+    Moby *child;
     short *list;
     Moby *other;
     if (!object->state) {
@@ -104,7 +104,7 @@ int robot_init_check_health_pal(Moby *object)
             child=CreateMoby(0xab7);
             data->hit_box=child;
             if(!child) return 1;
-            *(unsigned char *)(child + 0x30)=object->update_dist;
+            child->update_dist=object->update_dist;
             data->hit_box->draw_dist=(unsigned short)object->draw_dist;
             data->hit_box->in_view=1;
             *(long long *)&data->hit_box->light=*(long long *)&object->light;

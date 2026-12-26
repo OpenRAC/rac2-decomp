@@ -45,28 +45,28 @@ void blade_ball_update_common(Moby *object)
     float push;
 
     if (object->state == 0) {
-        state->unk_18 = &state->unk_60;
+        state->blocks.move = &state->move.radius;
         object->scale *= 0.75f;
         state->slot = -1;
-        ((u8 *)state)[0x48] = FloatToInt(15.0f);
-        ((u8 *)state)[0x4A] = FloatToInt(4.0f);
+        state->info.look_range = FloatToInt(15.0f);
+        state->info.look_height = FloatToInt(4.0f);
         state->unk_190 = math_random_float_range(-state->unk_190, state->unk_190) * 0.017453294f;
         object->update_dist = 0x80;
         state->closest = 1;
         state->unk_198 *= 0.016666668f;
         moby_set_controller_speed_limits(object, 0.027777778f, 1.6666667f, 0.001163553f, 0.10471977f);
         get_moby_color(object, (s32 *)&state->unk_1A0, (s32 *)&state->unk_1A4, (s32 *)&state->unk_1A8);
-        state->unk_60 = 0.75f;
-        state->unk_68 = 0.75f;
-        state->unk_64 = 0;
-        state->unk_30 = 0;
+        state->move.radius = 0.75f;
+        state->move.max_step_up = 0.75f;
+        *(s32 *)&state->move.clearance = 0;
+        *(s32 *)&state->info.aim_height = 0;
         state->unk_1B8 = 0;
-        state->unk_6C = 0.5f;
-        state->unk_70 = 1.1344641f;
-        state->unk_90 = 0.52359885f;
-        state->unk_8C = 0.0027777778f;
-        state->unk_98 |= 0x14;
-        ((u8 *)state)[0x28] = 3;
+        state->move.max_step_down = 0.5f;
+        state->move.max_slope = 1.1344641f;
+        state->move.walk_angle = 0.52359885f;
+        state->move.gravity = 0.0027777778f;
+        *(u32 *)&state->move.flags |= 0x14;
+        state->info.weight = 3;
         blade_ball_explode(object);
     }
     if (object->in_view && fast_vec_dist(object->position, g_camera_l02_position) < 24.0f) {
@@ -98,21 +98,21 @@ void blade_ball_update_common(Moby *object)
     if (amount != 0.0f) {
         scale = 0.00027777778f;
         push = g_blade_ball_push_speed * scale;
-        state->unk_20 -= amount;
+        state->info.health -= amount;
         vec_scale_to_length(velocity, (float *)(contact + 0x10), push);
         vec_random_direction(random, g_blade_ball_random_spread_min * scale, g_blade_ball_random_spread_max * scale);
         FastVecAdd(velocity, velocity, random);
         velocity[2] = math_random_float_range(g_blade_ball_up_speed, g_blade_ball_up_speed) * scale;
         velocity[3] = HIT_PUSH_MARK;
-        FastVecAdd(state->unk_100, state->unk_100, velocity);
+        FastVecAdd(state->move.velocity, state->move.velocity, velocity);
         vec_random_direction(random, g_blade_ball_angle_spread_min * 0.0000048481375f, g_blade_ball_angle_spread_max * 0.0000048481375f);
         state->angle_170 = FastAddRotations(state->angle_170, random[0]);
         state->angle_174 = FastAddRotations(state->angle_174, random[1]);
         state->angle_178 = FastAddRotations(state->angle_178, random[2]);
-        gfx_start_color_fade((s32)object, &state->unk_50);
+        gfx_start_color_fade((s32)object, &state->unk_050);
         moby_set_state(object, 13, 4);
     }
-    if (object->state >= 2 && state->unk_2E == 2)
+    if (object->state >= 2 && state->info.morph == 2)
         blade_ball_explode(object);
     blade_ball_update_targeting(object);
 }

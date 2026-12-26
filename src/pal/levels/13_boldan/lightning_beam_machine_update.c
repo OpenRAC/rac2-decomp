@@ -4,22 +4,8 @@
  * 50 Hz scale on the two timers stored at state + 0x10, and 4 where v1.01 has 5.
  */
 #include "common.h"
+#include "pvars/lightning_beam.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LightningBeamPalVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ u16 timer;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ u8 pad_14[0x610];
-    /* 0x624 */ f32 unk_624;
-    /* 0x628 */ s32 unk_628;
-} LightningBeamPalVars;
 
 extern s32 g_lightning_beam_countdown __attribute__((sda));
 extern s32 g_lightning_beam_machine_flag __attribute__((sda));
@@ -39,7 +25,7 @@ typedef struct {
 /* Lightning beam machine: builds a new beam on a timer and, while its beam is alive, updates the streak and draws the electric beam. */
 void lightning_beam_machine_update_pal(Moby *self)
 {
-    LightningBeamPalVars *state;
+    LightningBeamVars *state;
     s32 one;
     L13_Quad v;
 
@@ -56,39 +42,39 @@ void lightning_beam_machine_update_pal(Moby *self)
     switch (self->state) {
     case 0:
         lightning_beam_build_pal(self);
-        state->timer = (state->unk_0C * 5 + 2) / 6;
+        state->timer = (*(s32 *)&state->unk_00C * 5 + 2) / 6;
         self->state = 2;
         state->unk_624 = 2.5f;
-        state->unk_08 = one;
-        state->unk_0A = one;
+        state->unk_008 = one;
+        state->unk_00A = one;
         break;
     case 1:
-        if (g_lightning_beam_countdown != 0 && state->unk_12 == 0) {
+        if (g_lightning_beam_countdown != 0 && state->unk_012 == 0) {
             g_lightning_beam_countdown = g_lightning_beam_countdown - 1;
             lightning_beam_build_pal(self);
         }
         break;
     case 2:
-        if (FastDecTimer((u8 *)state + 0x10) != 0) {
+        if (FastDecTimer(&state->timer) != 0) {
             self->state = 3;
-            state->timer = ((int)(state->unk_04) * 5 + 2) / 6;
+            state->timer = ((int)(*(s16 *)&state->unk_004) * 5 + 2) / 6;
             lightning_beam_build_pal(self);
         }
         break;
     case 3:
-        if (FastDecTimer((u8 *)state + 0x10) != 0) {
-            if (state->unk_06 != 0)
+        if (FastDecTimer(&state->timer) != 0) {
+            if (state->unk_006 != 0)
                 self->state = 2;
             state->timer = 4;
-        } else if (state->unk_12 == 0) {
+        } else if (state->unk_012 == 0) {
             lightning_beam_build_pal(self);
         }
         break;
     }
-    if (state->unk_12 != 0) {
+    if (state->unk_012 != 0) {
         if (g_lightning_beam_machine_flag == 0)
             streak_effect_update(self);
-        if (g_streak_fade_end < state->unk_12 && g_lightning_beam_machine_blocked == 0)
+        if (g_streak_fade_end < state->unk_012 && g_lightning_beam_machine_blocked == 0)
             gfx_add_draw_callback_third(gfx_draw_electric_beam, self);
     }
 }

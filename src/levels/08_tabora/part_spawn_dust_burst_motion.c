@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
@@ -28,7 +29,7 @@ void part_spawn_dust_burst_motion(Moby *moby, void *position, int count,
     float offset[4], velocity[4], accel[4], motion[4];
     int fade_in, hold, fade_out;
     char *particle;
-    char *vars = moby->pvars;
+    DesertDuneMonsterVars *vars = moby->pvars;
 
     {
         int i;
@@ -47,9 +48,9 @@ void part_spawn_dust_burst_motion(Moby *moby, void *position, int count,
             }
             velocity[2] += math_random_float_range(rise * 0.25f, rise) * 0.01666666753590107f;
             if (moby->state == 5) {
-                qcopy(motion, vars + 0xD0);
+                qcopy(motion, vars->reaction.velocity);
                 motion[2] = 0;
-                FastVecScale(motion, vars + 0xD0, 0.8f);
+                FastVecScale(motion, vars->reaction.velocity, 0.8f);
                 FastVecAdd(velocity, velocity, motion);
                 FastVecScale(accel, motion, 0.4f);
             } else {

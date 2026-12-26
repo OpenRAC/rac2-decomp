@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/three_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -19,7 +20,7 @@ void three_state_effect_update(Moby *moby)
 {
     Vec4 a;
     Vec4 b;
-    u8 *state = moby->pvars;
+    ThreeEffectVars *state = moby->pvars;
 
     a.q = 0;
     a.f[1] = -0.14f;
@@ -31,7 +32,7 @@ void three_state_effect_update(Moby *moby)
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0)) {
-            if (*(int *)state == 0)
+            if (state->unk_00 == 0)
                 moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;

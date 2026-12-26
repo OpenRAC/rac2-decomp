@@ -120,15 +120,15 @@ start_path:
     case 5:
         if (flag_set_first_pending(moby)) boss_select_idle_anim(moby);
         boss_move_toward_target(moby,-1.0f);
-        if (moby->state_time==vars->unk_444-vars->length)
-            moby_start_timer_state(vars->unk_414,vars->length,vars->length+10);
-        else if (moby->state_time==vars->unk_444-g_boss_frame_offset)
-            moby_store_attached_pos(moby,(u8 *)vars+0x140);
-        else if (vars->unk_444<moby->state_time)
+        if (moby->state_time==vars->handler_a-vars->length)
+            moby_start_timer_state((void *)vars->child,vars->length,vars->length+10);
+        else if (moby->state_time==vars->handler_a-g_boss_frame_offset)
+            moby_store_attached_pos(moby,vars->aim.position);
+        else if (vars->handler_a<moby->state_time)
             moby_set_state(moby,vars->unk_43C,-1);
         if (vars->unk_43C==7) {
             s32 n = FloatToInt(45.3f);
-            if (moby->state_time==vars->unk_444-n) PlayMobySound(8,0,moby);
+            if (moby->state_time==vars->handler_a-n) PlayMobySound(8,0,moby);
         }
         break;
     case 6: case 7: case 8: case 9:
@@ -143,7 +143,7 @@ start_path:
                 case 8: group_launch_members(moby); break;
                 }
             } else if (moby->anim_flags&MOBY_ANIM_ENDED) {
-                if (fast_dec_word_timer((u8 *)vars+0x438)) moby_set_state(moby,4,-1);
+                if (fast_dec_word_timer(&vars->unk_438)) moby_set_state(moby,4,-1);
                 else moby_set_state(moby,5,-1);
             }
         }
@@ -173,15 +173,15 @@ start_path:
             if (moby->next_seq!=7) anim_start_blended(moby,7,0,20);
             vars->unk_3E0[2]+=1.0f;
             vars->unk_440=600;
-            if (vars->unk_20==0.0f && !moby->unk_7F) SetDeathBits(moby,10,3);
+            if (vars->info.health==0.0f && !moby->unk_7F) SetDeathBits(moby,10,3);
         }
         boss_move_toward_target(moby,-1.0f);
-        if (vars->unk_20<=0.0f) {
+        if (vars->info.health<=0.0f) {
             g_hero.reach_distance=40.0f;
             coll_sweep_from_object(moby,g_shooter_mount_table[0][vars->unk_174].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
         }
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
-            if (vars->unk_20<=0.0f) moby_set_state(moby,13,2);
+            if (vars->info.health<=0.0f) moby_set_state(moby,13,2);
             else {
                 switch(vars->tier) {
                 case 3: break;

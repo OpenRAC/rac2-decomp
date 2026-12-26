@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/damosel_effect_ring.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselEffectRingVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-} DamoselEffectRingVars;
 
 extern float g_camera_l18_position[];
 extern int g_ring_effect_count_table __attribute__((sda));
@@ -27,9 +17,9 @@ extern void water_add_splash_entry(void *, float);
 /* Updates a ring of linked effects (moby class 3929) by calling the shared effect code for the current state. It does nothing while the hero is in a special mode. */
 void effect_ring_update(Moby *moby) {
     DamoselEffectRingVars *vars;
-    u8 *hero = g_hero.ship_moby;
+    Moby *hero = g_hero.ship_moby;
     int effect_args[13], count;
-    if (hero && *(short *)(hero + 0xAA) == 0x45 /* moby class 69 */ && hero[0x20] != 0xFE && hero[0x20] != 0xFD && g_hero.state.current == HERO_STATE_RIDE) return;
+    if (hero && hero->oclass == 0x45 /* moby class 69 */ && hero->state != 0xFE && hero->state != 0xFD && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
     if (vars->unk_10 && moby->state && vars->unk_28 != -1 && !coll_point_inside_region(g_camera_l18_position, vars->unk_28)) return;

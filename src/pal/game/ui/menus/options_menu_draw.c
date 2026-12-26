@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui_pal.h"
 
-/* func_PAL_002D4EA0: the PAL copy of v2.00's func_US2_002D4ED8 (src/us2/game/ui/menus/options_menu_draw.c),
+/* func_PAL_002D4EA0: the PAL copy of v2.00's func_US2_002D4ED8 (src/us2/game/ui/menus/ship_page_draw.c),
    itself the v2.00 copy of func_002D3FA0: draws the preview menu (four logo sprite layers, the
    frame rectangles and corners, the header text and the two rows of choice icons,
    func_PAL_002D4D00 for each unlocked choice either side of D_001ABA74), then renders the preview
@@ -12,13 +14,12 @@
    the 0.0 local each stay in one saved register. The default profile (expensive
    optimizations on) gives the choice loops' pointer start its separate temporary. */
 
-typedef struct { char pad[0x1CC]; unsigned char *entries; int count; int timer; } MenuEntryState;
 typedef struct {
     int value, displayChoice, selectionMask, requiredBits, icon;
 } PreviewChoice;
 typedef struct { unsigned char bytes[16]; } MenuCorners;
 
-extern MenuEntryState g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern PreviewChoice g_preview_choices[];
 extern unsigned int g_equipment_bits[] __attribute__((sda));
 extern int g_preview_selection __attribute__((sda));
@@ -27,9 +28,9 @@ extern int g_screen_width[] __attribute__((sda)), g_screen_height[] __attribute_
 extern float g_ui_float_params[] __attribute__((sda));
 extern MenuCorners g_options_menu_corners;
 extern char g_str_scaled_object_format[];
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 extern int GetIconFrame(int, int);
@@ -49,10 +50,10 @@ extern void SetupGifPaging(int), DoGifPaging(void);
 
 static __inline__ void draw_logo(int id, int color, float zero)
 {
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base[0] + 0x8710, id), color, (float)(g_screen_width[0] / 2), (float)(g_ui_screen_height_param / 2), 1.0f, g_ui_float_params[0], zero);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, id), color, (float)(g_screen_width[0] / 2), (float)(g_ui_screen_height_param / 2), 1.0f, g_ui_float_params[0], zero);
 }
 
-int options_menu_draw_pal(void)
+int ship_page_draw_pal(void)
 {
     MenuCorners corners = g_options_menu_corners;
     char text[32];
@@ -119,11 +120,11 @@ int options_menu_draw_pal(void)
     DrawMobysSetup();
     mem_fill_scratch_area();
     mem_save_scratch_area();
-    tex_upload_object_textures(g_pause_menu_state.entries, g_pause_menu_state.count);
+    tex_upload_object_textures((unsigned char *)g_menu_system.preview_parts, g_menu_system.preview_part_count);
     mem_restore_scratch_area();
     tex_run_upload_and_setup();
     SetupGifPaging(0);
-    render_environment_mapped_object(g_pause_menu_state.entries);
+    render_environment_mapped_object((unsigned char *)g_menu_system.preview_parts);
     DoGifPaging();
     gfx_set_scissor_clamped(0, g_screen_width[0] - 1, 0, g_screen_height[0] - 1);
     return 0;

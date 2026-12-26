@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/particle_emitter.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -173,7 +174,6 @@ typedef struct {
     unsigned char pad15C[0x370 - 0x15C];
     Vec4 direction;
 } HopSavedState;
-#define HOP_SAVED (*(HopSavedState *)D_L04_001B9540)
 
 extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
                          f32 acceleration, f32 damping, f32 limit, s32 direction);
@@ -394,8 +394,8 @@ void hero_steer_airborne_by_state(void) {
 
             qcopy(probe_start, ((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]));
             if ((*(HopPlayer *)((Hero *)&g_hero)).field1454) {
-                (*(HopPlayer *)((Hero *)&g_hero)).move_yaw = HOP_SAVED.yaw;
-                qcopy(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]), HOP_SAVED.direction.f);
+                (*(HopPlayer *)((Hero *)&g_hero)).move_yaw = (*(HopSavedState *)g_camera_l04_state).yaw;
+                qcopy(((float *)&(*(HopPlayer *)((Hero *)&g_hero)).move_dir.i[0]), (*(HopSavedState *)g_camera_l04_state).direction.f);
             }
             hero_steer_heading(0, 0.04f, 0.2f, (*(HopPlayer *)((Hero *)&g_hero)).field494);
             if ((*(HopPlayer *)((Hero *)&g_hero)).field1454) {
@@ -451,7 +451,6 @@ void hero_steer_airborne_by_state(void) {
         ApproachHeroVelocity(rate);
     }
 }
-#undef HOP_SAVED
 
 #define NOT_SDA __attribute__((section(".data")))
 
@@ -668,9 +667,9 @@ void MoveCtl_Init(char *settings)
 extern s32 GetFirstMobyInGroup(u32 *out, s32 kind, s32 arg2, s32 arg3);
 extern s32 GetNextMobyInGroup(u32 *out, u32 value, s32 arg2, s32 arg3);
 /* Looks up the object linked to this one and returns it, or 0 if none. */
-u8 *moby_find_linked_object(u8 *src_obj) {
+u8 *moby_find_linked_object(Moby *src_obj) {
     u32 out = 0;
-    if (GetFirstMobyInGroup(&out, *(u8 *)(src_obj + 0x21), 0, 0) == -1)
+    if (GetFirstMobyInGroup(&out, src_obj->group, 0, 0) == -1)
         return 0;
     if (out != (u32)src_obj)
         return out;
@@ -1473,9 +1472,9 @@ extern f32 math_random_float_range(f32 a0, f32 a1);
    speed, size and life rate drawn from the ranges in the emitter's pvars. It loads the fade-in
    timer, clears the fade-out timer, sprite flags and texture offset, and staggers the start
    delay by the particle's index. */
-void part_init_from_ranges(void *emitter, s32 i)
+void part_init_from_ranges(Moby *emitter, s32 i)
 {
-    ParticleRanges *ranges = *(ParticleRanges **)((u8 *)emitter + 0x68);
+    ParticleRanges *ranges = emitter->pvars;
     Vec4f *direction;
     f32 direction_x;
 
@@ -1513,8 +1512,8 @@ extern f32 math_random_float_range(f32 a0, f32 a1);
 
 
 /* Sets up one particle with a random direction, speed, size and lifetime. */
-void part_init_simple(void *particle_emitter, u32 a1) {
-    f32 *params = *(f32 **)((u8 *)particle_emitter + 0x68);
+void part_init_simple(Moby *particle_emitter, u32 a1) {
+    ParticleEmitterVars *params = particle_emitter->pvars;
     Vec4f *rec;
     f32 rand_x;
 
@@ -1524,8 +1523,8 @@ void part_init_simple(void *particle_emitter, u32 a1) {
     rec->y = math_random_signed_float_range(0.0f, 1.0f);
     rec->z = math_random_signed_float_range(0.0f, 1.0f);
     {
-        f32 speedMin = params[0x11];
-        f32 sizeMin = params[0x13];
+        f32 speedMin = params->speed_min;
+        f32 sizeMin = params->size_min;
 
         g_particle_speeds[a1] = math_random_float_range(speedMin, speedMin + 2.0f);
         g_particle_sizes[a1] = math_random_float_range(sizeMin, sizeMin + 4.0f);

@@ -1,87 +1,88 @@
-#include "include_asm.h"
-#include "names.h"
-extern char *g_resident_data_base;
+#include "common.h"
+#include "structs/ui_us2.h"
+
+extern UiState *g_ui;
 extern int UpdateFourOptionMenuInput(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int four_option_panel_update_us2(int value) {
-    if (g_resident_data_base != 0)
-        return UpdateFourOptionMenuInput(g_resident_data_base + 0x3D4B8, value);
+int camera_screen_panel_update_us2(int value) {
+    if (g_ui != 0)
+        return UpdateFourOptionMenuInput(&g_ui->camera_screen, value);
     return 0;
 }
 
-extern void four_option_menu_draw(void *);
+extern void camera_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void four_option_panel_draw_us2(void) {
-    if (g_resident_data_base != 0)
-        four_option_menu_draw(g_resident_data_base + 0x3D4B8);
+void camera_screen_panel_draw_us2(void) {
+    if (g_ui != 0)
+        camera_screen_draw(&g_ui->camera_screen);
 }
 
-extern int two_toggle_a_update(void *, int);
+extern int helpdesk_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int two_toggle_a_panel_update_us2(int value) {
-    if (g_resident_data_base != 0)
-        return two_toggle_a_update(g_resident_data_base + 0x3D798, value);
+int helpdesk_screen_panel_update_us2(int value) {
+    if (g_ui != 0)
+        return helpdesk_screen_update(&g_ui->helpdesk_screen, value);
     return 0;
 }
 
-extern void two_toggle_a_draw(void *);
+extern void helpdesk_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void two_toggle_a_panel_draw_us2(void) {
-    if (g_resident_data_base != 0)
-        two_toggle_a_draw(g_resident_data_base + 0x3D798);
+void helpdesk_screen_panel_draw_us2(void) {
+    if (g_ui != 0)
+        helpdesk_screen_draw(&g_ui->helpdesk_screen);
 }
 
-extern int single_toggle_a_update(void *, int);
+extern int subtitles_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int single_toggle_a_panel_update_us2(int value) {
-    if (g_resident_data_base != 0)
-        return single_toggle_a_update(g_resident_data_base + 0x3DDE8, value);
+int subtitles_screen_panel_update_us2(int value) {
+    if (g_ui != 0)
+        return subtitles_screen_update(&g_ui->subtitles_screen, value);
     return 0;
 }
 
-extern void single_toggle_a_draw(void *);
+extern void subtitles_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void single_toggle_a_panel_draw_us2(void) {
-    if (g_resident_data_base != 0)
-        single_toggle_a_draw(g_resident_data_base + 0x3DDE8);
+void subtitles_screen_panel_draw_us2(void) {
+    if (g_ui != 0)
+        subtitles_screen_draw(&g_ui->subtitles_screen);
 }
 
-extern int screen_adjust_menu_update(void *, int);
+extern int progressive_scan_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int screen_adjust_panel_update_us2(int value) {
-    if (g_resident_data_base != 0)
-        return screen_adjust_menu_update(g_resident_data_base + 0x3E0C8, value);
+int progressive_scan_screen_panel_update_us2(int value) {
+    if (g_ui != 0)
+        return progressive_scan_screen_update(&g_ui->progressive_scan_screen, value);
     return 0;
 }
 
-extern void onoff_menu_draw_with_help(void *);
+extern void progressive_scan_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void onoff_help_panel_draw_us2(void) {
-    if (g_resident_data_base != 0)
-        onoff_menu_draw_with_help(g_resident_data_base + 0x3E0C8);
+void progressive_scan_screen_panel_draw_us2(void) {
+    if (g_ui != 0)
+        progressive_scan_screen_draw(&g_ui->progressive_scan_screen);
 }
 
-extern int onoff_menu_update(void *, int);
+extern int widescreen_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int onoff_panel_update_us2(int value) {
-    if (g_resident_data_base != 0)
-        return onoff_menu_update(g_resident_data_base + 0x3E3A8, value);
+int widescreen_screen_panel_update_us2(int value) {
+    if (g_ui != 0)
+        return widescreen_screen_update(&g_ui->widescreen_screen, value);
     return 0;
 }
 
-extern void onoff_menu_draw(void *);
+extern void widescreen_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void onoff_panel_draw_us2(void) {
-    if (g_resident_data_base != 0)
-        onoff_menu_draw(g_resident_data_base + 0x3E3A8);
+void widescreen_screen_panel_draw_us2(void) {
+    if (g_ui != 0)
+        widescreen_screen_draw(&g_ui->widescreen_screen);
 }

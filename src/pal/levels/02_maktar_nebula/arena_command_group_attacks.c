@@ -1,18 +1,10 @@
 #include "common.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarNebulaArenaCommandVars {
-    /* 0x00 */ u8 pad_00[0x120];
-    /* 0x120 */ s16 unk_120;
-    /* 0x122 */ s16 unk_122;
-} MaktarNebulaArenaCommandVars;
-
 /* func_PAL_L02_00401980, the PAL copy of func_L02_003FD228: the same C. */
-
-
 
 /* Watches the hero block's height (+0x88) against 420.0 and the copy of it the actor kept at
    +0x98. Crossing it downwards clears the byte at +0x24F0 and the global flag; crossing it upwards
@@ -27,7 +19,6 @@ extern char *g_arena_challenge_table_2[] __attribute__((sda));
 
 /* Whether the pair of table entries the object names still agree with its own four words. */
 /* func_L02_003FCBF0 is defined in L02_003FCBF0-g8.c. */
-
 
 extern char *g_arena_challenge_table_2[2] __attribute__((sda));
 extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
@@ -99,7 +90,7 @@ extern void teleporter_bind_captured_object(char *, char *, f32, f32);
    still fight and hands them out one at a time to idle attackers, until the challenge record's
    limit of attackers is reached (PAL copy). */
 void arena_command_group_attacks_pal(Moby *moby) {
-    MaktarNebulaArenaCommandVars *state = moby->pvars;
+    MaktarNebulaArenaVars *state = moby->pvars;
     char *rec = *(char **)(g_arena_challenge_table_2[state->unk_120] + 4)
                 + state->unk_122 * 0x14;
     char *buf[16];

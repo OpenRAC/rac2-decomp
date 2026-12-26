@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/jamming_array_subtitle_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -34,15 +35,15 @@ extern D_0018C750_t g_progress_statistics;
    conditions are met and the line has not already been played in this level. */
 void UpdateJammingArraySubtitleTriggers(char *moby) {
     Moby *obj = moby;
-    char *vars = obj->pvars;
+    JammingArraySubtitleTriggersVars *vars = obj->pvars;
     u8 kind = obj->state;
     unsigned int mask;
 
     switch (kind) {
     case 0:
         obj->update_dist = 0xFF;
-        *(int *)(vars + 0x4) = 0;
-        *(int *)(vars + 0x10) = 0;
+        vars->unk_04 = 0;
+        vars->unk_10 = 0;
         moby_set_state(obj, 1, -1);
         break;
     case 1:

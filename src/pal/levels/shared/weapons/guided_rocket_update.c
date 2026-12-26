@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/guided_rocket.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -9,34 +10,6 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GuidedRocketVars {
-    /* 0x00 */ u8 pad_00[0x12];
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ void *info;
-    /* 0x18 */ s16 timer_18;
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ u8 pad_20[0x8];
-    /* 0x28 */ f32 angle_28;
-    /* 0x2C */ s16 unk_2C;
-    /* 0x2E */ u8 pad_2E[0x2];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s16 unk_34;
-    /* 0x36 */ s16 unk_36;
-    /* 0x38 */ s32 sound;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ f32 target[4];
-    /* 0x50 */ s32 key;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ f32 angle_58;
-    /* 0x5C */ u8 pad_5C[0x4];
-    /* 0x60 */ s32 timer_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ void *unk_68;
-    /* 0x6C */ s32 unk_6C;
-} GuidedRocketVars;
 
 typedef struct {
     u8 pad0[4];
@@ -424,7 +397,7 @@ void guided_rocket_update_pal(Moby *rocket)
             if (vars->unk_54 < 40) {
                 vars->unk_54 += 1;
             }
-            if (fast_dec_word_timer((char *)vars + 0x60) != 0) {
+            if (fast_dec_word_timer(&vars->timer_60) != 0) {
                 sc = 0.5f;
                 if (vars->unk_68 == 0) {
                     sc = 0.25f;

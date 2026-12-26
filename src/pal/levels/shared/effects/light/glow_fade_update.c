@@ -1,13 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/glow.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GlowFadeUpdateVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ u32 unk_50;
-} GlowFadeUpdateVars;
 
 extern int math_random_int_below(int);
 extern void DeleteMoby(char *);
@@ -24,7 +19,7 @@ extern void set_moby_color(char *, int, int, int);
 /* Fades the glow object in and out: opens it when its trigger fires, retires it after two ticks of its counter, and keeps its colour pulsing. */
 void glow_fade_update_pal(Moby *obj)
 {
-    GlowFadeUpdateVars *rig = obj->pvars;
+    GlowVars *rig = obj->pvars;
     float shade;
     unsigned int base;
     int color, green, blue;

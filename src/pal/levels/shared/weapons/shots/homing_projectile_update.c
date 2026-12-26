@@ -2,8 +2,8 @@
 /* func_PAL_L05_0039A9A8, the PAL copy of func_L05_00397B30: the same C, where func_L05_00398378
    becomes func_PAL_L05_0039B1F0; func_L05_00424990 becomes func_PAL_L05_0042A240. */
 #include "common.h"
+#include "pvars/homing_projectile4467.h"
 #include "structs/moby.h"
-#include "pvars/homing_projectile.h"
 #include "structs/hit_info.h"
 
 extern float math_random_angle(void);
@@ -55,7 +55,7 @@ void homing_l05_projectile_update_pal(Moby *obj)
     float old[4];
     float target[4];
     HitInfo hit;
-    HomingProjectileVars *state = obj->pvars;
+    HomingProjectile4467Vars *state = obj->pvars;
     float speed;
     int i;
     int collided;

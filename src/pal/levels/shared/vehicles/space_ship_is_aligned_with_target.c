@@ -11,10 +11,10 @@ extern f32 math_fabs(f32 f);
 s32 space_ship_is_aligned_with_target_pal(Moby *obj) {
     SpaceShipVars *vars = obj->pvars;
     f32 turn_error;
-    if (vars->unk_3DC < g_space_ship_threshold) return 1;
+    if (vars->flt < g_space_ship_threshold) return 1;
     turn_error = math_fabs(vars->unk_414 - vars->unk_410);
     if (g_hero.air_frames < 0x9) return 0;
-    if (vars->unk_3E0 < g_space_ship_threshold) {
+    if (vars->range < g_space_ship_threshold) {
         if (turn_error < g_ship_align_turn_threshold) return 1;
     }
     return 0;

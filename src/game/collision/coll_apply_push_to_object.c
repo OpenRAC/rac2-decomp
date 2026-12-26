@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -25,7 +26,7 @@ extern int moby_get_attachment_rotation_angles(char *unused, char *obj, char *ar
    carrier into world space. With carrier flag bit 2 it also adds the carrier's vector at +0x10
    (probably its movement this frame) and recomputes the relative values. Returns 0 if the
    carrier has no attachment info. */
-int coll_apply_push_to_object(char *rider, char *carrier, char *local_position, char *local_rotation, char *out_position, char *out_rotation)
+int coll_apply_push_to_object(Moby *rider, char *carrier, char *local_position, char *local_rotation, char *out_position, char *out_rotation)
 {
     char carrier_matrix[64];
     char local_matrix[64];
@@ -51,7 +52,7 @@ int coll_apply_push_to_object(char *rider, char *carrier, char *local_position, 
     }
     if (rider == g_hero.moby)
         return 1;
-    if ((unsigned char)rider[0x22] < (unsigned char)carrier[0x22]) {
+    if ((unsigned char)(char)rider->class_slot < (unsigned char)carrier[0x22]) {
         qcopy(carry, info + 16);
         vec_clamp_length(carry, 1.0f);
         FastVecAdd(out_position, out_position, carry);

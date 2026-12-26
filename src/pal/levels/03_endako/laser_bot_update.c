@@ -1,36 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/laser_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LaserBotVars {
-    /* 0x00 */ u8 pad_00[0x130];
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ s32 unk_138;
-    /* 0x13C */ u8 pad_13C[0x74];
-    /* 0x1B0 */ f32 unk_1B0[4];
-    /* 0x1C0 */ u8 pad_1C0[0xC0];
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ s32 unk_284;
-    /* 0x288 */ s32 unk_288;
-    /* 0x28C */ u8 pad_28C[0x4];
-    /* 0x290 */ s32 unk_290;
-    /* 0x294 */ s32 cuboid_index;
-    /* 0x298 */ u8 pad_298[0x4];
-    /* 0x29C */ f32 unk_29C;
-    /* 0x2A0 */ u8 pad_2A0[0x8C];
-    /* 0x32C */ s16 unk_32C;
-    /* 0x32E */ u8 pad_32E[0x6];
-    /* 0x334 */ u16 unk_334;
-    /* 0x336 */ u16 unk_336;
-    /* 0x338 */ s32 unk_338;
-    /* 0x33C */ u8 pad_33C[0x4];
-    /* 0x340 */ s32 voice_index;
-} LaserBotVars;
 
 typedef union { VecQuad q; struct { float x,y,z,w; } v; } VecE2D8;
 extern VecE2D8 g_laser_bot_beam_point SDATA(D_L03_001B1C30);
@@ -98,7 +72,7 @@ void laser_bot_update_pal(Moby *moby) {
         }
         break;
     case 3:
-        flags = moby_dispatch_action_by_kind(moby,(u8 *)state+0x60);
+        flags = moby_dispatch_action_by_kind(moby,&state->reaction.fade.timer);
         if (flag_set_first_pending(moby)) {
             if (state->voice_index != -1) {
                 snd_stop_voice(state->voice_index);
@@ -137,11 +111,11 @@ void laser_bot_update_pal(Moby *moby) {
             state->unk_336=0;
         } else if (flag_is_third_pending_set(moby)) {
             moby_set_flag_bit(moby,0);
-            state->unk_134=0.004f;
-            state->unk_130=0.004f;
-            state->unk_138=0;
+            state->move.braking=0.004f;
+            state->move.accel=0.004f;
+            *(s32 *)&state->move.max_speed=0;
         }
-        ApproachValue((u8 *)state+0x33C,6.0f,0.060000002f);
+        ApproachValue(&state->unk_33C,6.0f,0.060000002f);
         laser_bot_trace_beam(moby);
         moby->rot[2]=FastAddRotations(moby->rot[2],g_laser_bot_turn_rate*0.0003490659f);
         if (moby_l01_turn_toward_target_pal(moby,path+(state->unk_32C*16+16))&0x80)
@@ -165,13 +139,13 @@ void laser_bot_update_pal(Moby *moby) {
         moby->position[2]-=0.75f;
         FastVecSub(moby->position,moby->position,&point);
         ApproachValue(&moby->rot[1],1.5707964f,0.12566373f);
-        ApproachValue((u8 *)state+0x33C,10.0f,0.080000006f);
+        ApproachValue(&state->unk_33C,10.0f,0.080000006f);
         laser_bot_trace_beam(moby);
         gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
         break;
     case 7:
-        state->unk_1B0[2]-=0.006f;
-        FastVecAdd(moby->position,moby->position,state->unk_1B0);
+        state->move.velocity[2]-=0.006f;
+        FastVecAdd(moby->position,moby->position,state->move.velocity);
         point.q=0;point.v.z=0.5f;
         matrix_mul_vec3(&point,&point,moby->rot_rows);
         FastVecAdd(&point,&point,moby->position);

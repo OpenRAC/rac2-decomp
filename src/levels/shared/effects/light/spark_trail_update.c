@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void gravity_get_up_direction(char *, char *, int);
@@ -20,7 +21,7 @@ void spark_trail_update(Moby *object) {
     float before[4] __attribute__((aligned(16)));
     float scratch[4] __attribute__((aligned(16)));
     float after[4] __attribute__((aligned(16)));
-    char *state = object->pvars;
+    SparkTrailVars *state = object->pvars;
     char *position = object->position;
     unsigned char *particle;
     int phase;
@@ -28,12 +29,12 @@ void spark_trail_update(Moby *object) {
     gravity_get_up_direction(position, (char *)scratch, 1);
     qcopy(after, position);
     vec_transform_or_copy(position, position);
-    vec_transform_or_copy(state + 0x50, state + 0x50);
+    vec_transform_or_copy(state->unk_50, state->unk_50);
     if (object->state == 0) {
         /* Only the far end of the trail (pvars +0x50) moves, by the velocity at +0x20; the moby
            is removed when the timer at +0x38 runs out. */
-        FastVecAdd(state + 0x50, state + 0x50, state + 0x20);
-        if (fast_dec_word_timer((int *)(state + 0x38))) {
+        FastVecAdd(state->unk_50, state->unk_50, state->unk_20);
+        if (fast_dec_word_timer((int *)&state->unk_38)) {
             DeleteMoby(object);
             return;
         }

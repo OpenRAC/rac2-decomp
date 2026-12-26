@@ -25,17 +25,17 @@ void UpdateHeroJointEffect(void)
     unsigned int second;
     unsigned int color;
     if (g_hero.antenna_moby == 0) {
-        char *created;
+        Moby *created;
         created = CreateMoby(0x4B4 /* moby class 1204 */);
         g_hero.antenna_moby = created;
         if (created) {
-            *(unsigned int *)(created + 0x78) = 0x801432D7;
+            created->glow_color = 0x801432D7;
             g_hero.antenna_glow_color = 0x301432D7;
             {
-                char *placed = g_hero.antenna_moby;
-                qcopy_nc(placed + 0x10, g_hero.motion.pos);
-                qcopy_nc(placed + 0xF0, g_hero.motion.rot);
-                *(short *)(placed + 0x32) = 0x40;
+                Moby *placed = g_hero.antenna_moby;
+                qcopy_nc(placed->position, g_hero.motion.pos);
+                qcopy_nc(placed->rot, g_hero.motion.rot);
+                placed->draw_dist = 0x40;
                 g_hero.antenna_moby->in_view = 1;
                 g_hero.antenna_moby->update_dist = 0;
                 g_hero.antenna_moby->flags = 0;

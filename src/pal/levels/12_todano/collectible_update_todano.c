@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/collectible_todano.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern void math_update_wrapped_angle_offset(u8 *, u8 *, u8 *, float, float, float);
@@ -39,18 +40,18 @@ extern TodanoObjectFlags g_object_flags;
 /* Sets the object's rotation and bob from the level's tuning floats. An object whose packed
    counter is already set is removed; otherwise, once within 1.5 units of the target position,
    it plays its sound, bumps the counter and is removed. */
-void collectible_update_todano_pal(u8 *moby) {
-    u8 *vars = ((Moby *)moby)->pvars;
+void collectible_update_todano_pal(Moby *moby) {
+    CollectibleTodanoVars *vars = moby->pvars;
     u16 index;
     s32 bits;
     TodanoObjectFlags *record;
 
-    if (((Moby *)moby)->state) return;
-    ((Moby *)moby)->rot[0] = g_collectible_tilt_x * 0.0174532942f;
-    ((Moby *)moby)->rot[1] = g_collectible_tilt_y * 0.0174532942f;
-    ((Moby *)moby)->rot[2] = g_todano_spin_degrees * 0.0174532942f;
+    if (moby->state) return;
+    moby->rot[0] = g_collectible_tilt_x * 0.0174532942f;
+    moby->rot[1] = g_collectible_tilt_y * 0.0174532942f;
+    moby->rot[2] = g_todano_spin_degrees * 0.0174532942f;
     math_update_wrapped_angle_offset(moby, g_collectible_angle_state_a, g_collectible_angle_state_b, g_collectible_angle_offset, g_collectible_spin_speed * 0.0003490659f, 0.0f);
-    index = (u16)((Moby *)moby)->uid;
+    index = (u16)moby->uid;
     record = &g_object_flags;
     if (record->flags[(s16)index]) goto kill;
     bits = (u8)g_moby_nibble_table[((s16)index >> 1) + (g_current_map_index << 10)];
@@ -70,9 +71,9 @@ update:
     if (vec_distance_xy(((Moby *)moby)->position, g_hero.motion.pos) < 1.5f) {
         value_set_entry_by_index_pal(0x1246, 0x1A1);
         help_unlock_entry(0x10);
-        moby_set_flag_bit(g_moby_list_start + (*(s32 *)vars << 8), 1);
+        moby_set_flag_bit(g_moby_list_start + (vars->unk_00 << 8), 1);
         moby_handle_request_slot_state(0x10);
-        INCREMENT_OBJECT_COUNTER(moby);
+        INCREMENT_OBJECT_COUNTER(((u8 *)moby));
         DeleteMoby(moby);
     }
 }

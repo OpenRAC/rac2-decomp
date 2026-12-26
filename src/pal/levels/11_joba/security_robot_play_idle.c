@@ -13,7 +13,7 @@ extern s32 func_33C800(char *a0, s32 a1, s32 a2, s32 a3, float f12, float f13);
 /* Starts the idle animation: one pose while the robot holds an item, another without. */
 void security_robot_play_idle_pal(Moby *object)
 {
-    if (*(s32 *)(object->pvars + 0x354) != 0) {
+    if (((SecurityRobotVars *)object->pvars)->child != 0) {
         func_32C9E0(object, 4, 2);
         if (object->next_seq != 0)
             func_32C700(object, 0, 0, 0x8);

@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntityFinishVars {
-    /* 0x00 */ u8 pad_00[0x2DC];
-    /* 0x2DC */ f32 smoothed_angle;
-} SiberiusEntityFinishVars;
 
 extern int fast_dec_word_timer(char *);
 extern void value_set_and_smooth_pal(char *, char *, int, int, float);
@@ -21,7 +16,7 @@ extern void enemy_attach_turn_child_parts_pal(char *, char *, int, void *, float
    transform and hand the entity to the shared launcher. */
 void entity_finish_update_pal(Moby *moby)
 {
-    SiberiusEntityFinishVars *vars;
+    SiberiusEntityActionsVars *vars;
     char *src_pos;
     char *dst_pos;
     VecQuad delta;
@@ -29,7 +24,7 @@ void entity_finish_update_pal(Moby *moby)
     float angle;
 
     vars = moby->pvars;
-    fast_dec_word_timer((char *)vars + 0x344);
+    fast_dec_word_timer(&vars->unk_344);
     fast_dec_word_timer((char *)vars + 0x348);
     frame_count = moby->state_time;
     if (frame_count <= 0xFFFE)
@@ -44,11 +39,11 @@ void entity_finish_update_pal(Moby *moby)
     if (moby->behavior == 2) {
         angle = FastAddRotations(vars->smoothed_angle, 0.25132746f);
         vars->smoothed_angle = angle;
-        enemy_attach_turn_child_parts_pal(moby, (char *)vars + 0x330, 1, &delta, angle);
+        enemy_attach_turn_child_parts_pal(moby, &vars->unk_330, 1, &delta, angle);
     } else {
         angle = FastAddRotations(vars->smoothed_angle, 0.013962637f);
         vars->smoothed_angle = angle;
-        enemy_attach_turn_child_parts_pal(moby, (char *)vars + 0x330, 0, &delta, angle);
+        enemy_attach_turn_child_parts_pal(moby, &vars->unk_330, 0, &delta, angle);
     }
     value_set_and_smooth_pal(moby, (char *)vars + 0x230, 7, 1, 2.5f);
 }

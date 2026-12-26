@@ -1,19 +1,8 @@
 #include "common.h"
+#include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct VehicleHandleVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0x20];
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ u8 pad_54[0x18];
-    /* 0x6C */ s32 checkpoint_index;
-    /* 0x70 */ u8 pad_70[0x40];
-    /* 0xB0 */ s32 unk_B0;
-} VehicleHandleVars;
 
 extern char g_collision_l08_hit_point[], g_str_effect_name[] MACRO_ADDR;
 typedef struct { char pad[0x10]; VecQuad position; char tail[0xE0]; } ContactEntry;

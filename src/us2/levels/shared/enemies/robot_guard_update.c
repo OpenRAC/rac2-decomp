@@ -261,9 +261,9 @@ destroy:
             break;
         }
         {
-            u8 *other = state->target;
-            angle = fast_arc_tan(*(float *)(other + 0x10) - moby->position[0],
-                                  *(float *)(other + 0x14) - moby->position[1]);
+            Moby *other = state->target;
+            angle = fast_arc_tan(other->position[0] - moby->position[0],
+                                  other->position[1] - moby->position[1]);
             StepAngleTowardTarget(&moby->rot[2], 0, angle, 0.10471977293491364f);
         }
         break;
@@ -335,9 +335,9 @@ destroy:
                 state->next_point = 0;
         }
         {
-            u8 *other = state->target;
-            angle = fast_arc_tan(*(float *)(other + 0x10) - moby->position[0],
-                                  *(float *)(other + 0x14) - moby->position[1]);
+            Moby *other = state->target;
+            angle = fast_arc_tan(other->position[0] - moby->position[0],
+                                  other->position[1] - moby->position[1]);
             StepAngleTowardTarget(&moby->rot[2], 0, angle, 6.000000476837158f);
         }
         oldZ = moby->position[2];

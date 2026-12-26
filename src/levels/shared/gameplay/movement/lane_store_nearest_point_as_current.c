@@ -1,13 +1,8 @@
 #include "common.h"
+#include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LaneStoreVars {
-    /* 0x00 */ u8 pad_00[0x356];
-    /* 0x356 */ s16 unk_356;
-} LaneStoreVars;
 
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -24,7 +19,7 @@ void lane_store_nearest_point_as_current(Moby *moby, s32 enabled_only) {
         float b[4];
     } probe;
     char *src = moby->position;
-    LaneStoreVars *vars;
+    SpaceShipVars *vars;
     char *lane_ids;
     float best_distance;
     s32 i;
@@ -49,7 +44,7 @@ void lane_store_nearest_point_as_current(Moby *moby, s32 enabled_only) {
             if (distance < best_distance) {
                 best_distance = distance;
                 lane_remember_chosen(moby, i);
-                vars->unk_356 = point;
+                vars->entry_end = point;
             }
         }
     }

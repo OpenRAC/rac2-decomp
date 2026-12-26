@@ -1,12 +1,8 @@
 #include "common.h"
+#include "pvars/collectible_pickup.h"
+#include "pvars/object_group.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ObjectGroupVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 cuboid_index;
-} ObjectGroupVars;
 
 extern int g_game_l00_mode __attribute__((sda));
 extern void gfx_set_clamped_view_distance(float value);
@@ -47,7 +43,6 @@ extern int IsPointInCuboid(void *, int);
 extern int level_get_difficulty_scaled(int);
 
 extern void STUB_printf(void *, ...);
-
 
 extern unsigned char g_moby_group_flags[];
 
@@ -141,7 +136,6 @@ void sweeping_scale_update(Moby *moby)
     if (moby->position[1] <= -3000.0f)
         moby->position[1] = 3000.0f;
 }
-
 
 /* func_L00_003EA540 is defined in its own unit. */
 
@@ -249,19 +243,19 @@ void miniturret_glove_draw(AnalysisOwner *owner)
 
 /* Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. */
 void collectible_pickup_update(Moby *object) {
-    int *state = object->pvars;
+    CollectiblePickupVars *state = object->pvars;
     int result, index, shift;
     unsigned char *entry;
 
-    if (!IsPointInCuboid(&g_hero.motion, state[1]))
+    if (!IsPointInCuboid(&g_hero.motion, state->cuboid_index))
         return;
     g_hero.unk_22C6 = object->mission;
-    if (state[2])
+    if (state->unk_08)
         return;
     if ((g_moby_group_flags[object->mission + g_current_map_index * 16] >>
          (object->bolt_source * 2)) & 3)
         return;
-    state[2] = 1;
+    state->unk_08 = 1;
     result = level_get_difficulty_scaled(object->mission);
     index = (object->mission & 15) + g_current_map_index * 16;
     shift = (object->bolt_source & 3) * 2;
@@ -469,12 +463,9 @@ void object_group_toggle_update(Moby *self)
 
 /* func_L00_003EB610 is defined in L00_003EB610-g16.c. */
 
-
 /* func_L00_003EB8E8 is defined in L00_003EB8E8-g8.c. */
 
-
 /* func_L00_003EC078 is defined in L00_003EC078-zero-ti-por-g8.c. */
-
 
 /* Clears the four Synthenoid slots. */
 void synthenoid_clear_slots(void)
@@ -484,7 +475,6 @@ void synthenoid_clear_slots(void)
     for (i = 3; i >= 0; i--)
         g_synthenoid_slots[i] = 0;
 }
-
 
 /* Calls the four table-driven float helpers over a 16-byte scratch record and a
    second record at +0x10, then when the probe result is not zero computes
@@ -526,7 +516,6 @@ void moby_aim_part_at_target(char *obj, void *rec, char *mob, float fa, float fb
     func_31DE50(obj + 0xF8, angle, mob, fa, fb, fc, 0);
 }
 
-
 /* Tries to create a Kilonoid or Synthenoid at a place, and starts a fallback effect if it cannot. */
 void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
 {
@@ -553,10 +542,7 @@ void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
                       0, 0, &g_hero.motion, 0x400);
 }
 
-
-
 /* func_L00_003ED198 is defined in L00_003EA0E0-seeker.c. */
-
 
 extern void FastVecSub(char *local, char *first, char *second);
 
@@ -583,7 +569,6 @@ extern void *part_spawn_cloud(float *out, float *dir, int a, int b, unsigned int
                            float fa, float fb, float fc, float fd, float fe);
 
 extern char g_camera_l00_position[];
-
 
 /* Twenty times over: take the angle of the constant vector at D_L00_001B8DC0 and the point,
    scale the hero facing direction by a random small amount, spawn a particle at the point

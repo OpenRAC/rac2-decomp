@@ -66,8 +66,8 @@
 #define g_popup_label_x_offset                  D_L04_001ADF10
 #define g_popup_label_y_offsets                 D_L04_001ADF14
 #define g_popup_row_spacing                     D_L04_001ADF18
-#define g_screen_adjust_prompt_data             D_L04_001AE040
-#define g_four_option_prompt_data               D_L04_001AE070
+#define g_progressive_scan_screen_prompt_data   D_L04_001AE040
+#define g_camera_screen_prompt_data             D_L04_001AE070
 #define g_prompt_menu_data                      D_L04_001AE0B8
 #define g_info_panel_counter_x0                 D_L04_001AE1E0
 #define g_info_panel_counter_y0                 D_L04_001AE1E4

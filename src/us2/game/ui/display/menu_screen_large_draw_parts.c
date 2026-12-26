@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
 
 
@@ -19,7 +19,7 @@ extern void Fd1c2476b_FUN_003464D0(char *p);
 
 
 /* Draws the large menu screen: its parts and three item grid pages, when it is active (USA v2.00 copy). */
-void menu_screen_large_draw_parts_us2(char *menu)
+void gadget_screen_draw_us2(char *menu)
 {
     if (*(int *)(menu + 1272) == 0)
         return;
@@ -43,29 +43,29 @@ void menu_screen_large_draw_parts_us2(char *menu)
 extern void *F449e2f67_FUN_003361A8(char *p);
 extern char *F449e2f67_FUN_00336968(char *p);
 extern void *F449e2f67_FUN_003366D0(char *p);
-extern void *object_construct_derived_b(char *p);
-extern char *hud_construct_widget_base(char *p);
-extern void *object_construct_derived_c(char *p);
+extern void *bar_construct(char *p);
+extern char *label_construct(char *p);
+extern void *icon_construct(char *p);
 
-extern void *object_construct_derived_a(char *p);
+extern void *sprite_construct(char *p);
 
 /* Constructs the parts of the large menu screen (USA v2.00 copy). */
-char *menu_screen_large_init_parts_us2(char *menu)
+char *weapon_screen_construct_us2(UiWeaponScreen *menu)
 {
-    object_construct_derived_a(menu);
-    object_construct_derived_a(menu + 76);
-    object_construct_derived_a(menu + 152);
-    object_construct_derived_a(menu + 228);
-    object_construct_derived_a(menu + 304);
-    object_construct_derived_a(menu + 380);
-    object_construct_derived_b(menu + 456);
-    hud_construct_widget_base(menu + 528);
-    hud_construct_widget_base(menu + 616);
-    hud_construct_widget_base(menu + 704);
-    object_construct_derived_c(menu + 792);
-    object_construct_derived_a(menu + 852);
-    object_construct_derived_a(menu + 928);
-    object_construct_derived_a(menu + 1004);
+    sprite_construct(&menu->back);
+    sprite_construct(&menu->inner);
+    sprite_construct(&menu->frame);
+    sprite_construct(&menu->cursor);
+    sprite_construct(&menu->border);
+    sprite_construct(&menu->panel);
+    bar_construct(&menu->experience);
+    label_construct(&menu->name_label);
+    label_construct(&menu->ammo_label);
+    label_construct(&menu->description_label);
+    icon_construct(&menu->icon);
+    sprite_construct(menu->extra_sprites);
+    sprite_construct(&menu->extra_sprites[1]);
+    sprite_construct(&menu->extra_sprites[2]);
     return menu;
 }
 

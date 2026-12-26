@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakSyncChildVars {
-    /* 0x00 */ u8 pad_00[0x274];
-    /* 0x274 */ void *created;
-} SnivelakSyncChildVars;
 
 extern void moby_init_child_from_parent(void *, void *);
 extern void anim_start_blended(void *, s32, s32, s32);
@@ -15,7 +10,7 @@ extern void anim_start_blended(void *, s32, s32, s32);
 /* Creates the attached child object on demand and keeps it on the owner's position. */
 void snivelak_sync_child(Moby *owner)
 {
-    SnivelakSyncChildVars *state = owner->pvars;
+    SnivelakAimingAndDebrisVars *state = owner->pvars;
     Moby *child = state->created;
     if (child == 0) {
         u8 *created = CreateMoby(0xECB);

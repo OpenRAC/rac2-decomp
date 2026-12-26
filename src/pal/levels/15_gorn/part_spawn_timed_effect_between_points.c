@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/gorn_armed_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -14,19 +15,19 @@ char *part_spawn_timed_effect_between_points_pal(char *from_pos, char *to_pos) {
     int i;
 
     if (moby != 0) {
-        char *vars = moby->pvars;
+        GornArmedEnemyVars *vars = moby->pvars;
         int lifetime;
 
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
         moby->in_view = 1;
         moby->state = 1;
-        *(VecQuad *)(vars + 0x10) = *(VecQuad *)to_pos;
-        *(VecQuad *)vars = *(VecQuad *)from_pos;
+        *(VecQuad *)vars->unk_10 = *(VecQuad *)to_pos;
+        *(VecQuad *)vars->unk_00 = *(VecQuad *)from_pos;
         *(VecQuad *)moby->position = *(VecQuad *)from_pos;
         lifetime = (((int)(FloatToInt(math_random_float_range(6.0f, 10.0f))) * 5 + 2) / 6);
-        *(int *)(vars + 0x50) = lifetime;
-        *(int *)(vars + 0x54) = lifetime * 2;
+        vars->lifetime = lifetime;
+        vars->unk_54 = lifetime * 2;
         for (i = 0; i < 3; i++) {
             g_part_channel_timers[i] = -1;
             g_part_channel_reload_values[i] = 10;

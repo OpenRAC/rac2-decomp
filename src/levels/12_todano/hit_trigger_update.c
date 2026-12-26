@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hit_trigger.h"
 #include "structs/moby.h"
 
 
@@ -17,14 +18,14 @@ extern void func_00329F80(void *, int, int);
 extern void func_314008(void *);
 /* Moby class 4871 update. Waits for a hit, then plays its effect and sound. */
 void hit_trigger_update(Moby *a0) {
-    unsigned char *s1 = a0->pvars;
+    HitTriggerVars *s1 = a0->pvars;
 
     switch (a0->state) {
     case 0:
         func_3248E0(a0, 1, -1);
         break;
     case 1:
-        if (func_326C70(a0, 0x04010000, 0) != 0 && *(int *)s1 == 0) {
+        if (func_326C70(a0, 0x04010000, 0) != 0 && s1->unk_00 == 0) {
             func_3248E0(a0, 2, -1);
             func_00364DF8(0, 0, a0);
         }

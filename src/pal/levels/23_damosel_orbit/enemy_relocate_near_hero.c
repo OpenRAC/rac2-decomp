@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/vector.h"
 
 extern void FastVecScale(void *, void *, float);
@@ -21,9 +23,9 @@ extern void moby_play_anim_and_link(char *, int, int, int, int, float);
    target, or the average of two of them), picked by func_002A77E0(8). The dispatch reads the
    level's own jump table (eight code addresses in the level's data at 0x2AB170); `cases` only
    keeps the labels alive. */
-void enemy_relocate_near_hero_pal(char *moby) {
+void enemy_relocate_near_hero_pal(Moby *moby) {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
-    char *vars = *(char **)(moby + 0x68);
+    DamoselEnemy2Vars *vars = moby->pvars;
     VecQuad v[7];
     unsigned int sel;
 
@@ -84,9 +86,9 @@ c7: {
 tail:
     FastVecAdd((char *)v, (char *)v, (char *)&v[6]);
     FastVecAdd((char *)v, (char *)v, (char *)&v[1]);
-    boss_find_nearest_path_point(moby + 0x10, (char *)v, 1);
-    mothership_project_point_onto_surface(moby + 0x10, 0.0f);
-    *(VecQuad *)(vars + 0x290) = *(VecQuad *)(moby + 0x10);
+    boss_find_nearest_path_point(moby->position, (char *)v, 1);
+    mothership_project_point_onto_surface(moby->position, 0.0f);
+    *(VecQuad *)vars->unk_290 = *(VecQuad *)moby->position;
     enemy_reset_calm(moby);
     moby_set_state(moby, 5, 0);
     moby_play_anim_and_link(moby, 3, 0, 0x11, 3, 1.0f);

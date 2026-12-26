@@ -1,14 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/aranos_prison_swing.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LiftVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-} LiftVars;
 
 extern void matrix_from_basis_rows(void *dst, void *src);
 extern void FastVecSub(void *dst, void *a, void *b);
@@ -39,7 +33,7 @@ extern int g_group_link_limit __attribute__((sda));
 void lift_clamp_group_riders_wide_pal(Moby *self) {
     float mtx[16];
     float off[4];
-    LiftVars *state = self->pvars;
+    AranosPrisonSwingVars *state = self->pvars;
     unsigned short *list;
     unsigned char *rider;
     int clamped;

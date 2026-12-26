@@ -1,24 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateJobaClassSelectionMenuVars {
-    /* 0x00 */ u8 pad_00[0x1E8];
-    /* 0x1E8 */ s16 unk_1E8;
-    /* 0x1EA */ s16 timer;
-    /* 0x1EC */ u8 pad_1EC[0x4];
-    /* 0x1F0 */ s16 unk_1F0;
-    /* 0x1F2 */ s16 unk_1F2;
-    /* 0x1F4 */ u8 pad_1F4[0x2];
-    /* 0x1F6 */ s16 unk_1F6;
-    /* 0x1F8 */ s16 unk_1F8;
-} UpdateJobaClassSelectionMenuVars;
 
 extern int mode_get_stack_top(void);
 extern int flag_is_byte_set(void);
@@ -59,12 +47,12 @@ extern int g_arena_challenge_table __attribute__((sda));
    panel is drawn through a draw callback (PAL: 50 Hz timings). */
 void UpdateJobaClassSelectionMenu_pal(Moby *object)
 {
-    UpdateJobaClassSelectionMenuVars *state = object->pvars;
+    JobaArenaVars *state = object->pvars;
     int i, found;
     InputView *input;
     if (mode_get_stack_top()==5) return;
     if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l11_set_move_state_pal(HERO_STATE_STAND_STILL,1);
-    if (state->timer==0) {
+    if (state->timer_1EA==0) {
         if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->unk_1E8<12) {
             for (i=state->unk_1E8+1;i<13;i++) {
                 if (!g_game_flag_table[arena_get_challenge_flag_index(TABLE[i][2])]) continue;
@@ -74,7 +62,7 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
                     if (!choice->enabled) continue;
                 }
                 state->unk_1E8=i;
-                state->timer=12;
+                state->timer_1EA=12;
                 state->unk_1F8=12;
                 snd_play_from_global_bank(3,0,0);
                 break;
@@ -96,17 +84,17 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
                 break;
             }
             if (!found) state->unk_1E8=0;
-            state->timer=12;
+            state->timer_1EA=12;
             state->unk_1F6=12;
             snd_play_from_global_bank(3,0,0);
         }
-    } else FastDecTimer((short *)&state->timer);
+    } else FastDecTimer((short *)&state->timer_1EA);
     input = (InputView *)&g_pad_state;
     if (input->field1c4&0x40) {
         if (state->unk_1E8==0) {
             state->unk_1F0=(unsigned short)state->unk_1E8;
             state->unk_1F2=0;
-            g_game_flag_table[0x49]=((u8 *)state)[0x1e8];
+            g_game_flag_table[0x49]=*(u8 *)&state->unk_1E8;
             moby_set_state(object,8,-1);
             cam_set_mode_state(2);
             hero_start_loader_state(0);
@@ -120,7 +108,7 @@ void UpdateJobaClassSelectionMenu_pal(Moby *object)
         }
         state->unk_1F0=(unsigned short)state->unk_1E8;
         state->unk_1F2=0;
-        g_game_flag_table[0x49]=((u8 *)state)[0x1e8];
+        g_game_flag_table[0x49]=*(u8 *)&state->unk_1E8;
         moby_set_state(object,8,-1);
         cam_set_mode_state(2);
         hero_start_loader_state(0);

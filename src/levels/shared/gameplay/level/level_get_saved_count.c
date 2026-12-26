@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/lock_on_target_tracker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -90,8 +91,8 @@ static __inline__ void CopyTarget(L08Target *dst, L08Target *src)
 void lock_on_target_tracker_update(Moby *moby)
 {
     float offset[4] __attribute__((aligned(16)));
-    u8 *vehicle;
-    int *vars = moby->pvars;
+    Moby *vehicle;
+    LockOnTargetTrackerVars *vars = moby->pvars;
     int hold_frames;
 
     switch (moby->state) {
@@ -113,10 +114,10 @@ void lock_on_target_tracker_update(Moby *moby)
     default:
         return;
     }
-    if (*vars != -1 && IsPointInCuboid(&g_hero_position_vec, *vars))
+    if (vars->cuboid_index != -1 && IsPointInCuboid(&g_hero_position_vec, vars->cuboid_index))
         g_lock_on_state = 2;
     if (g_hero.state.current == HERO_STATE_RIDE && (vehicle = g_hero.ship_moby) != 0) {
-        vec_build_spherical_offset(offset, g_lock_on_offset_radius, *(float *)(vehicle + 0xF8), -*(float *)(vehicle + 0xF4) * 0.5f);
+        vec_build_spherical_offset(offset, g_lock_on_offset_radius, vehicle->rot[2], -vehicle->rot[1] * 0.5f);
         FastVecAdd(&g_lock_on_targets[0].pos, offset, g_hero.ship_moby->position);
         if (g_lock_on_marker == 0) {
             g_lock_on_marker = cam_alloc_override_slot(5);

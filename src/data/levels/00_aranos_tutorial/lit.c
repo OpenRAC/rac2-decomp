@@ -453,27 +453,27 @@ char g_str_pool_alloc_message[8] DATA_SECTION(D_L00_001ADE20) = {
 #include "data_inc/D_L00_001ADE20.inc"
 };
 
-f32 g_audio_menu_offset_a DATA_SECTION(D_L00_001AE198) = {
+f32 D_L00_001AE198 DATA_SECTION(D_L00_001AE198) = {
 #include "data_inc/D_L00_001AE198.inc"
 };
 
-f32 g_audio_menu_offset_b DATA_SECTION(D_L00_001AE19C) = {
+f32 D_L00_001AE19C DATA_SECTION(D_L00_001AE19C) = {
 #include "data_inc/D_L00_001AE19C.inc"
 };
 
-f32 g_audio_menu_offset_c DATA_SECTION(D_L00_001AE1A0) = {
+f32 D_L00_001AE1A0 DATA_SECTION(D_L00_001AE1A0) = {
 #include "data_inc/D_L00_001AE1A0.inc"
 };
 
-f32 g_audio_menu_offset_d DATA_SECTION(D_L00_001AE1A4) = {
+f32 D_L00_001AE1A4 DATA_SECTION(D_L00_001AE1A4) = {
 #include "data_inc/D_L00_001AE1A4.inc"
 };
 
-OptionPair g_audio_menu_text_pair DATA_SECTION(D_L00_001AE1A8) = {
+OptionPair D_L00_001AE1A8 DATA_SECTION(D_L00_001AE1A8) = {
 #include "data_inc/D_L00_001AE1A8.inc"
 };
 
-char g_str_audio_menu_format[8] DATA_SECTION(D_L00_001AE1B0) = {
+char D_L00_001AE1B0[8] DATA_SECTION(D_L00_001AE1B0) = {
 #include "data_inc/D_L00_001AE1B0.inc"
 };
 

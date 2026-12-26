@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/mini_nuke_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -10,7 +11,7 @@ extern void func_002A0F48(char *object);
 char *mini_nuke_projectile_spawn_pal(int shooter, VecQuad *position, VecQuad *velocity)
 {
     Moby *projectile;
-    char *vars;
+    MiniNukeProjectileVars *vars;
     float spin;
     float lo;
     float hi;
@@ -24,17 +25,17 @@ char *mini_nuke_projectile_spawn_pal(int shooter, VecQuad *position, VecQuad *ve
         projectile->update_dist = v;
         projectile->state = 0;
         *(VecQuad *)projectile->position = *position;
-        *(VecQuad *)vars = *velocity;
+        *(VecQuad *)vars->unk_00 = *velocity;
         projectile->scale = 0.01f;
         lo = 0.062831864f;
         hi = 0.12566373f;
         spin = math_random_float_range(lo, hi);
-        *(float *)(vars + 0x10) = spin;
+        vars->spin_10 = spin;
         spin = math_random_float_range(lo, hi);
-        *(float *)(vars + 0x14) = spin;
-        *(int *)(vars + 0x30) = shooter;
-        *(int *)(vars + 0x18) = 0;
-        *(int *)(vars + 0x34) = part_alloc_effect_slot(projectile, 0, 1.0f, 1.0f, 1.0f);
+        vars->spin_14 = spin;
+        vars->shooter = shooter;
+        vars->unk_18 = 0;
+        vars->unk_34 = part_alloc_effect_slot(projectile, 0, 1.0f, 1.0f, 1.0f);
         func_002A0F48(projectile);
     }
     return projectile;

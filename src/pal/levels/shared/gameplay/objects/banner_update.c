@@ -46,7 +46,7 @@ void banner_update_pal(Moby *moby) {
 
     if (moby->state == 0) {
         vars->phase = math_random_angle();
-        *(VecQuad *)((u8 *)vars + 0x140) = *(VecQuad *)moby->position;
+        *(VecQuad *)vars->unk_140 = *(VecQuad *)moby->position;
         ribbon_init_emitters_pal(moby);
         moby_set_state(moby, 1, -1);
     }
@@ -74,5 +74,5 @@ void banner_update_pal(Moby *moby) {
         gfx_add_draw_callback_first(probe_place_at_height, moby);
         gfx_add_draw_callback_first(part_emit_fade_burst, moby);
     }
-    math_update_wrapped_angle_offset(moby, &vars->phase, (f32 *)((u8 *)vars + 0x154), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.0003490659f, vars->base_height);
+    math_update_wrapped_angle_offset(moby, &vars->phase, (f32 *)((u8 *)vars + 0x154), g_banner_angle_offset_base, g_banner_angle_speed_deg * 0.0003490659f, vars->unk_140[2]);
 }

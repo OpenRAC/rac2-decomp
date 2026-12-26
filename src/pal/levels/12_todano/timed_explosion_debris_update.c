@@ -34,7 +34,7 @@ void timed_explosion_debris_update_pal(Moby *moby)
 {
     s32 *vars = moby->pvars;
     s32 life;
-    u8 *piece;
+    Moby *piece;
     u16 hit_flags;
     f32 blast_pos[4];
 
@@ -61,10 +61,10 @@ void timed_explosion_debris_update_pal(Moby *moby)
             else if (hit_flags & 4)
                 piece = CreateMoby(0x12E2);
             if (piece != 0) {
-                qcopy(piece + 0x10, blast_pos);
-                *(f32 *)(piece + 0x2C) = *(f32 *)(*(u8 **)(piece + 0x24) + 0x24) *
+                qcopy(piece->position, blast_pos);
+                piece->scale = *(f32 *)((u8 *)piece->pclass + 0x24) *
                                        (moby->scale / *(f32 *)(((u8 *)moby->pclass) + 0x24));
-                mem_copy_aligned(piece + 0xC0, moby->rot_rows, 0x18);
+                mem_copy_aligned(piece->rot_rows, moby->rot_rows, 0x18);
                 part_explode_object_into_pieces_pal(piece, g_explosion_piece_offsets, g_explosion_piece_table_b, g_explosion_piece_table_c, 0xFF, -1,
                                   g_explosion_piece_effect, 0xF, 0xFF, 0xFF, 0);
                 DeleteMoby(piece);

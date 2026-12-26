@@ -10,13 +10,6 @@ extern u8 *g_entity_id_lists[];
 extern s32 moby_handle_request_slot_state(s32);
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern s32 g_object_group_count[] __attribute__((sda));
-typedef struct {
-    u8 pad00[0x24];
-    s32 key;
-    s32 unk28;
-    u8 pad2C[0x3C];
-    s32 active;
-} L03VoiceState;
 extern MusicStreamState g_music_state;
 
 /* Picks the free voice slot the entity asks for, unless the engine is busy

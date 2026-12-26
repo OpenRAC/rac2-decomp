@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/homing_shot3799.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -40,7 +41,7 @@ void SpawnLineParticles(Moby *self, Vec4 *origin)
     u8 *part;
 
     start.q = (VecQuad)origin->q;
-    length = *(float *)(self->pvars + 0x18);
+    length = ((HomingShot3799Vars *)self->pvars)->length;
     count = FloatToInt(length * 10.0f) / 4;
     qcopy(position.f, from);
     FastVecSub(step.f, self->position, start.f);

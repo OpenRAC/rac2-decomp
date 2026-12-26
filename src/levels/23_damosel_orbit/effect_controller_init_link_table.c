@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -29,7 +30,7 @@ extern void moby_set_state(void *, s32, s32);
 /* Sets up the controller object the first time it runs. It places it, counts which links
    between points are in use, and fills a table of 16 steps. */
 void effect_controller_init_link_table(Moby *moby) {
-    s32 *pvars = moby->pvars;
+    EffectVars *pvars = moby->pvars;
     s32 i, j, k, m, link_count, found;
     Vec4 start_position;
 
@@ -41,9 +42,9 @@ void effect_controller_init_link_table(Moby *moby) {
         g_effect_link_cursor[0] = 0;
         moby->draw_dist = 0x50;
         moby->update_dist = 0xFF;
-        pvars[0] = 0;
-        pvars[2] = 0;
-        pvars[1] = 0;
+        *(s32 *)&pvars->unk_00 = 0;
+        pvars->unk_08 = 0;
+        pvars->unk_04 = 0;
         start_position.q = 0;
         start_position.f[0] = 500.0f;
         start_position.f[1] = 500.0f;

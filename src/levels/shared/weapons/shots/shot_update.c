@@ -1,15 +1,7 @@
 #include "common.h"
+#include "pvars/shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ShotVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0xC];
-    /* 0x24 */ s32 unk_24;
-} ShotVars;
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 typedef struct CollisionFilter { Quad16 direction; int owner, mode; u16 unknown18, objectType; float radius; int active; } CollisionFilter;
@@ -41,17 +33,17 @@ void shot_l11_update(Moby *object) {
     float size, growth, size2, growth2;
     vars->unk_24 += 1;
     if (vars->unk_24 > 240) {
-        coll_sweep_from_object(object, 0.6f, object->position, 0x10001, vars->unk_14, 0.0f, 0, 1, 0);
+        coll_sweep_from_object(object, 0.6f, object->position, 0x10001, vars->life_scale, 0.0f, 0, 1, 0);
         moby_set_state(object, 1, -1);
     }
     switch (object->state) {
     case 0:
         FastVecAdd(&destination, object->position, vars);
-        make_hit_descriptor((char *)&filter, (int)object, 1, vars->unk_14, (Quad16 *)vars);
+        make_hit_descriptor((char *)&filter, (int)object, 1, vars->life_scale, (Quad16 *)vars);
         filter.objectType = (u16)object->oclass;
         if (CollLine(object->position, &destination, 0, object, &filter) || coll_test_point(object->position, 0, object, 0.3f)) {
-            if (!g_hit_l11_result || g_hit_l11_result != vars->unk_10) {
-                coll_sweep_from_object(object, 0.6f, object->position, 0x10001, vars->unk_14, 0.0f, 0, 1, 0);
+            if (!g_hit_l11_result || g_hit_l11_result != (void *)vars->owner) {
+                coll_sweep_from_object(object, 0.6f, object->position, 0x10001, vars->life_scale, 0.0f, 0, 1, 0);
                 moby_set_state(object, 1, -1);
                 return;
             }

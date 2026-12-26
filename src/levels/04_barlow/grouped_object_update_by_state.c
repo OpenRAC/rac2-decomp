@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/grouped_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GroupedObjectVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 group_index;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ f32 unk_28;
-} GroupedObjectVars;
 
 /* Eight group counts and ten signed slot indices, addressed through $gp. */
 extern int g_grouped_object_slot_counts[8] __attribute__((sda));
@@ -31,9 +22,9 @@ void grouped_object_update_by_state(Moby *moby)
 {
     GroupedObjectVars *vars;
     Hero *globals = &g_hero;
-    char *player = globals->ship_moby;
-    if (player && *(short *)(player + 0xAA) == 0x45 &&
-        (unsigned char)player[0x20] != 0xFE && (unsigned char)player[0x20] != 0xFD &&
+    Moby *player = globals->ship_moby;
+    if (player && player->oclass == 0x45 &&
+        (unsigned char)(char)player->state != 0xFE && (unsigned char)(char)player->state != 0xFD &&
         globals->state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (vars) {

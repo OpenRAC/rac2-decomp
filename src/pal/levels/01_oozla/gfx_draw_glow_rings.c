@@ -4,6 +4,7 @@
 /* func_PAL_L01_0041C0D8, the PAL copy of func_L01_00416C08: the same C, where 255 becomes 212 and 0.00392157f becomes 0.004716981f. */
 
 #include "common.h"
+#include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
 extern void FastVecScale(void *, void *, float);
 extern float moby_get_anim_value(void *);
@@ -24,7 +25,7 @@ extern int g_oozla_glow_ring_texture_index __attribute__((sda));
 /* Draws four pulsing glow rings between the moby and camera, fading with distance.
  * Adapted from RAC1 update_gold_bolt_glow_rings (GPL-3.0). */
 void gfx_draw_glow_rings_pal(Moby *moby) {
-    char *vars = moby->pvars;
+    GoldBolt4688Vars *vars = moby->pvars;
     float ring_pos[4], center[4], step[4];
     float scale = 1.0f;
     int i;
@@ -41,10 +42,10 @@ void gfx_draw_glow_rings_pal(Moby *moby) {
     vec_scale_to_length(ring_pos, ring_pos, -0.3f);
     vec_scale_to_length(step, ring_pos, 0.1f);
     FastVecAdd(ring_pos, ring_pos, center);
-    phase = (float *)(vars + 0x20);
-    speed = (float *)(vars + 0x30);
-    timer = (int *)(vars + 0x40);
-    size = (float *)(vars + 0x50);
+    phase = (float *)((char *)vars + 0x20);
+    speed = (float *)&vars->unk_30;
+    timer = (int *)((char *)vars + 0x40);
+    size = (float *)&vars->unk_50;
     for (i = 0; i < 4; i++) {
         float value = phase[i] + speed[i];
         float fade;
@@ -52,7 +53,7 @@ void gfx_draw_glow_rings_pal(Moby *moby) {
         phase[i] = value;
         if (255.0f <= value) phase[i] = value - 255.0f;
         else if (value <= 0.0f) phase[i] = value + 255.0f;
-        if (fast_dec_word_timer((int *)(vars + 0x40) + i)) timer[i] = 212;
+        if (fast_dec_word_timer((int *)((char *)vars + 0x40) + i)) timer[i] = 212;
         fade = IntToFloat(212 - timer[i]) * 0.004716981f;
         color = FastTweenColor(g_oozla_glow_ring_color_from, g_oozla_glow_ring_color_to,
             math_fabs(0.5f - fade));

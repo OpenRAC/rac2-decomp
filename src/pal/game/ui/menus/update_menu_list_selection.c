@@ -1,16 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
 
-typedef unsigned char u8;
 extern int snd_play_from_global_bank(int, int, void *);
-typedef struct {
-    u8 pad00[0x60];
-    int selection;
-    u8 pad54[8];
-    void *entries[16];
-    u8 pad9C[0x14];
-    int count;
-} SelectionMenu;
 static inline void WrapLow(int *index, int last)
 {
     if (*index < 0)
@@ -18,7 +9,7 @@ static inline void WrapLow(int *index, int last)
 }
 
 /* Moves the list selection up or down on pad input, skipping empty entries, and returns 1 when the selected entry is confirmed. (PAL) */
-void *UpdateMenuListSelection_pal(SelectionMenu *object, int flags)
+void *option_list_update_pal(UiOptionList *object, int flags)
 {
     int direction = 0;
     int last;
@@ -29,22 +20,22 @@ void *UpdateMenuListSelection_pal(SelectionMenu *object, int flags)
     } else if (flags & 0x4000) {
         direction = 1;
     } else if (flags & 0x40) {
-        if (object->entries[object->selection] != 0)
+        if ((void *)object->enabled[object->selected] != 0)
             return 1;
     }
     if (direction != 0) {
-        original = object->selection;
+        original = object->selected;
         snd_play_from_global_bank(3, 0, 0);
         last = object->count - 1;
         do {
-            int index = object->selection + direction;
+            int index = object->selected + direction;
             int wrapped;
             if (last < index)
                 index = 0;
             wrapped = index;
             WrapLow(&wrapped, last);
-            object->selection = wrapped;
-        } while (object->entries[object->selection] == 0 && original != object->selection);
+            object->selected = wrapped;
+        } while ((void *)object->enabled[object->selected] == 0 && original != object->selected);
     }
     return 0;
 }

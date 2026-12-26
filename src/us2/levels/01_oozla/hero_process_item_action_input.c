@@ -124,7 +124,7 @@ int hero_process_item_action_input_us2(void)
         int action_buffered;
         int wrench_buffered;
     } scratch;
-    char *object;
+    Moby *object;
     char *timing;
     int window;
     float angle;
@@ -145,7 +145,7 @@ int hero_process_item_action_input_us2(void)
             if (PadPressedWithin(mask, 10, &scratch.attack_buffered)) {
                 object = g_hero.items[0].moby;
                 if (!object) goto clear_pending;
-                if (!moby_is_class_71((unsigned char *)object) || *(unsigned char *)(object + 0x20))
+                if (!moby_is_class_71((unsigned char *)object) || object->state)
                     goto clear_pending;
                 if ((g_pad_state.buttons.word.buffered & 8) ||
                     ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer > 20)) {
@@ -244,9 +244,9 @@ clear_pending:
                 if (CollLine(&scratch.position, (g_hero.motion.body_center), 2, target, 0)) {
                     g_hero.lock_moby = 0;
                 } else {
-                    char *aim_target = g_hero.lock_moby;
-                    angle = fast_arc_tan(g_hero.motion.pos[0] - *(float *)(aim_target + 0x10),
-                                          g_hero.motion.pos[1] - *(float *)(aim_target + 0x14));
+                    Moby *aim_target = g_hero.lock_moby;
+                    angle = fast_arc_tan(g_hero.motion.pos[0] - aim_target->position[0],
+                                          g_hero.motion.pos[1] - aim_target->position[1]);
                     g_hero.lock_moby_yaw = fast_subtract_rotations(g_hero.lock_moby->rot[2], angle);
                 }
             }

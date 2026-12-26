@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/laser_bot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LaserBotVars {
-    /* 0x00 */ u8 pad_00[0x298];
-    /* 0x298 */ s32 unk_298;
-    /* 0x29C */ u8 pad_29C[0x98];
-    /* 0x334 */ s16 unk_334;
-    /* 0x336 */ s16 unk_336;
-    /* 0x338 */ u8 pad_338[0x4];
-    /* 0x33C */ f32 unk_33C;
-} LaserBotVars;
-
 
 extern int g_frame_l03_counter MACRO_ADDR;
 extern Vec4 g_laser_bot_beam_origin __attribute__((sda));
@@ -47,7 +36,7 @@ void laser_bot_trace_beam(Moby *self) {
         matrix_mul_vec3(&to, &g_laser_bot_beam_end, self->rot_rows);
         FastVecAdd(&to, &to, self->position);
         make_hit_descriptor(hit, self, self->behavior == 2 ? 0x10001 : 1,
-                     g_effect_descriptor_default, (float)((u8 *)st)[0x34]);
+                     g_effect_descriptor_default, (float)st->info.damage);
         if (CollLine(&from, &to, 0, self, hit)) {
             u8 *direction = g_collision_direction;
             u8 *ctx = direction - 0x40;
@@ -62,7 +51,7 @@ void laser_bot_trace_beam(Moby *self) {
                 if (type >= 0x209)
                     goto no_damage;
                 {
-                    make_hit_descriptor(hit, self, 0x10000, g_effect_descriptor_default, (float)((u8 *)st)[0x34]);
+                    make_hit_descriptor(hit, self, 0x10000, g_effect_descriptor_default, (float)st->info.damage);
                     QueueMobyImpact(*(u8 **)(ctx + 0x18), hit);
                 }
             }

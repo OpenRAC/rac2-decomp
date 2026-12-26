@@ -1,7 +1,7 @@
 #include "common.h"
+#include "pvars/thrown_projectile3707.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/thrown_projectile.h"
 
 extern float FastAddRotations(float, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -25,14 +25,14 @@ extern char *g_hit_l11_result NOT_SDA;
 void thrown_l11_projectile_update_2(Moby *moby)
 {
     float next[4], velocity[4], zero[4];
-    ThrownProjectileVars *vars = moby->pvars;
+    ThrownProjectile3707Vars *vars = moby->pvars;
     char *target;
     float spread_a, spread_b;
     switch (moby->state) {
     case 0:
-        moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_20[0] * 0.7f);
-        moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_20[0] * 0.5f);
-        moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_20[0]);
+        moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_20 * 0.7f);
+        moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_20 * 0.5f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_20);
         FastVecAdd(next, moby->position, vars);
         if (coll_test_point(next, 0, moby, g_projectile_coll_radius) &&
             g_hit_l11_result && g_hit_l11_result != vars->unk_10) {
@@ -45,7 +45,7 @@ void thrown_l11_projectile_update_2(Moby *moby)
         spread_a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         spread_b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
         part_spawn_gravity_fade(moby->position, velocity, 15, g_spark_l11_puff_color, 3, 80, 0, spread_a, spread_b, 0.0f, 0);
-        if (vars->unk_20[1] < moby->position[2] && vars->unk_20[1] > 0.0f)
+        if (vars->unk_24 < moby->position[2] && vars->unk_24 > 0.0f)
             moby_set_state(moby, 2, -1);
         target = moby_get_hit(moby, 0x10000, 0);
         if (target) {

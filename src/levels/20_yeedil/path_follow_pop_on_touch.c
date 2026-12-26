@@ -2,20 +2,9 @@
 /* Updates the path-constrained position only inside the measured distance gate.
  * The two-dimensional limiter consumes the threshold in the floating argument bank. */
 #include "common.h"
+#include "pvars/pop_target.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilPathFollowVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ u8 pad_70[0x30];
-    /* 0xA0 */ s32 unk_A0;
-    /* 0xA4 */ void *unk_A4;
-    /* 0xA8 */ u8 pad_A8[0x4];
-    /* 0xAC */ s32 unk_AC;
-} YeedilPathFollowVars;
-
 
 extern int g_frame_l20_counter __attribute__((sda));
 extern float g_pop_touch_radius __attribute__((sda));
@@ -32,7 +21,7 @@ extern int path_push_point_away(int index, void *point, void *out, float radius)
 
 /* Pulls the object along its path, and pops it if an object of moby class 4576 is touching it. */
 void path_follow_pop_on_touch(Moby *moby) {
-    YeedilPathFollowVars *state = moby->pvars;
+    PopTargetVars *state = moby->pvars;
     int count;
     int i;
 

@@ -1,20 +1,8 @@
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/moby.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaArenaAssignVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ s16 unk_1F0;
-    /* 0x1F2 */ s16 unk_1F2;
-} JobaArenaAssignVars;
-
 /* func_PAL_L11_00448690, the PAL copy of func_L11_00442E38: the same C. */
-
-
-
-
-
-
 
 /* Small-data controls: the four measured globals the level's script hooks share. */
 extern u8 *g_moby_l11_table[3] __attribute__((sda));
@@ -129,7 +117,7 @@ extern void teleporter_bind_captured_object(u8 *, u8 *, f32, f32);
    group), hands the gathered entities, last first, to func_L02_00416720 together with entities
    of the group at state word 0x17C. */
 void arena_assign_fighters_to_spawns_pal(Moby *object) {
-    JobaArenaAssignVars *state = object->pvars;
+    JobaArenaVars *state = object->pvars;
     JobaClassTableView *entry =
         ((JobaClassTableView **)&g_arena_challenge_table)[state->unk_1F0];
     u8 *rec = (u8 *)&entry->records[state->unk_1F2];
@@ -143,8 +131,4 @@ void arena_assign_fighters_to_spawns_pal(Moby *object) {
 
 /* The object state's guide vector (state +0x170), allocated while the mode byte is 8 or 9:
    it is set from one of five read-only small-data vectors chosen by the target's class. */
-#define GUIDE (*(f32 **)(s + 0x170))
-#define SET_GUIDE(x, y, z) (GUIDE[0] = (x), GUIDE[1] = (y), GUIDE[2] = (z))
 
-#undef SET_GUIDE
-#undef GUIDE

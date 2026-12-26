@@ -179,7 +179,7 @@ void hero_l08_update_state_machine_us2(void) {
     s32 blend2F;
     f32 k005;
     void *pA60;
-    void* ptr_1;
+    Moby *ptr_1;
     void* ptr_2;
     f32 float_1;
     void* ptr_3;
@@ -393,7 +393,7 @@ void hero_l08_update_state_machine_us2(void) {
     s32 int_28;
     s32 int_29;
     s32 int_30;
-    s32 int_31;
+    Moby *int_31;
     s32 int_32;
     s32 int_33;
     s32 int_34;
@@ -503,15 +503,15 @@ void hero_l08_update_state_machine_us2(void) {
     void* ptr_37;
     void* ptr_38;
     void* ptr_39;
-    void* ptr_40;
+    Moby *ptr_40;
     void* ptr_41;
-    void* ptr_42;
+    Moby *ptr_42;
     void* ptr_43;
     void* ptr_44;
     Moby *ptr_45;
-    void* ptr_46;
+    Moby *ptr_46;
     void* ptr_47;
-    void* ptr_48;
+    Moby *ptr_48;
     Moby *ptr_49;
     Moby *ptr_50;
     Moby *ptr_51;
@@ -524,7 +524,7 @@ void hero_l08_update_state_machine_us2(void) {
     void* ptr_58;
     void* ptr_59;
     void* ptr_60;
-    void* ptr_61;
+    Moby *ptr_61;
 
     int_7 = g_hero.state.step;
     ptr_21 = g_hero.moby;
@@ -661,9 +661,9 @@ void hero_l08_update_state_machine_us2(void) {
             int_31 = CreateMoby(0x52A);
             *(s32 *)((char *)(u8 *)hero7C + 0x7A4) = int_31;
             if (*(s32 *)((char *)(u8 *)hero7C + 0x7A4) != 0) {
-            qcopy((u8 *)int_31 + 0x10, hero7C->motion.pos);
-            qcopy((u8 *)int_31 + 0xF0, hero7C->motion.rot);
-            (*(s16*)((s8 *)(int_31) + 0x32)) = 0x40;
+            qcopy(int_31->position, hero7C->motion.pos);
+            qcopy(int_31->rot, hero7C->motion.rot);
+            (int_31->draw_dist) = 0x40;
             (*(s8*)((s8 *)(*(s32 *)((char *)(u8 *)hero7C + 0x7A4)) + 0x31)) = 1;
             (*(s8*)((s8 *)(*(s32 *)((char *)(u8 *)hero7C + 0x7A4)) + 0x30)) = 0;
             (*(u8*)((s8 *)(*(s32 *)((char *)(u8 *)hero7C + 0x7A4)) + 0x23)) = 0U;
@@ -896,7 +896,7 @@ void hero_l08_update_state_machine_us2(void) {
             if (FastDecTimer((s32) &g_hero.pack_particle_timer) != 0) {
                 ptr_42 = g_hero.items[3].moby;
                 if (ptr_42 != 0) {
-                    if ((*(s16*)((s8 *)(ptr_42) + 0xAA)) == 0x261) {
+                    if ((ptr_42->oclass) == 0x261) {
                         for (int_69 = 0; int_69 < 4; int_69++) {
                             moby_transform_joint_to_world((s32) ptr_42, int_69 % 2, (s32)((VecQuad*)vec_00));
                             (*(VecQuad*)vec_20) = 0;
@@ -1118,7 +1118,7 @@ block_224:
         }
         ptr_61 = g_hero.pull_target;
         if (ptr_61 != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(ptr_61) + 0x10)) - (ptr_21->position[0]), (*(f32*)((s8 *)(ptr_61) + 0x14)) - (ptr_21->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((ptr_61->position[0]) - (ptr_21->position[0]), (ptr_61->position[1]) - (ptr_21->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -1136,7 +1136,7 @@ block_224:
         }
         ptr_1 = g_hero.grapple_target;
         if (ptr_1 != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(ptr_1) + 0x10)) - (ptr_21->position[0]), (*(f32*)((s8 *)(ptr_1) + 0x14)) - (ptr_21->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((ptr_1->position[0]) - (ptr_21->position[0]), (ptr_1->position[1]) - (ptr_21->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -1152,7 +1152,7 @@ block_224:
         if (int_41 == 0) {
             ApproachValue((s32) &g_hero.grapple_pull_speed, 0.45000002f, 0.022222223f);
             ptr_46 = g_hero.grapple_target;
-            float_147 = fast_arc_tan((*(f32*)((s8 *)(ptr_46) + 0x10)) - (ptr_21->position[0]), (*(f32*)((s8 *)(ptr_46) + 0x14)) - (ptr_21->position[1]));
+            float_147 = fast_arc_tan((ptr_46->position[0]) - (ptr_21->position[0]), (ptr_46->position[1]) - (ptr_21->position[1]));
             if (g_hero.platform_moby != 0) {
                 if (FastDiffRots(g_hero.motion.rot[2], float_147) > 1.5707964f) {
                     float_147 = FastAddRotations(float_147, 3.1415927f);
@@ -1269,7 +1269,7 @@ block_224:
         }
         ptr_48 = g_hero.swing_target_moby;
         if (ptr_48 != 0) {
-            ptr_22 = (*(void**)((s8 *)(ptr_48) + 0x68));
+            ptr_22 = (ptr_48->pvars);
             ptr_31 = g_hero.motion.velocity;
             if (ptr_22 != 0) {
                 float_42 = FastVecLength((s32) ptr_31);
@@ -1725,7 +1725,7 @@ block_224:
                     vec_00[3] = HIT_PUSH_MARK;
                     (*(u8*)((u8*)vec_10+8)) = 0;
                     float_90 = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)vec_10+10)) = (*(u16*)((s8 *)(ptr_40) + 0xAA));
+                    (*(u16*)((u8*)vec_10+10)) = ((u16)ptr_40->oclass);
                     vec_40[0] = FastCos(float_90) * 0.8f;
                     float_19 = FastSin(float_90) * 0.8f;
                     vec_40[2] = 0.55f;

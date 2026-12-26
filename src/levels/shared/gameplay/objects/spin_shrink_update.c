@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/spin_shrink.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinShrinkVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0xA];
-    /* 0x2A */ s16 unk_2A;
-    /* 0x2C */ u8 pad_2C[0x18];
-    /* 0x44 */ f32 unk_44;
-} SpinShrinkVars;
 
 extern f32 fast_vec_dist(void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
@@ -65,9 +56,9 @@ void spin_shrink_update(Moby *obj) {
     if (flag_set_first_pending(obj) && obj->state == 0x10) snd_start_in_slot(0x12, 0, 0);
     if (obj->in_view) {
         f = fast_vec_dist(g_hero.motion.pos, obj->position);
-        ctl->unk_44 = f;
+        ctl->dist = f;
     if (g_spin_shrink_far_distance <= f) obj->alpha = 127;
-    } else ctl->unk_44 = 2000.0f;
+    } else ctl->dist = 2000.0f;
     if (obj->state == 0) {
         qzero_nc(rot);
         rot[2] = 0.018907737f;
@@ -131,7 +122,7 @@ void spin_shrink_update(Moby *obj) {
     }
     if (obj->state_time < 65535) (obj->state_time)++;
     else obj->state_time = 0;
-    if (ctl->unk_2A != 0 && (obj->state_time & 31) == 0) {
+    if (ctl->staggered != 0 && (obj->state_time & 31) == 0) {
         FastVecScale(rot, ctl->unk_10, 6.0f);
         FastVecScale(scratch.collision.mat, ctl->unk_10, -3.0f);
         FastVecAdd(rot, rot, obj->position);
@@ -148,7 +139,7 @@ void spin_shrink_update(Moby *obj) {
             FastVecAdd(scratch.collision.start, scratch.collision.start, obj->position);
             FastVecAdd(scratch.collision.end, scratch.collision.end, obj->position);
             if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, ref_L22_003FC870_08);
-            ctl->unk_2A = 0;
+            ctl->staggered = 0;
         }
     }
 }

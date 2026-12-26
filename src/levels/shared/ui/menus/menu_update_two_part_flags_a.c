@@ -9,7 +9,7 @@ extern int func_002E5E58_1(int a, int b, int c);
 
 extern volatile unsigned char g_option_toggle_b __attribute__((sda));
 
-extern int prompt_bar_destroy(char *p);
+extern int prompt_bar_construct(char *p);
 
 void* menu_init_two_sub_objects(void* param_1);
 
@@ -17,9 +17,9 @@ extern int func_0033AB50_1(int);
 
 extern unsigned long long func_00347EA0_1(unsigned long long);
 
-extern int menu_list_get_selected_id(unsigned char *owner);
+extern int item_list_get_selected(unsigned char *owner);
 
-extern void menu_list_clear_state(unsigned char *owner);
+extern void item_list_reset(unsigned char *owner);
 
 extern char *cam_init_object_table_a(char *p);
 
@@ -49,7 +49,7 @@ int menu_update_two_part_flags_a(char *page, int buttons)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_sub_object_a(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -76,7 +76,7 @@ int menu_update_two_part_flags_b(char *page, int buttons)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_sub_object_b(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -137,12 +137,12 @@ void noop_a(void)
 
 
 
-extern int menu_get_selected_index(char *p);
+extern int option_list_get_selected(char *p);
 
 /* Asks the sub-object 16 bytes in for a value and passes it back. */
 int sub_object_get_value_near(char *p)
 {
-    return menu_get_selected_index(p + 16);
+    return option_list_get_selected(p + 16);
 }
 
 /* Does nothing. */
@@ -169,25 +169,25 @@ void stub_store_two_floats(float first, float second, float **cell)
     (*cell)[1] = second;
 }
 
-extern int menu_list_build_ids(char *p);
+extern int item_list_fill(char *p);
 
 /* Asks a sub-object for a value and passes it back. */
 int sub_object_get_value_far(char *p)
 {
-    return menu_list_build_ids(p + 664);
+    return item_list_fill(p + 664);
 }
 
 
 /* Return the measured signed-word getter result for the owner subview at 0x 298. */
 int sub_object_get_signed_word(unsigned char *owner)
 {
-    return menu_list_get_selected_id(owner + 0x298);
+    return item_list_get_selected(owner + 0x298);
 }
 
 /* Invoke the measured cleanup helper on the owner subview at 0x 298. */
 void sub_object_cleanup(unsigned char *owner)
 {
-    menu_list_clear_state(owner + 0x298);
+    item_list_reset(owner + 0x298);
 }
 
 

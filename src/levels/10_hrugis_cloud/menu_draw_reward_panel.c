@@ -22,7 +22,7 @@ extern s32 g_reward_table_first[][3] SDATA(D_L10_001B1448);
 
 extern f32 IntToFloat(s32);
 extern s32 FloatToInt(f32);
-extern void *table_find_by_id(void *, s32);
+extern void *image_table_find(void *, s32);
 extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
@@ -31,7 +31,7 @@ extern s32 text_draw_centered_medium(s32, s32, u64, char *, s32);
 extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
 extern void text_draw_medium(s32, s32, u64, char *, s32);
 
-/* The shape of scaled_screen_coord in src/game/ui/menus/menu_page_draw_9.c, with this level's display scale. */
+/* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
     f32 scaled = value * g_screen_l10_scale + 0.5f;
@@ -71,9 +71,9 @@ s32 menu_draw_reward_panel(void) {
     s32 x, y, count, index;
 
     if (g_hud_sprite_table_base != 0) {
-        sprite = table_find_by_id(g_hud_sprite_table_base + 0x8710, 0x45);
+        sprite = image_table_find(g_hud_sprite_table_base + 0x8710, 0x45);
         gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_screen_l10_scale, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-        sprite = table_find_by_id(g_hud_sprite_table_base + 0x8710, 0x44);
+        sprite = image_table_find(g_hud_sprite_table_base + 0x8710, 0x44);
         gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_screen_l10_scale, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
         sprintf(buf, GetLocalizedString(0x2F72), g_selected_mission_index + 1);
         text = GetLocalizedString(0x2F93);

@@ -80,8 +80,8 @@ void raritanium_pickup_update_pal(Moby *object)
         }
         if (!(value < g_hud_l08_bar_threshold) || !(*g_pad_pressed_flags & 0x80))
             return;
-        { u8 *active_vehicle = g_hero.ship_moby;
-        if (active_vehicle == 0 || (active_vehicle[0x42] != 2 && active_vehicle[0x43] != 2))
+        { Moby *active_vehicle = g_hero.ship_moby;
+        if (active_vehicle == 0 || (active_vehicle->seq != 2 && active_vehicle->next_seq != 2))
             return; }
         FastVecSub(movement, (VecQuad *)g_hero.motion.pos, object->position);
         FastVecScale(movement, movement, 0.1f);

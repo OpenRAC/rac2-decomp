@@ -1,18 +1,6 @@
 #include "common.h"
+#include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SurfaceGrid4Vars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ u8 pad_28[0x8];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x4];
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ u8 pad_40[0xC];
-    /* 0x4C */ s32 unk_4C;
-} SurfaceGrid4Vars;
 
 extern float g_surface_grid_noise_table[];
 extern int g_game_time;
@@ -27,7 +15,7 @@ extern float FastCos(float);
 /* Calculates the wave noise tables that make the surface ripple over time. */
 void surface_grid_update_wave_tables(Moby *object)
 {
-    SurfaceGrid4Vars *state = object->pvars;
+    RiseFallMobyVars *state = object->pvars;
     int i;
 
     if (~state->unk_4C & 0x10) {

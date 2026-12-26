@@ -1,18 +1,15 @@
 #include "common.h"
+#include "pvars/cycling_platform.h"
+#include "pvars/elevator.h"
+#include "pvars/switch_platform_quiet.h"
+#include "pvars/yeedil_boss.h"
+#include "pvars/yeedil_debris.h"
+#include "pvars/yeedil_falling_debris.h"
+#include "pvars/yeedil_switch_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilSwitchPlatformVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ u8 pad_04[0x4];
-    /* 0x08 */ f32 acceleration;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ s32 unk_14;
-} YeedilSwitchPlatformVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilMobyEnterVars {
@@ -24,112 +21,12 @@ typedef struct YeedilMobyEnterVars {
 } YeedilMobyEnterVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct YeedilFallingDebrisVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-} YeedilFallingDebrisVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilMobyChaseVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ u8 pad_54[0x30];
-    /* 0x84 */ f32 unk_84;
-} YeedilMobyChaseVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilEnemyChooseVars {
-    /* 0x00 */ u8 pad_00[0x17F4];
-    /* 0x17F4 */ s32 previous_mode;
-    /* 0x17F8 */ s32 unk_17F8;
-    /* 0x17FC */ s32 unk_17FC;
-    /* 0x1800 */ u8 pad_1800[0x10];
-    /* 0x1810 */ s32 unk_1810;
-} YeedilEnemyChooseVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilMobyActivateVars {
-    /* 0x00 */ u8 pad_00[0x238];
-    /* 0x238 */ s32 unk_238;
-} YeedilMobyActivateVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilEnemyIsVars {
-    /* 0x00 */ u8 pad_00[0x220];
-    /* 0x220 */ s32 unk_220;
-} YeedilEnemyIsVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct TumblingDebrisVars {
     /* 0x00 */ u8 pad_00[0x8];
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ u8 pad_0C[0x14];
     /* 0x20 */ f32 unk_20;
 } TumblingDebrisVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilGroupActivateVars {
-    /* 0x00 */ u8 pad_00[0x21C];
-    /* 0x21C */ s32 group;
-} YeedilGroupActivateVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilEnemyFireVars {
-    /* 0x00 */ u8 pad_00[0x36];
-    /* 0x36 */ u8 unk_36;
-} YeedilEnemyFireVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilEnemyComputeVars {
-    /* 0x00 */ u8 pad_00[0x2B8];
-    /* 0x2B8 */ f32 angle;
-} YeedilEnemyComputeVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ElevatorVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ f32 acceleration;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s32 slot_index;
-} ElevatorVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CyclingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 speed;
-    /* 0x74 */ s32 duration;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s32 unk_7C;
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ s32 timer;
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ f32 unk_8C;
-} CyclingPlatformVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilDebrisVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 velocity_z;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 timer;
-} YeedilDebrisVars;
 
 /* func_L20_0043F318 defined in L20_0043F318-g8.c. */
 
@@ -265,17 +162,16 @@ extern int moby_l01_turn_toward_target(char *, char *);
 
 /* Draws an effect at the moby, then moves it toward a target if it is close enough, or uses the other approach when it is far away. */
 void moby_chase_target_update(Moby *moby, char *target, float speed) {
-    YeedilMobyChaseVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
 
     coll_sweep_from_object(moby, moby->position, 0x04010000, 0,
-                  state->unk_50 + 0.5f, 50.0f, 1.0f, 1, 0);
-    if (vec_distance_xy(moby->position, target) <= state->unk_84) {
+                  state->move.radius + 0.5f, 50.0f, 1.0f, 1, 0);
+    if (vec_distance_xy(moby->position, target) <= state->move.arrive_distance) {
         moby_step_controller(moby, target, speed);
     } else {
         moby_l01_turn_toward_target(moby, target);
     }
 }
-
 
 /* func_L20_004429F0 is defined in L20_004429F0-g8.c. */
 
@@ -287,7 +183,7 @@ extern int math_random_int_below(int);
 
 /* Picks the next behaviour state for an enemy based on what it did last, and remembers the choice. */
 void enemy_choose_next_state(Moby *moby) {
-    YeedilEnemyChooseVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     int previous_mode = state->previous_mode;
     int result;
 
@@ -295,7 +191,7 @@ void enemy_choose_next_state(Moby *moby) {
     if (previous_mode >= 3) goto other;
     if (previous_mode != 1) goto other;
     result = yeedil_boss_find_group_target(moby);
-    state->unk_17FC = result;
+    *(s32 *)&state->prey = result;
     if (result == 0) {
         moby_set_state(moby, 0xC, 4);
     } else {
@@ -304,8 +200,8 @@ void enemy_choose_next_state(Moby *moby) {
     goto done;
 other:
     result = math_random_int_below(2) + 2;
-    state->unk_17F8 = result;
-    state->unk_1810 = math_random_int_range(0xB4, 0x168);
+    state->choice = result;
+    state->timer_1810 = math_random_int_range(0xB4, 0x168);
     moby_set_state(moby, 3, 1);
 done:
     state->previous_mode = moby->behavior;
@@ -345,7 +241,7 @@ extern void func_0039BDF0(char *, char *, int, int);
 
 /* Sets up the linked child moby at the target and returns it, or returns nothing if it is busy. */
 char *moby_activate_linked_child(Moby *moby, char *target) {
-    YeedilMobyActivateVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     unsigned int child_address = g_group_l20_member_table + (state->unk_238 << 8);
 
     if (func_L20_00449AC8((char *)child_address) != 0) {
@@ -365,7 +261,7 @@ extern int moby_get_targeted_flag(char *);
 
 /* Tells whether a moby is a valid thing for this enemy to target. */
 int enemy_is_valid_target(Moby *moby, Moby *candidate) {
-    YeedilEnemyIsVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     short class_id;
 
     if (func_0033E808(candidate->position, state->unk_220) == 0) {
@@ -397,7 +293,6 @@ ret0:
 /* func_L20_004435A0 is in L20_004435A0-g8.c. */
 
 /* func_L20_00443790 is defined in L20_00443790-helpers-g8.c. */
-
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void quaternion_to_rotation_basis(void *, void *);
@@ -433,21 +328,21 @@ extern u8 *ActivateGroupMemberAt(int, const float *, const float *, float);
 
 /* Finds the group member to activate along the enemy aim and returns it. */
 u8 *group_activate_member_along_aim(Moby *moby) {
-    YeedilGroupActivateVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     VecQuad origin;
     VecQuad direction;
     float spread;
 
     spread = 1.0471977f;
     yeedil_boss_compute_shot_launch(moby, (char *)&origin, (char *)&direction, &spread);
-    return ActivateGroupMemberAt(state->group, (float *)&origin, (float *)&direction, spread);
+    return ActivateGroupMemberAt(state->group_21C, (float *)&origin, (float *)&direction, spread);
 }
 
 extern char *yeedil_projectile_spawn(char *, char *, char *, float, int, float);
 
 /* Fires a new projectile along the enemy aim with a random lifetime. */
 char *enemy_fire_projectile_along_aim(Moby *moby) {
-    YeedilEnemyFireVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     VecQuad origin;
     VecQuad direction;
     float spread;
@@ -458,7 +353,7 @@ char *enemy_fire_projectile_along_aim(Moby *moby) {
     yeedil_boss_compute_shot_launch(moby, (char *)&origin, (char *)&direction, &spread);
     spread_copy = spread;
     lifetime = math_random_int_range(0x12C, 0x258);
-    return yeedil_projectile_spawn(moby, (char *)&origin, (char *)&direction, spread_copy, lifetime, (float)state->unk_36);
+    return yeedil_projectile_spawn(moby, (char *)&origin, (char *)&direction, spread_copy, lifetime, (float)state->info.unk_15[1]);
 }
 
 /* func_L20_00443DF0 is defined in L20_00443DF0.c (it needs -frac2-hazard-labels). */
@@ -467,7 +362,6 @@ char *enemy_fire_projectile_along_aim(Moby *moby) {
 
 /* func_L20_00444088 is defined in L20_00444088-g8.c (it reaches a global through
    $gp and needs its own -fno-schedule-insns). */
-
 
 /* func_L20_00444138 is defined in L20_00444138-g8.c (it reads a global through $gp and
    needs its own -mno-split-addresses). */
@@ -483,7 +377,7 @@ extern float fast_subtract_rotations(float, float);
 
 /* Works out how far an enemy must turn to face a point and stores it, limited to about 60 degrees. */
 void enemy_compute_aim_turn_angle(Moby *moby, float *target_pos) {
-    YeedilEnemyComputeVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     float angle;
 
     angle = fast_arc_tan(target_pos[0] - moby->position[0],
@@ -599,7 +493,7 @@ extern unsigned char g_moby_group_flags[];
 /* Updates a platform that rises when a switch is pressed, like the one above but silent. */
 void switch_platform_quiet_update(Moby *moby) {
     static void * volatile tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
-    YeedilSwitchPlatformVars *state;
+    SwitchPlatformQuietVars *state;
     unsigned char sel;
 
     sel = moby->state;
@@ -745,7 +639,7 @@ void cycling_platform_update(Moby *moby) {
             state->unk_88 = 0;
             state->timer = state->duration;
         }
-        if (fast_dec_word_timer((char *)state + 0x84) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 2, -1);
         }
         {
@@ -761,7 +655,7 @@ void cycling_platform_update(Moby *moby) {
         if (flag_set_first_pending(moby) != 0) {
             state->timer = state->unk_78;
         }
-        if (fast_dec_word_timer((char *)state + 0x84) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 3, -1);
         }
         break;
@@ -770,7 +664,7 @@ void cycling_platform_update(Moby *moby) {
             state->unk_88 = 0;
             state->timer = state->unk_7C;
         }
-        if (fast_dec_word_timer((char *)state + 0x84) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 4, -1);
         }
         {
@@ -786,7 +680,7 @@ void cycling_platform_update(Moby *moby) {
         if (flag_set_first_pending(moby) != 0) {
             state->timer = state->unk_80;
         }
-        if (fast_dec_word_timer((char *)state + 0x84) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             moby_set_state((int)moby, 1, -1);
         }
         break;
@@ -834,9 +728,9 @@ void debris_l20_update(Moby *moby) {
     state->velocity_z = velocity_z - (velocity_z > 0.0f ? state->unk_20 * 4.0f : state->unk_20);
 
     FastVecAdd(moby->position, moby->position, state);
-    moby->rot[0] = FastAddRotations(moby->rot[0], state->unk_10);
-    moby->rot[1] = FastAddRotations(moby->rot[1], state->unk_14);
-    moby->rot[2] = FastAddRotations(moby->rot[2], state->unk_18);
+    moby->rot[0] = FastAddRotations(moby->rot[0], state->unk_10[0]);
+    moby->rot[1] = FastAddRotations(moby->rot[1], state->unk_10[1]);
+    moby->rot[2] = FastAddRotations(moby->rot[2], state->unk_10[2]);
 
     if (coll_test_point(moby->position, 0, moby, 1.5f) != 0) {
         char *hit_info = g_debris_hit_info;
@@ -855,7 +749,7 @@ void debris_l20_update(Moby *moby) {
         }
     }
 
-    if (fast_dec_word_timer((char *)state + 0x24) != 0) {
+    if (fast_dec_word_timer(&state->timer) != 0) {
         if ((unsigned char)(s8)moby->alpha < 5) {
             DeleteMoby(moby);
         } else {

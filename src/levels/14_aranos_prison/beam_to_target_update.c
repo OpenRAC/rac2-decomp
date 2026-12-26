@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/beam_to_target.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -18,7 +19,7 @@ extern void DeleteMoby(char *a0);
 /* Finds a nearby object, fires a beam toward it with a sound, then removes itself. */
 void beam_to_target_update(Moby *self) {
     float beamPoints[2][4] __attribute__((aligned(16)));
-    char *state = self->pvars;
+    BeamToTargetVars *state = self->pvars;
     char *target;
 
     switch (self->state) {
@@ -27,7 +28,7 @@ void beam_to_target_update(Moby *self) {
         break;
     case 1:
         target = (char *)moby_get_hit(self, 0x4010000, 0);
-        if (target != 0 && *(int *)state == 0) {
+        if (target != 0 && state->unk_00 == 0) {
             float beamOffset[4] __attribute__((aligned(16)));
             *(VecQuad *)beamOffset = 0;
             beamOffset[0] = 3.0f;

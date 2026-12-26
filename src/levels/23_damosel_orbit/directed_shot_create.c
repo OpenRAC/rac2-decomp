@@ -1,14 +1,9 @@
 #include "common.h"
+#include "pvars/ribbon_trail.h"
+#include "pvars/timed_record.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "include_asm.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MathVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-} MathVars;
 
 extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(float *, float *, float);
@@ -23,20 +18,20 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
     char axis[16];
     char scaled[16];
     Moby *obj;
-    char *state;
+    TimedRecordVars *state;
     gravity_get_up_direction(pos, axis, 1);
     obj = CreateMoby(0x118E /* moby class 4494 */);
     if (obj) {
         state = obj->pvars;
-        *(float *)(state + 0x1C) = *damage;
-        *(int *)(state + 0x10) = 0x3C;
+        state->unk_1C = *damage;
+        state->unk_10 = 0x3C;
         obj->update_dist = 0xFF;
         obj->draw_dist = 0xFF;
         obj->state = 0;
         qcopy(obj->position, pos);
         qcopy(state, dir);
-        *(int *)(state + 0x18) = 0;
-        *(int *)(state + 0x14) = 0;
+        state->unk_18 = 0;
+        state->unk_14 = 0;
         vec_scale_to_length((float *)scaled, (float *)dir, 1.0f);
         qcopy(obj->rot_rows, scaled);
         FastVecCross(obj->rot_rows[1], obj->rot_rows, (float *)axis);
@@ -47,7 +42,6 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
     return obj;
 }
 
-
 /* func_L23_00422668 is matched in L23_00422668.c (built with -frac2-qcopy -frac2-no-annulled-wide-stores). */
 
 /* func_L23_00422798 is matched in L23_00422798-g8.c (built with -frac2-zero-ti-por). */
@@ -55,7 +49,6 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
 /* func_L23_00422A30 is defined in L23_00422A30-g8.c. */
 
 /* func_L23_00422E08 is defined in L23_00422E08-g8.c. */
-
 
 /* func_L23_00423380 is defined in L23_0041E418-g8.c (this unit has no $gp access for it). */
 
@@ -70,7 +63,6 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
 /* func_L23_00425848 is matched in L23_00425848.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 /* func_L23_00425AF8 is defined in L23_00425AF8-g8.c. */
-
 
 extern void FastVecSub(float *, float *, float *);
 
@@ -96,7 +88,7 @@ void math_compute_curve_control_point(Moby *obj, float *dst, VecQuad *src1, VecQ
     VecQuad loc[6];
     VecQuad va;
     VecQuad vb;
-    MathVars *vars;
+    RibbonTrailVars *vars;
     s16 randRange;
     s32 angle_deg;
     float angle;
@@ -113,7 +105,7 @@ void math_compute_curve_control_point(Moby *obj, float *dst, VecQuad *src1, VecQ
     vec_scale_to_length((float *)&loc[4], (float *)&loc[4], 1.0f);
     randRange = vars->unk_0C;
     angle_deg = math_random_int_range(-randRange, randRange);
-    angle_deg = (((s32)obj->state_time << vars->unk_0E) + angle_deg) % 360 - 180;
+    angle_deg = (((s32)obj->state_time << vars->angle_shift) + angle_deg) % 360 - 180;
     angle = FastNormalizeAngle((float)angle_deg * 0.017453294f);
     offset = FastSin(angle) * scale;
     FastVecScale((float *)&loc[5], (float *)&loc[4], offset);
@@ -133,7 +125,6 @@ void boss_part_update(u8 *moby) {
 }
 
 /* func_L23_004277E8 is matched in L23_0041E418-g8.c */
-
 
 /* increments the 16-bit counter at object + 0x96 while it stays below 0xFFFF */
 /* Counts one more frame for the object, stopping at the largest value. */
@@ -157,7 +148,6 @@ void boss_part_count_frame(u8 *moby) {
 /* func_L23_00429098 is defined in L23_00429098-g8.c. */
 
 /* func_L23_00429430 is defined in its dedicated source unit. */
-
 
 /* func_L23_00429DC8 is matched in L23_00429DC8-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-por). */
 

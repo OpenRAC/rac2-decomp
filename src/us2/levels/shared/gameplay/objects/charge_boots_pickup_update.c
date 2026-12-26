@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/charge_boots_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern void moby_set_state(char *pickup, int mode, int value);
@@ -17,14 +18,14 @@ extern unsigned char g_action_flag __attribute__((sda));
 /* two-phase update on a record: phase 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-vars field is non-zero, or plays a mode/value pair plus a call; phase 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-vars field */
 void charge_boots_pickup_update_us2(Moby *pickup)
 {
-    int *vars = pickup->pvars;
+    ChargeBootsPickupVars *vars = pickup->pvars;
     unsigned char phase = pickup->state;
 
     switch (phase) {
     case 0:
         pickup->update_dist = 255;
-        if (g_action_flag != 0 && vars[17] != 0) {
-            func_0029F338_4((char *)vars[17]);
+        if (g_action_flag != 0 && vars->unk_44 != 0) {
+            func_0029F338_4((char *)vars->unk_44);
             func_0029F338_4(pickup);
             return;
         } else {
@@ -39,12 +40,12 @@ void charge_boots_pickup_update_us2(Moby *pickup)
                 value_set_entry_by_index(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
-                if (vars[17] != 0) {
-                    func_0029F338_4((char *)vars[17]);
+                if (vars->unk_44 != 0) {
+                    func_0029F338_4((char *)vars->unk_44);
                     func_0029F338_4(pickup);
                     return;
                 }
-                vars[16] = 120;
+                vars->unk_40 = 120;
             }
         }
         break;

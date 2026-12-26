@@ -7,9 +7,9 @@
    0.5 registers. Standalone declarations, the boot's addresses. */
 
 extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void gfx_draw_screen_element_stored(char *);
-extern float *object_get_first_field(char *);
-extern int *object_get_fourth_field(char *);
+extern void sprite_draw(char *);
+extern float *widget_get_position(char *);
+extern int *widget_get_colors(char *);
 extern float g_list_menu_label_y __attribute__((sda));
 extern float g_hud_scale[] MACRO_ADDR;
 extern int g_screen_height[] MACRO_ADDR;
@@ -71,7 +71,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 
 /* Draws the list menu's rows centred on the screen: the background pieces, then each row's highlight, label
    box and text, with the selected row brighter. (USA v2.00) */
-void list_menu_draw_centered_rows_us2(char *object)
+void choice_list_draw_us2(char *object)
 {
     int selected_color = math_ping_pong_blend_values(0x20FFFEED, 0x70FFFEED, 20, 0, 0);
     int top_y, i, row_height, half_height, row_count;
@@ -79,11 +79,11 @@ void list_menu_draw_centered_rows_us2(char *object)
     ListMenu *menu = (ListMenu *)object;
 
     if (menu->enabled) {
-        gfx_draw_screen_element_stored(object);
-        gfx_draw_screen_element_stored(object + 0x130);
-        gfx_draw_screen_element_stored(object + 0x4C);
-        gfx_draw_screen_element_stored(object + 0x98);
-        gfx_draw_screen_element_stored(object + 0xE4);
+        sprite_draw(object);
+        sprite_draw(object + 0x130);
+        sprite_draw(object + 0x4C);
+        sprite_draw(object + 0x98);
+        sprite_draw(object + 0xE4);
         row_count = menu->count;
         half_rows = (float)row_count * 0.5f;
         row_height = label_y(object, g_list_menu_label_y, g_hud_scale[0], 0.5f, 1);
@@ -98,18 +98,18 @@ void list_menu_draw_centered_rows_us2(char *object)
 
             if (i == 7 && !menu->showSpecial)
                 continue;
-            rect = (ListRect *)((float *)object_get_first_field(object + 0x17C));
+            rect = (ListRect *)((float *)widget_get_position(object + 0x17C));
             rect->x = g_centered_rows_rect_x_offset + menu->origin->x;
             rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)top_y;
             row_color = i == menu->selected ? selected_color : 0x55F0C070;
-            *((int *)object_get_fourth_field(object + 0x1C8)) = row_color;
-            gfx_draw_screen_element_stored(object + 0x17C);
-            rect = (ListRect *)((float *)object_get_first_field(object + 0x1C8));
+            *((int *)widget_get_colors(object + 0x1C8)) = row_color;
+            sprite_draw(object + 0x17C);
+            rect = (ListRect *)((float *)widget_get_position(object + 0x1C8));
             rect->x = g_centered_rows_rect_x_offset + menu->origin->x;
             rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)top_y;
-            gfx_draw_screen_element_stored(object + 0x1C8);
+            sprite_draw(object + 0x1C8);
             slot = (char *)&((ListSlot *)(object + 0x218))[i];
-            rect = (ListRect *)((float *)object_get_first_field(slot));
+            rect = (ListRect *)((float *)widget_get_position(slot));
             rect->x = g_centered_rows_alt_x_offset + menu->origin->x;
             rect->y = (g_centered_rows_alt_y_base[0] + (float)i * g_centered_rows_alt_y_step) + (float)top_y;
             vtable = *(ListVtable **)(object + i * 88 + 0x248);

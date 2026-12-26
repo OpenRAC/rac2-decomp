@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 extern int g_oozla_intro_stage MACRO_ADDR;
 extern void *g_path_l01_table[];
@@ -23,93 +24,93 @@ extern void *moby_spawn_linked_helper(u8 *,void *,u32,float,float);
 /* Sets up a swimming creature when it appears: fixes its water height, speeds, turn rates and starting animation (PAL version). */
 void swamp_beast_init_state_pal(Moby *moby)
 {
-    u8 *state = moby->pvars;
+    OozlaSwampBeastVars *state = moby->pvars;
     float height, scale, angular_step, movement_step;
     float acceleration, velocity, angular_acceleration, angular_velocity;
     int wait_time;
-    if (g_oozla_intro_stage == 0 && moby->group != MOBY_NO_GROUP) **(int **)((u8 *)state + 0x33C) = 0;
+    if (g_oozla_intro_stage == 0 && moby->group != MOBY_NO_GROUP) *(int *)state->unk_33C = 0;
     height = level_get_water_height_pal();
-    if (height > 0.0f) *(float *)((u8 *)state + 0x34C) = height;
+    if (height > 0.0f) state->height = height;
     if (!(height > 0.0f) && g_oozla_intro_stage < 4) return;
-    *(int *)((u8 *)state + 0x378) = 0;
+    state->unk_378 = 0;
     if (moby->group != MOBY_NO_GROUP) {
-        **(int **)((u8 *)state + 0x368) = 0;
-        **(int **)((u8 *)state + 0x36C) = -1;
-        **(int **)((u8 *)state + 0x370) = -1;
+        *(int *)state->unk_368 = 0;
+        *(int *)state->unk_36C = -1;
+        *(int *)state->unk_370 = -1;
     }
-    qcopy((state+0x2D0), moby->position);
-    state[0x48] = FloatToInt(10.0f);
-    state[0x4A] = FloatToInt(8.0f);
-    *(int *)((u8 *)state + 0xA8) = 5;
-    *(float *)((u8 *)state + 0x9C) = 0.4f;
-    state[0x79] = 1;
-    state[0x70] = 0;
-    *(float *)((u8 *)state + 0x90) = 0.5f;
-    *(float *)((u8 *)state + 0x94) = 0.5f;
-    if (*(float *)((u8 *)state + 0x37C) == 0.0f) *(float *)((u8 *)state + 0x37C) = 1.0f;
-    state[0x28] = 3;
-    state[0x2A] = 6;
+    qcopy((((u8 *)state->unk_2D0)), moby->position);
+    state->info.look_range = FloatToInt(10.0f);
+    state->info.look_height = FloatToInt(8.0f);
+    state->reaction.behavior = 5;
+    state->reaction.bounce = 0.4f;
+    state->reaction.burn_particles = 1;
+    state->reaction.state = 0;
+    state->reaction.radius = 0.5f;
+    state->reaction.height = 0.5f;
+    if (state->unk_37C == 0.0f) state->unk_37C = 1.0f;
+    state->info.weight = 3;
+    state->info.radius = 6;
     angular_step = g_swamp_beast_angular_step_param * 0.0003490659f;
     movement_step = g_swamp_beast_move_step_param * 0.020000001f;
-    *(float *)((u8 *)state + 0x30) = 0.5f;
-    *(float *)((u8 *)state + 0x210) = 1.0f;
-    *(float *)((u8 *)state + 0x21C) = 5.0f;
-    *(float *)((u8 *)state + 0x220) = 6.0f;
-    *(float *)((u8 *)state + 0x218) = angular_step;
-    *(float *)((u8 *)state + 0x214) = movement_step;
+    state->info.aim_height = 0.5f;
+    state->unk_210 = 1.0f;
+    state->unk_21C = 5.0f;
+    state->unk_220 = 6.0f;
+    state->angular_step = angular_step;
+    state->movement_step = movement_step;
     wait_time = math_random_int_range(100,0);
-    scale = *(float *)((u8 *)state + 0x37C);
+    scale = state->unk_37C;
     acceleration = g_swamp_beast_accel_param*(scale*0.00040000002f);
     velocity = g_swamp_beast_speed_param*(scale*0.020000001f);
     angular_acceleration = g_swamp_beast_angular_accel_param*(scale*6.981318e-06f);
     angular_velocity = g_swamp_beast_angular_speed_param*(scale*0.0003490659f);
-    *(float *)((u8 *)state + 0x110) = 1.0f;
-    *(int *)((u8 *)state + 0x32C) = wait_time;
-    *(float *)((u8 *)state + 0x114) = 0.2f;
-    *(float *)((u8 *)state + 0x118) = 0.25f;
-    *(float *)((u8 *)state + 0x120) = 0.52359885f;
-    *(float *)((u8 *)state + 0x11C) = 0.25f;
-    *(float *)((u8 *)state + 0x140) = 0.52359885f;
-    *(float *)((u8 *)state + 0x13C) = 0.0072000003f;
+    state->move.radius = 1.0f;
+    state->handle = wait_time;
+    state->move.clearance = 0.2f;
+    state->move.max_step_up = 0.25f;
+    state->move.max_slope = 0.52359885f;
+    state->move.max_step_down = 0.25f;
+    state->move.walk_angle = 0.52359885f;
+    state->move.gravity = 0.0072000003f;
     moby_set_controller_speed_limits(moby,acceleration,velocity,angular_acceleration,angular_velocity);
-    if (*(int *)((u8 *)state + 0x30C) != -1) path_l01_compute_segment_lengths(g_path_l01_table[*(int *)((u8 *)state + 0x30C)]);
-    if (*(int *)((u8 *)state + 0x364) != -1) path_l01_compute_segment_lengths(g_path_l01_table[*(int *)((u8 *)state + 0x364)]);
-    if (*(int *)((u8 *)state + 0x308) == -1) {
-        if (*(int *)((u8 *)state + 0x374) == 0) goto grounded;
+    if (state->unk_30C != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->unk_30C]);
+    if (state->unk_364 != -1) path_l01_compute_segment_lengths(g_path_l01_table[state->unk_364]);
+    if (state->unk_308 == -1) {
+        if (state->unk_374 == 0) goto grounded;
     } else {
-        path_l01_compute_segment_lengths(g_path_l01_table[*(int *)((u8 *)state + 0x308)]);
-        *(int *)((u8 *)state + 0x14C) = *(int *)((u8 *)state + 0x308);
+        path_l01_compute_segment_lengths(g_path_l01_table[state->unk_308]);
+        state->move.area_path = state->unk_308;
         moby_set_state(moby,1,1);
-        moby->position[2] = *(float *)((u8 *)state + 0x34C);
+        moby->position[2] = state->height;
     }
-    if (*(int *)((u8 *)state + 0x374) != 0) {
+    if (state->unk_374 != 0) {
         moby_set_state(moby,5,1);
-        moby->position[2] = *(float *)((u8 *)state + 0x34C) + -2.0f;
+        moby->position[2] = state->height + -2.0f;
     }
     moby->collision = 0;
     if (moby->next_seq != 4) anim_start_blended_pal(moby,4,0,2);
     goto next;
 grounded:
     moby->position[2] = coll_probe_ground_height_below(moby->position,0,0.5f);
-    if (*(int *)((u8 *)state + 0x364) != -1)
-        *(int *)((u8 *)state + 0x14C) = *(int *)((u8 *)state + 0x364);
+    if (state->unk_364 != -1)
+        state->move.area_path = state->unk_364;
     else
-        *(int *)((u8 *)state + 0x14C) = *(int *)((u8 *)state + 0x30C);
+        state->move.area_path = state->unk_30C;
     moby->unk_BC = 0;
-    *(int *)((u8 *)state + 0x398) = *(int *)((u8 *)state + 0x394);
-    *(float *)((u8 *)state + 0x39C) = *(float *)((u8 *)state + 0x388);
+    state->unk_398 = state->unk_394;
+    state->unk_39C = state->range;
     moby_set_state(moby,1,3);
     if (moby->next_seq != 0) anim_start_blended_pal(moby,0,0,2);
 next:
-    if (*(int *)((u8 *)state + 0x380) != -1) {
+    if (state->unk_380 != -1) {
         if (moby->next_seq != 20) anim_start_blended_pal(moby,20,0,2);
-        *(int *)((u8 *)state + 0x14C) = *(int *)((u8 *)state + 0x30C);
-        *(int *)((u8 *)state + 0x398) = *(int *)((u8 *)state + 0x390);
-        *(float *)((u8 *)state + 0x39C) = *(float *)((u8 *)state + 0x388);
+        state->move.area_path = state->unk_30C;
+        state->unk_398 = state->unk_390;
+        state->unk_39C = state->range;
         moby_set_state(moby,6,3);
     }
-    qcopy((state+0x200), moby->position);
+    qcopy((((u8 *)state->unk_200)), moby->position);
     moby_spawn_linked_helper(moby,moby->position,5,0.2f,2.0f);
-    *(int *)((u8 *)state + 0x39C) = 0;
-    *(int *)((u8 *)state + 0x398) = *(int *)((u8 *)state + 0x390);
+    *(int *)&state->unk_39C = 0;
+    state->unk_398 = state->unk_390;
 }

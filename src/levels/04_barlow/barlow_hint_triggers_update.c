@@ -12,29 +12,10 @@
  * (see func_00289178 and L12_00398E50-g8.c): the test folds, and the time is read again.
  */
 #include "common.h"
+#include "pvars/hint_triggers.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HintTriggersVars {
-    /* 0x00 */ s32 cuboid_index_00;
-    /* 0x04 */ s32 cuboid_index_04;
-    /* 0x08 */ s32 cuboid_index_08;
-    /* 0x0C */ s32 cuboid_index_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 cuboid_index_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 cuboid_index_20;
-    /* 0x24 */ u8 pad_24[0x4];
-    /* 0x28 */ s32 cuboid_index_28;
-    /* 0x2C */ s32 cuboid_index_2C;
-    /* 0x30 */ u8 pad_30[0x10];
-    /* 0x40 */ s32 cuboid_index_40;
-    /* 0x44 */ s32 cuboid_index_44;
-    /* 0x48 */ s32 cuboid_index_48;
-} HintTriggersVars;
 
 typedef struct { unsigned short count, pad; unsigned int maximum; int levels; } Statistics;
 typedef struct { unsigned char b[0x76]; } HintFlags;

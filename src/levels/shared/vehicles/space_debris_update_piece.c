@@ -1,14 +1,6 @@
 #include "common.h"
+#include "pvars/space_debris.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpaceDebrisVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10[4];
-} SpaceDebrisVars;
 
 extern void moby_randomize_reach_and_angles(char *);
 extern void FastVecAdd(void *, void *, void *);
@@ -41,7 +33,7 @@ void space_debris_update_piece(Moby *obj)
         FastVecAdd(obj->position, obj->position, s->unk_10);
         FastVecScale(s->unk_10, s->unk_10, (g_burst_velocity_scale - 1.0f) + 1.0f);
         if ((unsigned char)obj->state != 2) {
-            if (fast_dec_float_timer((char *)s + 0xC) && (unsigned char)obj->in_view == 0) {
+            if (fast_dec_float_timer(&s->unk_0C) && (unsigned char)obj->in_view == 0) {
                 DeleteMoby(obj);
                 return;
             }
@@ -54,7 +46,7 @@ void space_debris_update_piece(Moby *obj)
     case 1:
         kind = moby_class_id_to_table_index(obj->oclass);
         obj->scale = obj->pclass->scale * g_shot_reach_table[kind];
-        obj->rot[0] = FastAddRotations(*(float *)s, obj->rot[0]);
+        obj->rot[0] = FastAddRotations(s->unk_00, obj->rot[0]);
         obj->rot[1] = FastAddRotations(s->unk_04, obj->rot[1]);
         obj->rot[2] = FastAddRotations(s->unk_08, obj->rot[2]);
         cam_shake_if_object_near(obj);

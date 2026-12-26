@@ -1,6 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
 
-extern char *CreateMoby(int);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
 extern void part_l11_spawn_spark_ring(void *, int);
@@ -39,7 +39,7 @@ typedef struct {
 
 /* Creates the object-type 0xE7B effect for an owner: copies the start velocity and position,
    picks a random heading and turn rate, and registers it. Returns the new object or NULL. */
-char *joba_swirl_effect_create(char *owner, void *velocity, void *position, float paramA, float paramB,
+char *joba_swirl_effect_create(Moby *owner, void *velocity, void *position, float paramA, float paramB,
                         float scale, float paramD)
 {
     SpawnObject *obj = (SpawnObject *)CreateMoby(0xE7B /* moby class 3707 */);
@@ -52,7 +52,7 @@ char *joba_swirl_effect_create(char *owner, void *velocity, void *position, floa
         obj->alpha = 255;
         obj->enabled = 1;
         obj->state = 0;
-        obj->ownerFlags = *(long long *)(owner + 0x38);
+        obj->ownerFlags = (long long)owner->light;
         qcopy(obj->position, position);
 
         state = obj->data;

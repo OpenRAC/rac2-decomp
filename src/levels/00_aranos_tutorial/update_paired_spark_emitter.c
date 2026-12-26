@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/paired_spark_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdatePairedSparkEmitterVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 timer;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ f32 base_height;
-} UpdatePairedSparkEmitterVars;
 
 typedef struct {
     int color;
@@ -39,7 +30,7 @@ void UpdatePairedSparkEmitter(Moby *obj) {
     struct {
         Vec4 velocity, forward, position, up, side;
     } frame;
-    UpdatePairedSparkEmitterVars *ctx = obj->pvars;
+    PairedSparkEmitterVars *ctx = obj->pvars;
     char *first, *second, *child;
     if ((unsigned char)obj->state == 0) {
         ctx->timer = math_random_int_below(40);

@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/aranos_prison_pulsing_tint.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosPrisonPulsingTintVars {
-    /* 0x00 */ s32 moby_index;
-    /* 0x04 */ f32 phase;
-} AranosPrisonPulsingTintVars;
 
 extern int FastTweenColor(int a, int b, float c);
 extern int g_moby_l14_pool __attribute__((sda));

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/wrench.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -9,22 +10,6 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WrenchVars {
-    /* 0x00 */ u8 pad_00[0x40];
-    /* 0x40 */ f32 unk_40[4];
-    /* 0x50 */ u8 pad_50[0x10];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ u8 pad_68[0x4];
-    /* 0x6C */ s32 timer;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ s16 unk_74;
-    /* 0x76 */ s16 unk_76;
-    /* 0x78 */ u8 pad_78[0x4];
-    /* 0x7C */ s16 unk_7C;
-} WrenchVars;
 
 typedef struct {
     u8 pad0[0x70];
@@ -367,7 +352,7 @@ void wrench_update_us2(Moby *moby)
             }
         }
         mat_apply_offset_to_object(moby, 0.0f, 0.0f, 0.40724355f);
-        if (g_hero.wrench_hit_latch != 0 && fast_dec_word_timer((char *)vars + 0x6C) != 0) {
+        if (g_hero.wrench_hit_latch != 0 && fast_dec_word_timer(&vars->timer) != 0) {
             g_hero.wrench_hit_latch = 0;
         }
         pos = moby->position;

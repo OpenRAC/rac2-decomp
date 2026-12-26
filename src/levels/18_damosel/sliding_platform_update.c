@@ -1,14 +1,6 @@
 #include "common.h"
+#include "pvars/damosel_sliding_platform.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselSlidingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-} DamoselSlidingPlatformVars;
 
 extern int g_platform_move_frames __attribute__((sda));
 extern float g_platform_move_distance __attribute__((sda));

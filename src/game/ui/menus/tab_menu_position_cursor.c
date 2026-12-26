@@ -1,45 +1,45 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
-extern float g_tab_menu_cursor_step_y __attribute__((sda));
-extern float g_tab_menu_cursor_base_y;
-extern float g_tab_menu_cursor_offset_x __attribute__((sda));
-extern void object_set_first_float4(void *, float, float, float, float);
+extern float g_tab_screen_cursor_step_y __attribute__((sda));
+extern float g_tab_screen_cursor_base_y;
+extern float g_tab_screen_cursor_offset_x __attribute__((sda));
+extern void widget_set_position(void *, float, float, float, float);
 
 /* Moves the tab cursor to the spot for the selected tab. */
-void tab_menu_position_cursor(char *self)
+void tab_screen_position_cursor(UiTabScreen *self)
 {
-    int index = *(int *)(self + 0x2FC);
-    float *position = *(float **)(self + 0x218);
-    int *base = (int *)(self + (index << 2));
+    int index = self->tab;
+    float *position = self->position;
+    int *base = (int *)((char *)self + (index << 2));
 
-    object_set_first_float4(self + 0x130, g_tab_menu_cursor_offset_x + position[0],
-            (g_tab_menu_cursor_base_y + g_tab_menu_cursor_step_y * (float)base[0x6E]) + position[1],
+    widget_set_position(&self->cursor, g_tab_screen_cursor_offset_x + position[0],
+            (g_tab_screen_cursor_base_y + g_tab_screen_cursor_step_y * (float)base[0x6E]) + position[1],
             0.0f, 0.0f);
 }
 
-extern float g_tab_menu_list_offset_x __attribute__((sda));
-extern float g_tab_menu_list_offset_y;
-extern float g_tab_menu_list_setting_first __attribute__((sda));
-extern float g_tab_menu_list_setting_second __attribute__((sda));
-extern void menu_set_position(void *, float, float);
-extern void menu_set_settings(void *, int, int);
-extern void *UpdateMenuListSelection(void *, int);
-extern int menu_get_selected_index(void *);
+extern float g_tab_screen_list_offset_x __attribute__((sda));
+extern float g_tab_screen_list_offset_y;
+extern float g_tab_screen_list_setting_first __attribute__((sda));
+extern float g_tab_screen_list_setting_second __attribute__((sda));
+extern void option_list_set_position(void *, float, float);
+extern void option_list_set_row_places(void *, int, int);
+extern void *option_list_update(void *, int);
+extern int option_list_get_selected(void *);
 extern int math_ping_pong_blend_values(int, int, int, int, int);
 /* Updates the scrolling list of the selected tab and plays a sound when the choice changes. */
-void tab_menu_update_list(char *self, int arg)
+void tab_screen_update_list(UiTabScreen *self, int arg)
 {
-    char *indices = self + 0x1B8;
-    char *child = self + 0x228;
+    char *indices = (char *)self->selected;
+    UiOptionList *child = &self->list;
     int old;
-    float *position = *(float **)(self + 0x218);
-    menu_set_position(child, position[0] + g_tab_menu_list_offset_x, position[1] + g_tab_menu_list_offset_y);
-    menu_set_settings(child, (int)g_tab_menu_list_setting_first, (int)g_tab_menu_list_setting_second);
-    UpdateMenuListSelection(child, arg);
-    old = *(int *)(indices + (*(int *)(self + 0x2FC) << 2));
-    *(int *)(indices + (*(int *)(self + 0x2FC) << 2)) = menu_get_selected_index(child);
-    indices += *(int *)(self + 0x2FC) << 2;
+    float *position = self->position;
+    option_list_set_position(child, position[0] + g_tab_screen_list_offset_x, position[1] + g_tab_screen_list_offset_y);
+    option_list_set_row_places(child, (int)g_tab_screen_list_setting_first, (int)g_tab_screen_list_setting_second);
+    option_list_update(child, arg);
+    old = *(int *)(indices + (self->tab << 2));
+    *(int *)(indices + (self->tab << 2)) = option_list_get_selected(child);
+    indices += self->tab << 2;
     if (old != *(int *)indices)
         math_ping_pong_blend_values(0, 0, 1, 0, 1);
 }
@@ -49,40 +49,40 @@ void tab_menu_update_list(char *self, int arg)
    second one in the program's data segment; both move with the program, so
    both are externs.  The retail's guard is an UNSIGNED comparison (sltiu), so
    a negative index takes the early return as well. */
-extern int g_tab_menu_tab_values __attribute__((sda));
-extern char g_tab_menu_records[];
-extern void menu_set_selected_index(void *, int);
-extern void menu_set_entry_table(unsigned char *, float *);
+extern int g_tab_screen_tab_values __attribute__((sda));
+extern char g_tab_screen_records[];
+extern void option_list_set_selected(void *, int);
+extern void option_list_set_rows(unsigned char *, float *);
 extern char *GetLocalizedString(int);
-extern void hud_set_widget_field_b(void *, unsigned int);
-extern void object_set_value_float(void *, float);
+extern void label_set_text(void *, unsigned int);
+extern void sprite_set_frame(void *, float);
 
 /* Switches the menu to one of its three tabs and sets up the text, icon and entries for it. */
-void tab_menu_switch_tab(char *self, int idx)
+void tab_screen_switch_tab(UiTabScreen *self, int idx)
 {
     float *records;
     float scale;
-    unsigned char *child;
+    UiOptionList *child;
     if ((unsigned int)idx > 2) return;
-    *(int *)(self + 0x1C4) = ((int *)&g_tab_menu_tab_values)[idx];
-    *(int *)(self + 0x1C8) = (int)(g_tab_menu_records + idx * 0x20);
-    *(int *)(self + 0x1CC) = (idx == 0) ? 7 : ((idx == 1) ? 8 : 6);
+    self->tab_icon = ((int *)&g_tab_screen_tab_values)[idx];
+    *(int *)&self->tab_icons = (int)(g_tab_screen_records + idx * 0x20);
+    self->icon_count = (idx == 0) ? 7 : ((idx == 1) ? 8 : 6);
     if (idx != 0) {
         if (idx == 2) scale = 2.0f;
         else scale = 1.0f;
     } else {
         scale = 0.0f;
     }
-    child = (unsigned char *)self + 0x228;
+    child = &self->list;
     {
-        int *p = (int *)(self + idx * 4);
-        menu_set_selected_index(child, p[0x6E]);
+        int *p = (int *)((char *)self + idx * 4);
+        option_list_set_selected(child, p[0x6E]);
     }
-    records = (idx == 0) ? *(float **)(self + 0x2F0) : ((idx == 1) ? *(float **)(self + 0x2F4) : *(float **)(self + 0x2F8));
-    menu_set_entry_table(child, records);
-    hud_set_widget_field_b(self + 0x1D0, GetLocalizedString((idx == 0) ? 0x2D55 : ((idx == 1) ? 0x2D56 : 0x31FE)));
-    object_set_value_float(self, scale);
-    object_set_value_float(self + 0x4C, scale);
-    object_set_value_float(self + 0xE4, scale);
-    *(int *)(self + 0x2FC) = idx;
+    records = (idx == 0) ? (float *)self->tab_rows[0] : ((idx == 1) ? (float *)self->tab_rows[1] : (float *)self->tab_rows[2]);
+    option_list_set_rows(child, records);
+    label_set_text(&self->title, GetLocalizedString((idx == 0) ? 0x2D55 : ((idx == 1) ? 0x2D56 : 0x31FE)));
+    sprite_set_frame(&self->back, scale);
+    sprite_set_frame(&self->frame, scale);
+    sprite_set_frame(&self->border, scale);
+    self->tab = idx;
 }

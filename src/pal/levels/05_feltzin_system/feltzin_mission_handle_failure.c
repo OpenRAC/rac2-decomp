@@ -1,12 +1,6 @@
 #include "common.h"
+#include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionTwoPalVars {
-    /* 0x00 */ u8 pad_00[0x44];
-    /* 0x44 */ s32 timer_44;
-    /* 0x48 */ s32 timer_48;
-} MissionTwoPalVars;
 
 extern s32 fast_dec_word_timer(u8 *a0);
 extern void FadeToBlack(s32 a0);
@@ -20,7 +14,7 @@ extern s32 g_feltzin_failure_flag __attribute__((sda));
    gadget lookup for one of the two fixed item strings and forwards it to the dispatcher. */
 void feltzin_mission_handle_failure_pal(Moby *actor, s32 mission)
 {
-    MissionTwoPalVars *state = actor->pvars;
+    FeltzinChallengeVars *state = actor->pvars;
 
     if (fast_dec_word_timer(&state->timer_48) == 0) {
         if (mission == 1)
@@ -57,7 +51,7 @@ extern u8 *g_feltzin_enemy_table;
 /* Second Feltzin mission: on the first frame starts the timer and spawns the listed objects, then watches for success or running out of time. */
 void feltzin_mission_two_update_pal(Moby *actor)
 {
-    MissionTwoPalVars *state = actor->pvars;
+    FeltzinChallengeVars *state = actor->pvars;
     u8 **list;
     u32 count;
     s32 index;
@@ -97,6 +91,6 @@ void feltzin_mission_two_update_pal(Moby *actor)
         feltzin_mission_reward_update_pal(actor, 1);
         return;
     }
-    if (fast_dec_word_timer((u8 *)state + 0x44) != 0)
+    if (fast_dec_word_timer(&state->timer_44) != 0)
         feltzin_mission_handle_failure_pal(actor, 1);
 }

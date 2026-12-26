@@ -39,9 +39,9 @@ void DrawBeamSegmentsOrRibbons(Moby *object)
     char *position, *third, *start, *end;
     DrawBeamSegmentsOrRibbonsVars *state = object->pvars;
     Hero *globals = &g_hero;
-    char *target = globals->beam_target;
-    float angle = fast_arc_tan(*(float *)(target + 0x10) - globals->motion.pos[0],
-                               *(float *)(target + 0x14) - globals->motion.pos[1]);
+    Moby *target = globals->beam_target;
+    float angle = fast_arc_tan(target->position[0] - globals->motion.pos[0],
+                               target->position[1] - globals->motion.pos[1]);
 
     angle = FastDiffRots(angle, globals->motion.rot[2]);
     if (g_clank_zapper_cone_angle * 0.017453294f < angle) {

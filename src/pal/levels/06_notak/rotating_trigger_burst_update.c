@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/rotating_trigger_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void moby_set_state(unsigned char *, int, int);
@@ -14,7 +15,7 @@ extern void DeleteMoby(void *);
 /* A trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */
 void rotating_trigger_burst_update_pal(Moby *moby)
 {
-    int *vars = moby->pvars;
+    RotatingTriggerBurstVars *vars = moby->pvars;
     int state = moby->state;
     float impulse[4] __attribute__((aligned(16)));
     unsigned char *effect_slot;
@@ -22,7 +23,7 @@ void rotating_trigger_burst_update_pal(Moby *moby)
 
     switch (state) {
     case 0:
-        *vars = 0;
+        vars->state_id = 0;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -31,7 +32,7 @@ void rotating_trigger_burst_update_pal(Moby *moby)
         if (effect_slot != 0) {
             hit_moby = *(unsigned char **)(effect_slot + 0x20);
             if (hit_moby != 0 && *(short *)(hit_moby + 0xAA) == 0x12C4) {
-                *vars = state;
+                vars->state_id = state;
             }
             moby_set_state(moby, 2, -1);
         }
@@ -39,7 +40,7 @@ void rotating_trigger_burst_update_pal(Moby *moby)
         break;
     case 2:
         *(VecQuad *)impulse = 0;
-        if (*vars != 0) {
+        if (vars->state_id != 0) {
             impulse[0] = -0.20000002f;
         } else {
             impulse[0] = 0.20000002f;

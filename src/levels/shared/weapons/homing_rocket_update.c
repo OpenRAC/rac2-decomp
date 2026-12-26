@@ -1,24 +1,8 @@
 #include "common.h"
+#include "pvars/homing_rocket.h"
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HomingRocketVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ void *owner;
-    /* 0x24 */ s32 timer_24;
-    /* 0x28 */ void *target;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 radius;
-    /* 0x34 */ u8 pad_34[0x8];
-    /* 0x3C */ f32 yaw;
-    /* 0x40 */ f32 pitch;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ u8 pad_48[0x4];
-    /* 0x4C */ s16 timer_4C;
-    /* 0x4E */ s16 unk_4E;
-} HomingRocketVars;
 
 /* Projectile steering, collision response and impact effects shared by Barlow and Joba.
  * The aligned 0x50-byte template uses the compiler's normal quadword block move.
@@ -103,7 +87,7 @@ void homing_rocket_update(Moby *rocket) {
     acceleration.q = 0;
     state = rocket->pvars;
     state->radius += (state->unk_44 - state->radius) * 0.1f;
-    target = state->target;
+    target = (void *)state->target;
     if (target && target->oclass == 0xBBC /* moby class 3004 */) {
         if (target->unk_BC == 6) goto destroy;
         ownerState = target->pvars;
@@ -128,7 +112,7 @@ void homing_rocket_update(Moby *rocket) {
             target = bike_find_aim_target(rocket,&temp,&random,&outX,&outY,&outZ,0.3490659f,30.0f);
             if (target) { state->target=target; state->unk_2C=outZ; }
         }
-        owner = state->owner;
+        owner = (void *)state->owner;
         if (owner && owner->oclass==0xBBC /* moby class 3004 */) {
             unsigned char *ownerData = owner->pvars;
             FastDecTimer(&state->timer_4C);
@@ -290,5 +274,5 @@ destroy:
     return;
 finish:
     if(target && target->oclass==0xBBC /* moby class 3004 */) return;
-    if(fast_dec_word_timer((unsigned char *)state+0x24) || !state->owner || vec_distance_xy(rocket->position,((unsigned char *)state->owner)+0x10)>260) DeleteMoby(rocket);
+    if(fast_dec_word_timer(&state->timer_24) || !(void *)state->owner || vec_distance_xy(rocket->position,((unsigned char *)(void *)state->owner)+0x10)>260) DeleteMoby(rocket);
 }

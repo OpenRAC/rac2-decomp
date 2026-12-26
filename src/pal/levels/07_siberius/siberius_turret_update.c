@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/fuse.h"
 #include "structs/moby.h"
 typedef float Vector[4];
 extern void fuse_tick_explode_pal(u8 *);
@@ -22,15 +23,15 @@ extern s32 g_frame_l07_counter __attribute__((nosda));
 /* Advances the dormant entity through initialization and its firing state. */
 void siberius_turret_update_pal(u8 *moby)
 {
-    u8 *vars;
+    FuseVars *vars;
     Vector position, velocity;
     if (((Moby *)moby)->state == 1) return;
     vars = ((Moby *)moby)->pvars;
     fuse_tick_explode_pal(moby);
     switch (((Moby *)moby)->state) {
     case 0:
-        *(f32 *)(vars + 0x58) = ((Moby *)moby)->position[2];
-        *(f32 *)(vars + 0x60) = ((Moby *)moby)->rot[2];
+        vars->unk_58 = ((Moby *)moby)->position[2];
+        vars->unk_60 = ((Moby *)moby)->rot[2];
         ((Moby *)moby)->collision = 0;
         ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
@@ -56,7 +57,7 @@ void siberius_turret_update_pal(u8 *moby)
             FastVecAdd(position, position, ((Moby *)moby)->position);
             vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_l07_shot_speed * 0.020000001f);
             PlayMobySound(0, 0, (char *)moby);
-            spark_shot_spawn_pal(moby, position, velocity, vars[0x34]);
+            spark_shot_spawn_pal(moby, position, velocity, vars->info.damage);
         }
         break;
     }

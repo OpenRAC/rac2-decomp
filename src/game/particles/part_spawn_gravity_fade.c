@@ -1,3 +1,5 @@
+#include "common.h"
+#include "pvars/museum_particle_tester.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "vector_math.h"
@@ -8,7 +10,7 @@ extern u8 *g_gravity_fade_particle_texture[];
 
 /* Spawns a particle that falls while its size and alpha go from their start to their end values. Its life is adjusted
    to a whole number of alpha steps. It returns the particle, or 0 when none is free. */
-Particle *part_spawn_gravity_fade(const float *position, const float *velocity, float start_size, float end_size,
+Particle *part_spawn_gravity_fade(const float *position, MuseumParticleTesterVars *velocity, float start_size, float end_size,
                                   float gravity, int life, u32 color, int spin_speed, int start_alpha, int end_alpha,
                                   int position_w)
 {
@@ -32,9 +34,9 @@ Particle *part_spawn_gravity_fade(const float *position, const float *velocity, 
         particle->spin = math_random_int_below(255);
         alpha_change = end_alpha - start_alpha;
         particle->texture = g_gravity_fade_particle_texture[0][0];
-        fall->velocity[0] = velocity[0];
-        fall->velocity[1] = velocity[1];
-        fall->velocity[2] = velocity[2];
+        fall->velocity[0] = velocity->unk_00;
+        fall->velocity[1] = velocity->unk_04;
+        fall->velocity[2] = velocity->unk_08;
         fall->gravity = gravity;
         fall->spin_speed = spin_speed;
         alpha_rate = alpha_change / life;

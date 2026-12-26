@@ -1,29 +1,10 @@
 #include "include_asm.h"
 
-
 #include "common.h"
+#include "pvars/snivelak.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakBossIntroVars {
-    /* 0x00 */ u8 pad_00[0x190];
-    /* 0x190 */ s32 unk_190;
-    /* 0x194 */ u8 pad_194[0x4];
-    /* 0x198 */ s32 unk_198;
-    /* 0x19C */ u8 pad_19C[0x8];
-    /* 0x1A4 */ s32 request_key;
-    /* 0x1A8 */ u8 pad_1A8[0x4];
-    /* 0x1AC */ s32 request;
-    /* 0x1B0 */ s32 unk_1B0;
-    /* 0x1B4 */ s32 unk_1B4;
-    /* 0x1B8 */ s32 slot;
-    /* 0x1BC */ s32 unk_1BC;
-    /* 0x1C0 */ u8 pad_1C0[0x190];
-    /* 0x350 */ s32 unk_350;
-    /* 0x354 */ s32 unk_354;
-} SnivelakBossIntroVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CleanUpVars {
@@ -59,13 +40,6 @@ extern s32 moby_apply_damage_to_object(void *, void *, s32);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern u8 *g_moby_instance_table[] __attribute__((sda));
 extern s32 g_group_id_limit[] __attribute__((sda));
-typedef struct {
-    u8 pad[0x24];
-    s32 key;
-    s32 selection;
-    u8 pad2[0x3C];
-    s32 active;
-} L16VoiceState;
 extern MusicStreamState g_music_state;
 extern int g_snivelak_anim_params[];
 extern void STUB_printf(void *);
@@ -78,7 +52,7 @@ extern s32 coll_test_point(void *, s32, void *, float);
 void RequestVoiceLine_pal(Moby *moby, s32 idx)
 {
     MusicStreamState *voice = &g_music_state;
-    SnivelakBossIntroVars *state;
+    SnivelakVars *state;
 
     state = moby->pvars;
     if (voice->secondary.handle == 0) {
@@ -100,7 +74,6 @@ void RequestVoiceLine_pal(Moby *moby, s32 idx)
     }
 }
 
-
 extern s32 math_random_int_below(s32);
 extern void snd_play_unplayed_voice_line(u8 *, s32, s32);
 extern void RequestVoiceLine_pal(Moby *, s32);
@@ -109,7 +82,7 @@ extern void RequestVoiceLine_pal(Moby *, s32);
    is found, arms it, and clears the whole window when none is. */
 void snd_play_unplayed_voice_line_pal(Moby *moby, s32 start, s32 end)
 {
-    SnivelakBossIntroVars *state;
+    SnivelakVars *state;
     s32 count;
     s32 i;
     s32 index;
@@ -133,7 +106,6 @@ void snd_play_unplayed_voice_line_pal(Moby *moby, s32 start, s32 end)
     RequestVoiceLine_pal(moby, start + index);
 }
 
-
 extern void moby_set_state(void *, s32, s32);
 extern void part_start_record_effect_by_index_pal(s32, s32);
 extern void script_queue_keyed_request(s32, s32);
@@ -148,14 +120,14 @@ extern void SetMobyAndGroupsEnabled(u8 *, s32);
    level's handles. */
 void snivelak_finish_boss_intro_state_pal(Moby *moby)
 {
-    SnivelakBossIntroVars *state;
+    SnivelakVars *state;
     s32 offset;
     u8 *beam_table;
 
     state = moby->pvars;
     if (state->unk_1BC != 0) {
-        s32 effect_id = state->unk_1B0;
-        s32 effect_arg = state->unk_1B4;
+        s32 effect_id = state->effect_id;
+        s32 effect_arg = state->effect_arg;
 
         state->unk_1BC = 0;
         part_start_record_effect_by_index_pal(effect_id, effect_arg);
@@ -177,7 +149,6 @@ void snivelak_finish_boss_intro_state_pal(Moby *moby)
     MemcardSave(0, -1);
     moby_set_state(moby, 2, 1);
 }
-
 
 extern void DeleteMoby(void *);
 extern void moby_spin_group_entities(void *, float);
@@ -202,9 +173,6 @@ void snivelak_clean_up_boss_and_free_pal(Moby *moby) {
     MemcardSave(0, -1);
     DeleteMoby(moby);
 }
-
-
-
 
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);

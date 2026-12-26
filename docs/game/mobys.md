@@ -114,7 +114,8 @@ A class that is written down has a header in [include/pvars/](../../include/pvar
 | [robot_guard.h](../../include/pvars/robot_guard.h) | the Megacorp Robot Guard |
 | [trooper.h](../../include/pvars/trooper.h) | the Megacorp Trooper, its legs and its torso |
 
-Many more structs are made from the code: [pvars.md](pvars.md).
+About 650 more structs are made from the code and the level files: [pvars.md](pvars.md). All classes:
+[moby-classes.md](moby-classes.md).
 
 The level places a moby with part of its pvars filled in: its areas, paths and health come from there. The first frame of its
 update sets the rest. The game never checks the layout, so a cast to the wrong one compiles.

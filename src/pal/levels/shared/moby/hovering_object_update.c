@@ -1,32 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/hovering_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HoveringObjectUpdateVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ u8 pad_38[0x4];
-    /* 0x3C */ s16 unk_3C;
-    /* 0x3E */ s16 unk_3E;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ u8 pad_44[0x4];
-    /* 0x48 */ s16 unk_48;
-    /* 0x4A */ s16 timer;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ s32 unk_50;
-} HoveringObjectUpdateVars;
 
 extern int g_hovering_object_count MACRO_ADDR;
 extern float g_hovering_object_spin_range_a[] __attribute__((sda));
@@ -75,7 +53,7 @@ void hovering_object_update_pal(Moby *object)
         Vec4 inverse[4];
     } workspace;
     Vec4 destination;
-    HoveringObjectUpdateVars *effect=object->pvars;
+    HoveringObjectVars *effect=object->pvars;
     u8 *hit;
     int mode;
     switch(object->state) {
@@ -122,14 +100,14 @@ void hovering_object_update_pal(Moby *object)
         {
         g_hovering_object_count--;
         effect->timer=((s32)(math_random_int_range(30,60)) * 5 + 2) / 6;
-        qcopy(effect->unk_20,hit+0x10);
-        vec_scale_to_length(effect->unk_20,effect->unk_20,0.3f);
+        qcopy(effect->origin,hit+0x10);
+        vec_scale_to_length(effect->origin,effect->origin,0.3f);
         FastVecSub(&delta,hit,object->position);
         matrix_from_basis_rows(workspace.inverse,object->rot_rows);
         transform_vector(&delta,&delta,workspace.inverse);
         effect->unk_30=-(clamp_float(delta.f[2],-1.0f,1.0f)*0.08377582f);
         effect->unk_34=clamp_float(delta.f[1],-1.0f,1.0f)*0.062831864f;
-        FastVecScale(&destination,effect->unk_20,(float)effect->timer);
+        FastVecScale(&destination,effect->origin,(float)effect->timer);
         FastVecAdd(&destination,object->position,&destination);
         if(CollLine(object->position,&destination,2,0,0)) effect->unk_3C=1;
         if(effect->unk_3C) moby_set_state(object,3,-1);
@@ -146,13 +124,13 @@ void hovering_object_update_pal(Moby *object)
         if(!math_random_int_below(2)) part_l01_spawn_spark_burst_pal(&workspace.tilt.angles,&delta,1,0x40F0F0F0,1,0.008f,0.9f,1.04f);
         object->rot[1]=FastAddRotations(object->rot[1],effect->unk_30);
         object->rot[2]=FastAddRotations(object->rot[2],effect->unk_34);
-        FastVecAdd(object->position,object->position,effect->unk_20);
+        FastVecAdd(object->position,object->position,effect->origin);
         if(FastDecTimer((short *)&effect->timer)) moby_set_state(object,3,-1);
         break;
     case 3:
-        if(effect->unk_3C) vec_clear_128(effect->unk_20);
+        if(effect->unk_3C) vec_clear_128(effect->origin);
         SpawnExplosionEffects_pal(object,g_zero_l02_vector,object->position,0.0f,0.0f,10,5,15,0.0f,0.0f,9.0f,object->scale*10.0f,-1,0.0f,0,0,-1,0,0x810001);
-        part_spawn_masked_debris_pal((char *)object,0x3FFF,effect->unk_20,255,3.0f,6.0f,3.0f,6.0f);
+        part_spawn_masked_debris_pal((char *)object,0x3FFF,effect->origin,255,3.0f,6.0f,3.0f,6.0f);
         part_spawn_scaled_bolts_pal(object,3,0.0f);
         PlayMobySound(1,0,object);
         DeleteMoby(object);

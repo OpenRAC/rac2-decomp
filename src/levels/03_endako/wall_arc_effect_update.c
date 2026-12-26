@@ -1,14 +1,8 @@
 
 #include "common.h"
+#include "pvars/wall_arc.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WallArcVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-} WallArcVars;
 
 extern int g_arc_effect_count;
 extern int g_wall_arc_flag_bit __attribute__((sda));
@@ -42,11 +36,11 @@ void wall_arc_effect_update(Moby *moby) {
             vec_local_offset_to_world(moby,&b,-12,-25,20);
             moby_create_configured(&a,&b,0x50285050,moby,5,vars->unk_08!=0);
         }
-        if(*(int *)vars) g_arc_effect_count--;
+        if(vars->unk_00) g_arc_effect_count--;
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(moby_get_hit(moby,0x4010000,0) && !*(int *)vars) {
+        if(moby_get_hit(moby,0x4010000,0) && !vars->unk_00) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
         moby->hit_slot=MOBY_NO_HIT;

@@ -4,15 +4,8 @@
    record table pointer is read with the absolute macro (MACRO_ADDR), and func_002E5CF8
    returns a value. */
 #include "common.h"
+#include "pvars/siberius_boss.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusGroupSpawnVars {
-    /* 0x00 */ u8 pad_00[0x174];
-    /* 0x174 */ s32 unk_174;
-    /* 0x178 */ u8 pad_178[0xC];
-    /* 0x184 */ void *group;
-} SiberiusGroupSpawnVars;
 
 typedef struct { u8 pad38[0x38]; f32 f38; u8 rest[128 - 0x3C]; } SibRec128;
 extern SibRec128 *g_shooter_mount_table MACRO_ADDR;
@@ -26,10 +19,10 @@ extern int PlayMobySound(int, int, char *);
 void group_spawn_member_effect(Moby *moby)
 {
     u8 *bomb;
-    SiberiusGroupSpawnVars *pvars = moby->pvars;
+    SiberiusBossVars *pvars = moby->pvars;
     u8 launch_pos[16];
 
-    bomb = moby_find_active_in_group(pvars->group);
+    bomb = moby_find_active_in_group(pvars->group_184);
     if (bomb == 0)
         return;
     moby_transform_joint_to_world(moby, 0, launch_pos);

@@ -2,18 +2,8 @@
 /* func_PAL_L08_0043B2AC, the PAL copy of func_L08_004356B8: the same C, where both
    `vars+0x18` steps become `D_L08_001B1F90 * 1.2f` and 0.00029088825f becomes 0.0003490659f. */
 #include "common.h"
+#include "pvars/target_follower.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TargetFollowerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 follower_initial;
-    /* 0x10 */ void *target;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ f32 unk_18;
-} TargetFollowerVars;
 
 extern float g_attached_effect_scale __attribute__((sda)), g_follower_scale_max __attribute__((sda)), g_follower_near_distance __attribute__((sda)), g_follower_target_range __attribute__((sda)), g_follower_initial_value __attribute__((sda));
 extern float g_follower_base_height __attribute__((sda)), g_follower_delta_x __attribute__((sda)), g_follower_delta_y __attribute__((sda)), g_follower_delta_z __attribute__((sda));
@@ -46,7 +36,7 @@ void target_l08_follower_update_pal(Moby *moby)
     moby->scale = moby->pclass->scale *
         (g_attached_effect_scale + (g_follower_scale_max-g_attached_effect_scale)* vars->unk_18);
     moby->alpha = g_follower_moby_flag;
-    target = vars->target;
+    target = (void *)vars->target;
     if (!target || target[0x20]==0xFE || target[0x20]==0xFD) {
         DeleteMoby(moby);
         return;
@@ -71,7 +61,7 @@ void target_l08_follower_update_pal(Moby *moby)
     FastVecSub(delta,base,endpoint);
     FastVecScale(delta,delta,vars->unk_18);
     FastVecAdd(moby->position,endpoint,delta);
-    moby->rot[2] = fast_arc_tan(*(float *)vars-moby->position[0],vars->unk_04-moby->position[1]);
+    moby->rot[2] = fast_arc_tan(vars->unk_00-moby->position[0],vars->unk_04-moby->position[1]);
     distance = vec_distance_xy(moby->position,vars);
     distance = fast_arc_tan(distance,vars->unk_08-moby->position[2]);
     scale = g_follower_angle_degrees*0.0003490659f;

@@ -1,13 +1,6 @@
 #include "common.h"
+#include "pvars/space.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpaceVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-} SpaceVars;
 
 /* The -G8 sibling of L05_0037B6D0.c: with -G8 the level globals are re-materialised at each use, as in retail. */
 
@@ -38,7 +31,7 @@ void space_spawn_enemy_wave(Moby *obj)
         }
         list = *(unsigned char **)(list + 0x28);
     }
-    entry = g_linked_point_table + (*(int *)info << 7);
+    entry = g_linked_point_table + (info->unk_00 << 7);
     *(float *)(entry + 0x3C) = 1.0f;
     for (i = 0; i < info->unk_0E; i++) {
         ref_L05_003D0728_00(buf, entry);

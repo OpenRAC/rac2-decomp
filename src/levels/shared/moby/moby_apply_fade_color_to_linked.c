@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/spark_burst2.h"
+#include "pvars/triggered_effect.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyApply2Vars {
-    /* 0x00 */ u8 pad_00[0x48];
-    /* 0x48 */ void *linked;
-    /* 0x4C */ u8 pad_4C[0x8];
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ f32 unk_58;
-} MobyApply2Vars;
 
 /* func_L04_00417308 is defined in L04_00417308-hud-g8.c. */
 
@@ -22,16 +15,11 @@ typedef struct MobyApply2Vars {
 
 /* func_L04_0041AD18 is defined in L04_0041AD18-g8.c. */
 
-
 /* func_L04_00432258 is defined in L04_00432258.c. */
 
 /* func_L04_004323F8 is defined in L04_004323F8.c. */
 
 /* func_L04_00432530 is defined in L04_00432530.c. */
-
-
-
-
 
 /* func_L04_0043BC58 is defined in L04_0043BC58-g8.c. */
 
@@ -48,7 +36,7 @@ extern void func_002A10E8(void *a);
 /* Applies the fade size and colour of a linked object to the object it follows. */
 void moby_apply_fade_color_to_linked(Moby *moby)
 {
-    MobyApply2Vars *vars = moby->pvars;
+    SparkBurst2Vars *vars = moby->pvars;
     char *linked;
     char *linked2;
     char *linked3;
@@ -67,11 +55,10 @@ void moby_apply_fade_color_to_linked(Moby *moby)
     scale = vars->unk_58;
     FastVecScale(linked4 + 0xE0, linked4 + 0xE0, scale);
     scale = vars->unk_58;
-    color = FastTweenColor(0x800000FF, vars->unk_54, scale);
+    color = FastTweenColor(0x800000FF, *(s32 *)&vars->unk_54, scale);
     set_moby_color(vars->linked, color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
     func_002A10E8(vars->linked);
 }
-
 
 /* func_L04_0043BEE8 is defined in L04_0043BEE8-g8.c. */
 
@@ -147,14 +134,14 @@ extern void func_3317E8(char *a0);
 /* Waits for a trigger, then plays a short effect sequence once it has fired. */
 void triggered_effect_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    TriggeredEffectVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
         func_33B9B0(moby, 1, -1);
         break;
     case 1:
-        if (func_33E6B0(moby, 0x4010000, 0) != 0 && *(int *)vars == 0)
+        if (func_33E6B0(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0)
             func_33B9B0(moby, 2, -1);
         moby->hit_slot = 0xFF;
         break;
@@ -167,8 +154,6 @@ void triggered_effect_update(Moby *moby)
     }
 }
 
-
-
 /* func_L04_00459408 is defined in L04_00459408.c. */
 
 /* rac1-decomp src/game/stub.c: func_001E97C8 */
@@ -180,14 +165,11 @@ int stub_l04_return_zero(void *unused) {
 
 /* func_L04_0046CD68 is defined in L04_00417308-g8.c (this unit has no $gp access for it). */
 
-
-
 /* func_L04_0046CE68 is defined in L04_0046CE68.c. */
 
 /* func_L04_0046CFB8 is defined in L04_0046CFB8-g8.c. */
 
 /* func_L04_0046D250 is in L04_0046D250-g8.c. */
-
 
 extern s32 g_moby_definition_table __attribute__((sda));
 
@@ -211,8 +193,6 @@ void moby_l04_empty_handler_2(void)
 {
 }
 
-
-
 /* Empty handler that does nothing. */
 void moby_l04_empty_handler_3(void)
 {
@@ -222,7 +202,6 @@ void moby_l04_empty_handler_3(void)
 void moby_l04_empty_handler_4(void)
 {
 }
-
 
 /* Empty handler that does nothing. */
 void moby_l04_empty_handler_5(void)

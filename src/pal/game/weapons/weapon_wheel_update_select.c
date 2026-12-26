@@ -1,5 +1,6 @@
 /* func_PAL_0028C7C8, the PAL copy of func_0028BE00: the same C, where the timeout becomes 150 and the frame record is scaled to 50 Hz. */
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
@@ -11,7 +12,7 @@ typedef struct { char pad[0x64]; int handle; char pad68[4]; int timer; unsigned 
 
 extern int g_notice_owner;
 extern unsigned char g_language_settings[] __attribute__((sda));
-extern int g_resident_data_base;
+extern UiState *g_ui;
 extern int g_wheel_fade_count __attribute__((sda));
 extern int g_radial_menu_page_index __attribute__((sda));
 extern int g_wheel_default_choices[] __attribute__((sda));
@@ -32,7 +33,7 @@ extern int g_current_map_index;
 extern short g_sequence_active_flag NOT_SDA;
 extern int menu_is_state_seven(void), hud_is_open_done(void);
 extern void hud_request_open(void), menu_set_state_word_three(void);
-extern void menu_set_screen_value_restart_six_fades_pal(void *, int);
+extern void hud_show_ring_pal(void *, int);
 extern int FastDecTimer(void *);
 extern float square_root(float), fast_arc_tan(float, float), IntToFloat(int), fast_subtract_rotations(float, float), FastDiffRots(float, float), FastNormalizeAngle(float);
 extern int FloatToInt(float);
@@ -65,8 +66,8 @@ void weapon_wheel_update_select_pal(Selector *selector)
         }
     }
     fade_start = selector->fade;
-    if (active && g_resident_data_base) {
-        menu_set_screen_value_restart_six_fades_pal((char *)g_resident_data_base + 0x376C8, menu_is_state_seven() ? g_wheel_fade_count : 2);
+    if (active && g_ui) {
+        hud_show_ring_pal(&g_ui->hud.hud, menu_is_state_seven() ? g_wheel_fade_count : 2);
         menu_set_state_word_three();
     }
     selector->timeout = 150;

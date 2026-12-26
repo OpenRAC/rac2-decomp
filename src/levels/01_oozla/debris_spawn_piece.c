@@ -20,7 +20,7 @@ typedef struct L01DebrisHeader {
     unsigned char alpha, flags;
 } L01DebrisHeader;
 /* Creates one debris piece with a random speed, spin and size, and launches it from the given position. */
-char *debris_l01_spawn_piece(char *parent,int kind,void *position,void *rotation,int life,int mode,void *velocity,void *spin,void *dimensions,float speed)
+char *debris_l01_spawn_piece(Moby *parent,int kind,void *position,void *rotation,int life,int mode,void *velocity,void *spin,void *dimensions,float speed)
 {
     float temp[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -29,11 +29,11 @@ char *debris_l01_spawn_piece(char *parent,int kind,void *position,void *rotation
     char *vars;
     float angle, magnitude;
     if(piece) {
-        float scale=((L01DebrisHeader *)parent)->scale / *(float *)(((L01DebrisHeader *)parent)->definition+0x24);
+        float scale=parent->scale / *(float *)((char *)parent->pclass+0x24);
         vars=piece->pvars;
         ((L01DebrisHeader *)piece)->scale=*(float *)(((L01DebrisHeader *)piece)->definition+0x24)*scale;
         ((L01DebrisHeader *)piece)->flags=1;
-        *(long long *)&piece->light=*(long long *)(parent+0x38);
+        *(long long *)&piece->light=(long long)parent->light;
         piece->state=1;
         qcopy(piece->position,position);
         qcopy(piece->rot,rotation);

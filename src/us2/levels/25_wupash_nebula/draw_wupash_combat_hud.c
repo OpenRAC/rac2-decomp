@@ -28,7 +28,7 @@ extern char *GetLocalizedString(int);
 extern int sprintf(char *,char *,...);
 extern void text_draw_medium(int,int,u64,char *,int);
 extern void text_draw_small(int,int,u64,char *,int);
-extern void *table_find_by_id(char *,int);
+extern void *image_table_find(char *,int);
 extern float IntToFloat(int);
 extern void gfx_draw_scaled_object(char *,float,float,int,float,float);
 extern int table_find_last_used_entry(int);
@@ -68,7 +68,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 /* A screen coordinate scaled for the display; mode 1 also takes an offset in unscaled pixels
-   (the same shape as scaled_screen_coord in src/game/ui/menus/menu_page_draw_9.c). */
+   (the same shape as scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c). */
 static __inline__ int hud_coord(int mode, float value, float half, float offset, int active)
 {
     float scaled = value * g_hud_screen_scale + half;
@@ -103,12 +103,12 @@ int DrawWupashCombatHud_us2(void)
     text_x_right=g_hud_text_x_right-60;
     text_draw_medium(text_x_right,label_y((void *)text_x_right,g_hud_text_y_right-8,g_hud_screen_scale,half,1),0x80808080,text,128);
     if (g_hud_l25_resource_base) {
-        g_hud_icon_a=table_find_by_id(g_hud_l25_resource_base+0x8710,128);
-        g_hud_icon_b=table_find_by_id(g_hud_l25_resource_base+0x8710,129);
-        g_hud_icon_c=table_find_by_id(g_hud_l25_resource_base+0x8710,130);
-        g_hud_fill_icon_a=table_find_by_id(g_hud_l25_resource_base+0x8710,131);
-        g_hud_fill_icon_b=table_find_by_id(g_hud_l25_resource_base+0x8710,132);
-        g_hud_fill_icon_c=table_find_by_id(g_hud_l25_resource_base+0x8710,133);
+        g_hud_icon_a=image_table_find(g_hud_l25_resource_base+0x8710,128);
+        g_hud_icon_b=image_table_find(g_hud_l25_resource_base+0x8710,129);
+        g_hud_icon_c=image_table_find(g_hud_l25_resource_base+0x8710,130);
+        g_hud_fill_icon_a=image_table_find(g_hud_l25_resource_base+0x8710,131);
+        g_hud_fill_icon_b=image_table_find(g_hud_l25_resource_base+0x8710,132);
+        g_hud_fill_icon_c=image_table_find(g_hud_l25_resource_base+0x8710,133);
         x=IntToFloat(g_screen_width)*half;
         y=(float)hud_coord(g_hud_l25_layout_mode,200.0f,half,4.0f,selection);
         gfx_draw_scaled_object(g_hud_icon_a,x,y,0x60442d00,1.0f,0.0f);
@@ -194,9 +194,9 @@ int DrawWupashCombatHud_us2(void)
     char *tex0, *tex2;
     int iy;
     float px;
-    tex0=table_find_by_id(g_hud_l25_resource_base+0x8710,186);
-    state=table_find_by_id(g_hud_l25_resource_base+0x8710,187);   /* the second texture reuses state */
-    tex2=table_find_by_id(g_hud_l25_resource_base+0x8710,188);
+    tex0=image_table_find(g_hud_l25_resource_base+0x8710,186);
+    state=image_table_find(g_hud_l25_resource_base+0x8710,187);   /* the second texture reuses state */
+    tex2=image_table_find(g_hud_l25_resource_base+0x8710,188);
     px=g_hud_sprite_origin_x+four;
     iy=label_y(tex0,g_hud_sprite_origin_y+four,g_hud_screen_scale,half2,1);
     gfx_draw_scaled_object(tex0,px,(float)iy,0x60442d00,0.8f,0.0f);

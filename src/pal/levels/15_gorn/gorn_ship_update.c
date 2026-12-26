@@ -125,5 +125,5 @@ void gorn_ship_update_pal(Moby *object) {
         }
         break;
     }
-    fast_dec_word_timer((unsigned char *)state + 0x450);
+    fast_dec_word_timer(&state->unk_450);
 }

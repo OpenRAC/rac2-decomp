@@ -20,22 +20,10 @@
  * product so the multiply keeps retail's operand order.
  */
 #include "common.h"
+#include "pvars/water_raft.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WaterRaftVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ f32 rotation_b[4];
-    /* 0x70 */ u8 pad_70[0x10];
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ u8 pad_88[0x4];
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ u8 pad_90[0x10];
-    /* 0xA0 */ s32 unk_A0;
-} WaterRaftVars;
 
 extern u8 *g_moby_l01_table;
 extern u8 g_str_water_raft_debug[];

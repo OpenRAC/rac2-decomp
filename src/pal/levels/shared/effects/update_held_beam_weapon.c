@@ -1,5 +1,6 @@
 /* func_PAL_L07_0041B7D8, the PAL copy of func_L07_00416510: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_0032D758 becomes func_PAL_0032F0B8; rename func_L07_002BE770 becomes func_PAL_L07_002BE8C8; rename func_L00_0041A5C0 becomes func_PAL_L00_0041F868; rename func_L00_0041BAE8 becomes func_PAL_L00_00420D90; lit 10.0f becomes 12.0f. */
 #include "common.h"
+#include "pvars/damosel_lava_gun.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -63,7 +64,7 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
     Vec4 vector, delta;
     HitInfo request;
     int scratch;
-    unsigned char *data = object->pvars;
+    DamoselLavaGunVars *data = object->pvars;
     int i = 0;
     int allowed;
     int count;
@@ -79,8 +80,8 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
         }
     }
     if (object->state == 0) {
-        *(int *)(data + 0x34) = AcquireEntitySlot(object, 0, &scratch);
-        g_update_beam_list = level_get_slot_body(object->oclass, *(int *)(data + 0x34));
+        data->unk_34 = AcquireEntitySlot(object, 0, &scratch);
+        g_update_beam_list = level_get_slot_body(object->oclass, data->unk_34);
         g_update_point_list = mem_align_up_sixteen_alt(g_update_beam_list + 0x33E0);
         g_update_arc_list = mem_align_up_sixteen_alt(g_update_point_list + 0x1F40);
         for (i = 124; i >= 0; i--)
@@ -94,24 +95,24 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
                 ((UpdateArc *)g_update_arc_list)[i].sound = inactive;
             } while (--i >= 0);
         }
-        *(int *)(data + 0x3C) = 0;
-        *(int *)(data + 0x48) = 0;
-        *(int *)(data + 0x40) = 0;
-        *(int *)(data + 0x44) = 0;
-        *(int *)(data + 0x54) = 0;
-        *(int *)(data + 0x50) = 0;
-        *(int *)(data + 0x58) = 0;
-        *(int *)(data + 0x5C) = 0;
-        *(int *)(data + 0x60) = 0;
-        *(int *)(data + 0x64) = 0;
+        data->unk_3C = 0;
+        data->ring_head = 0;
+        data->unk_40 = 0;
+        data->ring_count = 0;
+        data->unk_54 = 0;
+        *(int *)&data->unk_50 = 0;
+        *(int *)&data->unk_58 = 0;
+        *(int *)&data->unk_5C = 0;
+        data->unk_60 = 0;
+        data->unk_64 = 0;
         object->state = 1;
-        *(int *)(data + 0x38) = -1;
+        data->handle = -1;
     }
     if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
-        int index = *(int *)(data + 0x38);
+        int index = data->handle;
         if (index != -1 && (unsigned char *)g_sound_state.voices[index].moby == object && g_sound_state.voices[index].state)
             snd_stop_voice(index);
-        *(int *)(data + 0x38) = -1;
+        data->handle = -1;
         return;
     }
     moby_transform_joint_to_world(object, 0, data);
@@ -123,11 +124,11 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
     } else g_hero.weapon_cooldown = 33;
     if ((g_pad_state.held & g_hero.items[0].button_mask) && allowed &&
         get_ammo(-1) && !g_hero.item_use_locked) {
-        math_spring_float_to_goal((float *)(data + 0x50), (float *)(data + 0x54), 10.0f, 0.009000001f, 0.0024f, 12.0f);
-        if (*(int *)(data + 0x60) % 10 == 0) weapon_spend_ammo(-1, 1);
-        (*(int *)(data + 0x60))++;
-        if (!snd_is_voice_playing_for_owner(object, *(int *)(data + 0x38)))
-            *(int *)(data + 0x38) = PlayMobySound(0, 4, object);
+        math_spring_float_to_goal((float *)&data->unk_50, (float *)&data->unk_54, 10.0f, 0.009000001f, 0.0024f, 12.0f);
+        if (data->unk_60 % 10 == 0) weapon_spend_ammo(-1, 1);
+        (data->unk_60)++;
+        if (!snd_is_voice_playing_for_owner(object, data->handle))
+            data->handle = PlayMobySound(0, 4, object);
         if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 0);
         count = coll_process_hit(0.5f, data, 16, object, 0);
         if (count > 0) {
@@ -155,14 +156,14 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
             } while (--remaining);
         }
     } else {
-        int index = *(int *)(data + 0x38);
+        int index = data->handle;
         if (index != -1 && (unsigned char *)g_sound_state.voices[index].moby == object && g_sound_state.voices[index].state)
             snd_stop_voice(index);
-        *(int *)(data + 0x38) = -1;
+        data->handle = -1;
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked)
             PlayMobySound(2, 0, object);
-        math_spring_float_to_goal((float *)(data + 0x50), (float *)(data + 0x54), 0.0f, 0.072000004f, 0.012f, 0.15f);
-        *(int *)(data + 0x60) = 0;
+        math_spring_float_to_goal((float *)&data->unk_50, (float *)&data->unk_54, 0.0f, 0.072000004f, 0.012f, 0.15f);
+        data->unk_60 = 0;
     }
     if (g_hero.state.current == HERO_STATE_LOOK) hero_l07_set_move_state_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     moby_transform_joint_to_world(object, 0, data);
@@ -170,31 +171,31 @@ void UpdateHeldBeamWeapon_pal(Moby *object)
     vector.f[1] = -1.0f;
     matrix_mul_vec3(&vector, &vector, object->rot_rows);
     vector.f[2] += 0.02f;
-    vec_scale_to_length(&vector, &vector, *(float *)(data + 0x50) * 0.05f);
+    vec_scale_to_length(&vector, &vector, data->unk_50 * 0.05f);
     if (g_hero.lock_target) {
         g_hero.unk_BF8 = g_hero.lock_target;
-        vec_compute_object_to_target(g_hero.lock_target, data, &vector, *(float *)(data + 0x50) * 0.05f);
+        vec_compute_object_to_target(g_hero.lock_target, data, &vector, data->unk_50 * 0.05f);
         if (g_hero_l07_lock_flag) {
             FastVecScale(&delta, object->rot_rows[2], 0.02f);
             FastVecAdd(&vector, &vector, &delta);
         } else vector.f[2] += 0.02f;
     }
-    qcopy(data + 0x10, data);
+    qcopy(data->unk_10, data);
     if (g_hero.state.current)
         math_apply_axis_rotation_to_quat(&vector, &vector, g_hero.moby->rot_rows[1], -0.098174773f);
-    if (*(float *)(data + 0x50) != 0.0f) AppendVectorRingEntry(object, data, &vector, 33);
-    *(float *)(data + 0x58) -= 0.1f;
-    if (*(float *)(data + 0x58) <= -8.0f) *(float *)(data + 0x58) += 8.0f;
-    *(float *)(data + 0x5C) -= 0.025f;
-    if (*(float *)(data + 0x5C) <= -8.0f) *(float *)(data + 0x5C) += 8.0f;
-    if (*(float *)(data + 0x50) != 0.0f) {
+    if (data->unk_50 != 0.0f) AppendVectorRingEntry(object, data, &vector, 33);
+    data->unk_58 -= 0.1f;
+    if (data->unk_58 <= -8.0f) data->unk_58 += 8.0f;
+    data->unk_5C -= 0.025f;
+    if (data->unk_5C <= -8.0f) data->unk_5C += 8.0f;
+    if (data->unk_50 != 0.0f) {
         lava_gun_update_blobs_pal(object);
         lava_gun_update_ring_entries(object);
     } else {
-        *(int *)(data + 0x44) = 0;
-        *(int *)(data + 0x3C) = 0;
-        *(int *)(data + 0x48) = 0;
-        *(int *)(data + 0x40) = 0;
+        data->ring_count = 0;
+        data->unk_3C = 0;
+        data->ring_head = 0;
+        data->unk_40 = 0;
     }
     part_l00_update_effect_slots_2_pal(object);
     if (g_game_l07_mode_state != 2 && object->in_view)

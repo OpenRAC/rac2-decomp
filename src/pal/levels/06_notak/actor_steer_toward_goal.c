@@ -1,20 +1,8 @@
 #include "include_asm.h"
 
-
-
 #include "common.h"
+#include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorSteerVars {
-    /* 0x00 */ u8 pad_00[0x470];
-    /* 0x470 */ f32 unk_470;
-    /* 0x474 */ f32 brake;
-    /* 0x478 */ u8 pad_478[0x8];
-    /* 0x480 */ s32 unk_480;
-    /* 0x484 */ u8 pad_484[0x124];
-    /* 0x5A8 */ s32 unk_5A8;
-} NotakActorSteerVars;
 
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(float *, float *, float *);
@@ -33,7 +21,7 @@ extern void FastVecAdd(void *, void *, void *);
    +0x474 of its state; returns 1 when the actor's state changed. */
 int actor_steer_toward_goal_pal(Moby *obj, char *goal, float goal_yaw, float speed_scale, float slow_distance, float turn_rate)
 {
-    NotakActorSteerVars *state = obj->pvars;
+    PatrolShooterVars *state = obj->pvars;
     float to_goal[4];
     float step[4];
     float next_pos[4];
@@ -48,7 +36,7 @@ int actor_steer_toward_goal_pal(Moby *obj, char *goal, float goal_yaw, float spe
     distance = FastVecLength(to_goal);
     accel = speed_scale * 0.0012f;
     if (slow_distance < distance) {
-        int node_count = state->unk_480;
+        int node_count = state->node_count;
 
         heading = 0.0f;
         ComputeRegionRouteHeading(obj->position, (int)goal, &heading, (char *)state + 0x260, node_count, (char *)state + 0x488,

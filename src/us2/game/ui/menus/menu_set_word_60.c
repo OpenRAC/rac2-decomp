@@ -1,7 +1,7 @@
 #include "names.h"
 /* func_US2_00348E50, the USA v2.00 copy of func_00348118: the same C. */
 
-extern unsigned long long menu_pass_through_handle(unsigned long long);
+extern unsigned long long option_list_construct(unsigned long long);
 
 typedef int s32;
 
@@ -9,9 +9,9 @@ typedef unsigned char u8;
 
 typedef float f32;
 
-extern void menu_set_entry_table(unsigned char *owner, float *records);
+extern void option_list_set_rows(unsigned char *owner, float *records);
 
-extern int menu_get_selected_index(unsigned char *);
+extern int option_list_get_selected(unsigned char *);
 
 #ifndef RAC2_T_S_F49AFCBFE
 #define RAC2_T_S_F49AFCBFE
@@ -34,22 +34,22 @@ typedef struct { int x; int y; } MenuLabelOffset;
 typedef struct { short a, b, c, id, e; } MenuGridEntry;
 extern MenuGridEntry g_menu_item_table_first[];
 extern MenuLabelOffset g_menu_grid_movie_label_offset;
-extern void object_set_flag_value(void *, int);
+extern void widget_set_visible(void *, int);
 
 /* func_00347468 is built from 00345358-selection-g8.c. */
 
-unsigned long long menu_pass_through_handle(unsigned long long value);
+unsigned long long option_list_construct(unsigned long long value);
 
 /* func_00347F80 is built from 00345358-wrap.c. */
 
-void menu_set_entry_table(u8 *a0,f32 *a1);
+void option_list_set_rows(u8 *a0,f32 *a1);
 
 /* Measured target: byte-identical across all 27 levels. */
 void menu_set_word_60_us2(u8 *a0, s32 a1) { *(s32 *)(a0 + 0x60) = a1; }
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Measured target: byte-identical across all 27 levels. */
-s32 menu_get_selected_index(u8 *a0);
+s32 option_list_get_selected(u8 *a0);
 
 /* Measured target: byte-identical across all 27 levels. */
 /* func_00348138 is built from 00345358-menu.c. */
@@ -88,5 +88,5 @@ extern const StageIntTable g_item_grid_x_offsets, g_item_grid_y_offsets;
 /* Stores an argument at +1012; if the word at +1024 is zero it returns, else it clears +1024, sets +12 to 1 and calls one callee four times on this+468/604/740/876 with argument 1. */
 extern int math_ping_pong_blend_values(int, int, int, int, int);
 
-extern void object_set_flag_value(void *, int);
+extern void widget_set_visible(void *, int);
 /* Measured target: byte-identical across all 27 levels. */

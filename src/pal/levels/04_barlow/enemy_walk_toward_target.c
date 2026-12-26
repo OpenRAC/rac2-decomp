@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/barlow_tribesman.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowEnemyWalkVars {
-    /* 0x00 */ u8 pad_00[0x28C];
-    /* 0x28C */ f32 brake;
-    /* 0x290 */ u8 pad_290[0x2B0];
-    /* 0x540 */ s32 collision;
-    /* 0x544 */ u8 pad_544[0x14];
-    /* 0x558 */ f32 unk_558;
-    /* 0x55C */ s32 unk_55C;
-} BarlowEnemyWalkVars;
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
@@ -79,7 +69,7 @@ extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int
 int enemy_walk_toward_target_pal(Moby *moby, void *target, f32 desired_heading, f32 speed, f32 stop_distance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frame_speed = 0.0f;
-    BarlowEnemyWalkVars *vars = moby->pvars;
+    BarlowTribesmanVars *vars = moby->pvars;
     int done = 0;
     f32 distance, acceleration;
     FastVecSub(delta, target, moby->position);
@@ -114,7 +104,6 @@ int enemy_walk_toward_target_pal(Moby *moby, void *target, f32 desired_heading, 
     }
     return done;
 }
-
 
 extern int FastDecTimer(void *moby);
 extern void gfx_update_color_fade_pal(void *moby, void *a1);

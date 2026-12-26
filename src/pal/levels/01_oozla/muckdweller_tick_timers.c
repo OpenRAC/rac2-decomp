@@ -1,15 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/muckdweller.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MuckdwellerPalVars {
-    /* 0x00 */ u8 pad_00[0x3D6];
-    /* 0x3D6 */ u16 timer;
-    /* 0x3D8 */ u8 pad_3D8[0x2];
-    /* 0x3DA */ s16 unk_3DA;
-} MuckdwellerPalVars;
 
 extern s32 moby_l01_turn_toward_target(void *, void *);
 extern f32 func_310648();
@@ -30,19 +23,19 @@ extern s32 cam_is_hero_in_trigger(void *);
 void muckdweller_tick_timers_pal(Moby *moby)
 {
     u32 value;
-    MuckdwellerPalVars *p = moby->pvars;
+    MuckdwellerVars *p = moby->pvars;
 
     gfx_update_color_fade(moby, (u8 *)p + 0x100);
     value = moby->state_time;
     if (value <= 0xFFFE) {
         moby->state_time = value + 1;
     }
-    FastDecTimer((u8 *)p + 0x3D8);
-    fast_dec_word_timer((u8 *)p + 0x404);
-    FastDecTimer(&p->timer);
+    FastDecTimer(&p->timer_3D8);
+    fast_dec_word_timer(&p->timer_404);
+    FastDecTimer((u16 *)&p->timer_3D6);
     value = p->unk_3DA;
     if (value != 0) {
-        p->timer = 0x12C;
+        p->timer_3D6 = 0x12C;
         p->unk_3DA = 0;
     }
     value_set_and_smooth(moby, (u8 *)p + 0x300, 1, 1, 1.8f);

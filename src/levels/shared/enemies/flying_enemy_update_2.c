@@ -1,15 +1,7 @@
 #include "common.h"
+#include "pvars/flying_enemy3987.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlyingEnemyVars {
-    /* 0x00 */ u8 pad_00[0x260];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ u8 pad_268[0x4];
-    /* 0x26C */ s32 handle;
-} FlyingEnemyVars;
 
 /* Level 10 handler: two attack modes, live-target choice and the sound handle.
    Sound entries are 0x70 apart from D_00188660; the motion block is a struct view. */
@@ -40,7 +32,7 @@ typedef struct { char pad0[0x104]; int f104; int f108; int pad10c; int f110; int
 /* Updates the two attack modes, chooses a live target and maintains its sound. */
 /* Update for moby class 3987, a flying enemy. It attacks, picks a live target and keeps its sound going. */
 void flying_l10_enemy_update(Moby *self) {
-    FlyingEnemyVars *state = self->pvars;
+    FlyingEnemy3987Vars *state = self->pvars;
     Motion *motion = (Motion *)moby_get_motion_data(self);
     Motion *otherMotion;
     Moby *target;
@@ -74,7 +66,7 @@ void flying_l10_enemy_update(Moby *self) {
             }
             if (motion->f108 && motion->f104) lightning_object_update_state(self);
             if (moby_can_take_next_step((char *)self)) moby_start_movement_state((char *)self);
-            fast_dec_word_timer((char *)state + 0x268);
+            fast_dec_word_timer(&state->unk_268);
             part_l10_spawn_tail_trail_marks(self);
         }
         break;
@@ -105,7 +97,7 @@ void flying_l10_enemy_update(Moby *self) {
         }
         if (motion->f104) lightning_object_update_state(self);
         if (moby_can_take_next_step((char *)self)) moby_start_movement_state((char *)self);
-        fast_dec_word_timer((char *)state + 0x268);
+        fast_dec_word_timer(&state->unk_268);
         part_l10_spawn_tail_trail_marks(self);
         break;
     }

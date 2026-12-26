@@ -1,0 +1,38 @@
+#ifndef PVARS_SND_EMITTER_H
+#define PVARS_SND_EMITTER_H
+
+#include "common.h"
+
+/*
+ * Class 2563.
+ * Its update: snd_emitter_update.
+ */
+typedef struct SndEmitterVars {
+    /* 0x00 */ u8 pad_00[0x8];
+    /* 0x08 */ u8 unk_08;
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u8 pad_0A[0x6];
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14;
+    /* 0x15 */ u8 pad_15[0x4B];
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ u8 pad_74[0x4];
+    /* 0x78 */ s16 key;
+    /* 0x7A */ s8 unk_7A;
+    /* 0x7B */ u8 pad_7B[0x1];
+    /* 0x7C */ s8 unk_7C;
+    /* 0x7D */ u8 pad_7D[0x3];
+    /* 0x80 */ f32 unk_80[4];
+    /* 0x90 */ u8 pad_90[0x20];
+    /* 0xB0 */ s32 unk_B0;
+    /* 0xB4 */ s32 unk_B4;
+    /* 0xB8 */ u8 pad_B8[0x4];
+    /* 0xBC */ s32 unk_BC;
+    /* 0xC0 */ s16 voice_index;
+    /* 0xC2 */ u8 pad_C2[0xE];
+} SndEmitterVars;
+
+typedef char SndEmitterVarsSizeCheck[(sizeof(SndEmitterVars) == 0xD0) ? 1 : -1];
+
+#endif /* PVARS_SND_EMITTER_H */

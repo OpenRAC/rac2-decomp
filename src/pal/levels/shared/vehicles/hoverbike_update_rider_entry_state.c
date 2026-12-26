@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
@@ -20,7 +21,7 @@ extern void ref_L04_00418A58_10(char *);
 extern float ref_L04_00418A58_12(char *, char *, char *, char *, int, int);
 
 /* Retargets the hero's entry state (clears its cached pointer record, scales both position records by a quarter), then refreshes each of the 21 linked object slots. */
-void hoverbike_update_rider_entry_state_pal(Moby *obj, char *aux) {
+void hoverbike_update_rider_entry_state_pal(Moby *obj, HoverbikeRacerVars *aux) {
     Moby *rec;
     char *e;
     int *slot;
@@ -28,10 +29,10 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, char *aux) {
     int none;
 
     if (ref_L04_00418A58_00 != 0 && ref_L04_00418A58_01 < 10 && (g_pad_pressed_flags[0] & 0x40)) {
-        FLD(aux, int, 0x278) = 200;
-        FLD(aux, int, 0x650) = 200;
-        if (ref_L04_00418A58_02(obj, FLD(aux, int, 0x714)) == 0) {
-            FLD(aux, int, 0x714) = ref_L04_00418A58_03(15, 4, obj);
+        aux->unk_278 = 200;
+        aux->unk_650 = 200;
+        if (ref_L04_00418A58_02(obj, aux->unk_714) == 0) {
+            aux->unk_714 = ref_L04_00418A58_03(15, 4, obj);
         }
         ref_L04_00418A58_00 = 0;
     }
@@ -52,7 +53,7 @@ void hoverbike_update_rider_entry_state_pal(Moby *obj, char *aux) {
     if (obj->state == 3) {
         none = -1;
         ref_L04_00418A58_10(obj);
-        for (slot = (int *)(aux + 0x1E4), i = 20; i >= 0; i--) {
+        for (slot = (int *)((char *)aux + 0x1E4), i = 20; i >= 0; i--) {
             if (*slot != none) {
                 char *entry = (char *)g_hoverbike_linked_moby_pool + (*slot << 8);
                 e = FLD(entry, char *, 0x68);

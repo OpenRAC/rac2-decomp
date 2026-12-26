@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* A unit of its own (with the old unit's flags) so that the call to func_L02_003FD770 goes through its symbol: PAL has has
    that function as assembly at an address of its own, and a call within one object can only
@@ -16,12 +17,12 @@ extern void cutscene_setup_camera(char *);
    D_L02_001B11D0 the actor changes state by its kind (4 to 7, 5 to 6) and the two widgets are
    updated; otherwise func_L02_003FD770 runs unless the object's state half-word is 5. */
 /* Checks whether the hero has reached the arena's control spot and, if so, opens the challenge menu. */
-void arena_check_hero_at_console(char *actor) {
+void arena_check_hero_at_console(Moby *actor) {
     g_hero_at_console_flag = 1;
     if (fast_vec_dist(g_camera_l02_position, g_cutscene_camera_position) < 0.0001f) {
-        if (*(unsigned char *)(actor + 0x20) == 4)
+        if (actor->state == 4)
             moby_set_state(actor, 7, -1);
-        else if (*(unsigned char *)(actor + 0x20) == 5)
+        else if (actor->state == 5)
             moby_set_state(actor, 6, -1);
         SetCamera5Mode(1, 0);
         object_copy_vector_to_selected(g_cutscene_camera_position);

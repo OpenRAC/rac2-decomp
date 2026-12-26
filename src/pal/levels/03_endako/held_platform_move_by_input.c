@@ -2,20 +2,11 @@
 /* func_PAL_L03_003CBB00, the PAL copy of func_L03_003C7AC0: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 0.000277777785f becomes 0.00040000002f. */
 #include "common.h"
+#include "pvars/spring_holder.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HeldPlatformVars {
-    /* 0x00 */ u8 pad_00[0xE0];
-    /* 0xE0 */ f32 unk_E0[4];
-    /* 0xF0 */ void *held_moby;
-    /* 0xF4 */ f32 unk_F4;
-    /* 0xF8 */ u8 pad_F8[0x10];
-    /* 0x108 */ s32 slot;
-} HeldPlatformVars;
 
 extern float g_held_platform_turn_degrees __attribute__((sda)),g_held_platform_move_scale __attribute__((sda)),g_held_platform_other_move_scale __attribute__((sda)),g_held_platform_special_move_scale __attribute__((sda));
 extern float g_held_platform_clamp_scale __attribute__((sda)),g_held_platform_other_clamp_scale __attribute__((sda)),g_held_platform_special_clamp_scale __attribute__((sda));
@@ -41,7 +32,7 @@ void held_platform_move_by_input_pal(Moby *moby)
 {
     float a[4],b[4],c[4];
     union { float m[12]; struct { float pad[4], d[4]; } v; } scratch;
-    HeldPlatformVars *vars=moby->pvars;
+    SpringHolderVars *vars=moby->pvars;
     char *held;
     int id;
     if(moby->state==2) {
@@ -64,7 +55,7 @@ void held_platform_move_by_input_pal(Moby *moby)
         }
         a[0]=-a[0];
         matrix_mul_vec3(a,a,scratch.m);
-        held=vars->held_moby;
+        held=vars->contact;
         if(held) {
             if(*(short *)(held+0xaa)==0xb85) FastVecScale(a,a,g_held_platform_special_move_scale*(0.020000001f));
             else FastVecScale(a,a,g_held_platform_other_move_scale*(0.020000001f));
@@ -78,24 +69,24 @@ void held_platform_move_by_input_pal(Moby *moby)
         vars->slot=-1;
         vec_clear_128(a);
     }
-    FastVecSub(b,a,vars->unk_E0);
+    FastVecSub(b,a,((u8 *)vars + 0xE0));
     b[2]=0;
-    held=vars->held_moby;
+    held=vars->contact;
     if(held) {
         if(*(short *)(held+0xaa)==0xb85) vec_clamp_length(b,g_held_platform_special_clamp_scale*0.00040000002f);
         else vec_clamp_length(b,g_held_platform_other_clamp_scale*0.00040000002f);
     } else {
         vec_clamp_length(b,g_held_platform_clamp_scale*0.00040000002f);
     }
-    FastVecAdd(vars->unk_E0,vars->unk_E0,b);
-    FastVecAdd(moby->position,moby->position,vars->unk_E0);
-    path_push_point_away(*(int *)vars,moby->position,moby->position,1.25f);
+    FastVecAdd(((u8 *)vars + 0xE0),((u8 *)vars + 0xE0),b);
+    FastVecAdd(moby->position,moby->position,((u8 *)vars + 0xE0));
+    path_push_point_away(vars->unk_000,moby->position,moby->position,1.25f);
     moby_transform_joint_to_world(moby,2,c);
     qcopy(scratch.m,c);
     scratch.m[2]+=20.0f;
     qcopy(scratch.v.d,c);
     scratch.v.d[2]+=0.5f;
-    if(CollLine(scratch.v.d,scratch.m,2,moby,0)) vars->unk_F4=g_collision_hit_height;
+    if(CollLine(scratch.v.d,scratch.m,2,moby,0)) vars->unk_0F4=g_collision_hit_height;
     moby_update_ground_check(moby);
     moby->shadow_light=g_held_platform_state_byte;
 }

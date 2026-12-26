@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L18_004450C8, the PAL copy of func_L18_0043FC70: the same C, where rename func_002B0A18 becomes func_PAL_002B1588; rename func_00288E18 becomes func_PAL_00289730. */
 #include "common.h"
+#include "pvars/ship_part_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -24,7 +25,7 @@ extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float,
 void ship_part_pickup_update_pal(Moby *obj) {
     float velocity[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));
-    u8 *state = obj->pvars;
+    ShipPartPickupVars *state = obj->pvars;
     int i, sign, parts_left;
     float size, angle, pitch;
     if (obj->state == 0) {
@@ -48,8 +49,8 @@ void ship_part_pickup_update_pal(Moby *obj) {
             }
             if (vec_distance_xy(obj->position, g_hero.motion.pos) < 1.5f) {
                 g_game_flag_table[0x86] = 1;
-                if (*(int *)state != -1) {
-                    g_moby_l18_table[(*(int *)state << 8) + 0xbc] = 1;
+                if (state->unk_00 != -1) {
+                    g_moby_l18_table[(state->unk_00 << 8) + 0xbc] = 1;
                     obj->in_view = 0;
                     obj->flags |= MOBY_HIDDEN;
                     moby_set_state(obj, 1, -1);
@@ -58,8 +59,8 @@ void ship_part_pickup_update_pal(Moby *obj) {
                 }
             }
         }
-    } else if (*(int *)state == -1 || g_moby_l18_table[(*(int *)state << 8) + 0x20] == 0xfe ||
-               g_moby_l18_table[(*(int *)state << 8) + 0x20] == 0xfd) {
+    } else if (state->unk_00 == -1 || g_moby_l18_table[(state->unk_00 << 8) + 0x20] == 0xfe ||
+               g_moby_l18_table[(state->unk_00 << 8) + 0x20] == 0xfd) {
         u32 timer = obj->state_time;
         u32 old = timer++;
         obj->state_time = timer;

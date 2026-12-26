@@ -94,7 +94,7 @@ extern void VU1_addGSregister(u32, u64);
 extern void gfx_append_draw_list_packet_c(void);
 extern void gfx_draw_scaled_object_two_axes(char *, f32, s32, f32, f32, f32, f32);
 extern void hud_draw_boss_health_bar(f32);
-extern void *table_find_by_id(s32, s32);
+extern void *image_table_find(s32, s32);
 extern s32 func_001157AC(char *);
 extern s32 sprintf(char *, char *, ...);
 
@@ -264,7 +264,7 @@ void joba_hud_draw_challenge(Moby *moby)
         LABEL50(1);
         boss_pvars = *(u8 **)(*(u8 **)(data + 0x180) + 0x68);
         hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
-        gfx_draw_scaled_object_two_axes(((char *)table_find_by_id(g_help_prompt_table[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f);
+        gfx_draw_scaled_object_two_axes(((char *)image_table_find(g_help_prompt_table[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f);
     } else if (*(s16 *)(data + 0x1F0) == 8) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
@@ -312,12 +312,12 @@ void joba_hud_draw_challenge(Moby *moby)
                 if (*(f32 *)(boss_pvars + 0x20) > 0.0f) {
                     hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
                 }
-                gfx_draw_scaled_object_two_axes(((char *)table_find_by_id(g_help_prompt_table[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f);
+                gfx_draw_scaled_object_two_axes(((char *)image_table_find(g_help_prompt_table[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f);
                 break;
             case MOBY_CLASS_ARACHNOID:
                 boss_pvars = *(u8 **)(obj + 0x68);
                 hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
-                gfx_draw_scaled_object_two_axes(((char *)table_find_by_id(g_help_prompt_table[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 2.0f);
+                gfx_draw_scaled_object_two_axes(((char *)image_table_find(g_help_prompt_table[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 2.0f);
                 break;
             }
         }

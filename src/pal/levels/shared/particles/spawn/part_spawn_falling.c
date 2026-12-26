@@ -1,15 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/hover_tank.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartSpawnFallingVars {
-    /* 0x00 */ u8 pad_00[0x35];
-    /* 0x35 */ u8 unk_35;
-} PartSpawnFallingVars;
 
 extern int math_random_int_range(int a0, int a1);
 extern float vec_distance_xy(void *a, void *b);
@@ -31,7 +26,7 @@ extern int g_frame_l09_counter MACRO_ADDR;
    (two colours by the toggle word, then a third). While neither level weight is above 0.95
    and +0x31 is set, joints 3 and 4 also spawn particles along the +0xC0 vector. */
 void part_spawn_falling_pal(Moby *object) {
-    PartSpawnFallingVars *data = object->pvars;
+    HoverTankVars *data = object->pvars;
     Vec4 pos, vel, zero;
     int i, j, size, life;
 
@@ -41,7 +36,7 @@ void part_spawn_falling_pal(Moby *object) {
             qcopy(&vel, &pos);
             vel.f[2] -= g_falling_l09_part_drop;
             coll_sweep_from_object(object, &vel, 0x10001, 0, 1, 0, g_falling_part_sweep_radius,
-                          (float)data->unk_35, 2.0f);
+                          (float)data->info.unk_15[0], 2.0f);
         }
         if ((!(g_hero_busy_amount_b > 0.95f) && !(g_hero_busy_amount_a > 0.95f) && object->in_view)
             || math_random_int_below(2)) {

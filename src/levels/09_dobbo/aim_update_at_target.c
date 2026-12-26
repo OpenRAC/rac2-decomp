@@ -1,29 +1,6 @@
 #include "common.h"
+#include "pvars/patrol_drone.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AtTargetVars {
-    /* 0x00 */ u8 pad_00[0x140];
-    /* 0x140 */ f32 unk_140[4];
-    /* 0x150 */ u8 pad_150[0x124];
-    /* 0x274 */ f32 angle_274;
-    /* 0x278 */ f32 angle_278;
-    /* 0x27C */ u8 pad_27C[0xB4];
-    /* 0x330 */ f32 unk_330[4];
-    /* 0x340 */ u8 pad_340[0x30];
-    /* 0x370 */ f32 unk_370[4];
-    /* 0x380 */ u8 pad_380[0x2C];
-    /* 0x3AC */ void *unk_3AC;
-    /* 0x3B0 */ u8 pad_3B0[0x2C];
-    /* 0x3DC */ f32 angle_3DC;
-    /* 0x3E0 */ f32 angle_3E0;
-    /* 0x3E4 */ u8 pad_3E4[0x48];
-    /* 0x42C */ s32 unk_42C;
-    /* 0x430 */ u8 pad_430[0x4];
-    /* 0x434 */ f32 unk_434;
-    /* 0x438 */ u8 pad_438[0x14];
-    /* 0x44C */ s32 unk_44C;
-} AtTargetVars;
 
 extern int fast_bsphere_check(void *, float);
 extern float vec_distance_xy(void *, void *);
@@ -46,14 +23,14 @@ extern unsigned char *g_impact_l09_moby_table[];
    when the 1.4 * 0x434 sphere test hits, and records in 0x3AC/0x44C the last hit whose
    type is 0xCB, 0x76C or 0xEB0. Returns whether it was in range. */
 int aim_update_at_target(Moby *moby, int register_overlay) {
-    AtTargetVars *vars = moby->pvars;
+    PatrolDroneVars *vars = moby->pvars;
     float vec[8] __attribute__((aligned(16)));
     int done = 0;
     int count;
     int i;
     unsigned char *hit;
 
-    if (vec_distance_xy(moby->position, vars->unk_140) <
+    if (vec_distance_xy(moby->position, vars->aim.position) <
         (float)moby->draw_dist * 2.0f) {
         unsigned char *target_point;
         unsigned char *hit_point;
@@ -61,9 +38,9 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
         float pitch;
         float angle;
 
-        moby_transform_joint_point((char *)moby, 1, (unsigned char *)vars + 0x340);
+        moby_transform_joint_point((char *)moby, 1, vars->unk_340);
         done = 1;
-        target_point = (unsigned char *)vars + 0x390;
+        target_point = ((unsigned char *)vars->point);
         FastVecSub(vec, (float *)target_point, vars->unk_370);
         yaw = fast_arc_tan(vec[0], vec[1]);
         pitch = -fast_arc_tan(vec_length_xy(vec), vec[2]);
@@ -90,7 +67,7 @@ int aim_update_at_target(Moby *moby, int register_overlay) {
                         *(short *)(g_impact_l09_moby_table[i] + 0xAA) == 0x76C /* moby class 1900 */ ||
                         *(short *)(g_impact_l09_moby_table[i] + 0xAA) == MOBY_CLASS_DARK_SHEEP) {
                         hit = g_impact_l09_moby_table[i];
-                        vars->unk_3AC = hit;
+                        vars->target = hit;
                         vars->unk_44C = *(short *)(hit + 0xAA);
                     }
                 }

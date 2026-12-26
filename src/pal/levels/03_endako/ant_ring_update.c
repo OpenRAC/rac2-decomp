@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/ant_ring.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern s32  func_32AB10(char *a0);
@@ -39,25 +40,25 @@ extern u8 *D_L03_001B2A1C_tbl[] __asm__("D_L03_001B2A1C") __attribute__((sda));
 void ant_ring_update_pal(char *moby)
 {
     Moby *obj = moby;
-    char *vars = obj->pvars;
+    AntRingVars *vars = obj->pvars;
 
     switch (obj->state) {
     case 0:
         moby_set_state(obj, 1, -1);
-        *(f32 *)(vars + 4) = math_random_signed_float_range(60.0f, 90.0f) * 0.0003490659f;
-        *(s32 *)(vars + 8) = -1;
+        vars->unk_04 = math_random_signed_float_range(60.0f, 90.0f) * 0.0003490659f;
+        vars->sound = -1;
         break;
     case 1: {
-        s32 has_sound = *(s32 *)vars;
+        s32 has_sound = vars->active;
 
         if (has_sound != 0) {
-            char *slot = g_sound_l03_slot_table + *(s32 *)(vars + 8) * 0x70;
+            char *slot = g_sound_l03_slot_table + vars->sound * 0x70;
 
             if (*(char **)(slot + 0x88) != obj || *(u8 *)(slot + 0x74) == 0)
-                *(s32 *)(vars + 8) = PlayMobySound(0, 4, obj);
+                vars->sound = PlayMobySound(0, 4, obj);
         }
         obj->rot[2] = FastAddRotations(obj->rot[2],
-            *(f32 *)(vars + 4));
+            vars->unk_04);
         break;
     }
     }

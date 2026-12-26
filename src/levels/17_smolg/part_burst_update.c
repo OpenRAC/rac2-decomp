@@ -1,17 +1,8 @@
 #include "common.h"
+#include "pvars/smolg_part_burst.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmolgPartBurstVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 timer;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-} SmolgPartBurstVars;
 
 extern float g_burst_l17_speed_scale __attribute__((sda)), g_burst_jitter_scale __attribute__((sda));
 extern SoundVoices g_sound_state;
@@ -56,7 +47,7 @@ void part_burst_update(Moby *obj)
         qcopy(&position, obj->position);
         euler_to_matrix(matrix, obj->rot);
         vec_clear_128(&velocity);
-        velocity.f[0] = *(float *)state * (g_burst_l17_speed_scale * 3.0f) * 0.016666668f;
+        velocity.f[0] = state->unk_00 * (g_burst_l17_speed_scale * 3.0f) * 0.016666668f;
         FastVecScale(&jitter, &jitter, velocity.f[0] * g_burst_jitter_scale);
         transform_vector(&velocity, &velocity, matrix);
         add_vectors(&random, &velocity, &jitter);

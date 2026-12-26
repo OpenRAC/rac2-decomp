@@ -69,7 +69,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
             }
         }
         if(accepted && !CollLine(start,&frame.target,6,g_hero.moby,0)) { selected=candidate; *pitch=-elevation; *yaw=heading; break; }
-        if((distance>best && candidate!=ctx->owner) || distance>g_sheepinator_beam_range) goto next;
+        if((distance>best && candidate!=(void *)ctx->owner) || distance>g_sheepinator_beam_range) goto next;
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero.ground_pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
@@ -85,7 +85,7 @@ char *sheepinator_find_target(Moby *obj,Vec4 *origin,float *yaw,float *pitch) {
                 hit=g_hit_l00_result[0];
                 if(!hit || hit!=candidate) visible=0;
             }
-            if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==ctx->owner) break; }
+            if(visible) { *pitch=-elevation; best=distance; if(delta<0.17453295f) *yaw=heading; selected=candidate; if(candidate==(void *)ctx->owner) break; }
         }
 next:
         ++index;

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L09_003A37C8, the PAL copy of func_L09_003A01D8: the same C, where rename func_002C16C0 becomes func_PAL_002C23B8; rename func_002ABBB8 becomes func_PAL_002AC718. */
 #include "common.h"
+#include "pvars/projectile_trail_impact.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -115,9 +116,9 @@ void projectile_update_trail_impact_pal(Moby *object)
             part_spawn_trailing_spark(frame.payload.effects.point.f, frame.payload.effects.axis.f, 0x4F007FFF,
                           0x1FFFFFFF, 11, 1, 25000.0f);
     }
-    make_hit_descriptor(&frame.payload.impact, *(int *)(state + 0x3C), 0x10001, *(float *)(state + 0x40), state);
+    make_hit_descriptor(&frame.payload.impact, (int)((ProjectileTrailImpactVars *)state)->unk_3C, 0x10001, ((ProjectileTrailImpactVars *)state)->speed, state);
     frame.payload.impact.source_class = (u16)object->oclass;
-    FastVecSub(frame.payload.impact.push.f, object->position, *(u8 **)(state + 0x3C) + 0x10);
+    FastVecSub(frame.payload.impact.push.f, object->position, ((ProjectileTrailImpactVars *)state)->unk_3C + 0x10);
     frame.payload.impact.push.f[2] = 0.0f;
     vec_scale_to_length(frame.payload.impact.push.f, frame.payload.impact.push.f, 2.0000002f);
     frame.payload.impact.push.f[3] = HIT_PUSH_MARK;
@@ -125,15 +126,15 @@ void projectile_update_trail_impact_pal(Moby *object)
     frame.payload.impact.kind = 4;
     collision = CollLine(object->position, frame.predicted, 0, object, &frame.payload.impact);
     if (collision || coll_test_point(object->position, 1, object, 0.3f)
-        || fast_dec_word_timer(state + 0x38)) {
+        || fast_dec_word_timer(&((ProjectileTrailImpactVars *)state)->unk_38)) {
         hit = g_collision_hit_object;
         if (hit) {
-            if (hit == *(u8 **)(state + 0x3C)) {
+            if (hit == ((ProjectileTrailImpactVars *)state)->unk_3C) {
                 qcopy(object->position, frame.predicted);
                 return;
             }
             if (*(short *)(hit + 0xAA) != 0x4E)
-                coll_process_hit(object->position, 0, *(u8 **)(state + 0x3C), &frame.payload.impact, 0.5f);
+                coll_process_hit(object->position, 0, ((ProjectileTrailImpactVars *)state)->unk_3C, &frame.payload.impact, 0.5f);
             /* The calls are written out per arm: a call ending a block that falls into a label
                gets a (use 0) from flow, which stops jump2 from cross-jumping the tails. */
             SpawnExplosionEffects_pal(object, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f,

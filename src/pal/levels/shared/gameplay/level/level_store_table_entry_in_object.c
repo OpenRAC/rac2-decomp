@@ -2,13 +2,13 @@
 #include "structs/pad.h"
 
 extern int D_L00_001A904C_3 __attribute__((sda));
-extern int grid_menu_get_selected_text_id(int x);
+extern int item_screen_get_selected_text(int x);
 
 /* When the global is set, derives a pointer from it plus a fixed offset, runs it through a callee and stores the result into a field of the argument. */
 int level_l00_store_table_entry_in_object_pal(int *obj)
 {
     if (D_L00_001A904C_3 != 0)
-        obj[13] = grid_menu_get_selected_text_id(D_L00_001A904C_3 + 0x3A0B0);
+        obj[13] = item_screen_get_selected_text(D_L00_001A904C_3 + 0x3A0B0);
     return 0;
 }
 
@@ -35,7 +35,7 @@ typedef struct {
 extern CallbackState g_pause_input_state;
 extern PadState g_pad_state;
 extern int module_l00_call_handler_with_arg_12(int);
-extern char *tab_menu_get_selected_entry(int);
+extern char *tab_screen_get_selected_entry(int);
 extern void menu_start_action(int);
 
 /* Handles menu input like the other level callbacks, and when the select bit is set starts a menu action built from the selected entry's id and value. */
@@ -63,7 +63,7 @@ return_value:
     else {
         module_l00_call_handler_with_arg_12(flags);
         if ((state[0x1C4 / 4] & 0x40) && D_L00_001A904C_3) {
-            char *entry = (char *)tab_menu_get_selected_entry(D_L00_001A904C_3 + 0x3C210);
+            char *entry = (char *)tab_screen_get_selected_entry(D_L00_001A904C_3 + 0x3C210);
             struct { short unused; unsigned short id; int value; } request;
 
             request.id = *(unsigned short *)(entry + 8);

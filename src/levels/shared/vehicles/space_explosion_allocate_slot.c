@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/space_explosion.h"
 #include "structs/moby.h"
 
 extern float g_effect_slot_state __attribute__((sda));
@@ -22,7 +23,7 @@ unsigned char *space_explosion_allocate_slot(void *position, int value, int evic
     int oldest;
     int now;
     Moby *object;
-    char *state;
+    SpaceExplosionVars *state;
 
     if (g_effect_slot_state == -1.0f) {
         for (i = 4; i >= 0; i--)
@@ -59,8 +60,8 @@ unsigned char *space_explosion_allocate_slot(void *position, int value, int evic
         state = object->pvars;
         object->update_dist = 255;
         object->state = 0;
-        *(int *)(state + 8) = value;
-        *(int *)state = i;
+        state->unk_08 = value;
+        state->unk_00 = i;
         qcopy(object->position, position);
         g_spawned_effect_mobys[i] = (char *)object;
         g_spawned_effect_times[i] = g_feltzin_mission_index;

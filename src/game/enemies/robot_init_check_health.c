@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "structs/hero.h"
@@ -11,15 +12,6 @@ typedef struct PartVars {
     /* 0x00 */ u8 pad_00[0x4];
     /* 0x04 */ f32 unk_04;
 } PartVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PadVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x18];
-    /* 0x30 */ f32 unk_30;
-} PadVars;
 
 extern long long GetEffectTextureDescriptor(int id);
 extern float math_random_angle(void);
@@ -40,9 +32,6 @@ typedef struct {
 
 extern signed char g_active_camera[];
 
-
-
-
 extern void func_00282C88_1(float *buf);
 
 extern float FastVecLength(float *buf);
@@ -50,7 +39,6 @@ extern float FastVecLength(float *buf);
 extern void mat_build_rotation_from_angles(void *, float *);
 
 /* func_0031F210 is in 0031F210-ribbon.c. */
-
 
 /* func_0031FC28 is in 0031F210-pickup-g8.c. */
 
@@ -89,7 +77,7 @@ int robot_init_check_health(Moby *object)
     float matrix[16];
     HoveringRobotVars *data = object->pvars;
     int status, special;
-    char *child;
+    Moby *child;
     short *list;
     Moby *other;
     if (!object->state) {
@@ -149,7 +137,7 @@ int robot_init_check_health(Moby *object)
             child=CreateMoby(0xab7 /* moby class 2743 */);
             data->hit_box=child;
             if(!child) return 1;
-            *(unsigned char *)(child + 0x30)=object->update_dist;
+            child->update_dist=object->update_dist;
             data->hit_box->draw_dist=(unsigned short)object->draw_dist;
             data->hit_box->in_view=1;
             *(long long *)&data->hit_box->light=*(long long *)&object->light;
@@ -208,7 +196,6 @@ int robot_init_check_health(Moby *object)
     if(special) {robot_destroy_child_cleanup(object);return 1;}
     return 0;
 }
-
 
 extern void DeleteMoby(void *);
 extern void group_alert_peers_type_a(char *);
@@ -339,8 +326,6 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
     draw_world_quad(packet, matrix, 0);
 }
 
-
-
 extern void moby_transform_joint_point(char *, int, float *);
 extern void FastVecAdd(float *, float *, float *);
 extern float math_random_float_range(float, float);
@@ -416,8 +401,6 @@ void part_spawn_joint_hit_effects(char *object, float *position, int joint, floa
         }
     }
 }
-
-
 
 extern int cam_moby_update(char *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
@@ -497,7 +480,6 @@ void gfx_init_quad_packet_defaults_b(WorldQuad *packet)
     packet->corners[3][3] = 1.0f;
 }
 
-
 /* Draws a flat flash facing the camera at a spot, first full size and then at half size in a second colour. */
 void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first, int second, float scale)
 {
@@ -556,8 +538,6 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
     draw_world_quad(packet, matrix, 0);
 }
 
-
-
 /* func_00325A88 (cursor bookkeeping and a 16-byte copy) is a near miss:
    nonmatching/game/func_00325A88.c */
 /* Saves the enemy's current position into a ring of the four most recent positions, used for a trail. */
@@ -572,7 +552,6 @@ void enemy_record_position_trail(Moby *object) {
     qcopy((u8 *)state + state->trail_last * 16 + 0x320,
           (char *)((int)state->blades[1] + 0x10));
 }
-
 
 /* func_00325B28 is in the -G8 sibling. */
 
@@ -603,48 +582,41 @@ void enemy_spawn_child_parts(Moby *self, char **children, int first, int second)
     }
 }
 
-
 /* func_00325D30 and func_00325DA0 are in 0031F210-group-g8.c. */
 
 /* func_00325EC0 is in 0031F210-effects-g8.c. */
 
 /* func_00326198 is in 0031F210-state-g8.c. */
 
-
-
-
-
 /* negates two floats read from a fixed global table, clamps each to [-1,1] into an object reached through the parameter's +104 pointer, packs the pair into a two-float stack buffer, passes it to two callees and stores the second callee's float return value at object+48 */
 void pad_clamp_stick_to_vars(Moby *obj)
 {
     float buf[2];
     Hero *pad_data = &g_hero;
-    PadVars *vars = obj->pvars;
+    SpiderBotVars *vars = obj->pvars;
     float a, b, value;
 
     a = -pad_data->stick_x;
-    vars->unk_14 = a;
+    vars->stick_x = a;
     b = -pad_data->stick_y;
-    vars->unk_10 = b;
+    vars->stick_y = b;
 
     if (a > 1.0f) {
-        vars->unk_14 = 1.0f;
+        vars->stick_x = 1.0f;
     } else if (a < -1.0f) {
-        vars->unk_14 = -1.0f;
+        vars->stick_x = -1.0f;
     }
 
-    value = vars->unk_10;
+    value = vars->stick_y;
     if (value > 1.0f) {
-        vars->unk_10 = 1.0f;
+        vars->stick_y = 1.0f;
     } else if (value < -1.0f) {
-        vars->unk_10 = -1.0f;
+        vars->stick_y = -1.0f;
     }
     func_00282C88_1(buf);
-    buf[0] = vars->unk_10;
-    buf[1] = vars->unk_14;
-    vars->unk_30 = FastVecLength(buf);
+    buf[0] = vars->stick_y;
+    buf[1] = vars->stick_x;
+    vars->speed = FastVecLength(buf);
 }
-
-
 
 /* func_00326EC0 is in 0031F210-basis-g8.c. */

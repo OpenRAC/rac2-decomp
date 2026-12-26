@@ -148,7 +148,7 @@ int hero_select_context_action_us2(void)
     case 10: {
     int action, difference;
     int buffered_window;
-    char *object;
+    Moby *object;
     AnimationRange *range;
     float threshold, movement;
     if (g_hero.on_slip_ground) break;
@@ -156,7 +156,7 @@ int hero_select_context_action_us2(void)
         if (PadPressedWithin(mask, 10, &scratch.input_age)) {
             object = g_hero.items[0].moby;
             if (!object) goto clear_action;
-            if (!moby_is_class_71((unsigned char *)object) || *(unsigned char *)(object + 0x20))
+            if (!moby_is_class_71((unsigned char *)object) || object->state)
                 goto clear_action;
             if ((g_pad_state.held & PAD_R1) ||
                 ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.state_timer >= 21)) {
@@ -268,9 +268,9 @@ clear_action:
         if (CollLine(&scratch.point, g_hero.motion.body_center, 2, target, 0))
             g_hero.lock_moby = 0;
         else {
-            char *aim_target = g_hero.lock_moby;
-            direction = fast_arc_tan(g_hero.motion.pos[0] - *(float *)(aim_target + 16),
-                                     g_hero.motion.pos[1] - *(float *)(aim_target + 20));
+            Moby *aim_target = g_hero.lock_moby;
+            direction = fast_arc_tan(g_hero.motion.pos[0] - aim_target->position[0],
+                                     g_hero.motion.pos[1] - aim_target->position[1]);
             g_hero.lock_moby_yaw = fast_subtract_rotations(g_hero.lock_moby->rot[2], direction);
         }
     }

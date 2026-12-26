@@ -1,19 +1,8 @@
 #include "common.h"
+#include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ActivationTriggerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 request;
-    /* 0x14 */ s32 request_key;
-    /* 0x18 */ s32 unk_18;
-} ActivationTriggerVars;
 
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
@@ -25,11 +14,6 @@ extern void FastVecAdd(void *, void *, void *);
 extern int FloatToInt(float);
 extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int func_001163B0(void);
-
-
-
-
-
 
 extern int g_current_map_index __attribute__((sda));
 
@@ -83,8 +67,6 @@ void moby_hide_with_linked_parts(Moby *moby)
     }
 }
 
-
-
 /* Spawns a burst of dust puffs around a point, flying outward and slightly up. */
 void part_spawn_radial_dust_puffs(char *moby, void *position, int count,
                       float speed, float rise, float maxRadius, float minRadius,
@@ -124,10 +106,6 @@ void part_spawn_radial_dust_puffs(char *moby, void *position, int count,
     }
 }
 
-
-
-
-
 extern void SpawnTintedEffects(void *, void *, float, int, int, void *, float, float, unsigned int, void *, float);
 
 /* Spawns a ring of sparks around a moby that fly outward. */
@@ -150,7 +128,6 @@ void part_l01_spawn_ring_of_sparks(char *object, int count, float low, float hig
                           0x50808040, 0, 5.5f);
     }
 }
-
 
 extern void *moby_get_hit(char *, int, int);
 
@@ -214,7 +191,7 @@ void activation_trigger_update(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (*(int *)vars == -1)
+        if (vars->unk_00 == -1)
             STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (vars->unk_04 == -1)
             STUB_printf(ref_L01_003FFFE8_02, moby->uid);
@@ -232,7 +209,7 @@ void activation_trigger_update(Moby *moby)
     case 1:
         active = 0;
         if (moby->unk_BC ||
-            (*(int *)vars != -1 && coll_point_inside_region(&g_hero.motion, *(int *)vars) &&
+            (vars->unk_00 != -1 && coll_point_inside_region(&g_hero.motion, vars->unk_00) &&
              (vars->unk_18 || g_hero.grounded_frames)))
             active = 1;
         if (active) {
@@ -430,17 +407,13 @@ void part_update_attached_glow_effects(char *moby) {
     ref_L01_004132D8_00(tracked_target_offsets_update, moby);
 }
 
-
 extern char *g_unused_pointer;
 
 extern float func_2E3618(char *);
 
 extern char g_camera_script_state[];
 
-
 extern void func_2CF938(char *, char *);
-
-
 
 extern void func_2E34A0(void *, char *, char *);
 
@@ -449,8 +422,6 @@ extern void func_2E3918(void *, void *, char *);
 extern float func_2E33E0(float);
 
 extern void func_323310(int, int);
-
-
 
 extern void func_002A6CF0(void *, void *);
 

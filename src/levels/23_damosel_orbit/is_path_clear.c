@@ -1,18 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct IsPathClearVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-} IsPathClearVars;
-
 /* func_L23_003C0A60 is a unit of its own: it reads $gp data. */
-
 
 extern float g_enemy_probe_max_distance __attribute__((sda));
 extern float g_vec_scale_length_limit __attribute__((sda));
@@ -29,7 +22,7 @@ extern VisibilityCollision g_last_ray_hit;
 
 /* Checks that nothing solid blocks the straight route from the enemy to its target, stepping along it. */
 int IsPathClear(Moby *moby, VecQuad *start_pos, VecQuad *target_pos) {
-    IsPathClearVars *vars = moby->pvars;
+    DamoselEnemy2Vars *vars = moby->pvars;
     VecQuad loc[6];
     int found;
     char *hit;
@@ -37,12 +30,12 @@ int IsPathClear(Moby *moby, VecQuad *start_pos, VecQuad *target_pos) {
     if (g_enemy_probe_max_distance < fast_vec_dist(start_pos, target_pos))
         return 0;
     qcopy(loc, target_pos);
-    mothership_project_point_onto_surface(loc, vars->unk_54 + vars->unk_50);
+    mothership_project_point_onto_surface(loc, vars->move.clearance + vars->move.radius);
     FastVecSub(&loc[1], loc, start_pos);
     vec_scale_to_length(&loc[1], &loc[1], g_vec_scale_length_limit);
     qcopy(&loc[4], start_pos);
     qcopy(&loc[2], start_pos);
-    mothership_project_point_onto_surface(&loc[2], vars->unk_54 + vars->unk_50);
+    mothership_project_point_onto_surface(&loc[2], vars->move.clearance + vars->move.radius);
     found = 0;
     do {
         float distance = fast_vec_dist(&loc[4], loc);
@@ -53,10 +46,10 @@ int IsPathClear(Moby *moby, VecQuad *start_pos, VecQuad *target_pos) {
             vec_scale_to_length(&loc[5], &loc[1], distance);
             found = 1;
             FastVecAdd(&loc[3], &loc[4], &loc[5]);
-            mothership_project_point_onto_surface(&loc[3], vars->unk_54 + vars->unk_50);
+            mothership_project_point_onto_surface(&loc[3], vars->move.clearance + vars->move.radius);
         } else {
             FastVecAdd(&loc[3], &loc[4], &loc[1]);
-            mothership_project_point_onto_surface(&loc[3], vars->unk_54 + vars->unk_50);
+            mothership_project_point_onto_surface(&loc[3], vars->move.clearance + vars->move.radius);
         }
         if (CollLine(&loc[2], &loc[3], 0x10, 0, 0)) {
             hit = g_last_ray_hit.hit;

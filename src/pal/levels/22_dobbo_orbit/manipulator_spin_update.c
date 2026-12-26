@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "pvars/flying_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern s32 math_random_int_below(s32 a0);
@@ -28,16 +29,16 @@ extern f32 g_space_ship_param_y __attribute__((sda));
 /* Updates a ship enemy: ticks its timers, counts its age, attaches the manipulator and spins its rotation. */
 void l22_manipulator_spin_update_pal(s32 moby_arg) {
     Moby *moby = moby_arg;
-    s32 vars = (u32)moby->pvars;
+    FlyingEnemyVars *vars = (u32)moby->pvars;
 
-    fast_dec_word_timer(vars + 0x258);
-    FastDecTimer(vars + 0x25C);
+    fast_dec_word_timer((int)&vars->unk_258);
+    FastDecTimer((s32)vars + 0x25C);
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
-    if (*(u8 *)(vars + 0x211) == 0)
-        AttachManipulator(moby, 7, vars + 0x210);
-    build_axis_rotation_quaternion(vars + 0x220, 2, *(f32 *)(vars + 0x26C));
-    *(f32 *)(vars + 0x26C) = fast_subtract_rotations(*(f32 *)(vars + 0x26C), 0.49916422f);
+    if (vars->unk_211 == 0)
+        AttachManipulator(moby, 7, (s32)vars + 0x210);
+    build_axis_rotation_quaternion((s32)vars + 0x220, 2, vars->unk_26C);
+    vars->unk_26C = fast_subtract_rotations(vars->unk_26C, 0.49916422f);
 }
 
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/visibomb_gun.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
@@ -19,7 +20,7 @@ extern int PlayMobySound(int, int, char *);
 /* Starts the tether when the shared input and movement gates permit it. */
 /* Per-frame update of the Visibomb Gun moby. */
 void visibomb_gun_update(Moby *actor) {
-    int *state;
+    VisibombGunVars *state;
     int ready;
     float point[4];
     float heading, pitch;
@@ -30,7 +31,7 @@ void visibomb_gun_update(Moby *actor) {
     fast_dec_word_timer(state);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown)) ready = 0; }
     else g_hero.weapon_cooldown = 40;
-    if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.pressed & g_hero.items[0].button_mask) || state[0] || state[1] || g_hero.item_use_locked) goto finish;
+    if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.pressed & g_hero.items[0].button_mask) || state->unk_00 || state->unk_04 || g_hero.item_use_locked) goto finish;
     if (g_hero.state.control_mode == HERO_MODE_HURT || g_hero.state.control_mode == HERO_MODE_FALL || g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.control_mode == HERO_MODE_JUMP || g_hero.state.control_mode == HERO_MODE_GLIDE || g_hero.state.control_mode == HERO_MODE_ATTACK || g_hero.state.control_mode == HERO_MODE_SLIDE || g_hero.state.control_mode == HERO_MODE_GRAPPLE_SWING || g_hero.state.control_mode == HERO_MODE_NO_CONTROL || g_hero.state.control_mode == HERO_MODE_PUSHBACK || g_hero.state.control_mode == HERO_MODE_THRUSTER_SLAM || g_hero.state.control_mode >= 13 || g_hero.state.current == HERO_STATE_STAND_STILL || g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE) goto finish;
     if ((g_follow_camera_object && *(short *)(g_follow_camera_object + 0x86) == 5) || !g_hero.grounded_frames || g_hero.items[0].ready_frames < 23) goto finish;
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == 0x13E /* moby class 318 */ || g_hero.ground_moby->oclass == MOBY_CLASS_TELEPORTER) && ready) goto finish;
@@ -47,13 +48,13 @@ void visibomb_gun_update(Moby *actor) {
     }
     if (actor->next_seq != 3) anim_start_blended(actor, 3, 0, 0);
     level_start_timed_object_once();
-    *(char **)(state + 1) = visibomb_create_missile(actor, (char *)point, heading, pitch);
+    *(char **)&state->unk_04 = visibomb_create_missile(actor, (char *)point, heading, pitch);
     if (g_statistics_table.launches < 0xFFFF) g_statistics_table.launches++;
     now = g_frame_counter;
     if (g_statistics_table.bestTime < now) g_statistics_table.bestTime = now;
     g_statistics_table.mask |= 1U << g_current_map_index[0];
     g_statistics_table.mask |= 0x80000000;
-    state[0] = 60;
+    state->unk_00 = 60;
     goto finish;
 denied:
     if (g_pad_state.pressed & g_hero.items[0].button_mask) PlayMobySound(0, 0, actor);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/arena_crowd.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -26,11 +27,11 @@ extern float FastAddRotations(float, float);
 void arena_crowd_update_pal(Moby *moby) {
     float bounds[4];
     float center[4];
-    int *vars = moby->pvars;
+    ArenaCrowdVars *vars = moby->pvars;
     Moby *target;
     float level, angle, heading, delta;
     int animation;
-    if (!moby_is_state_at_least_2(g_moby_l11_table + *vars * 0x100)) return;
+    if (!moby_is_state_at_least_2(g_moby_l11_table + vars->unk_00 * 0x100)) return;
     *(VecQuad *)center = 0;
     center[0] = moby->position[0];
     center[1] = moby->position[1];
@@ -43,7 +44,7 @@ void arena_crowd_update_pal(Moby *moby) {
     }
     moby->draw_dist = 255;
     moby_start_idle_anim_variant_pal(moby);
-    target = (u8 *)(*vars * 0x100 + (int)g_moby_l11_table);
+    target = (u8 *)(vars->unk_00 * 0x100 + (int)g_moby_l11_table);
     level = *(float *)(target->pvars + 0x14C);
     switch (moby->state) {
     case 1:
@@ -70,7 +71,7 @@ void arena_crowd_update_pal(Moby *moby) {
     case 3:
         angle = ((float)(g_arena_progress_level % g_arena_crowd_slot_count) * -6.2831855f) / (float)g_arena_crowd_slot_count + 3.1415927f;
         delta = moby->position[0] - *(float *)arena_get_center_point(target);
-        target = arena_get_center_point(g_moby_l11_table + *vars * 0x100);
+        target = arena_get_center_point(g_moby_l11_table + vars->unk_00 * 0x100);
         heading = fast_arc_tan(delta, moby->position[1] - target->bsphere[1]);
         if (FastDiffRots(heading, angle) < g_arena_crowd_facing_tolerance ||
             FastDiffRots(heading, FastAddRotations(angle, 3.1415927f)) < g_arena_crowd_facing_tolerance) {

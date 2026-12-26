@@ -1,11 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "pvars/decoy.h"
 
 /* func_PAL_002AC290 and func_PAL_002AC3C0, the PAL copies of func_002AB800 and func_002AB8C0:
  * the same C, where the frame counts at +0xC and +0xE are rescaled to 50 Hz. */
 
-typedef int s32;
-typedef unsigned char u8;
 
 extern float IntToFloat(int index);
 extern int FloatToInt(float value);
@@ -43,35 +41,35 @@ void gfx_start_color_fade_pal(int first, char *object)
 }
 
 /* Updates a color fade on a moby each frame and sets its color; the fade goes there and back (PAL: 50 Hz frame counts). */
-void gfx_update_color_fade_pal(void *owner, u8 *obj)
+void gfx_update_color_fade_pal(void *owner, DecoyVars *obj)
 {
     int r, g, green;
     float limit, f;
 
-    if (*(short *)obj == 0)
+    if (obj->unk_00 == 0)
         return;
 
     if (FastDecTimer((char *)obj) != 0) {
-        if (*(short *)(obj + 2) != 0) {
-            set_moby_color(owner, obj[4], obj[5], obj[6]);
+        if (obj->unk_02 != 0) {
+            set_moby_color(owner, obj->unk_04, obj->unk_05, obj->unk_06);
             return;
         }
-        *(short *)(obj + 2) = 1;
-        *(short *)obj = ((s32)(*(short *)(obj + 0xE)) * 5 + 2) / 6;
+        obj->unk_02 = 1;
+        obj->unk_00 = ((s32)(obj->unk_0E) * 5 + 2) / 6;
     }
 
-    if (*(short *)(obj + 2) == 0) {
-        limit = IntToFloat(((s32)(*(short *)(obj + 0xC)) * 5 + 2) / 6);
-        f = (limit - (float)*(short *)obj) / limit;
-        r = obj[7] ? FloatToInt((float)obj[4] + (float)(obj[7] - obj[4]) * f) : obj[4];
-        g = obj[8] ? FloatToInt((float)obj[5] + (float)(obj[8] - obj[5]) * f) : obj[5];
-        green = obj[9] ? FloatToInt((float)obj[6] + (float)(obj[9] - obj[6]) * f) : obj[6];
+    if (obj->unk_02 == 0) {
+        limit = IntToFloat(((s32)(obj->unk_0C) * 5 + 2) / 6);
+        f = (limit - (float)obj->unk_00) / limit;
+        r = obj->unk_07 ? FloatToInt((float)obj->unk_04 + (float)(obj->unk_07 - obj->unk_04) * f) : obj->unk_04;
+        g = obj->unk_08 ? FloatToInt((float)obj->unk_05 + (float)(obj->unk_08 - obj->unk_05) * f) : obj->unk_05;
+        green = obj->unk_09 ? FloatToInt((float)obj->unk_06 + (float)(obj->unk_09 - obj->unk_06) * f) : obj->unk_06;
     } else {
-        limit = IntToFloat(((s32)(*(short *)(obj + 0xE)) * 5 + 2) / 6);
-        f = (limit - (float)*(short *)obj) / limit;
-        r = obj[7] ? FloatToInt((float)obj[7] + (float)(obj[4] - obj[7]) * f) : obj[4];
-        g = obj[8] ? FloatToInt((float)obj[8] + (float)(obj[5] - obj[8]) * f) : obj[5];
-        green = obj[9] ? FloatToInt((float)obj[9] + (float)(obj[6] - obj[9]) * f) : obj[6];
+        limit = IntToFloat(((s32)(obj->unk_0E) * 5 + 2) / 6);
+        f = (limit - (float)obj->unk_00) / limit;
+        r = obj->unk_07 ? FloatToInt((float)obj->unk_07 + (float)(obj->unk_04 - obj->unk_07) * f) : obj->unk_04;
+        g = obj->unk_08 ? FloatToInt((float)obj->unk_08 + (float)(obj->unk_05 - obj->unk_08) * f) : obj->unk_05;
+        green = obj->unk_09 ? FloatToInt((float)obj->unk_09 + (float)(obj->unk_06 - obj->unk_09) * f) : obj->unk_06;
     }
 
     set_moby_color(owner, r, g, green);

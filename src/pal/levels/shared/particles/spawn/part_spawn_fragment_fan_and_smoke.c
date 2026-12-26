@@ -1,5 +1,6 @@
 /* func_PAL_L00_003A7A68, the PAL copy of func_L00_003A4480: the same C, where expr 0.016666668f becomes 0.020000001f; scale D_L00_001AF63C; rename func_002C16C0 becomes func_PAL_002C23B8. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef float Vector[4] __attribute__((aligned(16)));
@@ -31,7 +32,7 @@ extern void FastVecSub(void *, void *, void *);
 extern char *part_spawn_cloud_pal(void *, void *, unsigned int, int, int, int, float, float, float, float, float);
 
 /* Emit a rotating fan of fragments followed by smoke particles. */
-void part_spawn_fragment_fan_and_smoke_pal(char *moby)
+void part_spawn_fragment_fan_and_smoke_pal(Moby *moby)
 {
     Vector rotation, direction, base, origin, velocity, jitter, drift;
     float angle = 0.0f;
@@ -40,9 +41,9 @@ void part_spawn_fragment_fan_and_smoke_pal(char *moby)
     base[0] = 0.3f;
     base[1] = -1.0f;
     base[3] = 1.0f;
-    matrix_mul_vec3(base, base, moby + 0xC0);
-    FastVecAdd(origin, moby + 0x10, base);
-    *(unsigned char *)(moby + 0xBC) = 5;
+    matrix_mul_vec3(base, base, moby->rot_rows);
+    FastVecAdd(origin, moby->position, base);
+    moby->unk_BC = 5;
     math_apply_axis_rotation_to_quat(base, g_hero.basis, g_hero.basis[1], 0.34906590f);
     qcopy(direction, base);
     for (count = 0; count < 20; count++) {

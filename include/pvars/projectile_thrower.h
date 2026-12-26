@@ -1,0 +1,20 @@
+#ifndef PVARS_PROJECTILE_THROWER_H
+#define PVARS_PROJECTILE_THROWER_H
+
+#include "common.h"
+
+struct Moby;
+
+/*
+ * Class 2078.
+ * Its update: UpdateProjectileThrower.
+ */
+typedef struct ProjectileThrowerVars {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ f32 unk_40[4];
+    /* 0x50 */ struct Moby *child;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ f32 unk_58;
+} ProjectileThrowerVars;
+
+#endif /* PVARS_PROJECTILE_THROWER_H */

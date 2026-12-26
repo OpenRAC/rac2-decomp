@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/moby.h"
-#include "pvars/swing_platform.h"
 #include "structs/vector.h"
 
 /* func_L02_003EAE10 is a unit of its own: it reads $gp data (hence -G8) and needs the opt-in
@@ -21,7 +21,7 @@ extern float math_fabs(float);
 /* Checks that no other waiting platform of the group sits farther along its
    swing than this one. */
 int swing_platform_is_leading(Moby *actor) {
-    SwingPlatformVars *state = actor->pvars;
+    MaktarNebulaSwingPlatformVars *state = actor->pvars;
     float angles[4];
     float rotation[12];
     float inverse[16];

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui_pal.h"
 #include "structs/memcard.h"
 
 extern void menu_stream_chunk_table_init(int);
@@ -7,23 +9,23 @@ extern void menu_clear_block_fields(void);
 extern void menu_clear_counter(void);
 extern void popup_set_flag_on(void *);
 extern volatile int g_menu_panel_active;
-extern char *g_resident_data_base __attribute__((sda));
+extern UiState *g_ui __attribute__((sda));
 
 /* Prepares a menu page when it opens and clears its two image slots. */
-int menu_preview_page_init_pal(char *object)
+int save_slot_list_enter_pal(char *object)
 {
     menu_stream_chunk_table_init(1);
     *(int *)(object + 0x48) = menu_stream_chunk_claim_free(0);
     *(int *)(object + 0x4C) = 0;
     menu_clear_block_fields();
     menu_clear_counter();
-    if (g_menu_panel_active != 0 && g_resident_data_base != 0)
-        popup_set_flag_on(g_resident_data_base + 0x3CF50);
+    if (g_menu_panel_active != 0 && g_ui != 0)
+        popup_set_flag_on(&g_ui->popup);
     return 0;
 }
 
 extern MemoryCardState g_memcard_state;
-extern char g_pause_menu_state[];
+extern MenuSystem g_menu_system;
 extern int g_menu_text_id_table[];
 extern int g_save_location_line_height __attribute__((sda));
 extern void SetupGifPaging(long);
@@ -37,15 +39,14 @@ extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 int save_slot_location_text_draw_pal(int *box)
 {
     char name_buffer[64];
-    char *menu_state = g_pause_menu_state;
     MemoryCardState *card = &g_memcard_state;
     int location;
     int next;
     int y;
 
-    location = card->card[0].slots[*(int *)(*(char **)(*(char **)(menu_state + 0x14) + 0xE8) + 0x40)].level % 0x1C;
+    location = card->card[0].slots[((MenuList *)g_menu_system.current->focus)->selected].level % 0x1C;
     SetupGifPaging(0);
-    if (card->state < CARD_FORMAT && card->job < 0 && *(int *)(menu_state + 0x164) >= 11 && card->card[0].type == CARD_TYPE_PS2) {
+    if (card->state < CARD_FORMAT && card->job < 0 && g_menu_system.card_idle_frames >= 11 && card->card[0].type == CARD_TYPE_PS2) {
         if (location == -1) {
             text_draw_centered_small(box[6], box[7] + g_save_location_line_height / 2, 0x80F0F0F0, GetLocalizedString(0xE39), -1);
         } else {

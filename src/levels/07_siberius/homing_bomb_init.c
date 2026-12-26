@@ -1,6 +1,16 @@
 #include "common.h"
 #include "structs/moby.h"
-#include "pvars/homing_bomb.h"
+
+/* The private data of the object (Moby.pvars), as far as the code uses it. */
+typedef struct HomingBombVars {
+    /* 0x00 */ u8 pad_00[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 pad_26[0x3A];
+    /* 0x60 */ f32 rest_yaw;
+    /* 0x64 */ f32 unk_64;
+} HomingBombVars;
+
 extern float g_bomb_spin_min SDATA(D_L07_001B0FD8);
 extern float g_bomb_spin_max[] NOT_SDA;
 extern float math_random_signed_float_range(float, float);

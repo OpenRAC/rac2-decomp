@@ -1,105 +1,11 @@
 #include "common.h"
+#include "pvars/snivelak_activation.h"
+#include "pvars/snivelak.h"
+#include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakPathFollowVars {
-    /* 0x00 */ u8 pad_00[0x294];
-    /* 0x294 */ s32 unk_294;
-    /* 0x298 */ u8 pad_298[0xC];
-    /* 0x2A4 */ s32 unk_2A4;
-    /* 0x2A8 */ u8 pad_2A8[0x4];
-    /* 0x2AC */ s32 unk_2AC;
-} SnivelakPathFollowVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmallEnemyVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2A];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 pad_64[0x18];
-    /* 0x7C */ s32 unk_7C;
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ u8 pad_84[0x4];
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0xE4];
-    /* 0x170 */ f32 unk_170;
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ u8 pad_178[0x4];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ u8 pad_180[0x8];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ u8 pad_18C[0xA4];
-    /* 0x230 */ s32 unk_230;
-    /* 0x234 */ f32 unk_234;
-    /* 0x238 */ u8 pad_238[0x8];
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ u8 pad_244[0x10C];
-    /* 0x350 */ s32 unk_350;
-    /* 0x354 */ s32 unk_354;
-    /* 0x358 */ f32 unk_358;
-} SmallEnemyVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PositionPairVars {
-    /* 0x00 */ u8 pad_00[0x1F4];
-    /* 0x1F4 */ s32 unk_1F4;
-    /* 0x1F8 */ s32 unk_1F8;
-    /* 0x1FC */ u8 pad_1FC[0x24];
-    /* 0x220 */ s32 unk_220;
-    /* 0x224 */ s32 unk_224;
-} PositionPairVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakPathPickVars {
-    /* 0x00 */ u8 pad_00[0x170];
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ u8 pad_174[0x8C];
-    /* 0x200 */ f32 point[4];
-    /* 0x210 */ u8 pad_210[0x3C];
-    /* 0x24C */ void *unk_24C;
-} SnivelakPathPickVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakMobyBobVars {
-    /* 0x00 */ u8 pad_00[0x264];
-    /* 0x264 */ f32 unk_264;
-} SnivelakMobyBobVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakAnimPlayVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ void *unk_1F0;
-    /* 0x1F4 */ u8 pad_1F4[0x78];
-    /* 0x26C */ s32 unk_26C;
-} SnivelakAnimPlayVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakBossIntroVars {
-    /* 0x00 */ u8 pad_00[0x190];
-    /* 0x190 */ s32 unk_190;
-    /* 0x194 */ u8 pad_194[0x4];
-    /* 0x198 */ s32 unk_198;
-    /* 0x19C */ u8 pad_19C[0x8];
-    /* 0x1A4 */ s32 request_key;
-    /* 0x1A8 */ u8 pad_1A8[0x4];
-    /* 0x1AC */ s32 request;
-    /* 0x1B0 */ s32 unk_1B0;
-    /* 0x1B4 */ s32 unk_1B4;
-    /* 0x1B8 */ s32 slot;
-    /* 0x1BC */ s32 unk_1BC;
-    /* 0x1C0 */ u8 pad_1C0[0x190];
-    /* 0x350 */ s32 unk_350;
-    /* 0x354 */ s32 unk_354;
-} SnivelakBossIntroVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct CleanUpVars {
@@ -124,7 +30,6 @@ typedef struct SnivelakDebrisPieceVars {
     /* 0x34 */ f32 unk_34;
 } SnivelakDebrisPieceVars;
 
-
 extern void snivelak_find_closest_path_point(u8 *, u8 *);
 
 extern void func_2E74B8(void *, void *, void *);
@@ -144,7 +49,6 @@ extern void FastVecCross(void *, void *, void *);
 extern void vec_set_direction_with_complement(void *, void *, float);
 
 extern void moby_set_state(void *, s32, s32);
-
 
 extern void moby_transform_joint_point(void *, s32, void *);
 
@@ -221,7 +125,7 @@ s32 path_follow_points(Moby *moby)
 {
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
-    SnivelakPathFollowVars *state = moby->pvars;
+    SnivelakAimingAndDebrisVars *state = moby->pvars;
     u8 *path = g_path_l16_table[state->unk_294];
 
     if (state->unk_2A4 >= *(s32 *)path)
@@ -246,7 +150,6 @@ s32 path_follow_points(Moby *moby)
 
 /* func_L16_00405488 is in L16_00405488-g8.c. */
 
-
 /* func_L16_0040C840 is in L16_0040C840-g8.c. */
 
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
@@ -268,40 +171,40 @@ extern float g_camera_l16_position[];
 /* Updates a small enemy part each frame: sets it up on the first frame and wakes the group when hurt. */
 void small_enemy_part_update(Moby *moby)
 {
-    SmallEnemyVars *state;
+    SnivelakActivationVars *state;
 
     state = moby->pvars;
     if (moby->state == 0) {
-        state->unk_54 = 0;
-        state->unk_7C = 0;
-        ((u8 *)state)[0x150] = 5;
-        state->unk_188 = 3;
-        state->unk_17C = 0.15f;
-        state->unk_50 = 1.868f;
-        state->unk_170 = 0.5f;
-        state->unk_174 = 0.5f;
-        state->unk_58 = 0.5f;
-        state->unk_5C = 0.5f;
-        state->unk_60 = 3.141593f;
-        state->unk_80 = 0.52359885f;
+        *(s32 *)&state->move.clearance = 0;
+        *(s32 *)&state->move.gravity = 0;
+        state->reaction.state = 5;
+        state->reaction.behavior = 3;
+        state->reaction.bounce = 0.15f;
+        state->move.radius = 1.868f;
+        state->reaction.radius = 0.5f;
+        state->reaction.height = 0.5f;
+        state->move.max_step_up = 0.5f;
+        state->move.max_step_down = 0.5f;
+        state->move.max_slope = 3.141593f;
+        state->move.walk_angle = 0.52359885f;
         moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.00043633237f, 0.034906592f);
-        state->unk_88 |= 2;
-        if (state->unk_24 == 0) {
-            state->unk_24 = 1;
-            state->unk_20 = 1.0f;
+        state->move.flags |= 2;
+        if (state->info.max_health == 0) {
+            state->info.max_health = 1;
+            state->info.health = 1.0f;
         }
         moby_set_state(moby, 1, 0);
         if (moby->next_seq)
             anim_start_blended(moby, 0, 0, 0);
-        ((u8 *)state)[0x48] = FloatToInt(18.0f);
-        ((u8 *)state)[0x4A] = FloatToInt(16.0f);
+        state->info.look_range = FloatToInt(18.0f);
+        state->info.look_height = FloatToInt(16.0f);
         state->unk_358 = moby->position[2];
     }
     if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position) < 32.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 30;
     }
-    if (moby_apply_damage_to_object(moby, (u8 *)state + 0x140, 0))
+    if (moby_apply_damage_to_object(moby, &state->reaction.fade.timer, 0))
         group_wake_members(moby);
     state->unk_240 = weapon_select_aim_target(moby, state->unk_230, state->unk_234, 0.0f, 0, 0);
     state->unk_354 = weapon_select_aim_target(moby, state->unk_350, 0.0f, 0.0f, 0, 0);
@@ -341,10 +244,7 @@ void group_wake_members(Moby *moby)
     }
 }
 
-
 /* func_L16_0040D4E8 is compiled from L16_0040D4E8-g16.c. */
-
-
 
 /* func_L16_00410618 is in L16_00410618-g8.c. */
 
@@ -355,12 +255,12 @@ void group_wake_members(Moby *moby)
 /* Copies the position pair of the object once its second half is ready. */
 void snivelak_copy_position_pair_after_setup(Moby *moby)
 {
-    PositionPairVars *vars;
+    SnivelakVars *vars;
 
     vars = moby->pvars;
     snivelak_find_closest_path_point(moby, moby->position);
-    vars->unk_220 = vars->unk_1F4;
-    vars->unk_224 = vars->unk_1F8;
+    vars->previous_220 = vars->unk_1F4;
+    vars->previous_224 = vars->neighbor_1F8;
 }
 
 /* func_L16_00410CC0 is defined in L16_00410CC0.c. */
@@ -375,7 +275,7 @@ extern s32 math_random_int_below(s32);
 void path_pick_new_slot(Moby *moby)
 {
     u8 **base;
-    SnivelakPathPickVars *state;
+    SnivelakVars *state;
     u8 *table;
     u8 *slot;
     s32 target;
@@ -395,7 +295,7 @@ void path_pick_new_slot(Moby *moby)
     state = moby->pvars;
     bestf = 1024.0f;
     table = base[state->unk_170];
-    target = turret_get_model_index(state->unk_24C);
+    target = turret_get_model_index((void *)state->target);
     p = table + 0x10;
     do {
         f = vec_distance_xy(moby->position, p);
@@ -436,18 +336,18 @@ void path_pick_new_slot(Moby *moby)
 /* Moves the object up and down along a sine wave around its target height. */
 void moby_bob_along_sine_wave(Moby *moby)
 {
-    u8 *moby2;
-    SnivelakMobyBobVars *vars;
+    Moby *moby2;
+    SnivelakVars *vars;
     float wave;
     float period = 120.0f;
 
     moby2 = moby;
     vars = moby->pvars;
     wave = 10.0f;
-    if (moby2[0x20] == 0xD || moby2[0x20] == 0xF || moby2[0x20] == 0xE || moby2[0x20] == 0x11)
+    if (moby2->state == 0xD || moby2->state == 0xF || moby2->state == 0xE || moby2->state == 0x11)
         wave = 25.0f;
     wave = wave + FastSin((float)(g_frame_l16_counter % FloatToInt(120.0f)) / period * 6.2831855f - 3.1415927f);
-    math_step_value_toward_target(moby2 + 0x18, (u8 *)vars + 0x268, vars->unk_264 + wave,
+    math_step_value_toward_target(&moby2->position[2], &vars->unk_268, vars->initial_height + wave,
                   0.0083333338f, 0.0027777778f, 0.16666667f);
     snivelak_emit_fire_burst(moby2);
 }
@@ -461,7 +361,7 @@ void moby_bob_along_sine_wave(Moby *moby)
 /* Plays an animation on the object, or on its child when the object is in the other mode. */
 void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float frame)
 {
-    SnivelakAnimPlayVars *vars;
+    SnivelakVars *vars;
 
     vars = moby->pvars;
     if (vars->unk_26C == 0) {
@@ -474,9 +374,9 @@ void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float f
             animation = 0x16;
     }
     if (animation < 0x11)
-        anim_start_blended(vars->unk_1F0, animation, (s32)frame, duration);
+        anim_start_blended(vars->body, animation, (s32)frame, duration);
     else
-        anim_start_blended(vars->unk_1F0, 0, (s32)frame, duration);
+        anim_start_blended(vars->body, 0, (s32)frame, duration);
 }
 
 /* func_L16_004117A8 is defined in L16_004117A8.c. */
@@ -493,14 +393,6 @@ void anim_play_on_self_or_child(Moby *moby, s32 animation, s32 duration, float f
 
 /* func_L16_00412AF0 is defined in L16_00403900-g8.c (this unit has no $gp access for it). */
 
-/* The voice-load state the level shares with the engine (see L03VoiceState in L03_003F09C0.c). */
-typedef struct {
-    u8 pad[0x24];
-    s32 key;
-    s32 selection;
-    u8 pad2[0x3C];
-    s32 active;
-} L16VoiceState;
 
 extern MusicStreamState g_music_state;
 extern int g_snivelak_anim_params[];
@@ -513,7 +405,7 @@ extern void func_002A6170(void *);
 void RequestVoiceLine(Moby *moby, s32 idx)
 {
     MusicStreamState *voice = &g_music_state;
-    SnivelakBossIntroVars *vars;
+    SnivelakVars *vars;
 
     vars = moby->pvars;
     if (voice->secondary.handle == 0) {
@@ -540,7 +432,7 @@ void RequestVoiceLine(Moby *moby, s32 idx)
 /* Picks a voice line in a range that was not played yet, and resets the range when all were played. */
 void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
 {
-    SnivelakBossIntroVars *vars;
+    SnivelakVars *vars;
     s32 span;
     s32 i;
     s32 pick;
@@ -569,14 +461,14 @@ void snd_play_unplayed_voice_line(Moby *moby, s32 start, s32 end)
 /* Finishes the cutscene state of the boss, restores positions and goes to state 2. */
 void snivelak_finish_boss_intro_state(Moby *moby)
 {
-    SnivelakBossIntroVars *vars;
+    SnivelakVars *vars;
     s32 slot;
     u8 *table;
 
     vars = moby->pvars;
     if (vars->unk_1BC != 0) {
-        s32 h = vars->unk_1B0;
-        s32 m = vars->unk_1B4;
+        s32 h = vars->effect_id;
+        s32 m = vars->effect_arg;
 
         vars->unk_1BC = 0;
         part_start_record_effect_by_index(h, m);
@@ -620,7 +512,6 @@ void snivelak_clean_up_boss_and_free(Moby *moby) {
     MemcardSave(0, -1);
     DeleteMoby(moby);
 }
-
 
 /* func_L16_00412F48 is in L16_00412F48-g8.c. */
 

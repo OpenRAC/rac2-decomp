@@ -1,14 +1,8 @@
 #include "include_asm.h"
 
-
 #include "common.h"
+#include "pvars/attached_effect.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AttachedEffectVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-} AttachedEffectVars;
 
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void func_32C010();
@@ -33,7 +27,7 @@ void attached_effect_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        vars->unk_5C |= 1;
+        vars->unk_05C |= 1;
         func_32C010(moby, (char *)vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         moby_set_state(moby, 1, -1);
         break;

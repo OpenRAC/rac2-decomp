@@ -140,5 +140,5 @@ extern int g_moby_init_state_value __attribute__((sda));
 /* Sets the object's byte at +0x95 to 9 and stores a level-wide halfword, scaled for 50 Hz, in its private data. */
 void moby_init_state_byte_pal(Moby *moby) {
     moby->behavior = ROBOT_GUARD_LOSES_TURN;
-    *(unsigned short *)((unsigned int)moby->pvars + 0x29E) = ((s32)(g_moby_init_state_value) * 5 + 2) / 6;
+    ((RobotGuardVars *)moby->pvars)->wait_timer = ((s32)(g_moby_init_state_value) * 5 + 2) / 6;
 }

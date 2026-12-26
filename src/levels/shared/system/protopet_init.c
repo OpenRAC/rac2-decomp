@@ -54,16 +54,16 @@ void protopet_init(Moby *object)
     }
     settings->kind = 3;
     settings->blend = 0.5f;
-    ((u8 *)state)[0x2E] = 1;
-    state->unk_134 = 1.4f;
-    state->unk_104 = 0.2f;
-    state->reach = 0.4f;
-    state->unk_12C = 0.0055555556900799274f;
-    state->unk_108 = 2.0f;
-    state->unk_10C = 5.0f;
-    state->unk_110 = 1.5707964897155762f;
+    state->info.morph = 1;
+    state->move.arrive_distance = 1.4f;
+    state->move.clearance = 0.2f;
+    state->move.radius = 0.4f;
+    state->move.gravity = 0.0055555556900799274f;
+    state->move.max_step_up = 2.0f;
+    state->move.max_step_down = 5.0f;
+    state->move.max_slope = 1.5707964897155762f;
     moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f, 0.0034906589426100254f, 0.20943954586982727f);
-    if (state->configuration != -1) state->unk_13C = state->configuration;
+    if (state->configuration != -1) state->move.area_path = state->configuration;
     state->unk_268 = object->scale;
     if (state->unk_280 != -1) state->unk_258 = g_moby_l18_table + (state->unk_280 << 8);
     object->collision = object->pclass->collision;

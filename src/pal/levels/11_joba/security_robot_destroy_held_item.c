@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SecurityRobotPalVars {
-    /* 0x00 */ u8 pad_00[0x354];
-    /* 0x354 */ void *unk_354;
-} SecurityRobotPalVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SecurityRobot3Vars {
@@ -48,7 +43,7 @@ extern char g_zero_l02_vector[] __attribute__((sda));
 /* Drops the item the robot holds: spawns a debris effect at it (when visible), marks it spawned
    and clears the held-item pointer (PAL copy of security_robot_destroy_held_item). */
 void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
-    SecurityRobotPalVars *state = self->pvars;
+    SecurityRobotVars *state = self->pvars;
     float copy[4];
     float vec[4];
 
@@ -56,13 +51,12 @@ void security_robot_destroy_held_item_pal(Moby *self, VecQuad *pos) {
     if (self->in_view != 0) {
         vec_random_direction((char *)vec, 0.120000005f, 0.20000002f);
         FastVecAdd(vec, vec, g_zero_l02_vector);
-        part_spawn_flying_fragment_pal(self, 0x9D8, ((char *)state->unk_354) + 0x10, ((char *)state->unk_354) + 0xF0,
+        part_spawn_flying_fragment_pal(self, 0x9D8, ((char *)(void *)state->child) + 0x10, ((char *)(void *)state->child) + 0xF0,
                     0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.004f);
     }
-    DeleteMoby(state->unk_354);
-    state->unk_354 = 0;
+    DeleteMoby((void *)state->child);
+    *(void **)&state->child = 0;
 }
-
 
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern void anim_start_blended_pal(char *, int, int, int);

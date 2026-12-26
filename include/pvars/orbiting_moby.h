@@ -1,0 +1,30 @@
+#ifndef PVARS_ORBITING_MOBY_H
+#define PVARS_ORBITING_MOBY_H
+
+#include "structs/moby_blocks.h"
+
+/*
+ * Class 3072.
+ * Its update: orbiting_moby_update.
+ */
+typedef struct OrbitingMobyVars {
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ TargetInfo info;
+    /* 0x050 */ f32 unk_050[4];
+    /* 0x060 */ f32 unk_060[4];
+    /* 0x070 */ f32 unk_070[4];
+    /* 0x080 */ u8 pad_080[0x100];
+    /* 0x180 */ f32 unk_180;
+    /* 0x184 */ f32 unk_184;
+    /* 0x188 */ f32 unk_188;
+    /* 0x18C */ s32 timer;
+    /* 0x190 */ s32 unk_190;
+    /* 0x194 */ s32 unk_194;
+    /* 0x198 */ f32 phase;
+    /* 0x19C */ s32 unk_19C;
+    /* 0x1A0 */ u8 pad_1A0[0x10];
+} OrbitingMobyVars;
+
+typedef char OrbitingMobyVarsSizeCheck[(sizeof(OrbitingMobyVars) == 0x1B0) ? 1 : -1];
+
+#endif /* PVARS_ORBITING_MOBY_H */

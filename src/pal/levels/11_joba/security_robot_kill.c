@@ -1,27 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/security_robot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaSecurityRobotVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x28D];
-    /* 0x2B1 */ u8 unk_2B1;
-    /* 0x2B2 */ u8 unk_2B2;
-    /* 0x2B3 */ u8 pad_2B3[0x1D];
-    /* 0x2D0 */ f32 unk_2D0;
-    /* 0x2D4 */ f32 unk_2D4;
-    /* 0x2D8 */ f32 unk_2D8;
-    /* 0x2DC */ u8 pad_2DC[0x74];
-    /* 0x350 */ s32 unk_350;
-    /* 0x354 */ s32 unk_354;
-    /* 0x358 */ u8 pad_358[0xE];
-    /* 0x366 */ s16 unk_366;
-} JobaSecurityRobotVars;
-
 
 extern void arena_add_waiting_fighter(s32 a0, int a1);
 extern void FastMemSet(char *a0, int a1, int a2);
@@ -40,18 +22,18 @@ void security_robot_deactivate(char *a0);
    manager, resets the 0x2B0 rig and leaves the object in its dead state. */
 void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
 {
-    JobaSecurityRobotVars *state = object->pvars;
+    SecurityRobotVars *state = object->pvars;
     char *rig;
     VecQuad vector;
     float rig_scale;
 
-    state->unk_20 = 0;
+    *(s32 *)&state->info.health = 0;
     if (state->unk_366 == 1)
         arena_add_waiting_fighter((s32)object->parent, 0xD98);
     state->unk_366 = 0;
-    state->unk_350 = 0;
-    if (state->unk_354 != 0) {
-        vector = *(VecQuad *)((char *)(long)state->unk_354 + 0x10);
+    *(s32 *)&state->partner = 0;
+    if (state->child != 0) {
+        vector = *(VecQuad *)((char *)(long)state->child + 0x10);
         security_robot_destroy_held_item_pal(object, &vector);
     }
     if (state->unk_2B1 == 0) {
@@ -60,9 +42,9 @@ void security_robot_kill_pal(Moby *object, int skip_anim, int deactivate_now)
         AttachManipulator(object, 3, rig);
         rig_scale = 1.0e-4f;
         state->unk_2B2 = 1;
-        state->unk_2D8 = rig_scale;
-        state->unk_2D4 = rig_scale;
-        state->unk_2D0 = rig_scale;
+        state->unit_2D8 = rig_scale;
+        state->unit_2D4 = rig_scale;
+        state->unit_2D0 = rig_scale;
         vec_random_direction((char *)&vector, 0.020000001f, 0.060000002f);
         part_spawn_masked_debris_pal(object, 0x20, (char *)&vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }

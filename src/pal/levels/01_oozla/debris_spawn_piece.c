@@ -12,17 +12,8 @@ extern void matrix_mul_vec3(void *,void *,void *);
 extern float fast_arc_tan(float,float);
 extern float FastAddRotations(float,float);
 extern int FloatToInt(float);
-typedef struct L01DebrisHeader {
-    char pad[0x20];
-    unsigned char initialized;
-    char pad21[3];
-    char *definition;
-    int field28;
-    float scale;
-    unsigned char alpha, flags;
-} L01DebrisHeader;
 /* Creates one debris piece with a random speed, spin and size, and launches it from the given position (PAL: 50 Hz timings). */
-char *debris_l01_spawn_piece_pal(char *parent,int kind,void *position,void *rotation,int life,int mode,void *velocity,void *spin,void *dimensions,float speed)
+char *debris_l01_spawn_piece_pal(Moby *parent,int kind,void *position,void *rotation,int life,int mode,void *velocity,void *spin,void *dimensions,float speed)
 {
     float temp[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -31,11 +22,11 @@ char *debris_l01_spawn_piece_pal(char *parent,int kind,void *position,void *rota
     char *state;
     float angle, magnitude;
     if(moby) {
-        float scale=((L01DebrisHeader *)parent)->scale / *(float *)(((L01DebrisHeader *)parent)->definition+0x24);
+        float scale=parent->scale / *(float *)((char *)parent->pclass+0x24);
         state=moby->pvars;
         moby->scale=*(float *)((char *)moby->pclass+0x24)*scale;
         moby->in_view=1;
-        moby->light=*(long long *)(parent+0x38);
+        moby->light=(long long)parent->light;
         moby->state=1;
         qcopy(moby->position,position);
         qcopy(moby->rot,rotation);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/timed_record.h"
 #include "structs/moby.h"
 extern void part_update_scrolling_effect(char *object);
 extern void FastVecAdd(char *out, char *first, char *second);
@@ -15,7 +16,7 @@ extern void gfx_add_draw_callback_third(void (*callback)(char *), char *object);
  * state, and the end of the state-1 body, re-arms the record through the level callback. */
 void timed_record_update_pal(Moby *moby)
 {
-    char *handle = moby->pvars;
+    TimedRecordVars *handle = moby->pvars;
     char local[16];
 
     switch (moby->state) {
@@ -27,7 +28,7 @@ void timed_record_update_pal(Moby *moby)
         qcopy(local, p);
         FastVecAdd(p, handle, p);
         projectile_check_hit_explode_pal(moby, local);
-        if (fast_dec_word_timer(handle + 0x10) != 0)
+        if (fast_dec_word_timer(&handle->unk_10) != 0)
             moby->state = 2;
         break;
     }

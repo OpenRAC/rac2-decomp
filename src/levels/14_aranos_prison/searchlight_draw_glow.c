@@ -1,13 +1,9 @@
 #include "common.h"
+#include "pvars/lift_scene.h"
+#include "pvars/aranos_prison_pulsing_tint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosPartVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ void *unk_14;
-} AranosPartVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosGfxDraw2Vars {
@@ -19,18 +15,6 @@ typedef struct AranosGfxDraw2Vars {
     /* 0x40 */ f32 core_width;
     /* 0x44 */ f32 halo_width;
 } AranosGfxDraw2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosPrisonPulsingTintVars {
-    /* 0x00 */ s32 moby_index;
-    /* 0x04 */ f32 phase;
-} AranosPrisonPulsingTintVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosMobyActivateVars {
-    /* 0x00 */ u8 pad_00[0x38];
-    /* 0x38 */ s32 unk_38;
-} AranosMobyActivateVars;
 
 extern int g_searchlight_glow_color_a __attribute__((sda));
 extern int g_searchlight_glow_color_b;
@@ -57,7 +41,6 @@ void searchlight_draw_glow(Moby *self)
 extern float g_searchlight_effect_x __attribute__((sda));
 extern float g_searchlight_effect_y __attribute__((sda));
 
-
 extern void *cam_alloc_override_slot(int size);
 
 extern void cam_end_override(void *block);
@@ -73,7 +56,7 @@ typedef struct {
    slot and writes the two effect settings into it; otherwise releases the slot. */
 void part_update_slot_triggered_record(Moby *self)
 {
-    AranosPartVars *vars = self->pvars;
+    LiftSceneVars *vars = self->pvars;
     int *cuboid_id = (int *)((char *)vars + 0x20);
     int i;
 
@@ -326,7 +309,7 @@ extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribu
    unless the word is -1. */
 void moby_activate_group_entities(Moby *self)
 {
-    AranosMobyActivateVars *vars = self->pvars;
+    LiftSceneVars *vars = self->pvars;
     unsigned short *id_entry;
     unsigned char *entity;
 
@@ -356,7 +339,6 @@ typedef struct {
     float blend;
     int joint_frame;
 } L14Cfg;
-
 
 typedef struct {
     int a;

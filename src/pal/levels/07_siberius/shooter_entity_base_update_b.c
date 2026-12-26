@@ -2,6 +2,7 @@
 /* func_PAL_L07_003EF670, the PAL copy of func_L07_003EB2C0: the same C, where 0x7C becomes 0.008f
    and the two timers at 0x132 and 0x134 are word values scaled to 50 Hz. */
 #include "common.h"
+#include "pvars/siberius_shooter_entity.h"
 #include "structs/moby.h"
 extern int FloatToInt(float);
 extern int math_random_int_below(int);
@@ -29,55 +30,55 @@ void shooter_entity_base_update_b_pal(Moby *moby)
 {
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
-    unsigned char *vars=moby->pvars;
+    SiberiusShooterEntityVars *vars=moby->pvars;
     char *effect_slot;
     float turn;
     if (!moby->state) {
-        vars[0x48]=FloatToInt(15.0f);
-        vars[0x4A]=FloatToInt(9.6f);
+        vars->info.look_range=FloatToInt(15.0f);
+        vars->info.look_height=FloatToInt(9.6f);
 
         if (math_random_int_below(2)) moby->flags|=0x8000;
         else moby->flags&=0x7FFF;
-        vars[0x150]=6;
-        *(int *)(vars + 0x188)=3;
-        *(float *)(vars + 0x17C)=0.15f;
-        *(float *)(vars + 0x170)=1.0f;
-        *(float *)(vars + 0x174)=1.0f;
+        vars->reaction.state=6;
+        vars->reaction.behavior=3;
+        vars->reaction.bounce=0.15f;
+        vars->reaction.radius=1.0f;
+        vars->reaction.height=1.0f;
         turn=g_shooter_alt_turn_rate;
         turn*=0.017453294f;
-        *(float *)(vars + 0x180)=moby->position[2]-3.0f;
-        *(int *)(vars + 0x88)|=0x201;
-        *(float *)(vars + 0x54)=0.3f;
-        *(float *)(vars + 0x50)=1.0f;
-        *(float *)(vars + 0x60)=3.1415927f;
+        vars->reaction.min_height=moby->position[2]-3.0f;
+        vars->move.flags|=0x201;
+        vars->move.clearance=0.3f;
+        vars->move.radius=1.0f;
+        vars->move.max_slope=3.1415927f;
         if (math_random_int_below(2)) turn=-turn;
-        *(float *)(vars + 0x12C)=turn;
-        *(unsigned short *)(vars + 0x132)=((s32)(g_shooter_alt_timer_init)*5+2)/6;
-        *(unsigned short *)(vars + 0x134)=((s32)(g_shooter_alt_timer_table[0])*5+2)/6;
-        *(float *)(vars + 0x7C)=0.008f;
-        if (*(int *)(vars + 0x2B0)!=-1) {
-            char *entry=g_shooter_path_table[0]+*(int *)(vars + 0x2B0)*0x30;
-            if (*(short *)(entry+0x30)) *(int *)(vars + 0x8C)=**(int **)(entry+0x3C);
-            else *(int *)(vars + 0x8C)=-1;
+        *(float *)((unsigned char *)vars + 0x12C)=turn;
+        vars->move.weave_min_frames=((s32)(g_shooter_alt_timer_init)*5+2)/6;
+        vars->move.weave_max_frames=((s32)(g_shooter_alt_timer_table[0])*5+2)/6;
+        vars->move.gravity=0.008f;
+        if (vars->unk_2B0!=-1) {
+            char *entry=g_shooter_path_table[0]+vars->unk_2B0*0x30;
+            if (*(short *)(entry+0x30)) vars->move.area_path=**(int **)(entry+0x3C);
+            else vars->move.area_path=-1;
         }
-        qcopy(vars+0x2E0,moby->position);
+        qcopy(vars->unk_2E0,moby->position);
         if (moby->position[2]>*(float *)(((char *)&g_cutscene_l07_active_flag) + 0x28)) {
             moby->update_dist=255;
-            *(int *)(vars + 0x320)=1;
+            vars->unk_320=1;
         }
         moby->position[2]+=0.5f;
         coll_get_ground_distance_below(moby->position,moby,moby->position);
-        if (*(int *)(vars + 0x2B0)!=-1) {
-            char *entry=g_shooter_path_table[0]+*(int *)(vars + 0x2B0)*0x30;
-            if (*(short *)(entry+0x30)) *(int *)(vars + 0x8C)=**(int **)(entry+0x3C);
-            else *(int *)(vars + 0x8C)=-1;
+        if (vars->unk_2B0!=-1) {
+            char *entry=g_shooter_path_table[0]+vars->unk_2B0*0x30;
+            if (*(short *)(entry+0x30)) vars->move.area_path=**(int **)(entry+0x3C);
+            else vars->move.area_path=-1;
         }
-        if (!*(int *)(vars + 0x2BC)) {
+        if (!vars->unk_2BC) {
             moby->collision=0;
             moby->flags=(moby->flags|0x41)&0xEFFF;
             moby_set_state(moby,11,4);
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,0);
-        } else if (*(int *)(vars + 0x2B8)==-1) {
+        } else if (vars->unk_2B8==-1) {
             moby_set_state(moby,1,0);
             if (moby->next_seq!=2) anim_start_blended_pal(moby,2,0,0);
         } else {
@@ -100,13 +101,13 @@ void shooter_entity_base_update_b_pal(Moby *moby)
             if (CollLine(from,to,2,moby,0)) moby->hit_slot=255;
         }
     }
-    if (moby_apply_damage_to_object_pal(moby,vars+0x140,0)) {
+    if (moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0)) {
         entity_set_group_alert_c(moby);
-        if (*(float *)(vars + 0x20)<=0) {
+        if (vars->info.health<=0) {
             entity_spawn_death_effects_b_pal(moby);
             DeleteMoby(moby);
             return;
         }
     }
-    *(int *)(vars + 0x2DC)=weapon_select_aim_target(moby,*(int *)(vars + 0x2B0),*(float *)(vars + 0x2B4),0,0,0);
+    vars->unk_2DC=weapon_select_aim_target(moby,vars->unk_2B0,vars->unk_2B4,0,0,0);
 }

@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/space_ship.h"
 #include "structs/moby.h"
 #ifndef NULL
 #define NULL 0
@@ -43,46 +44,46 @@ void space_ship_align_parts_at_end(Moby *obj) {
     u8 state2;
     u8 state3;
     void *rotated;
-    void *vars;
+    SpaceShipVars *vars;
 
     vars = (obj->pvars);
-    part = (*(void **)((s8 *)(vars) + (0x440)));
+    part = ((void *)vars->child);
     if ((part != NULL) && ((part->oclass) == 0xE0A /* moby class 3594 */)) {
         state1 = (part->state);
         if (state1 != 0xFE) {
             if (state1 != 0xFD) {
                 if (((u32)((part->next_seq) - 1) < 3U) ||
-                    ((*(s16 *)((s8 *)(vars) + (0x460))) != 0)) {
+                    ((vars->space_ship_tilt) != 0)) {
                     ref_L22_003A4490_02(obj, 1, part->position);
                 } else {
                     ref_L22_003A4490_03(obj, part, 1, 0);
                 }
-                (*(f32 *)((s8 *)((*(void **)((s8 *)(vars) + (0x440)))) + (0x48))) =
+                (*(f32 *)((s8 *)(((void *)vars->child)) + (0x48))) =
                     (f32)(obj->anim_speed);
             }
         }
     }
 
-    part = (*(void **)((s8 *)(vars) + (0x444)));
+    part = (vars->second_part);
     if ((part != NULL) && ((part->oclass) == 0xE0C /* moby class 3596 */)) {
         state2 = (part->state);
         if (state2 != 0xFE) {
             if (state2 != 0xFD) {
-                ref_L22_003A4490_03((*(void **)((s8 *)(vars) + (0x440))), part, 5, 0);
+                ref_L22_003A4490_03(((void *)vars->child), part, 5, 0);
             }
         }
     }
 
-    part = (*(void **)((s8 *)(vars) + (0x448)));
+    part = (vars->wreck_part);
     if ((part != NULL) && ((part->oclass) == 0xF8F /* moby class 3983 */)) {
         state3 = (part->state);
         if (state3 != 0xFE) {
             if (state3 != 0xFD) {
                 if (((obj->flags) ^ 1) & 1) {
-                    ref_L22_003A4490_03((*(void **)((s8 *)(vars) + (0x440))), part, 5, 0);
+                    ref_L22_003A4490_03(((void *)vars->child), part, 5, 0);
                     ref_L22_003A4490_01(stack_buffer, &g_space_ship_third_part_local_offset,
-                                  (*(void **)((s8 *)(vars) + (0x448))) + 0xC0);
-                    rotated = (*(void **)((s8 *)(vars) + (0x448))) + 0x10;
+                                  (vars->wreck_part) + 0xC0);
+                    rotated = (vars->wreck_part) + 0x10;
                     ref_L22_003A4490_00(rotated, rotated, stack_buffer);
                 }
             }

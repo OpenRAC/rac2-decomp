@@ -11,7 +11,7 @@ extern void F70997ba9_FUN_0027F110(void);
 extern void F70997ba9_FUN_0027C660(void);
 
 /* Draws five text labels in a column, sized to the widest one. */
-int menu_label_column_draw_pal(int *menu)
+int map_page_buttons_draw_pal(int *menu)
 {
     int max_width;
     int width;

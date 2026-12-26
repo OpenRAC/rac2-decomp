@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/combat_actor.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarActorPick2Vars {
-    /* 0x00 */ u8 pad_00[0x4A0];
-    /* 0x4A0 */ f32 unk_4A0[4];
-} MaktarActorPick2Vars;
-
 
 extern float fast_arc_tan(float, float);
 extern float math_random_float_range(float, float);
@@ -19,7 +13,7 @@ extern float FastSin(float);
    2; the point is copied from arg1 into the state (+0x4A0) and then offset in x and y. */
 /* Picks a random spot near the target for the actor to walk to, about 8 units away. */
 void actor_pick_approach_point(Moby *actor, char *target_pos) {
-    MaktarActorPick2Vars *state;
+    CombatActorVars *state;
     float angle;
     float radius;
 
@@ -28,7 +22,7 @@ void actor_pick_approach_point(Moby *actor, char *target_pos) {
     angle += math_random_float_range(-0.78539824f, 0.78539824f);
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = actor->pvars;
-    qcopy(state->unk_4A0, target_pos);
-    state->unk_4A0[0] += radius * FastCos(angle);
-    state->unk_4A0[1] += radius * FastSin(angle);
+    qcopy(state->target, target_pos);
+    state->target[0] += radius * FastCos(angle);
+    state->target[1] += radius * FastSin(angle);
 }

@@ -2,7 +2,7 @@
 #include "common.h"
 #include "structs/moby.h"
 
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern void VU1_addGSregister(int, unsigned long);
 extern char *GetLocalizedString(int);
@@ -66,17 +66,17 @@ void menu_draw_challenge(Moby *moby) {
     base_y = 203.0f;
     rounding = 0.5f;
     active_mode = 1;
-    icon = table_find_by_id(g_arena_menu_base + node_offset, 0x70);
+    icon = image_table_find(g_arena_menu_base + node_offset, 0x70);
     y = menu_coord(g_hud_label_scale, base_y, rounding, active_mode);
     one = 1.0f;
     zero = 0.0f;
     icon_y = (float)y;
     gfx_draw_scaled_object_two_axes(icon, 0x60442D00, 258.0f, icon_y, one, one, zero);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_arena_menu_base + node_offset, 0x6F), 0x60442D00, 258.0f,
+    gfx_draw_scaled_object_two_axes(image_table_find(g_arena_menu_base + node_offset, 0x6F), 0x60442D00, 258.0f,
                   (float)menu_coord(g_hud_label_scale, base_y, rounding, active_mode), one, one, zero);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_arena_menu_base + node_offset, 0x71), 0x55F0C070, 258.0f,
+    gfx_draw_scaled_object_two_axes(image_table_find(g_arena_menu_base + node_offset, 0x71), 0x55F0C070, 258.0f,
                   (float)menu_coord(g_hud_label_scale, base_y, rounding, active_mode), one, one, zero);
-    icon = table_find_by_id(g_arena_menu_base + node_offset, 0x72);
+    icon = image_table_find(g_arena_menu_base + node_offset, 0x72);
     y = menu_coord(g_hud_label_scale, base_y, rounding, active_mode);
     icon_y = one;
     gfx_draw_scaled_object_two_axes(icon, 0x55F0C070, 258.0f, (float)y, icon_y, icon_y, zero);

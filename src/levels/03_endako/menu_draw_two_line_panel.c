@@ -21,7 +21,7 @@ extern int g_screen_l03_mode __attribute__((sda));
 extern float g_screen_l03_scale __attribute__((sda));
 extern char g_str_panel_label_format[], g_str_menu_label_format[];
 extern unsigned char g_panel_line_flag[] __attribute__((sda));
-extern void *table_find_by_id(unsigned char *, int);
+extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
@@ -86,7 +86,7 @@ int menu_draw_two_line_panel(void)
             float y, x, scale_x, scale_y;
 
             do {
-                title = (char *)table_find_by_id(g_menu_data_base + 0x8710, 0xc6);
+                title = (char *)image_table_find(g_menu_data_base + 0x8710, 0xc6);
                 y = (float)label_y(title, g_panel_title_y, g_screen_l03_scale, 0.5f, 1);
                 x = g_panel_text_x;
                 scale_x = g_panel_param_c;
@@ -100,7 +100,7 @@ int menu_draw_two_line_panel(void)
 
             do {
             do {
-                title = (char *)table_find_by_id(g_menu_data_base + 0x8710, 0xc7);
+                title = (char *)image_table_find(g_menu_data_base + 0x8710, 0xc7);
                 y = (float)label_y2(title, g_panel_title_y, g_screen_l03_scale, 0.5f, 1);
                 x = g_panel_text_x;
                 scale_x = g_panel_param_c;

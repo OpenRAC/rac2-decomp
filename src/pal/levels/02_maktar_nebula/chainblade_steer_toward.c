@@ -14,13 +14,13 @@ void chainblade_steer_toward_pal(Moby *self, VecQuad *goal, float heading, float
     VecQuad vec = *goal;
     float *v = (float *)&vec;
 
-    math_step_value_toward_target(self->position, (char *)state + 0x1B0, v[0], 0.036000002f, 0.036000002f, 1.8000001f);
-    math_step_value_toward_target(&self->position[1], (char *)state + 0x1B4, v[1], 0.036000002f, 0.036000002f, 1.8000001f);
-    math_step_value_toward_target(&self->position[2], &state->unk_1B8, v[2], 0.036000002f, 0.036000002f, 1.8000001f);
-    math_approach_target_with_direction_mode(&self->rot[2], (char *)state + 0x1C4, heading, 0.005026549f, 0.005026549f,
+    math_step_value_toward_target(self->position, state->move.velocity, v[0], 0.036000002f, 0.036000002f, 1.8000001f);
+    math_step_value_toward_target(&self->position[1], &state->move.velocity[1], v[1], 0.036000002f, 0.036000002f, 1.8000001f);
+    math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], v[2], 0.036000002f, 0.036000002f, 1.8000001f);
+    math_approach_target_with_direction_mode(&self->rot[2], &state->move.turn_velocity, heading, 0.005026549f, 0.005026549f,
                 0.26529008f, 0);
-    math_approach_target_with_direction_mode(&self->rot[1], (char *)state + 0x2F0, tilt, state->unk_124,
-                state->unk_128, state->unk_12C, 0);
+    math_approach_target_with_direction_mode(&self->rot[1], (char *)state + 0x2F0, tilt, state->move.turn_accel,
+                state->move.turn_braking, state->move.max_turn_speed, 0);
     math_update_wrapped_angle_offset(self, &state->random_angle, &state->unk_304, 0.5f, 0.10471977f, -1.0f);
 }
 

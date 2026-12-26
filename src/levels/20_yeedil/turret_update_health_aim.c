@@ -38,7 +38,7 @@ void turret_update_health_aim(Moby *moby) {
         qcopy(state->unk_180, moby->position);
         moby->scale =
             *(float *)((u32)((u8 *)moby->pclass) + 0x24) * g_turret_health_aim_scale;
-        state->unk_1B8 = -1;
+        state->voice_index = -1;
     }
     if (moby->state == 1) {
         return;
@@ -54,9 +54,9 @@ void turret_update_health_aim(Moby *moby) {
         }
     }
     damage = moby_update_aim_target_strength(moby, hit);
-    ApproachValue(&state->unk_20, 0.0f, damage);
+    ApproachValue(&state->info.health, 0.0f, damage);
     moby->hit_slot = MOBY_NO_HIT;
-    if (state->unk_20 == 0.0f) {
+    if (state->info.health == 0.0f) {
         turret_death_burst(moby);
         moby->hit_slot = MOBY_NO_HIT;
         moby_set_state(moby, 1, -1);
@@ -67,21 +67,21 @@ void turret_update_health_aim(Moby *moby) {
         return;
     }
     {
-    char *owner = state->unk_1B0;
+    char *owner = state->selected;
     if (owner != 0) {
-        state->owner = (u32)owner;
-        qcopy(state->unk_140, (owner + 0x10));
-        state->unk_140[2] = state->unk_140[2] + 0.5f;
+        *(u32 *)&state->aim.moby = (u32)owner;
+        qcopy(state->aim.position, (owner + 0x10));
+        state->aim.position[2] = state->aim.position[2] + 0.5f;
         return;
     }
     }
     weapon_select_aim_target(moby, state->unk_160, 0, 0, 1024.0f, 37.0f);
-    if (state->owner != 0) {
+    if ((u32)state->aim.moby != 0) {
         return;
     }
     {
         u32 *base = (u32 *)((u32 *)&g_hero);
-        state->owner = base[0x8A4];
-        qcopy(state->unk_140, ((char *)base + 0xD0));
+        *(u32 *)&state->aim.moby = base[0x8A4];
+        qcopy(state->aim.position, ((char *)base + 0xD0));
     }
 }

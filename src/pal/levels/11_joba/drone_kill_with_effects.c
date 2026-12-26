@@ -1,15 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/tumbling_fighter.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DroneKillWithEffectsVars {
-    /* 0x00 */ u8 pad_00[0x221];
-    /* 0x221 */ u8 unk_221;
-    /* 0x222 */ u8 pad_222[0x3F];
-    /* 0x261 */ u8 unk_261;
-} DroneKillWithEffectsVars;
 
 extern int PlayMobySound(int, int, char *);
 extern float math_random_float_range(float, float);
@@ -33,7 +26,7 @@ extern void moby_detach_manipulator(char *list, char *node);
 /* Spawns the object's jitter effect while its flag byte is set, then retires the state. */
 void drone_kill_with_effects_pal(Moby *obj)
 {
-    DroneKillWithEffectsVars *state;
+    TumblingFighterVars *state;
     unsigned short flags;
     float v[3];
 

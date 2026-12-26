@@ -1,35 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateSnivelakAimingAndDebrisVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x234];
-    /* 0x258 */ s32 unk_258;
-    /* 0x25C */ s16 unk_25C;
-    /* 0x25E */ s16 timer;
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ u8 pad_268[0xC];
-    /* 0x274 */ void *unk_274;
-    /* 0x278 */ u8 pad_278[0x10];
-    /* 0x288 */ s32 unk_288;
-    /* 0x28C */ f32 unk_28C;
-    /* 0x290 */ u8 pad_290[0x4];
-    /* 0x294 */ s32 unk_294;
-    /* 0x298 */ s32 unk_298;
-    /* 0x29C */ s32 unk_29C;
-    /* 0x2A0 */ u8 pad_2A0[0x8];
-    /* 0x2A8 */ s32 unk_2A8;
-    /* 0x2AC */ s32 unk_2AC;
-    /* 0x2B0 */ u8 pad_2B0[0x4];
-    /* 0x2B4 */ s32 unk_2B4;
-    /* 0x2B8 */ s32 unk_2B8;
-} UpdateSnivelakAimingAndDebrisVars;
 
 extern int snivelak_boss_update(void *), flag_set_second_pending(void *);
 extern int math_random_int_range(int, int), FastDecTimer(short *);
@@ -71,7 +45,7 @@ extern struct {
    scatters debris and removes itself. */
 void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
 {
-    UpdateSnivelakAimingAndDebrisVars *vars = moby->pvars;
+    SnivelakAimingAndDebrisVars *vars = moby->pvars;
     float position[4] __attribute__((aligned(16)));
     float aim[4] __attribute__((aligned(16)));
     u8 *child;
@@ -117,7 +91,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         }
         break;
     case 3:
-        if (vars->unk_20 <= 0.0f) {
+        if (vars->info.health <= 0.0f) {
             SetDeathBits_us2(moby, 0, 3);
             for (i = 0; i < 5; i++) {
                 vec_random_direction(position, 0.13333334f, 0.20000002f);
@@ -136,7 +110,7 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
             g_camera_l16_state.strength = 0.2f;
             g_camera_l16_state.duration = 60;
             g_camera_l16_state.timer = 0;
-            DeleteMoby(vars->unk_274);
+            DeleteMoby(vars->created);
             position[0] = math_random_signed_float_range(0.5f, 4.0f) * 0.016666668f;
             position[1] = math_random_signed_float_range(0.0f, 4.0f) * 0.016666668f;
             position[2] = math_random_float_range(7.0f, 9.0f) * 0.016666668f;
@@ -204,11 +178,11 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         moby_transform_joint_to_world((char *)moby, 2, (char *)position);
         FastVecSub(aim, (g_hero.motion.body_center), position);
         vec_scale_to_length(aim, aim, 0.833333373f);
-        snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+        snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         moby_transform_joint_to_world((char *)moby, 3, (char *)position);
         FastVecSub(aim, (g_hero.motion.body_center), position);
         vec_scale_to_length(aim, aim, 0.833333373f);
-        snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+        snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         break;
     case 6:
         moby_start_effect_from_entry((int)moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -228,19 +202,19 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         FastVecSub(aim, (g_hero.motion.body_center), position);
         vec_scale_to_length(aim, aim, 0.833333373f);
         if (!CollLine(position, (g_hero.motion.body_center), 0, moby, 0)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
                    *(short *)(g_aim_target_moby + 0xaa) != 0xebb)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         }
         moby_transform_joint_to_world((char *)moby, 3, (char *)position);
         FastVecSub(aim, (g_hero.motion.body_center), position);
         vec_scale_to_length(aim, aim, 0.833333373f);
         if (!CollLine(position, (g_hero.motion.body_center), 0, moby, 0)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
                    *(short *)(g_aim_target_moby + 0xaa) != 0xebb)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         }
         break;
     case 7:
@@ -261,19 +235,19 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         FastVecSub(aim, (g_hero.motion.body_center), position);
         vec_scale_to_length(aim, aim, 0.833333373f);
         if (!CollLine(position, (g_hero.motion.body_center), 0, moby, 0)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
                    *(short *)(g_aim_target_moby + 0xaa) != 0xebb)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         }
         moby_transform_joint_to_world((char *)moby, 3, (char *)position);
         FastVecSub(aim, (g_hero.motion.body_center), position);
         vec_scale_to_length(aim, aim, 0.833333373f);
         if (!CollLine(position, (g_hero.motion.body_center), 0, moby, 0)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
                    *(short *)(g_aim_target_moby + 0xaa) != 0xebb)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         }
         break;
     case 4:
@@ -301,19 +275,19 @@ void UpdateSnivelakAimingAndDebris_us2(Moby *moby)
         FastVecSub(aim, (g_hero.motion.body_center), position);
         vec_scale_to_length(aim, aim, 0.833333373f);
         if (!CollLine(position, (g_hero.motion.body_center), 0, moby, 0)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
                    *(short *)(g_aim_target_moby + 0xaa) != 0xebb)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         }
         moby_transform_joint_to_world((char *)moby, 3, (char *)position);
         FastVecSub(aim, (g_hero.motion.body_center), position);
         vec_scale_to_length(aim, aim, 0.833333373f);
         if (!CollLine(position, (g_hero.motion.body_center), 0, moby, 0)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         } else if (g_aim_target_moby && (g_aim_target_moby == g_hero.moby ||
                    *(short *)(g_aim_target_moby + 0xaa) != 0xebb)) {
-            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)((u8 *)vars)[0x34]);
+            snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)vars->info.damage);
         }
         break;
     }

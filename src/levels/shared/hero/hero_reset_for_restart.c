@@ -25,7 +25,8 @@ void hero_reset_for_restart(void)
     Hero *hero = &g_hero;
     Hero *hero2;
     Hero *hero3;
-    char *moby, *from;
+    Moby *moby;
+    char *from;
     s32 mode;
 
     if (hero->vehicle_mode == HERO_AS_CLANK) {
@@ -59,8 +60,8 @@ void hero_reset_for_restart(void)
     moby = hero3->own_moby;
     from = &hero3->motion;
     hero3->moby = moby;
-    qcopy(moby + 0x10, from);
-    *(s32 *)(moby + 0x9C) = 0;
+    qcopy(moby->position, from);
+    moby->ray_collision = 0;
     hero3->anim_frame_rate = 1.0f;
     hero_clear_queued_anim();
     if (hero3->moby->seq != 0xFF)

@@ -1,13 +1,14 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/pad.h"
 extern int g_hud_mode;
 extern float g_hud_scale;
 extern float g_menu_screen_y_scale_b __attribute__((sda));
 extern float g_menu_screen_y_scale_c __attribute__((sda));
 extern float g_menu_alpha_scale;
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern PadState g_pad_state;
-extern void *table_find_by_id(void *, int);
+extern void *image_table_find(void *, int);
 extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern void set_identity_matrix(void *);
 extern void FastVecScale(void *, void *, float);
@@ -33,7 +34,7 @@ static __inline__ int menu_screen_y(float value, float offset)
 void menu_draw_scroll_arrows_and_frame(void) {
     float vectors[16];
     int arrow_sprite, dim_color, arrow_color, top_y, bottom_y;
-    arrow_sprite = table_find_by_id(g_resident_data_base + 0x8710, 74);
+    arrow_sprite = image_table_find(g_ui->images, 74);
     dim_color = math_ping_pong_blend_values(0x60442D00, 0x55F0C070, 25, 0, 0);
     set_identity_matrix(vectors);
     vectors[0] = 0.0f;

@@ -1,29 +1,8 @@
 #include "common.h"
+#include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilSmallEnemyVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ f32 accel_70;
-    /* 0x74 */ f32 accel_74;
-    /* 0x78 */ f32 speed;
-    /* 0x7C */ u8 pad_7C[0x54];
-    /* 0xD0 */ s32 unk_D0;
-    /* 0xD4 */ u8 pad_D4[0x48];
-    /* 0x11C */ f32 unk_11C;
-    /* 0x120 */ u8 pad_120[0x60];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0x8C];
-    /* 0x210 */ f32 unk_210[4];
-    /* 0x220 */ u8 pad_220[0x10];
-    /* 0x230 */ f32 unk_230[4];
-    /* 0x240 */ u8 pad_240[0x40];
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ s32 unk_284;
-    /* 0x288 */ f32 unk_288;
-} YeedilSmallEnemyVars;
 
 extern int g_hero_vehicle_mode, g_frame_l20_counter;
 extern int g_level_l20_progress_stage[];
@@ -81,7 +60,7 @@ void yeedil_small_enemy_update(Moby *moby) {
         if (flag_set_second_pending(moby)) st->unk_284 = math_random_int_below(2);
         break;
     case 2:
-        hit = moby_dispatch_action_by_kind(moby, (char *)st + 0x140);
+        hit = moby_dispatch_action_by_kind(moby, &st->reaction.fade.timer);
         if (hit & 1) {
             st->unk_280 = 0;
             SetDeathBits(moby, 0, 3);
@@ -94,14 +73,14 @@ void yeedil_small_enemy_update(Moby *moby) {
         float distance;
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 2) anim_start_blended(moby, 2, 0, 20);
-            st->speed = g_yeedil_small_speed_a * 0.0166666675f;
+            st->move.max_speed = g_yeedil_small_speed_a * 0.0166666675f;
             st->unk_288 = 1.0471977f;
         }
         distance = vec_distance_xy(moby->position, g_hero.motion.pos);
         if (distance < g_yeedil_small_near_distance) st->unk_288 = 2.0943954f;
         else if (g_yeedil_small_far_distance < distance) st->unk_288 = 1.0471977f;
-        if (st->unk_D0 == 60) {
-            st->unk_D0 = 0;
+        if (st->move.blocked_frames == 60) {
+            st->move.blocked_frames = 0;
             st->unk_284 = (st->unk_284 + 1) & 1;
         }
         moby_turn_toward_target_and_step(moby, g_hero.motion.pos, st->unk_284 ? st->unk_288 : - st->unk_288);
@@ -114,10 +93,10 @@ void yeedil_small_enemy_update(Moby *moby) {
     case 3:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 2) anim_start_blended(moby, 2, 0, 10);
-            st->speed = g_yeedil_small_speed_b * 0.0166666675f;
+            st->move.max_speed = g_yeedil_small_speed_b * 0.0166666675f;
         }
         moby_turn_toward_target_and_step(moby, g_hero.motion.pos, 0.0f);
-        if (st->unk_11C < g_yeedil_small_leave_distance) moby_set_state(moby, 4, -1);
+        if (st->move.target_distance < g_yeedil_small_leave_distance) moby_set_state(moby, 4, -1);
         break;
     case 4: {
         float distance;
@@ -128,9 +107,9 @@ void yeedil_small_enemy_update(Moby *moby) {
         if (moby->seq == moby->next_seq && distance >= 9.0f && distance <= 17.0f) {
             float accel = g_yeedil_small_accel_b * 0.00027777778f;
             float speed = g_yeedil_small_speed_c * 0.0166666675f;
-            st->accel_74 = accel;
-            st->speed = speed;
-            st->accel_70 = accel;
+            st->move.braking = accel;
+            st->move.max_speed = speed;
+            st->move.accel = accel;
             moby_l01_turn_toward_target(moby, &g_hero.motion);
         } else {
             moby_start_effect_from_entry(moby, fast_arc_tan(
@@ -140,9 +119,9 @@ void yeedil_small_enemy_update(Moby *moby) {
         {
             float accel = g_yeedil_small_accel_a * 0.00027777778f;
             float speed = g_yeedil_small_speed_b * 0.0166666675f;
-            st->accel_74 = accel;
-            st->speed = speed;
-            st->accel_70 = accel;
+            st->move.braking = accel;
+            st->move.max_speed = speed;
+            st->move.accel = accel;
         }
         if (moby->seq == moby->next_seq && math_is_value_within_step(moby, 14.0f)) {
             matrix_mul_vec3(&point, &g_yeedil_small_local_vec, moby->rot_rows);
@@ -167,7 +146,7 @@ void yeedil_small_enemy_update(Moby *moby) {
             if (length <= 0.0f) moby_set_state(moby, 1, 1);
             else vec_set_length_xy(st->unk_210, st->unk_210, length);
         }
-        if (moby->position[2] < st->unk_180) {
+        if (moby->position[2] < st->reaction.min_height) {
             moby->collision = 0;
             moby->flags = (moby->flags | 0x41) & 0xEFFF;
             moby_set_state(moby, 6, -1);
@@ -209,42 +188,42 @@ extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 
 /* Sets up the small enemy when it first appears. Each frame it also handles being hit, dying, and remembering the hero position. */
 void yeedil_small_enemy_init_damage(char *moby) {
-    char *st = ((Moby *)moby)->pvars;
+    YeedilSmallEnemyVars *st = ((Moby *)moby)->pvars;
     Vec4 offset_before;
     Vec4 offset_after;
 
     if (((Moby *)moby)->state == 0) {
-        *(float *)(st + 0x170) = 0.5f;
-        *(unsigned char *)(st + 0x150) = 5;
-        *(int *)(st + 0x188) = 2;
-        *(float *)(st + 0x174) = 0.6f;
-        *(float *)(st + 0x17C) = 0.15f;
-        *(float *)(st + 0x84) = 0.05f;
-        *(float *)(st + 0x54) = 0.3f;
-        *(float *)(st + 0x50) = 0.5f;
-        *(float *)(st + 0x58) = 0.4f;
-        *(float *)(st + 0x5C) = 2.0f;
-        *(float *)(st + 0x60) = 1.57079649f;
-        *(float *)(st + 0x80) = 0.785398245f;
+        st->reaction.radius = 0.5f;
+        st->reaction.state = 5;
+        st->reaction.behavior = 2;
+        st->reaction.height = 0.6f;
+        st->reaction.bounce = 0.15f;
+        st->move.arrive_distance = 0.05f;
+        st->move.clearance = 0.3f;
+        st->move.radius = 0.5f;
+        st->move.max_step_up = 0.4f;
+        st->move.max_step_down = 2.0f;
+        st->move.max_slope = 1.57079649f;
+        st->move.walk_angle = 0.785398245f;
         {
             float angle = math_random_signed_float_range(18.0f, 22.0f) * 0.0174532942f;
             float speed = g_yeedil_small_speed_b * 0.0166666675f;
             float accel = g_yeedil_small_accel_a * 0.00027777778f;
 
-            *(short *)(st + 0x132) = 0x78;
-            *(short *)(st + 0x134) = 0xB4;
-            *(float *)(st + 0x12C) = angle;
-            *(float *)(st + 0x78) = speed;
-            *(float *)(st + 0x70) = accel;
-            *(float *)(st + 0x74) = accel;
+            st->move.weave_min_frames = 0x78;
+            st->move.weave_max_frames = 0xB4;
+            st->move.weave_angle = angle;
+            st->move.max_speed = speed;
+            st->move.accel = accel;
+            st->move.braking = accel;
         }
-        *(int *)(st + 0x88) |= 0x200;
-        *(unsigned char *)(st + 0x48) = FloatToInt(8.0f);
-        *(unsigned char *)(st + 0x4A) = FloatToInt(12.0f);
-        *(unsigned char *)(st + 0x29) = 1;
-        if (*(short *)(st + 0x24) == 0) {
-            *(short *)(st + 0x24) = 3;
-            *(float *)(st + 0x20) = 3.0f;
+        st->move.flags |= 0x200;
+        st->info.look_range = FloatToInt(8.0f);
+        st->info.look_height = FloatToInt(12.0f);
+        st->info.unk_09 = 1;
+        if (st->info.max_health == 0) {
+            st->info.max_health = 3;
+            st->info.health = 3.0f;
         }
         ((Moby *)moby)->collision = 0;
         ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
@@ -254,43 +233,43 @@ void yeedil_small_enemy_init_damage(char *moby) {
         }
     }
 
-    *(float *)(st + 0x180) = g_level_shared_float;
+    st->reaction.min_height = g_level_shared_float;
     if (((Moby *)moby)->state == 6) {
         return;
     }
-    if (*(unsigned char *)(st + 0x2E) == 2) {
+    if (st->info.morph == 2) {
         ((Moby *)moby)->collision = 0;
         ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 6, 3);
     }
-    *(unsigned char *)(st + 0x2E) = 1;
+    st->info.morph = 1;
 
-    if (((Moby *)moby)->state == 7 && *(float *)(st + 0x20) > 0.0f) {
+    if (((Moby *)moby)->state == 7 && st->info.health > 0.0f) {
         char *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength(moby, hit);
 
-        ApproachValue(st + 0x20, 0.0f, damage);
+        ApproachValue(&st->info.health, 0.0f, damage);
         ((Moby *)moby)->hit_slot = 0xFF;
-        if (*(float *)(st + 0x20) <= 0.0f) {
+        if (st->info.health <= 0.0f) {
             ((Moby *)moby)->rot[1] = 0.0f;
             ((Moby *)moby)->rot[0] = 0.0f;
-            matrix_mul_vec3(&offset_before, st + 0x230, ((Moby *)moby)->rot_rows);
+            matrix_mul_vec3(&offset_before, st->unk_230, ((Moby *)moby)->rot_rows);
             euler_rotation_basis(((Moby *)moby)->rot_rows, ((Moby *)moby)->rot);
-            matrix_mul_vec3(&offset_after, st + 0x230, ((Moby *)moby)->rot_rows);
+            matrix_mul_vec3(&offset_after, st->unk_230, ((Moby *)moby)->rot_rows);
             FastVecSub(&offset_after, &offset_after, &offset_before);
             FastVecSub(((Moby *)moby)->position, ((Moby *)moby)->position, &offset_after);
         }
     } else {
-        moby_apply_damage_to_object(moby, st + 0x140, 0);
+        moby_apply_damage_to_object(moby, &st->reaction.fade.timer, 0);
     }
-    weapon_select_aim_target(moby, *(int *)(st + 0x270), 0, 0, 64.0f, 0.0f);
+    weapon_select_aim_target(moby, st->unk_270, 0, 0, 64.0f, 0.0f);
 
-    if (*(int *)(st + 0x204) == 0) {
+    if (st->aim.found == 0) {
         Hero *g = &g_hero;
 
-        *(char **)(st + 0x200) = g->moby;
-        qcopy(st + 0x1F0, g->moby->position);
-        *(int *)(st + 0x204) = 1;
+        st->aim.moby = g->moby;
+        qcopy(st->aim.position, g->moby->position);
+        st->aim.found = 1;
     }
 }
 

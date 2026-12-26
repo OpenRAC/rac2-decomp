@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/levitator_pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
@@ -18,7 +19,7 @@ extern float FastAddRotations(float, float);
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
 void levitator_l11_pad_update_pal(Moby *obj)
 {
-    char *rig = obj->pvars;
+    LevitatorPadVars *rig = obj->pvars;
     Hero *hero;
     Hero *other;
     int word, level, glow;
@@ -31,10 +32,10 @@ void levitator_l11_pad_update_pal(Moby *obj)
         break;
     case 1:
         if (flag_set_first_pending(obj) != 0) {
-            word = *(int *)rig;
+            word = rig->cam_lock;
             if (word != -1) {
                 cam_lock_entry(word);
-                *(int *)rig = -1;
+                rig->cam_lock = -1;
             }
         }
         hero = &g_hero;
@@ -42,14 +43,14 @@ void levitator_l11_pad_update_pal(Moby *obj)
             if (g_unlocked_item_flags[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
                 hero->levitator_timer = 0x8;
-                turn = *(float *)(rig + 0xC);
+                turn = rig->turn;
                 if (turn != 0.0f)
                     hero->levitator_next_power = turn;
             }
         } else {
             other = &g_hero;
             if (other->state.current == HERO_STATE_LEVITATOR) {
-                level = *(int *)(rig + 8);
+                level = rig->level;
                 if (level >= 0 && IsPointInCuboid(&other->motion, level) != 0)
                     hero_l11_set_move_state_pal(HERO_STATE_FALL, 1);
             }
@@ -57,8 +58,8 @@ void levitator_l11_pad_update_pal(Moby *obj)
         break;
     }
     if (obj->in_view != 0) {
-        pulse = FastAddRotations(*(float *)(rig + 4), 0.12566373f);
-        *(float *)(rig + 4) = pulse;
+        pulse = FastAddRotations(rig->pulse, 0.12566373f);
+        rig->pulse = pulse;
         glow = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow > 0x80)
             glow = 0x80;

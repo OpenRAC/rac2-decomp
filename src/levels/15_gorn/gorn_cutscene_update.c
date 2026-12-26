@@ -19,14 +19,14 @@
 #include "structs/collision.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct CutsceneVars {
+typedef struct GornControllerVars {
     /* 0x00 */ u8 pad_00[0x20];
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ u8 pad_24[0x4];
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ u8 pad_2C[0x40];
     /* 0x6C */ s32 timer;
-} CutsceneVars;
+} GornControllerVars;
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -75,7 +75,7 @@ void gorn_cutscene_update(Moby *moby)
     Vector ahead;
     Vec4 up;
     Vector basis[3];
-    CutsceneVars *vars = moby->pvars;
+    GornControllerVars *vars = moby->pvars;
 
     if (g_cutscene_l15_started_flag == 0) {
         u8 **list;

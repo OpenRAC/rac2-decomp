@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/yeedil_projectile.h"
 #include "structs/moby.h"
 #include "pvars/yeedil_turret.h"
 
@@ -16,7 +17,7 @@ extern float math_random_float_range(float a, float b);
 char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction, float speed, int lifetime,
                         float extra_value) {
     Moby *projectile;
-    char *state;
+    YeedilProjectileVars *state;
 
     projectile = CreateMoby(0x12EE);
     if (projectile != 0) {
@@ -31,11 +32,11 @@ char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction,
             *(float *)(((char *)projectile->pclass) + 0x24) * g_yeedil_projectile_radius;
         state = projectile->pvars;
         qcopy(state, direction);
-        *(float *)(state + 0x14) = speed * 0.019867549f;
-        *(int *)(state + 0x18) = lifetime;
-        *(float *)(state + 0x1C) = extra_value;
-        *(int *)(state + 0x20) = 0x32;
-        *(float *)(state + 0x10) = math_random_float_range(10.0f, 20.0f) * 0.00040000002f;
+        state->unk_14 = speed * 0.019867549f;
+        state->lifetime = lifetime;
+        state->unk_1C = extra_value;
+        state->timer = 0x32;
+        state->unk_10 = math_random_float_range(10.0f, 20.0f) * 0.00040000002f;
     }
     return projectile;
 }
@@ -51,8 +52,8 @@ extern float ApproachValue(float *, float, float);
 void turret_turn_toward_target_pal(Moby *moby) {
     YeedilTurretVars *state = moby->pvars;
     char *p = &moby->rot[2];
-    float a = state->unk_140[0] - moby->position[0];
-    float b = state->unk_140[1] - moby->position[1];
+    float a = state->aim.position[0] - moby->position[0];
+    float b = state->aim.position[1] - moby->position[1];
     float c = g_turret_small_turn_step * 6.981318e-06f;
     float d = g_turret_turn_step * 0.0003490659f;
     float r;

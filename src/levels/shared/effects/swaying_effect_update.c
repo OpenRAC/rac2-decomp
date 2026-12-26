@@ -1,21 +1,6 @@
 #include "common.h"
+#include "pvars/swaying_effect.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwayingEffectVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ s32 timer;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 height;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-} SwayingEffectVars;
 
 extern void gfx_add_draw_callback_first(void *,void *);
 extern void moby_set_state(void *,int,int);
@@ -94,5 +79,4 @@ void swaying_effect_update(Moby *moby) {
     }
     vars->unk_3C+=1.0f;
 }
-
 

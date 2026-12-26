@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pvars/beam_link_emitter.h"
+#include "pvars/patrol_drone.h"
+#include "pvars/record.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -15,58 +18,6 @@ typedef struct DobboDebrisVars {
     /* 0x18 */ s32 timer;
     /* 0x1C */ s32 unk_1C;
 } DobboDebrisVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SubObjectVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2];
-    /* 0x28 */ u8 unk_28;
-    /* 0x29 */ u8 pad_29[0x6];
-    /* 0x2F */ u8 unk_2F;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x58];
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ u8 pad_90[0x14];
-    /* 0xA4 */ s32 unk_A4;
-    /* 0xA8 */ u8 pad_A8[0x270];
-    /* 0x318 */ s32 unk_318;
-    /* 0x31C */ u8 pad_31C[0x8];
-    /* 0x324 */ s32 save;
-    /* 0x328 */ u8 pad_328[0x2];
-    /* 0x32A */ s16 wrap;
-    /* 0x32C */ u8 pad_32C[0x5C];
-    /* 0x388 */ f32 unk_388;
-    /* 0x38C */ u8 pad_38C[0x60];
-    /* 0x3EC */ f32 keep;
-} SubObjectVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateBeamLinkEmitterVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ u8 pad_68[0x18];
-    /* 0x80 */ f32 max_distance;
-    /* 0x84 */ u8 pad_84[0x8];
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ u8 pad_90[0x2];
-    /* 0x92 */ s16 timer;
-    /* 0x94 */ f32 radius;
-    /* 0x98 */ f32 unk_98;
-    /* 0x9C */ u16 unk_9C;
-    /* 0x9E */ u16 unk_9E;
-    /* 0xA0 */ s16 unk_A0;
-    /* 0xA2 */ s16 unk_A2;
-    /* 0xA4 */ s32 unk_A4;
-    /* 0xA8 */ s32 unk_A8;
-} UpdateBeamLinkEmitterVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CounterVars {
-    /* 0x00 */ u8 pad_00[0x154];
-    /* 0x154 */ s32 unk_154;
-} CounterVars;
 
 extern int g_beam_slot_angle_x[] MACRO_ADDR;
 extern int g_beam_slot_angle_y[] MACRO_ADDR;
@@ -89,10 +40,8 @@ extern unsigned char *g_sound_slot_ptrs[16][2];
 extern float IntToFloat(int);
 extern void gfx_queue_draw_callback(void *, void *);
 
-
 extern void DrawDobboPairedGlowQuads(void *, int, int);
 extern void DrawBeamLinkStrip(int, int, void *, int, int, int, int, int);
-
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
@@ -130,7 +79,6 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 
 extern void FastVecAdd(char *, char *, char *);
 
-
 /* Resident (boot) bodies that are placed in every level program: their addresses differ
    from level to level, so they are named by their boot catalogue name. */
 extern int FastDecTimer(unsigned short *);
@@ -165,7 +113,6 @@ extern void UpdateBeamLinkStrips(void *, int);
 extern void DrawBeamLinks(Moby *);
 
 /* func_L09_002F8BA0 is defined in L09_002F8BA0-draw-g8.c. */
-
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -203,9 +150,6 @@ void mob_list_update_flags(void) {
     if (g_current_map_index == 9 && ref_L09_002F8FD8_00.mode == 1)
         gfx_add_draw_callback_first(gfx_draw_state_nine_pulsing_quad, *(void **)((char *)&ref_L09_002F8FD8_00 + 0x194));
 }
-
-
-
 
 /* Moves a falling debris piece, bounces it off the world and, when it lands hard, bursts it into sparks. */
 void debris_update_falling(Moby *obj) {
@@ -391,8 +335,6 @@ finish:
     }
 }
 
-
-
 /* func_L09_0039BA18 is defined in L09_002F8BA0-light.c (-g for the pre-division nop pair). */
 
 /* func_L09_003C0DF8 is defined in L09_002F8BA0-mover.c (its own MACRO_ADDR declarations). */
@@ -405,29 +347,28 @@ finish:
    angle before its track block is stepped again. */
 void turn_record_update(unsigned char *moby) {
     Moby *self = moby;
-    unsigned char *vars = self->pvars;
+    RecordVars *vars = self->pvars;
     switch (self->state) {
     case 0:
-        if (*(long long *)vars == -1) {
+        if (vars->tie_group == -1) {
             break;
         }
         {
             unsigned char stamp = 0xFF;
             self->update_dist = stamp;
         }
-        BuildObjectAttachmentTransforms(self, vars + 0x30, 0x64, *(int *)(vars + 4), *(int *)vars,
+        BuildObjectAttachmentTransforms(self, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), *(int *)&vars->tie_group,
                           -1, 7, 0);
-        vars[0xC5A] = 1;
+        vars->unk_C5A = 1;
         self->state = 1;
         break;
     case 1:
         self->rot[0] = FastAddRotations(
-            self->rot[0], *(float *)(vars + 8) * 0.000290888245f);
-        moby_update_attached_transforms(self, vars + 0x30);
+            self->rot[0], vars->unk_008 * 0.000290888245f);
+        moby_update_attached_transforms(self, (unsigned char *)vars + 0x30);
         break;
     }
 }
-
 
 /* Two-state step of a scripted record: while the state byte is clear a random
    duration in 150..200 is drawn and the record is marked active; in the active
@@ -488,30 +429,28 @@ void random_turn_update(Moby *moby) {
    at 0xA4 copied to 0x8C, the byte 3, the scale 1.0f and the live byte 0x2F,
    then the resident four-argument starter on the record. */
 void sub_object_arm_defaults(Moby *moby) {
-    SubObjectVars *state = moby->pvars;
+    PatrolDroneVars *state = moby->pvars;
 
-    state->unk_20 = 10.0f;
-    state->unk_24 = 10;
-    state->unk_28 = 3;
-    state->unk_30 = 1.0f;
-    state->unk_2F = 1;
-    state->unk_8C = state->unk_A4;
+    state->info.health = 10.0f;
+    state->info.max_health = 10;
+    state->info.weight = 3;
+    state->info.aim_height = 1.0f;
+    state->info.unk_0F = 1;
+    state->move.area_path = *(s32 *)&state->move.ground_normal[1];
     func_002A7750_3(moby, 0, 1);
 }
-
 
 /* Advances the object's saturation counter while it is below 0xFFFF and runs
    the resident two-call teardown on the sub-object; the counter's guard is an
    unsigned `x < 0xFFFFu`, which cc1 prints as `0xFFFE < x`. */
 void counter_tick_release_sounds(Moby *moby) {
-    UpdateBeamLinkEmitterVars *vars = moby->pvars;
+    BeamLinkEmitterVars *vars = moby->pvars;
     if (moby->state_time < 0xFFFFu) {
         moby->state_time = moby->state_time + 1;
     }
     FastDecTimer((unsigned short *)&vars->timer);
     fast_dec_byte_timer((unsigned short *)((unsigned char *)vars + 0x90));
 }
-
 
 /* Region limits of the level: while `mode` is set, an object on the wrong side of `low` (or,
    in mode 2, of `high`) is not updated. */
@@ -537,7 +476,6 @@ extern Moby *SpawnBeamLink(void *, void *, Moby *, Moby *,
                                            int, float, float, float);
 extern int ReserveDobboPairSlot(unsigned char *, unsigned char *, int, int);
 
-
 /* Updates the beam-link emitter; outside the region limits it does nothing. The mode byte at
    +0x95 can move it to state 1 or 0, then the state at +0x20 runs the cycle: 1 waits for the
    timer at +0x92, then moves to 2; 2 waits for the animation flag, reloads the timer, plays
@@ -547,9 +485,9 @@ extern int ReserveDobboPairSlot(unsigned char *, unsigned char *, int, int);
    emitter in an explosion. Every state but 6 then steps the emitter's counter and timers. */
 void UpdateBeamLinkEmitter(Moby *object)
 {
-    UpdateBeamLinkEmitterVars *state;
+    BeamLinkEmitterVars *state;
     Moby *first;
-    unsigned char *second;
+    Moby *second;
     Vec4 point, direction;
     int i;
 
@@ -574,13 +512,13 @@ void UpdateBeamLinkEmitter(Moby *object)
     case 4:
         break;
     case 1:
-        if (state->unk_64 == 1) {
+        if (state->aim.found == 1) {
             state->unk_8C = state->unk_A4;
             func_002A7750_3(object, 1, 2);
         }
         break;
     case 2:
-        if (state->unk_64 != 1 && object->state == 1) {
+        if (state->aim.found != 1 && object->state == 1) {
             state->unk_8C = state->unk_A8;
             if (object->next_seq)
                 anim_start_blended(object, 0, 0, 3);
@@ -610,17 +548,17 @@ void UpdateBeamLinkEmitter(Moby *object)
                 moby_transform_joint_to_world(object, i, &point);
                 first = (unsigned char *)SpawnBeamLink(&point, &direction,
                     (Moby *)object, 0, (i / 2) * state->unk_A0 + state->unk_A2,
-                    state->radius, (float)((unsigned char *)state)[0x34], state->max_distance);
+                    state->radius, (float)state->info.damage, state->max_distance);
                 if (first && first->oclass == 0xD09 && first->state != MOBY_FREE && first->state != MOBY_DELETED) {
                     moby_transform_joint_to_world(object, i + 1, &point);
                     second = (unsigned char *)SpawnBeamLink(&point, &direction,
                         (Moby *)object, (Moby *)first,
                         (i / 2) * state->unk_A0 + state->unk_A2,
-                        state->radius, (float)((unsigned char *)state)[0x34], state->max_distance);
+                        state->radius, (float)state->info.damage, state->max_distance);
                     /* the first link's partner */
                     *(unsigned char **)(((unsigned char *)first->pvars) + 0x24) = second;
-                    if (second && *(short *)(second + 0xAA) == 0xD09 && second[0x20] != 254 &&
-                        second[0x20] != 253)
+                    if (second && second->oclass == 0xD09 && second->state != 254 &&
+                        second->state != 253)
                         ReserveDobboPairSlot(first, second, 1, 0);
                     else
                         DeleteMoby(first);
@@ -665,7 +603,6 @@ void UpdateBeamLinkEmitter(Moby *object)
     }
     counter_tick_release_sounds(object);
 }
-
 
 typedef Moby DobboMoby;
 
@@ -781,7 +718,6 @@ void UpdateBeamLinkSlots(Moby *moby)
     }
 }
 
-
 /* Starts a record slot: the first pass returns 1 when the id is already live
    in either half of a slot, the second takes the first free slot, fills its
    parallel tables and returns 1; 0 when every slot is taken. */
@@ -815,18 +751,13 @@ int ReserveDobboPairSlot(unsigned char *object, unsigned char *partner, int thir
     return 0;
 }
 
-
-
 /* Releases the first slot holding the id in either half: both halves and the
    slot's live word are cleared, and the two handles at 0x1B36E0 and 0x1B3720
    are given back to the shared release body. 1 when a slot was found. */
 
-
-
 /* Same release at its own place in the level, on the id byte of a slot rather
    than a live id: both halves and the slot's live word are cleared and the two
    handles are given back. */
-
 
 extern VecQuad g_sound_slot_matrices[][4];
 extern VecQuad g_sound_slot_positions[];
@@ -857,7 +788,6 @@ int UpdateBeamLinkRecord(unsigned char *object, void *src)
     }
     return 0;
 }
-
 
 typedef struct {
     int x;
@@ -917,14 +847,13 @@ void DrawBeamLinks(Moby *moby)
 
 /* func_L09_003FD7D0 lives in L09_003FD7D0-overlay.c. */
 
-
 /* Samples the sub-object through the shared record starter and ramps the
    three floats it wrote into the object's 0x390/0x394/0x398 channels at 0.02
    per frame. When the sub-object's halfword 0x32A is clear and the starter
    reported no live record, the saved 0x324 word and 0x3EC float are put back
    and the 0x388 angle is negated. */
 void sub_object_ramp_channels(Moby *moby) {
-    SubObjectVars *vars = moby->pvars;
+    PatrolDroneVars *vars = moby->pvars;
     float buf[4];
     float step = 0.02f;
     float keep = vars->keep;
@@ -933,11 +862,11 @@ void sub_object_ramp_channels(Moby *moby) {
         (char *)g_path_l09_table[vars->unk_318], (char *)buf,
         &vars->save, &vars->keep, vars->wrap,
         vars->unk_388);
-    math_spring_float_to_goal((char *)((unsigned char *)vars + 0x390), (char *)((unsigned char *)vars + 0x3A0), buf[0], step, 0.2f,
+    math_spring_float_to_goal((char *)vars->point, (char *)&vars->unk_3A0, buf[0], step, 0.2f,
                   0.0f);
-    math_spring_float_to_goal((char *)((unsigned char *)vars + 0x394), (char *)((unsigned char *)vars + 0x3A4), buf[1], step, 0.2f,
+    math_spring_float_to_goal((char *)&vars->point[1], (char *)&vars->unk_3A4, buf[1], step, 0.2f,
                   0.0f);
-    math_spring_float_to_goal((char *)((unsigned char *)vars + 0x398), (char *)((unsigned char *)vars + 0x3A8), buf[2], step, 0.2f,
+    math_spring_float_to_goal((char *)&vars->point[2], (char *)&vars->unk_3A8, buf[2], step, 0.2f,
                   0.0f);
     if (vars->wrap == 0 && live != 0) {
         vars->keep = keep;
@@ -951,7 +880,6 @@ void sub_object_ramp_channels(Moby *moby) {
    together with a zero pair it fills in; the three floats it wrote then ramp
    the object's 0x10/0x14/0x18 channels at 0.02 per frame. */
 
-
 /* Feeds the sub-object two measured channel ramps, then, only in state 1 and
    only while the sub-object's halfword 0x3D4 is live, stamps it 0x104 and
    folds a 2.0943954 radian turn into its 0xF8 angle -- sign drawn from the
@@ -959,26 +887,25 @@ void sub_object_ramp_channels(Moby *moby) {
    block at 0x3D8. */
 void sub_object_update_turn_ramps(unsigned char *moby) {
     Moby *self = moby;
-    unsigned char *vars = self->pvars;
-    math_update_wrapped_angle_offset(moby, vars + 0x3C0, vars + 0x3C4, 0.25f, 0.06f, -1.0f);
-    moby_scale_owner_words_by_angles(self, vars + 0x3C8, vars + 0x3CC, 0.15f, 0.05f, 0.025f);
+    PatrolDroneVars *vars = self->pvars;
+    math_update_wrapped_angle_offset(moby, &vars->unk_3C0, &vars->unk_3C4, 0.25f, 0.06f, -1.0f);
+    moby_scale_owner_words_by_angles(self, &vars->unk_3C8, &vars->unk_3CC, 0.15f, 0.05f, 0.025f);
     if (self->state != 1)
         return;
-    if (FastDecTimer((unsigned short *)(vars + 0x3D4)) != 0) {
+    if (FastDecTimer((unsigned short *)&vars->unk_3D4) != 0) {
         float t = 2.0943954f;
-        *(short *)(vars + 0x3D4) = 0x104;
+        vars->unk_3D4 = 0x104;
         if (math_random_int_below(2) != 0)
             t = -t;
-        *(float *)(vars + 0x3D0) = FastAddRotations(self->rot[2], t);
+        vars->unk_3D0 = FastAddRotations(self->rot[2], t);
     }
-    math_spring_float_to_goal(&self->rot[2], vars + 0x3D8, *(float *)(vars + 0x3D0), 0.003f, 0.2f,
+    math_spring_float_to_goal(&self->rot[2], &vars->unk_3D8, vars->unk_3D0, 0.003f, 0.2f,
                   0.02f);
 }
 
 /* func_L09_003FDFF0 is defined in L09_003FDFF0-helpers.c. */
 
 /* func_L09_003FE0C0 is defined in L09_003FE0C0.c. */
-
 
 /* func_L09_003FE3B0 is defined in L09_002F8BA0-scan.c. */
 
@@ -1008,15 +935,15 @@ int track_count_entries(Moby *moby) {
    two-track restart: track 0x412 only when its live word at 0x154 is clear,
    then tracks 0x428 and 0x426 unconditionally. */
 void counter_tick_restart_tracks(Moby *moby) {
-    CounterVars *vars = moby->pvars;
+    PatrolDroneVars *vars = moby->pvars;
     if (moby->state_time < 0xFFFFu) {
         moby->state_time = moby->state_time + 1;
     }
-    if (vars->unk_154 == 0) {
-        FastDecTimer((unsigned short *)((unsigned char *)vars + 0x412));
+    if (vars->aim.found == 0) {
+        FastDecTimer((unsigned short *)&vars->unk_412);
     }
-    fast_dec_byte_timer((unsigned short *)((unsigned char *)vars + 0x428));
-    FastDecTimer((unsigned short *)((unsigned char *)vars + 0x426));
+    fast_dec_byte_timer((unsigned short *)&vars->unk_428);
+    FastDecTimer((unsigned short *)&vars->unk_426);
 }
 
 /* func_L09_003FE978 is defined in L09_002F8BA0-g8.c (it reads the group count through $gp). */

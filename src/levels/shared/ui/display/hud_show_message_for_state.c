@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/teleporter.h"
 #include "structs/moby.h"
 
 /* Standalone declarations recovered from src/levels/shared/moby/moby_is_state_two.c. */
@@ -7,7 +8,7 @@ extern void func_0032B890(int, int, int);
 
 /* Shows one of several on-screen messages, chosen by a number kept in the object. */
 void hud_show_message_for_state(Moby *object) {
-    int selector = *(int *)(object->pvars + 0x10);
+    int selector = ((TeleporterVars *)object->pvars)->selector;
     int message_id;
 
     switch (selector) {

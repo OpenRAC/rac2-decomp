@@ -1,13 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/megacorp_vendor.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MegacorpVendorLogoUpdateVars {
-    /* 0x00 */ u8 pad_00[0x40];
-    /* 0x40 */ f32 unk_40;
-} MegacorpVendorLogoUpdateVars;
 
 extern float g_vendor_logo_spin_speed __attribute__((sda));
 extern float FastAddRotations(float, float);
@@ -19,7 +14,7 @@ extern float FastAddRotations(float, float);
 /* grows a moby out of the ground the first time, then spins it down */
 void megacorp_vendor_logo_update_pal(Moby *moby)
 {
-    MegacorpVendorLogoUpdateVars *vars = moby->pvars;
+    MegacorpVendorVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:

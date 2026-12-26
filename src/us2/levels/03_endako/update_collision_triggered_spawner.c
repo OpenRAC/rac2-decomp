@@ -1,15 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/collision_triggered_spawner.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateCollisionTriggeredSpawnerVars {
-    /* 0x00 */ u8 pad_00[0x84];
-    /* 0x84 */ s32 dialogue;
-} UpdateCollisionTriggeredSpawnerVars;
 
 typedef struct {
     u8 header[0x464];
@@ -55,7 +50,7 @@ void UpdateCollisionTriggeredSpawner_us2(Moby *moby)
     float velocity[4] __attribute__((aligned(16)));
     float temporary[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
-    UpdateCollisionTriggeredSpawnerVars *vars = moby->pvars;
+    CollisionTriggeredSpawnerVars *vars = moby->pvars;
     char *collision = moby_get_hit(moby, 0x10000, 0);
     int i, dialogue;
     float value;

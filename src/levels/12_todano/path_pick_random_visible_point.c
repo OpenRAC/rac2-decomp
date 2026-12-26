@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/todano_path_wandering.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TodanoPathPickVars {
-    /* 0x00 */ u8 pad_00[0x298];
-    /* 0x298 */ s32 unk_298;
-    /* 0x29C */ u8 pad_29C[0x14];
-    /* 0x2B0 */ s32 unk_2B0;
-    /* 0x2B4 */ s32 unk_2B4;
-} TodanoPathPickVars;
-
 
 extern s32 *g_path_zone_table[];
 extern f32 g_wanderer_min_sight_dist __attribute__((sda));
@@ -30,7 +21,7 @@ s32 path_pick_random_visible_point(Moby *object, s32 limit)
     f32 from[4] __attribute__((aligned(16)));
     f32 target[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
-    TodanoPathPickVars *state = object->pvars;
+    TodanoPathWanderingVars *state = object->pvars;
     s32 *list = g_path_zone_table[state->unk_298];
     f32 dist;
     s32 steps;
@@ -40,17 +31,17 @@ s32 path_pick_random_visible_point(Moby *object, s32 limit)
 
     qcopy(from, object->position);
     from[2] += 0.5f;
-    qcopy(target, (VecQuad *)list + state->unk_2B4 + 1);
+    qcopy(target, (VecQuad *)list + state->target + 1);
     for (i = 0; i < 30; i++) {
         pick = math_random_int_below(list[0]);
-        if (pick == state->unk_2B0)
+        if (pick == state->number)
             continue;
         qcopy(to, (VecQuad *)list + pick + 1);
         to[2] += 0.5f;
         if (limit != 0) {
             dist = vec_distance_xy(to, target);
-            steps = subtract_integer_with_clamp(pick - state->unk_2B4);
-            current = subtract_integer_with_clamp(state->unk_2B0 - state->unk_2B4);
+            steps = subtract_integer_with_clamp(pick - state->target);
+            current = subtract_integer_with_clamp(state->number - state->target);
             if (g_wanderer_min_sight_dist < dist && current < steps)
                 continue;
         }
@@ -59,5 +50,5 @@ s32 path_pick_random_visible_point(Moby *object, s32 limit)
         if (CollLine(from, to, 2, object, 0) == 0)
             return pick;
     }
-    return state->unk_2B0;
+    return state->number;
 }

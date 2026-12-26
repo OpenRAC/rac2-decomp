@@ -1,15 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateFeltzinGateCourseVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-} UpdateFeltzinGateCourseVars;
 
 typedef struct {
     u8 pad00[0x10];
@@ -75,7 +69,7 @@ extern char *pickup_spawn_if_not_taken_pal(void *pos, s32 a1, s32 a2, s32 a3);
 void UpdateFeltzinGateCourse_pal(Moby *actor)
 {
     struct { Vec4 up, pos, toward, away; } vecs;
-    UpdateFeltzinGateCourseVars *state = actor->pvars;
+    FeltzinChallengeVars *state = actor->pvars;
     GatePath *path;
     GateMoby *gate;
     u8 *player;

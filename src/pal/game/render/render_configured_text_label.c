@@ -1,5 +1,5 @@
 #include "names.h"
-/* func_PAL_002CD520 (2,420 bytes, PAL): the PAL copy of func_002CC6B0 (src/game/render/render_configured_text_label.c).
+/* func_PAL_002CD520 (2,420 bytes, PAL): the PAL copy of func_002CC6B0 (src/game/render/menu_label_draw.c).
  * A FAKEMATCH unit (owner rulings of 14 November 2026 for src/pal/ and for this function's order
  * hints; config/fakematch.tsv). Each site is marked below.
  * Adapted from v1.01: 50 Hz frame counts ((n * 5 + 2) / d with d = 6 through an inline, so the div
@@ -34,7 +34,7 @@ extern int g_label_origin_y __attribute__((sda));
 extern int g_label_outline_flag __attribute__((sda));
 extern int g_pad_pressed_flags[];
 extern char *g_active_menu_object NOT_SDA;
-extern char g_pause_page_c[];
+extern char g_page_map_missions[];
 extern void VU1_addGSregister(int, long);
 extern int menu_list_active_entries(int *, unsigned int *, int *, int);
 extern int text_find_pair_in_table(short, int, unsigned short *);
@@ -69,7 +69,7 @@ static inline void set_window_vertical(Win *p, unsigned short top, unsigned shor
 #pragma rac2_sched1_order 1589 1699 1614
 /* FAKEMATCH: the #pragma rac2_sched2_order list fixes the post-reload order of the same blocks */
 #pragma rac2_sched2_order 1398 1401 1404 1697 1571 1693 1665
-int render_configured_text_label_pal(unsigned char *text_label) {
+int menu_label_draw_pal(unsigned char *text_label) {
     char buf[0x40];
     int id;
     int helpResult;
@@ -242,7 +242,7 @@ int render_configured_text_label_pal(unsigned char *text_label) {
 
     SetupGifPaging(0);
     tex = GetEffectTextureDescriptor(font);
-    if (SCREEN == g_pause_page_c || g_label_centered_flag != 0) { do { originY = center_y; do originX = center_x + 1; while (0); } while (0); /* FAKEMATCH: loop groups weight center_y/center_x */ } else { originX = 1; originY = g_label_origin_y; }
+    if (SCREEN == g_page_map_missions || g_label_centered_flag != 0) { do { originY = center_y; do originX = center_x + 1; while (0); } while (0); /* FAKEMATCH: loop groups weight center_y/center_x */ } else { originX = 1; originY = g_label_origin_y; }
     memset(&base_win, 0, 0x18);
     base_win.s[0] = originY;
     base_win.s[1] = *(unsigned short *)(text_label + 0x24) + originY;

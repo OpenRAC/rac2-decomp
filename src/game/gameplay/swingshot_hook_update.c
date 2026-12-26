@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
@@ -268,7 +269,6 @@ typedef struct { int pad[3], state; } SupportPathEntry;
 typedef struct { int count, pad[3]; SupportPathEntry entries[1]; } SupportPath;
 extern int g_slot_play_counters[] MACRO_ADDR;
 extern char g_collision_hit[];
-#define HIT (*(SupportHit *)D_001BAF80)
 extern SupportPath *g_path_table[];
 extern float FastAddRotations(float,float);
 extern int CollLine(void *,void *,int,void *,int);
@@ -320,19 +320,19 @@ void GroundAttachedUpdate(SupportMoby *moby) {
             vars->support = 0;
             return;
         }
-        if (HIT.moby == 0) {
-            moby->position.z = HIT.point_z;
+        if ((*(SupportHit *)g_collision_hit).moby == 0) {
+            moby->position.z = (*(SupportHit *)g_collision_hit).point_z;
             vars->support = 0;
             return;
         }
-        if (moby_is_in_special_class_range(HIT.moby) != 0) return;
+        if (moby_is_in_special_class_range((*(SupportHit *)g_collision_hit).moby) != 0) return;
         vars->support = 0;
         vars->flags |= 8;
-        if (moby_get_private_value_2(HIT.moby) != 0) {
+        if (moby_get_private_value_2((*(SupportHit *)g_collision_hit).moby) != 0) {
             if (moby != 0) moby->occlusion = 0x7F80;
-            moby_get_attachment_rotation_angles(member, HIT.moby, &moby->position, moby->rotation, &vars->link_pos, &vars->link_rot);
+            moby_get_attachment_rotation_angles(member, (*(SupportHit *)g_collision_hit).moby, &moby->position, moby->rotation, &vars->link_pos, &vars->link_rot);
             vars->stack_level = 0;
-            vars->standing_on = HIT.moby;
+            vars->standing_on = (*(SupportHit *)g_collision_hit).moby;
         }
         return;
     }
@@ -359,24 +359,24 @@ void GroundAttachedUpdate(SupportMoby *moby) {
                 if (CollLine(&probe_top, &probe_bottom, 2, 0, 0) == 0) {
                     vars->support = 0;
                 } else {
-                    if (HIT.moby == 0) {
-                        moby->position.z = HIT.point_z;
+                    if ((*(SupportHit *)g_collision_hit).moby == 0) {
+                        moby->position.z = (*(SupportHit *)g_collision_hit).point_z;
                         vars->support = 0;
-                    } else if (moby_is_in_special_class_range(HIT.moby) == 0 && (u16)(HIT.moby->oclass - 0x128) >= 2) {
+                    } else if (moby_is_in_special_class_range((*(SupportHit *)g_collision_hit).moby) == 0 && (u16)((*(SupportHit *)g_collision_hit).moby->oclass - 0x128) >= 2) {
                         vars->support = 0;
                         moby->update_distance = 0xFF;
                         vars->flags |= 8;
-                    } else if (HIT.moby->vars == 0) {
+                    } else if ((*(SupportHit *)g_collision_hit).moby->vars == 0) {
                         vars->support = 0;
-                    } else if (HIT.moby->group != moby->group) {
+                    } else if ((*(SupportHit *)g_collision_hit).moby->group != moby->group) {
                         vars->support = 0;
-                    } else if (moby_is_in_special_class_range(HIT.moby) != 0) {
-                        vars->support = HIT.moby;
+                    } else if (moby_is_in_special_class_range((*(SupportHit *)g_collision_hit).moby) != 0) {
+                        vars->support = (*(SupportHit *)g_collision_hit).moby;
                         stacked_position = &moby->position;
-                        below = HIT.moby;
+                        below = (*(SupportHit *)g_collision_hit).moby;
                         qcopy_nc(stacked_position, &below->position);
                         FastVecAdd(stacked_position, stacked_position, &below->offset);
-                        vars = HIT.moby->vars;
+                        vars = (*(SupportHit *)g_collision_hit).moby->vars;
                         if (moby_is_in_special_class_range(moby) != 0) {
                             vars->above = moby;
                         } else {
@@ -385,7 +385,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
                         }
                     } else {
                         vars->support = 0;
-                        moby->position.z = HIT.point_z;
+                        moby->position.z = (*(SupportHit *)g_collision_hit).point_z;
                     }
                 }
             }
@@ -403,11 +403,11 @@ void GroundAttachedUpdate(SupportMoby *moby) {
             probe_up.z += vars->height * 0.5f;
             probe_down.z = 0.1f;
             if (CollLine(&probe_up, &probe_down, 2, moby, 0) != 0) {
-                if (HIT.moby != 0 && moby_get_private_value_2(HIT.moby) != 0) {
+                if ((*(SupportHit *)g_collision_hit).moby != 0 && moby_get_private_value_2((*(SupportHit *)g_collision_hit).moby) != 0) {
                     if (moby != 0) moby->occlusion = 0x7F80;
-                    moby_get_attachment_rotation_angles(member, HIT.moby, &member->position, member->rotation, &vars->link_pos, &vars->link_rot);
+                    moby_get_attachment_rotation_angles(member, (*(SupportHit *)g_collision_hit).moby, &member->position, member->rotation, &vars->link_pos, &vars->link_rot);
                     vars->stack_level = 0;
-                    vars->standing_on = HIT.moby;
+                    vars->standing_on = (*(SupportHit *)g_collision_hit).moby;
                     vars->flags |= 8;
                 }
             }
@@ -506,14 +506,14 @@ typedef struct { char pad[0x30]; char *entries[1]; } SolEmitterData;
 void emitter_get_slot_position(Moby *emitter, float *position, int index)
 {
     char offset[16];
-    char *pvars = emitter->pvars;
+    NanotechBallVars *pvars = emitter->pvars;
     char *slot_particle;
-    math_apply_axis_rotation_to_quat(offset, g_nanotech_ball_axes[index], pvars + 0x20, *(float *)(pvars + 0x2C));
+    math_apply_axis_rotation_to_quat(offset, g_nanotech_ball_axes[index], (char *)pvars + 0x20, pvars->unk_2C);
     slot_particle = ((SolEmitterData *)pvars)->entries[index];
     if (slot_particle && emitter->state == 2)
         vec_scale_to_length(offset, offset, *(float *)(slot_particle + 0x28));
-    FastVecAdd(position, pvars + 0x10, offset);
-    position[2] += *(float *)pvars;
+    FastVecAdd(position, pvars->unk_10, offset);
+    position[2] += pvars->unk_00;
 }
 
 

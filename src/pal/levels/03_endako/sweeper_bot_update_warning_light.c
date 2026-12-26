@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
-#include "pvars/sweeper_bot.h"
 #include "structs/vector.h"
 
 extern int g_frame_l03_counter;
@@ -14,12 +14,12 @@ extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 /* Advance the warning light and emit its attached effect while it is visible. */
 void sweeper_bot_update_warning_light_pal(Moby *moby)
 {
-    SweeperBotVars *state = moby->pvars;
+    EndakoRespawningEnemyVars *state = moby->pvars;
     unsigned int timer;
     int color;
     Vec4 effect;
 
-    FastDecTimer((short *)((u8 *)state + 0x2D0));
+    FastDecTimer((short *)&state->unk_2D0);
     FastDecTimer((short *)((u8 *)state + 0x2D2));
     timer = moby->state_time;
     if (timer <= 0xFFFE) moby->state_time = timer + 1;

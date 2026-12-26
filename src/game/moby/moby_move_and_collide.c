@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -13,14 +14,14 @@ extern float g_coll_hit_point[];
 extern char g_collision_hit[];
 
 /* Moves an object by a step, pushing it out of walls and down onto the floor, and reports what it touched. */
-int moby_move_and_collide(char *object, float *movement, int flags,
+int moby_move_and_collide(Moby *object, float *movement, int flags,
                   float height, float radius, float offset)
 {
     float previous[4] __attribute__((aligned(16)));
     float from[4] __attribute__((aligned(16)));
     float to[4] __attribute__((aligned(16)));
     float scaled[4] __attribute__((aligned(16)));
-    float *position = (float *)(object + 0x10);
+    float *position = (float *)object->position;
     int mask = (flags << 1) & 0x20;
     int result = 0;
     int retries;
@@ -38,11 +39,11 @@ int moby_move_and_collide(char *object, float *movement, int flags,
         if (CollLine(from, to, mask, object, 0)) {
             FastVecSub(position, g_coll_hit_position, scaled);
             result = 1;
-            *(float *)(object + 0x18) -= height;
+            object->position[2] -= height;
         }
     }
     retries = 0;
-    position = (float *)(object + 0x10);
+    position = (float *)object->position;
 
     for (;;) {
         qcopy(from, position);
@@ -52,11 +53,11 @@ int moby_move_and_collide(char *object, float *movement, int flags,
         qcopy(position, g_coll_hit_point);
         ++retries;
         result |= 1;
-        *(float *)(object + 0x18) -= height;
+        object->position[2] -= height;
         if (retries >= 6)
             break;
     }
-    base = *(float *)(object + 0x18) - offset;
+    base = object->position[2] - offset;
     qcopy(from, position);
     qcopy(to, position);
     from[2] += height;
@@ -70,7 +71,7 @@ int moby_move_and_collide(char *object, float *movement, int flags,
             if (fast_arc_tan(*(float *)(hit + 0x48), normal) > 0.5f)
                 result |= 4;
             if (base < *(float *)(hit + 0x28))
-                *(float *)(object + 0x18) += (*(float *)(hit + 0x28) - base) * 0.3f;
+                object->position[2] += (*(float *)(hit + 0x28) - base) * 0.3f;
         }
     }
     FastVecSub(movement, position, previous);

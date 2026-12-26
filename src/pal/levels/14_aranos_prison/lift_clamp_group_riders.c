@@ -1,14 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/elevator_platform.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LiftVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-} LiftVars;
 
 extern float math_fabs(float a);
 extern void matrix_from_basis_rows(void *dst, void *src);
@@ -28,7 +22,7 @@ extern int g_group_link_limit __attribute__((sda));
 void lift_clamp_group_riders_pal(Moby *self) {
     float mtx[16];
     float off[4];
-    LiftVars *state = self->pvars;
+    ElevatorPlatformVars *state = self->pvars;
     unsigned short *p;
     unsigned char *e;
     int clamped;

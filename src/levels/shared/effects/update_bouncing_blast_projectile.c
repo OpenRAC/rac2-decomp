@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/bouncing_blast_projectile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -7,16 +8,6 @@
 
 #include "include_asm.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateBouncingBlastProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 quaternion[4];
-    /* 0x20 */ u8 pad_20[0x2];
-    /* 0x22 */ s16 unk_22;
-    /* 0x24 */ s32 range;
-    /* 0x28 */ s32 unk_28;
-} UpdateBouncingBlastProjectileVars;
 
 typedef struct { int ignored[3]; } CollisionShape;
 /* The swept sphere func_002FE9D0 takes; src/game/render/gfx_copy_image_to_gs_blocks.c names its fields. */
@@ -86,7 +77,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
     CollisionShape shape[1];
     CollisionQuery query;
     CollisionWorkspace workspace;
-    UpdateBouncingBlastProjectileVars *state = object->pvars;
+    BouncingBlastProjectileVars *state = object->pvars;
     char *position = object->position;
     int contacts, contact_kind, triggered;
     float range, fade;
@@ -200,7 +191,7 @@ void UpdateBouncingBlastProjectile(Moby *object)
         workspace.impact.strength = 1;
         workspace.impact.source_class = object->oclass;
         range = state->range != 0 ? 8.0f : 2.0f;
-        if (FastDecTimer((char *)state + 0x20) != 0 ||
+        if (FastDecTimer(&state->unk_20) != 0 ||
             (contacts > 0 && (unsigned int)(contact_kind - 1) <= 1)) {
             triggered = 1;
         } else {

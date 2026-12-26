@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/breakable_piece.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -29,7 +30,7 @@ extern void part_throw_spark_burst(u8 *, float, float);
 
 /* A breakable object (moby class 3341). It waits to be hit, then flies apart into pieces with a puff of sparks, and goes away. */
 void breakable_piece_update(Moby *moby) {
-    u8 *state = moby->pvars;
+    BreakablePieceVars *state = moby->pvars;
     float velocity[4];
     float backDir[4];
     int firstValue, secondValue, partMask, unusedValue;
@@ -51,7 +52,7 @@ void breakable_piece_update(Moby *moby) {
         break;
     case 2:
         moby->parts_left = 0;
-        *(int *)state = 0x78;
+        state->unk_00 = 0x78;
         moby->collision = 0;
         part_spawn_scaled_bolts(moby, 1, 1.0f);
         moby_get_anim_entry_count(moby, &partMask, &unusedValue);

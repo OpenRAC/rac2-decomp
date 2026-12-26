@@ -1,40 +1,14 @@
 #include "common.h"
+#include "pvars/race_item_box.h"
+#include "pvars/rotating_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GlowL04RingInitVars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x10];
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-} GlowL04RingInitVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GlowRingInitVariantVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x10];
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-} GlowRingInitVariantVars;
 
 extern int math_random_int_below(int);
 
 /* func_PAL_L04_003FA088, the PAL copy of func_L04_003F5F30: the same C, where the alpha steps take PAL's 50 Hz scale. */
 void glow_l04_ring_init_pal(Moby *moby) {
-    GlowL04RingInitVars *vars = moby->pvars;
+    RotatingEffectVars *vars = moby->pvars;
     float *phase;
     int *delay;
     int i;
@@ -103,11 +77,9 @@ void glow_ring_update_pal(Moby *moby)
     }
 }
 
-
-
 /* func_PAL_L04_003FD168, the PAL copy of func_L04_003F8FA0: the same C as func_PAL_L04_003FA088, every field four bytes lower. */
 void glow_ring_init_variant_pal(Moby *moby) {
-    GlowRingInitVariantVars *vars = moby->pvars;
+    RaceItemBoxVars *vars = moby->pvars;
     float *phase;
     int *delay;
     int i;

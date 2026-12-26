@@ -1,45 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/color.h"
+#include "pvars/emit_explosion_particles.h"
+#include "pvars/homing_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyPulseVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-} MobyPulseVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ColorVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 angle;
-    /* 0x10 */ s32 red;
-    /* 0x14 */ s32 target_14;
-    /* 0x18 */ s32 target_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ u8 pad_20[0x10];
-    /* 0x30 */ s32 color_a;
-    /* 0x34 */ s32 color_b;
-    /* 0x38 */ u8 pad_38[0x8];
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ u8 pad_4C[0x18];
-    /* 0x64 */ s32 cuboid_index;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-} ColorVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Target2Vars {
-    /* 0x00 */ u8 pad_00[0x3C];
-    /* 0x3C */ void *unk_3C;
-} Target2Vars;
 
 /* func_L00_003F8280: a 16-byte vector with a quadword view, the 4-row basis the vertex
    transform reads (three axes and a position) and the 144-byte packet with a quad's vertices,
@@ -186,7 +152,7 @@ extern void func_002A0488_1(Node24 *a, unsigned char b, unsigned char c, unsigne
 /* Makes the object pulse: it scales its three axes by wobbling amounts and eases the wobble values back. */
 void moby_pulse_axis_scale(Moby *object)
 {
-    MobyPulseVars *data;
+    HomingShotVars *data;
     float x;
     float y;
     float z;
@@ -220,7 +186,6 @@ int weapon_can_target_object(char *object)
     return 1;
 }
 
-
 /* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
 /* Draws the aiming effect of a weapon object while its active flag is set. */
 void weapon_draw_aim_effect(AnalysisOwner *owner)
@@ -234,7 +199,6 @@ void weapon_draw_aim_effect(AnalysisOwner *owner)
 /* func_L00_003EED10 uses its dedicated quadword-copy profile. */
 
 /* func_L00_003EEE20 is defined in L00_003EEE20-g.c. */
-
 
 /* func_L00_003EF3E0 uses its dedicated quadword-copy profile. */
 
@@ -257,7 +221,6 @@ void effect_clear_records_and_flag(void)
     g_blast_moby = 0;
 }
 
-
 extern int fast_bsphere_check(char *local, float value);
 
 /* func_L00_003EFA00 is in L00_003EFA00-qcopy.c (its own file: the quadword-copy profile). */
@@ -278,7 +241,7 @@ extern float func_00283B98_4(float, float);
    shape for the position/velocity block and the second): that is what reproduces retail's
    saved-register assignment. */
 /* Starts a new trail effect in a free record slot, then steps it 100 times to fill in its shape. */
-void part_spawn_trail_record(char *owner, int value, char *direction, char *position, float scale)
+void part_spawn_trail_record(Moby *owner, int value, char *direction, char *position, float scale)
 {
     VecQuad local;
     EffectRecord_FF58 *base = D_L00_001B2BB4_2[0];
@@ -306,7 +269,7 @@ void part_spawn_trail_record(char *owner, int value, char *direction, char *posi
         shape = record;
         qcopy(&shape->position, position);
         qcopy(velocity, direction);
-        ((float *)&shape->velocity)[2] = *(float *)(owner + 0x18);
+        ((float *)&shape->velocity)[2] = owner->position[2];
         func_00282F20_2((char *)&local, position, 2.0f);
         func_00282CC0_2((char *)&local, (char *)&local, velocity);
         func_00282DD8_2(normal, velocity, (char *)&local);
@@ -366,8 +329,6 @@ void effect_draw_owner_records(char *owner_moby)
         offset += 0x50;
     } while (i >= 0);
 }
-
-
 
 extern char *g_blast_l00_pool_2 __attribute__((sda));
 
@@ -504,7 +465,6 @@ void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char 
     ref_L00_003F0B10_01(packet, size);
     draw_world_quad(packet, matrix, 0);
 }
-
 
 /* func_L00_003F1300 is defined in L00_003F1300-g8.c. */
 
@@ -664,17 +624,17 @@ void color_l00_fade_update(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        group = *(int *)vars;
+        group = vars->group;
         if (group >= g_tie_group_count || g_level_reloc_record[group] == 0 || group == -1) {
             DeleteMoby(moby);
             return;
         }
         vars->unk_08 = vars->unk_08 * 0.017453294f;
         vars->unk_04 = vars->unk_04 * 0.00029088825f;
-        vars->target_14 = ((unsigned char *)vars)[0x22] << 16 | ((unsigned char *)vars)[0x21] << 8 | ((unsigned char *)vars)[0x20];
-        vars->target_18 = ((unsigned char *)vars)[0x25] << 16 | ((unsigned char *)vars)[0x24] << 8 | ((unsigned char *)vars)[0x23];
-        if (vars->unk_68 != 0) {
-            stamp = ((unsigned char *)vars)[0x68];
+        vars->target_14 = vars->unk_22 << 16 | vars->unk_21 << 8 | vars->unk_20;
+        vars->target_18 = vars->unk_25 << 16 | vars->unk_24 << 8 | vars->unk_23;
+        if (vars->stamp != 0) {
+            stamp = *(unsigned char *)&vars->stamp;
             moby->update_dist = stamp;
         } else {
             stamp = 0xFF;
@@ -684,13 +644,13 @@ void color_l00_fade_update(Moby *moby)
             moby->state = 1;
             return;
         }
-        color_a = ((unsigned char *)vars)[0x29] << 24 | ((unsigned char *)vars)[0x28] << 16;
-        color_a |= ((unsigned char *)vars)[0x27] << 8;
-        color_a |= ((unsigned char *)vars)[0x26];
+        color_a = vars->unk_29 << 24 | vars->unk_28 << 16;
+        color_a |= vars->unk_27 << 8;
+        color_a |= vars->unk_26;
         vars->color_a = color_a;
-        color_b = ((unsigned char *)vars)[0x2D] << 24 | ((unsigned char *)vars)[0x2C] << 16;
-        color_b |= ((unsigned char *)vars)[0x2B] << 8;
-        color_b |= ((unsigned char *)vars)[0x2A];
+        color_b = vars->unk_2D << 24 | vars->unk_2C << 16;
+        color_b |= vars->unk_2B << 8;
+        color_b |= vars->unk_2A;
         vars->color_b = color_b;
         if (vars->unk_40 == 0.0f && vars->unk_44 == 0.0f &&
             vars->unk_48 == 0.0f)
@@ -717,11 +677,11 @@ void color_l00_fade_update(Moby *moby)
         }
         if (vars->red == prev)
             return;
-        id_list = g_level_reloc_record[*(int *)vars];
+        id_list = g_level_reloc_record[vars->group];
         red = vars->red & 0xFF;
         green = (vars->red >> 8) & 0xFF;
         blue = (vars->red >> 16) & 0xFF;
-        for (; id_list != 0 && ((short)id_list[-1] >= 0 || id_list == g_level_reloc_record[*(int *)vars]) &&
+        for (; id_list != 0 && ((short)id_list[-1] >= 0 || id_list == g_level_reloc_record[vars->group]) &&
                (entity = g_tie_table + ((*id_list & 0x7FFF) << 5)) != 0;
              id_list++)
             func_L00_0036EF68((char *)entity, red, green, blue);
@@ -741,7 +701,6 @@ void color_l00_fade_update(Moby *moby)
 extern void ref_L00_003F37A0_00(void *p, char *obj);
 
 extern void shape_a_draw_fifty_quads(Moby *object);
-
 
 /* Starts a drawn shape object, setting its scale to one, and keeps its draw function running. */
 void shape_a_update(Moby *moby)
@@ -822,7 +781,6 @@ void shape_a_draw_fifty_quads(Moby *object)
 
 extern void shape_b_draw_fifty_quads(Moby *);
 
-
 /* Starts a second drawn shape object, setting its scale to one, and keeps its draw function running. */
 void shape_b_update(Moby *moby)
 {
@@ -893,12 +851,9 @@ void shape_b_draw_fifty_quads(Moby *object)
     }
 }
 
-
-
 /* func_L00_003F4210 uses its dedicated debug-profile unit. */
 
 /* func_L00_003F4B68 uses its dedicated quadword-copy profile. */
-
 
 /* Computes two sub-record addresses of a 192-byte block and hands three of its sub-records to four helpers, threading a second argument through two of them. */
 /* Builds three axis vectors for the object from its direction and a reference vector. */
@@ -967,7 +922,6 @@ void vaporizer_draw_effects(Moby *moby)
 
 /* func_L00_003F5B10 is in L00_003F5B10-g8.c. */
 
-
 /* func_L00_003F6168 is in L00_003F6168-helpers-g8.c. */
 
 /* func_L00_003F6308 is defined in L00_003F6308-rings-g8.c. */
@@ -1005,7 +959,6 @@ int vaporizer_update_timed_records(int *moby)
     return count;
 }
 
-
 extern int moby_transform_point_and_rotation_by_parent(char *a0, char *a1, char *a2, char *a3, char *a4, char *a5);
 
 extern void DeleteMoby(char *a0);
@@ -1019,7 +972,7 @@ extern void ref_L00_003F71E8_00(void);
 /* Moves an object along with its target and removes it when its timer has run out. */
 void follow_target_update(Moby *moby)
 {
-    Target2Vars *vars = moby->pvars;
+    EmitExplosionParticlesVars *vars = moby->pvars;
 
     if (vars->unk_3C != 0) {
         moby_transform_point_and_rotation_by_parent(moby, vars->unk_3C, moby->position, moby->rot, moby->position, moby->rot);
@@ -1031,7 +984,6 @@ void follow_target_update(Moby *moby)
         DeleteMoby(moby);
     }
 }
-
 
 /* Draws a camera-facing textured quad of the given size at a position, optionally rolled and
    moved along the camera direction, then redraws it with texture -1 and UVs projected to the

@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/path_hazard.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdatePathFollowerChainVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 phase;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ u8 pad_14[0x8];
-    /* 0x1C */ void *unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-} UpdatePathFollowerChainVars;
 
 extern char *g_path_l17_table[];
 /* One storage identity supplies the absolute loop entry and GP backedge load. */
@@ -153,13 +142,13 @@ int UpdatePathFollowerChain(Moby *obj)
     int flash;
     float fraction, length, phase, angle;
     float low, middle, high;
-    UpdatePathFollowerChainVars *vars = obj->pvars;
-    Moby *next_link = vars->unk_1C;
+    PathHazardVars *vars = obj->pvars;
+    Moby *next_link = vars->link;
     char *path, *next_vars;
 
-    if (*(int *)vars == -1)
+    if (vars->unk_00 == -1)
         return 0;
-    path = g_path_l17_table[*(int *)vars];
+    path = g_path_l17_table[vars->unk_00];
     length = IntToFloat(*(int *)path) * *(float *)(path + 0x1C);
     vars->phase += vars->unk_10 * 0.016666668f;
     if (length < vars->phase)

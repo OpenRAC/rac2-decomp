@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pvars/debris_piece2.h"
+#include "pvars/enemy_hoverbike.h"
+#include "pvars/hoverbike_racer.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -9,95 +12,6 @@ typedef struct BikeVars {
     /* 0x00 */ u8 pad_00[0x1FC];
     /* 0x1FC */ f32 unk_1FC;
 } BikeVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DebrisPiece2Vars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 angles[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ s16 timer;
-    /* 0x32 */ u16 unk_32;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ f32 unk_38;
-} DebrisPiece2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RacerResetVars {
-    /* 0x00 */ u8 pad_00[0x1DC];
-    /* 0x1DC */ s32 unk_1DC;
-    /* 0x1E0 */ u8 pad_1E0[0x94];
-    /* 0x274 */ s16 unk_274;
-    /* 0x276 */ u8 pad_276[0x2];
-    /* 0x278 */ s32 unk_278;
-    /* 0x27C */ s32 unk_27C;
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ u8 pad_284[0x4];
-    /* 0x288 */ s32 unk_288;
-    /* 0x28C */ f32 unk_28C;
-    /* 0x290 */ u8 pad_290[0x28];
-    /* 0x2B8 */ f32 unk_2B8;
-    /* 0x2BC */ u8 pad_2BC[0x44];
-    /* 0x300 */ s32 unk_300;
-    /* 0x304 */ s32 unk_304;
-    /* 0x308 */ s32 unk_308;
-    /* 0x30C */ s32 unk_30C;
-    /* 0x310 */ s32 unk_310;
-    /* 0x314 */ s32 unk_314;
-    /* 0x318 */ s32 unk_318;
-    /* 0x31C */ u8 pad_31C[0x8];
-    /* 0x324 */ s32 unk_324;
-    /* 0x328 */ s32 unk_328;
-    /* 0x32C */ s32 unk_32C;
-    /* 0x330 */ s32 unk_330;
-    /* 0x334 */ s32 unk_334;
-    /* 0x338 */ s32 unk_338;
-    /* 0x33C */ s32 unk_33C;
-    /* 0x340 */ u8 pad_340[0xA];
-    /* 0x34A */ s16 unk_34A;
-    /* 0x34C */ s32 unk_34C;
-    /* 0x350 */ u8 pad_350[0x4];
-    /* 0x354 */ s32 unk_354;
-    /* 0x358 */ s32 unk_358;
-    /* 0x35C */ u8 pad_35C[0x4];
-    /* 0x360 */ s32 unk_360;
-    /* 0x364 */ s32 unk_364;
-    /* 0x368 */ s32 unk_368;
-    /* 0x36C */ s32 unk_36C;
-    /* 0x370 */ u8 pad_370[0x18];
-    /* 0x388 */ s32 unk_388;
-    /* 0x38C */ s32 unk_38C;
-    /* 0x390 */ s32 unk_390;
-    /* 0x394 */ u8 pad_394[0x10];
-    /* 0x3A4 */ s32 unk_3A4;
-    /* 0x3A8 */ s32 unk_3A8;
-    /* 0x3AC */ s32 unk_3AC;
-    /* 0x3B0 */ s32 unk_3B0;
-    /* 0x3B4 */ s32 unk_3B4;
-    /* 0x3B8 */ s32 unk_3B8;
-    /* 0x3BC */ s32 unk_3BC;
-    /* 0x3C0 */ u8 pad_3C0[0x104];
-    /* 0x4C4 */ s32 unk_4C4;
-    /* 0x4C8 */ u8 pad_4C8[0x10];
-    /* 0x4D8 */ s32 unk_4D8;
-    /* 0x4DC */ s32 unk_4DC;
-    /* 0x4E0 */ u8 pad_4E0[0x16C];
-    /* 0x64C */ s32 unk_64C;
-    /* 0x650 */ u8 pad_650[0xBC];
-    /* 0x70C */ s32 unk_70C;
-    /* 0x710 */ u8 pad_710[0x4];
-    /* 0x714 */ s32 unk_714;
-    /* 0x718 */ s32 unk_718;
-    /* 0x71C */ u8 pad_71C[0x8];
-    /* 0x724 */ s32 unk_724;
-    /* 0x728 */ u8 pad_728[0x10];
-    /* 0x738 */ s32 unk_738;
-    /* 0x73C */ u8 pad_73C[0x14];
-    /* 0x750 */ s32 unk_750;
-    /* 0x754 */ u8 pad_754[0x18];
-    /* 0x76C */ s32 unk_76C;
-} RacerResetVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct RacerDrawVars {
@@ -182,7 +96,6 @@ typedef struct {
     int parents[4];
 } L04PathState;
 
-
 /* Frozen Batch A A04-table-select-76; acknowledged claim 8c4d82cfbf43e138ed35e757fdaeee3e7c4651fa684549ba9d5e8ac22c56d111. */
 typedef unsigned char BatchA_A04_u8;
 
@@ -221,23 +134,23 @@ extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
 extern void EmitTrailEffects(void *, void *, void *, float);
 /* Animates the racer bike each frame: leans it into turns, keeps its child effect object in place and starts the spark effects when it is close to its target. */
-void racer_update_bike_lean(Moby *moby, unsigned char *vars)
+void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
 {
     float offset[4];
     float position[4];
-    float speed = *(float *)(vars + 0x138) + *(float *)(vars + 0x13c);
+    float speed = vars->speed_138 + vars->unk_13C;
     float steer_term, speed_factor, steer_blend, target_roll, rate_scale;
     if (speed < 0.083333336f) speed = 0.083333336f;
-    steer_term = *(float *)(vars + 0x130) * 13.750985f;
+    steer_term = vars->unk_130 * 13.750985f;
     speed_factor = speed * 2.7088037f;
-    steer_blend = *(float *)(vars + 0x130) * 28.647884f;
+    steer_blend = vars->unk_130 * 28.647884f;
     steer_term = steer_term * math_fabs(steer_term);
     steer_blend = 1.0f - (1.0f - steer_blend) * (1.0f - steer_blend);
     if (speed_factor > 1.0f) speed_factor = 1.0f;
-    if (*(float *)(vars + 0x1f4) != 0.0f) {
-        if (math_fabs(moby->rot[0] - *(float *)(vars + 0x1f4)) < 0.003f) *(float *)(vars + 0x1f4) = 0.0f;
-        rate_scale = *(float *)(vars + 0x1f8);
-        target_roll = *(float *)(vars + 0x1f4);
+    if (vars->target_roll != 0.0f) {
+        if (math_fabs(moby->rot[0] - vars->target_roll) < 0.003f) vars->target_roll = 0.0f;
+        rate_scale = vars->rate_scale;
+        target_roll = vars->target_roll;
     } else {
         rate_scale = 1.0f;
         target_roll = (rate_scale - speed_factor) * steer_term + speed_factor * steer_blend;
@@ -245,38 +158,37 @@ void racer_update_bike_lean(Moby *moby, unsigned char *vars)
         if (target_roll < -1.0f) target_roll = -1.0f;
         target_roll *= -0.52359885f;
     }
-    math_approach_with_velocity(moby->rot, vars + 0x128, target_roll, rate_scale * 0.035f, 0.45f, rate_scale * 0.027634384f, 0);
-    if (*(unsigned char **)(vars + 0x8c)) {
-        unsigned char *child = *(unsigned char **)(vars + 0x8c);
-        if ((child[0x60] & 2) && child[0x42]) anim_start_blended(child, 0, 0, 3);
-        *(short *)(*(unsigned char **)(vars + 0x8c) + 0x32) = 30;
-        (*(unsigned char **)(vars + 0x8c))[0x31] = 1;
-        *(VecQuad *)(*(unsigned char **)(vars + 0x8c) + 0x10) = *(VecQuad *)moby->position;
-        *(VecQuad *)(*(unsigned char **)(vars + 0x8c) + 0xf0) = *(VecQuad *)moby->rot;
-        (*(unsigned char **)(vars + 0x8c))[0x30] = 0;
-        func_002A05A8(*(void **)(vars + 0x8c));
-        func_002A0F48(*(void **)(vars + 0x8c));
-        *(unsigned short *)(*(unsigned char **)(vars + 0x8c) + 0x34) |= 6;
-    } else *(void **)(vars + 0x8c) = moby_spawn_at_parent_pose(moby, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
-    if ((*(unsigned char **)(vars + 0x164))[0xbc] == 5) {
+    math_approach_with_velocity(moby->rot, (unsigned char *)vars + 0x128, target_roll, rate_scale * 0.035f, 0.45f, rate_scale * 0.027634384f, 0);
+    if ((unsigned char *)vars->child) {
+        Moby *child = (unsigned char *)vars->child;
+        if ((child->anim_flags & 2) && child->seq) anim_start_blended(child, 0, 0, 3);
+        *(short *)((unsigned char *)vars->child + 0x32) = 30;
+        ((unsigned char *)vars->child)[0x31] = 1;
+        *(VecQuad *)((unsigned char *)vars->child + 0x10) = *(VecQuad *)moby->position;
+        *(VecQuad *)((unsigned char *)vars->child + 0xf0) = *(VecQuad *)moby->rot;
+        ((unsigned char *)vars->child)[0x30] = 0;
+        func_002A05A8((void *)vars->child);
+        func_002A0F48((void *)vars->child);
+        *(unsigned short *)((unsigned char *)vars->child + 0x34) |= 6;
+    } else vars->child = moby_spawn_at_parent_pose(moby, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
+    if (((unsigned char *)vars->target)[0xbc] == 5) {
         if (vec_apply_scaled_value(moby, 20.0f) != -1) {
             gfx_add_draw_callback_third(bike_animate_boost_flame_streak, moby);
-            part_spawn_object_following_effect(vars + 0x200, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
-            part_spawn_object_following_effect(vars + 0x210, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
-            part_spawn_object_following_effect(vars + 0x220, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
+            part_spawn_object_following_effect(vars->unk_200, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
+            part_spawn_object_following_effect(vars->unk_210, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
+            part_spawn_object_following_effect(vars->unk_220, moby, 0x3096ffff, 94500.0f, -1, 0, 0.01f, 2, 0, -1);
         }
     }
-    if (*(int *)(vars + 0x244)) {
-        FastVecSub(offset, *(unsigned char **)(vars + 0x164) + 0x10, moby->position);
+    if (vars->unk_244) {
+        FastVecSub(offset, (unsigned char *)vars->target + 0x10, moby->position);
         if (func_L00_002EE290(offset) < 100.0f) {
             *(VecQuad *)(offset) = *(VecQuad *)moby->position;
             offset[2] -= 0.25f;
             *(VecQuad *)(position) = *(VecQuad *)moby->position;
-            EmitTrailEffects(moby, position, vars + 0xd0, *(float *)(vars + 0x138) + *(float *)(vars + 0x13c));
+            EmitTrailEffects(moby, position, vars->unk_0D0, vars->speed_138 + vars->unk_13C);
         }
     }
 }
-
 
 /* func_L04_004045E0 is in L04_00402D90-follower.c. */
 
@@ -377,9 +289,6 @@ void debris_l04_piece_update(Moby *moby)
     }
 }
 
-
-
-
 /* A04-table-select-76 freshly exact-verified under family reservation */
 /* Gets how many times the player has won the current course (the table depends on the level). */
 BatchA_A04_u32 race_get_course_win_count(BatchA_A04_u8 *course_index) {
@@ -444,7 +353,7 @@ void part_refresh_active_records(void)
 /* Resets a racer to its starting state and removes leftover effect objects. When keep is set, the race progress is kept. */
 void racer_reset_state(Moby *moby, int keep)
 {
-    RacerResetVars *vars = moby->pvars;
+    HoverbikeRacerVars *vars = moby->pvars;
     unsigned char *other_moby;
     unsigned char *linked_racer;
     qzero((unsigned char *)vars + 0x2b0);
@@ -457,7 +366,7 @@ void racer_reset_state(Moby *moby, int keep)
     vars->unk_76C = 0;
     vars->unk_718 = 0;
     vars->unk_274 = 0;
-    ((unsigned char *)vars)[0x349] = 0;
+    vars->unk_349 = 0;
     vars->unk_34C = 0;
     vars->unk_354 = 0;
     vars->unk_358 = 0;
@@ -477,7 +386,7 @@ void racer_reset_state(Moby *moby, int keep)
     linked_racer = (unsigned char *)g_moby_l04_pool + (vars->unk_1DC << 8);
     vars->unk_3A8 = 10;
     vars->unk_328 = -1;
-    vars->unk_330 = -1;
+    vars->sound = -1;
     vars->unk_334 = -1;
     vars->unk_3BC = -1;
     vars->unk_714 = -1;
@@ -485,9 +394,9 @@ void racer_reset_state(Moby *moby, int keep)
     vars->unk_32C = 0;
     vars->unk_33C = 0;
     vars->unk_338 = 0;
-    vars->unk_38C = 0;
+    *(s32 *)&vars->angle = 0;
     vars->unk_390 = 0;
-    vars->unk_4C4 = 0;
+    *(s32 *)&vars->unk_4C4 = 0;
     vars->unk_3B0 = 0;
     vars->unk_3AC = 0;
     vars->unk_3B4 = 0;
@@ -505,10 +414,10 @@ void racer_reset_state(Moby *moby, int keep)
     vars->unk_70C = 0;
     if (!keep) {
         vars->unk_3A4 = 0;
-        vars->unk_314 = -1;
+        vars->anim_id = -1;
         vars->unk_3B8 = 0;
-        vars->unk_310 = 0;
-        vars->unk_318 = 0;
+        *(s32 *)&vars->unk_310 = 0;
+        vars->anim_frame = 0;
     }
     for (other_moby = g_racer_moby_list; other_moby; other_moby = *(unsigned char **)(other_moby + 0x28)) {
         unsigned short type = *(unsigned short *)(other_moby + 0xaa);
@@ -519,8 +428,6 @@ void racer_reset_state(Moby *moby, int keep)
     }
     vars->unk_388 = 0;
 }
-
-
 
 /* func_L04_0040A628 is in L04_00402D90-racers-g8.c. */
 
@@ -550,7 +457,6 @@ void racer_release_link_state(char *moby, char *vars)
 
 /* func_L04_0040ACA8 reaches one of its globals absolutely and another off $gp,
    so its body lives in L04_00402D90-g8.c. */
-
 
 /* func_L04_0040AD28 is defined in L04_00402D90-results-g8.c. */
 
@@ -587,9 +493,6 @@ void part_spawn_impact_smoke_and_sparks(VecQuad *position, int count, float valu
         } while (count != 0);
     }
 }
-
-
-
 
 /* Throws a burst of small coloured particles from a point, flying roughly along a direction. */
 void part_l04_spawn_burst(VecQuad *position, VecQuad *direction, int count, int mode)
@@ -638,7 +541,6 @@ void racer_draw_glow_effects(Moby *moby)
         racer_emit_exhaust_particles(moby);
     }
 }
-
 
 extern void FastVecScale(void *, void *, float);
 
@@ -720,7 +622,6 @@ void racer_emit_exhaust_particles(Moby *moby)
 }
 
 /* func_L04_0040DCA8 is defined in L04_0040DCA8-quad.c. */
-
 
 extern SoundVoices g_sound_state;
 

@@ -1,17 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/trigger_slot.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TriggerSlotVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 sound;
-} TriggerSlotVars;
 
 extern SoundVoices g_sound_state;
 extern void moby_set_state(u8 *, u8, s32);
@@ -44,7 +37,7 @@ void trigger_slot_burst_update_pal(Moby *object)
                 state->sound = PlayMobySound(1, 4, (char *)object);
         }
         object->rot[2] = FastAddRotations(object->rot[2], state->unk_04 * 0.0003490659f);
-        if (moby_get_hit(object, 0x4010000, 0) && *(s32 *)state == 0) {
+        if (moby_get_hit(object, 0x4010000, 0) && state->unk_00 == 0) {
             PlayMobySound(0, 0, (char *)object);
             moby_set_state(object, 2, -1);
             slot = state->sound;

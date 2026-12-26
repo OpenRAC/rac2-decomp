@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/projectile5.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void euler_rotation_basis(void *, void *);
@@ -20,7 +21,7 @@ extern u8 g_particle_template[] __attribute__((sda));
 u8 *snivelak_spawn_aimed_shot(float speed, u8 *owner, float *velocity, VecQuad *position)
 {
     Moby *obj;
-    u8 *state;
+    Projectile5Vars *state;
     u8 *pos;
     u8 *rotation;
     u8 *axis;
@@ -37,9 +38,9 @@ u8 *snivelak_spawn_aimed_shot(float speed, u8 *owner, float *velocity, VecQuad *
         qcopy(pos, position);
         state = obj->pvars;
         qcopy(state, velocity);
-        *(u8 **)(state + 0x10) = owner;
-        *(float *)(state + 0x14) = speed;
-        *(float *)(state + 0x20) = 0.15f;
+        state->owner = owner;
+        state->speed = speed;
+        state->unk_20 = 0.15f;
         obj->flags |= 0x208;
         rotation = obj->rot_rows;
         axis = obj->rot_rows[1];
@@ -52,7 +53,7 @@ u8 *snivelak_spawn_aimed_shot(float speed, u8 *owner, float *velocity, VecQuad *
         obj->alpha = 128;
         obj->scale = g_snivelak_shot_scale;
         obj->flags |= MOBY_OWN_MATRIX;
-        *(s32 *)(state + 0x24) = 0;
+        state->unk_24 = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(pos, 15, g_snivelak_glow_texture_a, 0, 10, g_particle_template, scale * 0.3f, scale, 0.0f, 0);
         part_spawn_ground_effect(pos, 15, g_snivelak_glow_texture_b, 1, -10, g_particle_template, scale * 0.04f, scale * 0.4f, 0.0f, 0);

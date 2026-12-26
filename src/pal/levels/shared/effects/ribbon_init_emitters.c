@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/banner.h"
 #include "structs/moby.h"
 
 extern s32 g_enemy_timer_threshold __attribute__((sda));
@@ -32,21 +33,21 @@ extern f32 g_ribbon_emitter_spread_b __attribute__((sda));
 /* Gives each of the two ribbon emitters random directions and a random start offset around the object (PAL). */
 void ribbon_init_emitters_pal(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    BannerVars *vars = moby->pvars;
     f32 offset[4] __attribute__((aligned(16)));
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        u8 *emitter = vars + i * 0xA0;
+        u8 *emitter = (u8 *)vars + i * 0xA0;
 
         vec_random_direction(emitter + 0x60, g_ribbon_emitter_angle_a_deg * 0.0003490659f, g_ribbon_emitter_angle_b_deg * 0.0003490659f);
         vec_random_direction(emitter + 0x70, g_ribbon_emitter_angle_a_deg * 0.0003490659f, g_ribbon_emitter_angle_b_deg * 0.0003490659f);
         vec_random_direction(emitter + 0x80, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
         vec_random_direction(emitter + 0x90, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
-        qcopy(vars, vars + 0x140);
-        qcopy(vars + 0xA0, vars + 0x140);
+        qcopy(vars, vars->unk_140);
+        qcopy(vars->unk_0A0, vars->unk_140);
         matrix_mul_vec3(offset, g_emitter_offset_vectors + math_random_int_below(6) * 16, moby->rot_rows);
         FastVecAdd(offset, moby->position, offset);
-        qcopy(vars + 0x10, offset);
+        qcopy(vars->unk_010, offset);
     }
 }

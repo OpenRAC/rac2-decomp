@@ -1,5 +1,11 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/and_dispatch.h"
+#include "pvars/chickenbot.h"
+#include "pvars/projectile3.h"
+#include "pvars/challenge_controller.h"
+#include "pvars/ranged_enemy.h"
+#include "pvars/snd_emitter.h"
 #include "structs/voice.h"
 #include "structs/music.h"
 #include "structs/moby.h"
@@ -12,75 +18,6 @@ typedef struct MobyHasVars {
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ s32 unk_18;
 } MobyHasVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyIs3Vars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 cuboid_index;
-} MobyIs3Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PulseGroupMobyColorsVars {
-    /* 0x00 */ u8 pad_00[0x128];
-    /* 0x128 */ f32 color_a;
-} PulseGroupMobyColorsVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EnemyInit2Vars {
-    /* 0x00 */ u8 pad_00[0x28];
-    /* 0x28 */ s8 unk_28;
-    /* 0x29 */ u8 pad_29[0x7];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x14];
-    /* 0x48 */ s8 unk_48;
-    /* 0x49 */ u8 pad_49[0x1];
-    /* 0x4A */ s8 unk_4A;
-    /* 0x4B */ u8 pad_4B[0x15];
-    /* 0x60 */ s8 unk_60;
-    /* 0x61 */ u8 pad_61[0x1F];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ u8 pad_88[0x4];
-    /* 0x8C */ f32 unk_8C;
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ u8 pad_94[0x4];
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ u8 pad_9C[0x64];
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ f32 unk_104;
-    /* 0x108 */ f32 unk_108;
-    /* 0x10C */ f32 unk_10C;
-    /* 0x110 */ f32 unk_110;
-    /* 0x114 */ u8 pad_114[0x1C];
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ s32 unk_138;
-    /* 0x13C */ s32 unk_13C;
-    /* 0x140 */ u8 pad_140[0x90];
-    /* 0x1D0 */ f32 unk_1D0;
-    /* 0x1D4 */ f32 unk_1D4;
-    /* 0x1D8 */ u8 pad_1D8[0x4];
-    /* 0x1DC */ f32 unk_1DC;
-    /* 0x1E0 */ u8 pad_1E0[0x2];
-    /* 0x1E2 */ s16 unk_1E2;
-    /* 0x1E4 */ s16 unk_1E4;
-    /* 0x1E6 */ u8 pad_1E6[0x2];
-    /* 0x1E8 */ s8 unk_1E8;
-    /* 0x1E9 */ s8 unk_1E9;
-    /* 0x1EA */ u8 pad_1EA[0x26];
-    /* 0x210 */ s32 unk_210;
-    /* 0x214 */ s32 unk_214;
-    /* 0x218 */ s32 unk_218;
-    /* 0x21C */ u8 pad_21C[0xC4];
-    /* 0x2E0 */ f32 unk_2E0[4];
-    /* 0x2F0 */ u8 pad_2F0[0x24];
-    /* 0x314 */ s16 unk_314;
-    /* 0x316 */ u8 pad_316[0xE];
-    /* 0x324 */ f32 unk_324;
-    /* 0x328 */ f32 unk_328;
-    /* 0x32C */ u8 pad_32C[0xC];
-    /* 0x338 */ s16 unk_338;
-} EnemyInit2Vars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyRunVars {
@@ -117,19 +54,10 @@ typedef struct MobyAttachVars {
     /* 0x18 */ s32 child_18;
 } MobyAttachVars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct Moby6Vars {
-    /* 0x00 */ u8 pad_00[0x6C];
-    /* 0x6C */ f32 unk_6C;
-} Moby6Vars;
-
 extern void vec_clear_128(void *);
 extern void vec_random_direction(void *, float, float);
 
-
 extern void DeleteMoby(void *);
-
-
 
 extern int FastDecTimer(void *);
 
@@ -176,7 +104,6 @@ extern float func_00283BE0_7(float, float);
 extern void func_002833F0_2(void *, void *);
 
 extern int snd_play_from_class_bank(int, int, void *, int);
-
 
 extern void *func_801234F0(float);
 
@@ -267,7 +194,6 @@ extern void ref_L02_003FFC48_00(char *);
 
 /* The vector scaler, in two copies as well. */
 extern void ref_L02_003FFC48_01(char *, float);
-
 
 typedef struct Sub {
     float f0;
@@ -422,7 +348,7 @@ int moby_is_hero_inside_trigger_boxes(Moby *moby)
 {
     L02Boxes box;
     struct L02Vec vec;
-    MobyIs3Vars *vars;
+    ChallengeControllerVars *vars;
     float distance;
 
     box = *(L02Boxes *)g_trigger_boxes;
@@ -453,7 +379,7 @@ extern void gfx_pack_render_command_fields(void *, u32, int, int, int);
    mobys. */
 /* Makes a group of objects glow and pulse between two colors. In state 7 they glow blue, otherwise they stay dim. */
 void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
-    PulseGroupMobyColorsVars *vars = obj->pvars;
+    ChallengeControllerVars *vars = obj->pvars;
     u16 *list;
     Moby *moby;
     char *child;
@@ -513,7 +439,7 @@ extern float g_hero_target_point[];
 /* Works out how far to turn left or right and up or down to face the player. The turn amounts are limited to a small range. */
 void turret_l02_aim_at_hero(char *moby) {
     Moby *self = moby;
-    char *vars = self->pvars;
+    RangedEnemyVars *vars = self->pvars;
     VecQuad v[2];
     float yaw;
     float pitch;
@@ -521,7 +447,7 @@ void turret_l02_aim_at_hero(char *moby) {
     qcopy(&v[1], self->position);
     *(float *)((char *)&v[1] + 8) += 1.0f;
     if (self->state == 0xB) {
-        FastVecSub((float *)v, (float *)(vars + 0x360), (float *)&v[1]);
+        FastVecSub((float *)v, (float *)vars->unk_360, (float *)&v[1]);
     } else {
         FastVecSub((float *)v, g_hero_target_point, (float *)&v[1]);
     }
@@ -532,19 +458,18 @@ void turret_l02_aim_at_hero(char *moby) {
         yaw = 0.7853982448577881f;
     else if (yaw < -0.7853982448577881f)
         yaw = -0.7853982448577881f;
-    *(float *)(vars + 0x278) = yaw;
+    vars->yaw = yaw;
     pitch = vec_length_xy((char *)v);
     pitch = -fast_arc_tan(pitch, *(float *)((char *)v + 8));
     if (pitch > 0.523598849773407f)
         pitch = 0.523598849773407f;
     else if (pitch < -0.523598849773407f)
         pitch = -0.523598849773407f;
-    *(float *)(vars + 0x2F4) = pitch;
+    vars->pitch = pitch;
 }
 
 /* func_L02_003CCFE8 is defined in L02_003C43F0-g8.c (the -G8 profile reproduces its
    placement-table address reloads; the body itself reads no $gp data). */
-
 
 extern int g_group_max_index __attribute__((sda));
 extern float fast_vec_dist(void *, void *);
@@ -699,7 +624,7 @@ extern void gravity_get_up_direction(void *, void *, int);
 
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks hits and plays its starting animation. */
 void enemy_init(Moby *obj) {
-    EnemyInit2Vars *vars = obj->pvars;
+    ChickenbotVars *vars = obj->pvars;
     char *entry;
     int hit;
     if (obj->state == 0) {
@@ -709,10 +634,10 @@ void enemy_init(Moby *obj) {
             vars->unk_338 = 1;
             obj->ray_collision = 3;
             obj->flags |= MOBY_OWN_MATRIX;
-            vars->unk_90 = fast_vec_dist(obj->position, g_arena_anchor_pos) - 1.5f;
+            vars->reaction.min_height = fast_vec_dist(obj->position, g_arena_anchor_pos) - 1.5f;
         } else {
             obj->ray_collision = 12;
-            vars->unk_90 = obj->position[2] - 1.0f;
+            vars->reaction.min_height = obj->position[2] - 1.0f;
         }
         if (vars->unk_210 == -1) {
             DeleteMoby(obj);
@@ -720,34 +645,34 @@ void enemy_init(Moby *obj) {
         }
         entry = g_enemy_init_table + vars->unk_210 * 0x30;
         if (*(short *)(entry + 0x30)) {
-            vars->unk_13C = vars->unk_218 = **(int **)(entry + 0x3c);
-        } else vars->unk_218 = -1;
+            vars->move.area_path = vars->path = **(int **)(entry + 0x3c);
+        } else vars->path = -1;
         vars->unk_324 = func_002A7878_range(1.0f, 1.332999945f);
         obj->scale = obj->pclass->scale * vars->unk_324;
-        vars->unk_48 = FloatToInt(15.0f);
-        vars->unk_4A = FloatToInt(6.4f);
-        vars->unk_98 = 3;
-        vars->unk_80 = 0.2f;
-        vars->unk_84 = 0.2f;
-        vars->unk_8C = 0.4f;
-        vars->unk_108 = 0.4f;
-        vars->unk_134 = 0.05f;
-        vars->unk_60 = 11;
-        vars->unk_28 = 3;
-        vars->unk_30 = 0.3330000043f;
-        vars->unk_104 = vars->unk_324 * 0.2f;
-        vars->unk_100 = vars->unk_324 * 0.3f;
-        vars->unk_10C = 0.4f;
-        vars->unk_110 = 1.57079649f;
-        vars->unk_130 = 0.52359885f;
-        vars->unk_138 |= 0x280;
-        vars->unk_1DC = math_random_signed_float_range(18.0f, 22.0f) * 0.01745329425f;
-        vars->unk_1E2 = 120;
-        vars->unk_1E4 = 180;
-        vars->unk_1E8 = 7;
-        vars->unk_1E9 = 6;
-        vars->unk_1D4 = 3.0f;
-        vars->unk_1D0 = 0.06666667014f;
+        vars->info.look_range = FloatToInt(15.0f);
+        vars->info.look_height = FloatToInt(6.4f);
+        vars->reaction.behavior = 3;
+        vars->reaction.radius = 0.2f;
+        vars->reaction.height = 0.2f;
+        vars->reaction.bounce = 0.4f;
+        vars->move.max_step_up = 0.4f;
+        vars->move.arrive_distance = 0.05f;
+        vars->reaction.state = 11;
+        vars->info.weight = 3;
+        vars->info.aim_height = 0.3330000043f;
+        vars->move.clearance = vars->unk_324 * 0.2f;
+        vars->move.radius = vars->unk_324 * 0.3f;
+        vars->move.max_step_down = 0.4f;
+        vars->move.max_slope = 1.57079649f;
+        vars->move.walk_angle = 0.52359885f;
+        vars->move.flags |= 0x280;
+        vars->move.weave_angle = math_random_signed_float_range(18.0f, 22.0f) * 0.01745329425f;
+        vars->move.weave_min_frames = 120;
+        vars->move.weave_max_frames = 180;
+        vars->move.walk_anim = 7;
+        vars->move.run_anim = 6;
+        vars->move.max_anim_speed = 3.0f;
+        vars->move.anim_base_speed = 0.06666667014f;
         vars->unk_328 = math_random_angle();
         if (vars->unk_214) {
             obj->collision = 0;
@@ -758,22 +683,21 @@ void enemy_init(Moby *obj) {
             moby_set_state(obj, 1, 0);
             if (obj->next_seq) anim_start_blended(obj, 0, 0, 0);
         }
-        qcopy(vars->unk_2E0, obj->position);
+        qcopy(vars->path_pos, obj->position);
     }
     if (obj->in_view && fast_vec_dist(obj->position, g_camera_l02_position) < 24.0f) {
         moby_update_ground_check(obj);
         obj->shadow_range = 22;
     }
-    hit = moby_apply_damage_to_object(obj, (char *)vars + 0x50, 0);
+    hit = moby_apply_damage_to_object(obj, &vars->reaction.fade.timer, 0);
     if (hit) {
         chickenbot_alert_group(obj);
         if (hit >= 4) moby_set_state(obj, 12, -1);
     }
     if ((unsigned int)(obj->behavior - 3) >= 2)
         vars->unk_314 = weapon_select_aim_target(obj, vars->unk_210, 16.0f, 0.0f, 0, 0);
-    if (vars->unk_338) gravity_get_up_direction(obj->position, (char *)vars + 0x300, 0);
+    if (vars->unk_338) gravity_get_up_direction(obj->position, vars->unk_300, 0);
 }
-
 
 /* Runs the kind's entry hook: the first when the level flag is set, the second when the third
    argument is clear, the third with the object's own angle otherwise. */
@@ -928,7 +852,6 @@ typedef struct L02Kind330Entity {
     short type;
 } L02Kind330Entity;
 
-
 /* Turns the object's angle and its mirrored scale into its word at +0x78; when the frame
    counter D_L02_001B30C8 differs from the object's word at +0x330, walks the object's group
    and refreshes every live entity of kind 0xA4E, then registers func_L02_003CEFD8. */
@@ -1012,7 +935,6 @@ void part_spawn_two_puffs(u8 *self)
     }
 }
 
-
 /* Positions A0 with four angles, then moves it kind six to kind two of length ten. */
 void moby_start_anim_fast(Moby *moby) {
     moby_set_controller_speed_limits(moby, 0.0055555556900799274f, 0.03166666626930237f,
@@ -1032,12 +954,12 @@ void moby_start_anim_slow(Moby *moby) {
 }
 
 /* Builds three vectors, normalises the displacement and returns its dot product. */
-float vec_normalized_direction_dot(char *moby, char *target) {
+float vec_normalized_direction_dot(Moby *moby, char *target) {
     VecQuad vecs[3];
 
     vecs[0] = *(VecQuad *)target;
-    vecs[1] = *(VecQuad *)(moby + 0xD0);
-    vec_subtract_vec4((char *)&vecs[2], (char *)vecs, moby + 0x10);
+    vecs[1] = *(VecQuad *)moby->rot_rows[1];
+    vec_subtract_vec4((char *)&vecs[2], (char *)vecs, moby->position);
     vec_scale_to_length((char *)&vecs[2], (char *)&vecs[2], 1.0f);
     return FastVecDot((char *)&vecs[1], (char *)&vecs[2]);
 }
@@ -1050,7 +972,7 @@ float vec_normalized_direction_dot(char *moby, char *target) {
 void moby_reset_and_run_dispatch(char *moby) {
     Moby *self = moby;
 
-    if (*(BatchA_A17_s32 *)((BatchA_A17_s32)self->pvars + 0x3C) == 0)
+    if (((AndDispatchVars *)self->pvars)->unk_3C == 0)
         UpdateRotatingBouncingEffect();
     gfx_add_draw_callback_third((void *)part_spawn_fading_spark, self);
 }
@@ -1060,7 +982,7 @@ void moby_reset_and_run_dispatch(char *moby) {
 void snd_emitter_update(char *moby)
 {
     Moby *self = moby;
-    char *vars;
+    SndEmitterVars *vars;
     unsigned char buf[0x40];
 
     vars = self->pvars;
@@ -1068,59 +990,57 @@ void snd_emitter_update(char *moby)
 
     switch (self->state) {
     case 2:
-        if (*(int *)(vars + 0xBC) == 0)
+        if (vars->unk_BC == 0)
             return;
         moby_set_state(self, 3, -1);
-        *(int *)(vars + 0xB4) = g_snd_emitter_cooldown;
+        vars->unk_B4 = g_snd_emitter_cooldown;
         break;
     case 1:
         moby_push_nearby_sideways(self);
         if (self->in_view != 0)
             part_spawn_puff_at_moby(self);
-        if (*(int *)(vars + 0xBC) != 0)
+        if (vars->unk_BC != 0)
             return;
         moby_set_state(self, 4, -1);
-        *(int *)(vars + 0xB4) = g_snd_emitter_cooldown;
+        vars->unk_B4 = g_snd_emitter_cooldown;
         break;
     case 3:
-        multiply_matrix3x3(self->rot_rows, vars + 0x80, self->rot_rows);
-        if (*(int *)(vars + 0xB4) == g_snd_emitter_cooldown)
+        multiply_matrix3x3(self->rot_rows, vars->unk_80, self->rot_rows);
+        if (vars->unk_B4 == g_snd_emitter_cooldown)
             PlayMobySound(1, 0, self);
         copy_matrix_rotation(buf, self->rot_rows);
         mat_get_euler_angles((float *)buf, self->rot);
-        moby_update_attached_transforms(self, vars + 0x30);
+        moby_update_attached_transforms(self, (char *)vars + 0x30);
         moby_push_nearby_sideways(self);
-        fast_dec_word_timer(vars + 0xB4);
-        if (*(int *)(vars + 0xB4) == 0)
+        fast_dec_word_timer(&vars->unk_B4);
+        if (vars->unk_B4 == 0)
             moby_set_state(self, 1, -1);
-        if (snd_is_voice_playing_for_owner((int)self, *(short *)(vars + 0xC0)) != 0)
+        if (snd_is_voice_playing_for_owner((int)self, vars->voice_index) != 0)
             return;
-        *(short *)(vars + 0xC0) = PlayMobySound(0, 4, self);
+        vars->voice_index = PlayMobySound(0, 4, self);
         break;
     case 4:
-        multiply_matrix3x3(self->rot_rows, vars + 0x80, self->rot_rows);
+        multiply_matrix3x3(self->rot_rows, vars->unk_80, self->rot_rows);
         copy_matrix_rotation(buf, self->rot_rows);
         mat_get_euler_angles((float *)buf, self->rot);
-        moby_update_attached_transforms(self, vars + 0x30);
+        moby_update_attached_transforms(self, (char *)vars + 0x30);
         moby_push_nearby_sideways(self);
-        fast_dec_word_timer(vars + 0xB4);
-        if (*(int *)(vars + 0xB4) != 0)
+        fast_dec_word_timer(&vars->unk_B4);
+        if (vars->unk_B4 != 0)
             return;
-        if (*(short *)(vars + 0xC0) != -1) {
-            VoicePoolRow *emitter = VOICE_ROW(*(short *)(vars + 0xC0));
+        if (vars->voice_index != -1) {
+            VoicePoolRow *emitter = VOICE_ROW(vars->voice_index);
 
             if ((int)emitter->voice.moby == (int)self && emitter->voice.state != VOICE_FREE)
-                snd_stop_voice(*(short *)(vars + 0xC0));
+                snd_stop_voice(vars->voice_index);
         }
-        *(short *)(vars + 0xC0) = -1;
+        vars->voice_index = -1;
         moby_set_state(self, 2, -1);
         break;
     }
 }
 
 /* Defined in L02_003D6DF8-helpers.c. */
-
-
 
 /* Defined in L02_003D6EE0-g8.c. */
 
@@ -1206,7 +1126,6 @@ void moby_call_helper_10000(void) {
 
 /* func_L02_003E2150: defined in L02_003C43F0-ring-g8.c. */
 
-
 /* Copies the byte at +0x40 of the object held at +0x68 over its byte at +0x25. */
 void moby_copy_vars_byte_40_to_25(Moby *moby) {
     char *vars = (char *)(BatchA_A17_s32)moby->pvars;
@@ -1284,7 +1203,6 @@ int moby_is_state_at_least_2(Moby *moby) {
     return moby->state >= 2;
 }
 
-
 /* The pointer and the five helpers this calls sit at their own addresses in every level
    that has the function, so all six are reached under names that carry no address. */
 extern char ref_L02_004012A0_00[] __attribute__((nosda));
@@ -1300,7 +1218,7 @@ extern void ref_L02_004012A0_05(void *, void *, void *, float);
    other kind turns the object's own basis, scales it and hands it on. */
 void moby_update_effect_by_class(Moby *moby) {
     char *self = moby;
-    Moby6Vars *vars = moby->pvars;
+    Projectile3Vars *vars = moby->pvars;
     float v[4];
     short kind = moby->oclass;
 
@@ -1313,11 +1231,9 @@ void moby_update_effect_by_class(Moby *moby) {
     }
     ref_L02_004012A0_02(v, (const float *)ref_L02_004012A0_00, moby->position);
     ref_L02_004012A0_03(v, v, 1.0f);
-    ref_L02_004012A0_04(moby, moby->position, 0x10001, 0, 1, 0, 0.25f, vars->unk_6C, 1.0f);
+    ref_L02_004012A0_04(moby, moby->position, 0x10001, 0, 1, 0, 0.25f, vars->damage, 1.0f);
     ref_L02_004012A0_05(moby, moby->position, v, 0.0f);
 }
-
-
 
 /* Defined in L02_00401ED8-g8.c. */
 
@@ -1341,7 +1257,6 @@ void moby_set_vars_counter_to_1(Moby *moby) {
 void moby_clear_vars_counter(Moby *moby) {
     *(short *)(moby->pvars + 0x30) = 0;
 }
-
 
 /* Calls a helper with two small numbers. */
 void moby_call_helper_two_one(void) {

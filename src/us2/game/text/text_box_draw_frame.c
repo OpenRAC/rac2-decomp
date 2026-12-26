@@ -1,13 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
+
 /* func_US2_00339398, the USA v2.00 copy of func_003384C0: the same C. */
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef float f32;
 
-typedef unsigned int u32;
 
  /* text width */
 
@@ -24,7 +22,7 @@ extern void text_box_draw_frame_us2(char *, unsigned int, unsigned int, float, f
  /* memset */
  /* "aTxBrack" */
  /* "aTxTop" */
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 
 /* Initialises a text panel: clears its state and, when a pool is given, takes four 16-byte
    cells from it with func_00336E40/func_00336DA8 (255,108 / colour 0x60442D00 / two cleared
@@ -45,7 +43,7 @@ typedef struct {
 } ViewState;
 extern ViewState g_view_params;
 extern void UpdateViewContext(void);
-extern int object_get_stored_counter(void);
+extern int widget_get_id(void);
 extern void gfx_draw_scaled_object_two_axes(int, float, float, unsigned int, float, float, float);
 
 /* Draws a frame when the level object exists: with the view scale at +0xB0 of D_001B9040
@@ -57,7 +55,7 @@ void text_box_draw_frame_us2(char *obj, unsigned int alpha, unsigned int color, 
     ViewState *view;
     float saved, scale, uv, insetRight, insetLeft, border;
 
-    if (g_resident_data_base[0]) {
+    if (g_ui[0]) {
         view = &g_view_params;
         scale = 1.0f;
         saved = view->fB0;
@@ -65,7 +63,7 @@ void text_box_draw_frame_us2(char *obj, unsigned int alpha, unsigned int color, 
         UpdateViewContext();
         uv = ((bottom - top) - 26.0f) * 0.008928571827709675f;
         uv = uv * 0.3110000193119049f + 0.03750000149011612f;
-        if (object_get_stored_counter() == 1)
+        if (widget_get_id() == 1)
             scale = 0.9f;
         alpha <<= 24;
         alpha |= color;

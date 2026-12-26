@@ -22,7 +22,7 @@ extern float FastSin(float);
 /* Moves the Chainblade's follow point towards its goal point, snapping to it when close and curving the path otherwise. */
 void chainblade_step_follow_point(Moby *self) {
     ChainbladeVars *state = self->pvars;
-    char *current = (char *)state + 0x2D0;
+    char *current = (char *)state->unk_2D0;
     char *goal = state->unk_2C0;
     float v[4];
 

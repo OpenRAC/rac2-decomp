@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/moving_beam.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MovingBeamVars {
-    /* 0x00 */ u8 pad_00[0x12];
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ u8 pad_14[0x6];
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 unk_30[4];
-} MovingBeamVars;
 
 extern int save_is_record_value(int, int);
 extern void DeleteMoby(void *);

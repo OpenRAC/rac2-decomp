@@ -23,13 +23,14 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
 
 extern s32 ref_L01_00416B30_00(s32);
 
 /* Sets up the gold bolt glow values and brightness steps. */
 void gold_bolt_glow_init(Moby *moby) {
-    s32 *vars  = moby->pvars;
+    GoldBolt4688Vars *vars  = moby->pvars;
     f32 *value_ptr  = (f32 *)((u8 *)vars + 0x20);
     s32 count  = 3;
     s32 *slot_ptr ;
@@ -41,13 +42,13 @@ void gold_bolt_glow_init(Moby *moby) {
         value_ptr++;
     } while (count >= 0);
 
-    *(f32 *)((u8 *)vars + 0x30) = -1.0f;
+    vars->unk_30 = -1.0f;
     count = 3;
-    *(f32 *)((u8 *)vars + 0x34) = -2.25f;
+    vars->unk_34 = -2.25f;
     slot_ptr = (s32 *)((u8 *)vars + 0x4C);
-    *(f32 *)((u8 *)vars + 0x38) = 1.25f;
+    vars->unk_38 = 1.25f;
     brightness = 0xFF;
-    *(f32 *)((u8 *)vars + 0x3C) = 2.5f;
+    vars->unk_3C = 2.5f;
 
     do {
         *slot_ptr = brightness;

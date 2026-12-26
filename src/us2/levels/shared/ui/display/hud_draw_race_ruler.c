@@ -93,7 +93,7 @@ extern int PlayMobySound(int, int, void *);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_draw_scaled_object_two_axes(void *, float, int, float, float, float, float);
 extern void DrawNativeQuads(void *, float, float, int, float, void *);
-extern void *table_find_by_id(void *, int);
+extern void *image_table_find(void *, int);
 extern void hud_draw_race_banner(u8 *);
 extern void menu_draw_box_two_labels();
 extern void DrawRaceTimerHud(u8 *);
@@ -331,8 +331,8 @@ s32 hud_draw_race_ruler_us2(void)
     if (g_popup_resource_table != 0) {
         { float q = FastSin(0.56217057f) / FastCos(0.56217057f); u8 *cam = g_water_camera; *(float *)(cam + 0xB0) = q; }
         UpdateViewContext();
-        { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x2D); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x60442D00, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
-        { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x2E); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
+        { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x2D); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x60442D00, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
+        { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x2E); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         if (*(s32 *)(vars + 0x360) != 0) {
             float fr;
             va = A.v[*(s32 *)(vars + 0x360) - 1];
@@ -364,7 +364,7 @@ s32 hud_draw_race_ruler_us2(void)
             if (g_race_ruler_flash_timer > 0)
                 g_race_ruler_flash_timer = g_race_ruler_flash_timer - 1;
             col = FastTweenColor(0x603F00B2, 0x800000FF, (float)g_race_ruler_flash_timer * 0.022222223f);
-            { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x35); gfx_draw_scaled_object_two_axes(spr, 11.0f, col, (float)LY(spr, 10.0f), 1.0f, 1.0f, (float)g_race_ruler_last_value); }
+            { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x35); gfx_draw_scaled_object_two_axes(spr, 11.0f, col, (float)LY(spr, 10.0f), 1.0f, 1.0f, (float)g_race_ruler_last_value); }
         } else {
             g_race_ruler_last_value = 0;
         }
@@ -383,15 +383,15 @@ s32 hud_draw_race_ruler_us2(void)
         gfx_draw_screen_rectangle(0x1A, hud_y3((float)(0x62 - (int)(fa * 74.0f))), 0x26, hud_y3(98.0f), 0xFFFFF0,
                       &vec_f0);
         }
-        { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x3F); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60442D00, (float)label_y(spr, 10.0f, g_race_hud_layout_scale, 0.5f, 1), 1.0f, 1.0f, 0.0f); }
-        { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x40); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)label_y(spr, 10.0f, g_race_hud_layout_scale, 0.5f, 1), 1.0f, 1.0f, 0.0f); }
-        { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x41); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
+        { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x3F); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60442D00, (float)label_y(spr, 10.0f, g_race_hud_layout_scale, 0.5f, 1), 1.0f, 1.0f, 0.0f); }
+        { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x40); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)label_y(spr, 10.0f, g_race_hud_layout_scale, 0.5f, 1), 1.0f, 1.0f, 0.0f); }
+        { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x41); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         if (g_current_map_index == 4)
-            { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x42); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
+            { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x42); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         else
-            { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x30); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
+            { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x30); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         if (g_current_map_index == 4 && (g_race_challenge_table[g_current_race_index].flags & 4))
-            { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x43); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60FFDE8D, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
+            { void *spr = (void *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x43); gfx_draw_scaled_object_two_axes(spr, 498.0f, 0x60FFDE8D, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         n20 = *(s32 *)(vars + 0x320);
         if ((u32)(n20 - 1) >= 0x14)
             n20 = 0x14;
@@ -473,7 +473,7 @@ s32 hud_draw_race_ruler_us2(void)
         if (fa < -1.0f)
             fa = -1.0f;
         sy3 = (int)(fa * 13.0f) + 0x24;
-        obj = (u8 *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x3E);
+        obj = (u8 *)(u32)image_table_find((void *)(u32)(g_popup_resource_table + 0x8710), 0x3E);
         f21 = fast_arc_tan(g_route_frame_delta, D_L04_001B31A0_view[1]);
         j = 0;
         none = -1; /* FAKEMATCH: set-once -1 after j = 0 puts j's daddu fp before the hoisted -1 (0x1070/0x1090) */

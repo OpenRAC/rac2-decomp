@@ -10,7 +10,7 @@ extern int g_current_map_index_small __attribute__((sda));
 extern int g_map_overlay_state[];
 
 extern void map_empty_stub(void);
-extern int g_pause_menu_state[];
+extern int g_menu_system[];
 extern void map_layout_markers(int, int);
 extern int load_read_disc_with_pause(void *, int, int);
 extern short snd_pump_music_and_disc_read(int);
@@ -39,7 +39,7 @@ void map_reset_cache_and_reload_us2(void)
 
     map_empty_stub();
     map_layout_markers(g_map_overlay_state[0x230 / 4], 1);
-    arena = g_pause_menu_state;
+    arena = g_menu_system;
     a = arena[0x10C / 4];
     b = arena[0x110 / 4];
     g_map_overlay_state[0x248 / 4] = a;

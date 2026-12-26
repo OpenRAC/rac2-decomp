@@ -1,19 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/sliding_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlidingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ void *child;
-    /* 0x20 */ s16 timer_20;
-    /* 0x22 */ s16 timer_22;
-} SlidingPlatformVars;
 
 extern float g_sliding_platform_local_offset[4] __attribute__((sda));
 extern void moby_set_state(char *, int, int);
@@ -43,9 +33,9 @@ void sliding_l02_platform_update_pal(Moby *self) {
     qcopy(offset, self->position);
     switch (self->state) {
     case 0:
-        state->unk_10 = 0;
-        state->unk_14 = 0;
-        state->unk_18 = 0;
+        *(s32 *)&state->actor_10 = 0;
+        *(s32 *)&state->actor_14 = 0;
+        *(s32 *)&state->actor_18 = 0;
         moby_set_state(self, 2, -1);
         if (self->next_seq != 0) anim_start_blended_pal(self, 0, 0, 0);
         self->anim_speed = 0.0f;
@@ -53,21 +43,21 @@ void sliding_l02_platform_update_pal(Moby *self) {
         FastVecAdd(self->position, self->position, updated);
         qcopy(state, self->position);
         state->child = CreateMoby(0x1172);
-        if (state->child == 0) return;
-        *(unsigned short *)(((char *)state->child) + 0x34) |= 0x41;
-        *(unsigned char *)(((char *)state->child) + 0x30) = self->update_dist;
-        *(short *)(((char *)state->child) + 0x32) = 0;
+        if ((void *)state->child == 0) return;
+        *(unsigned short *)(((char *)(void *)state->child) + 0x34) |= 0x41;
+        *(unsigned char *)(((char *)(void *)state->child) + 0x30) = self->update_dist;
+        *(short *)(((char *)(void *)state->child) + 0x32) = 0;
         moby_transform_joint_to_world(self, 0, (char *)position);
         matrix_mul_vec3(transformed, g_sliding_platform_local_offset, self->rot_rows);
         FastVecAdd(position, transformed, position);
         {
-            char *child = state->child;
+            char *child = (void *)state->child;
             qcopy(child + 0x10, position);
             func_002A0F48(child);
         }
         {
             VecQuad *row = (VecQuad *)self->rot_rows;
-            VecQuad *out = (VecQuad *)(((char *)state->child) + 0xC0);
+            VecQuad *out = (VecQuad *)(((char *)(void *)state->child) + 0xC0);
             int count = 0;
             do {
                 qcopy(out, row);
@@ -76,9 +66,9 @@ void sliding_l02_platform_update_pal(Moby *self) {
                 out++;
             } while (count < 3);
         }
-        mat_normalize_columns(((char *)state->child) + 0xC0);
-        func_002A10E8(state->child);
-        *(unsigned short *)(((char *)state->child) + 0x34) |= 6;
+        mat_normalize_columns(((char *)(void *)state->child) + 0xC0);
+        func_002A10E8((void *)state->child);
+        *(unsigned short *)(((char *)(void *)state->child) + 0x34) |= 6;
         break;
     case 1:
         if (flag_set_first_pending(self)) state->timer_22 = 16;
@@ -132,17 +122,17 @@ void sliding_l02_platform_update_pal(Moby *self) {
         }
         break;
     }
-    if (state->child && self->anim_speed != 0.0f) {
+    if ((void *)state->child && self->anim_speed != 0.0f) {
         moby_transform_joint_to_world(self, 0, (char *)updated);
         matrix_mul_vec3(position, g_sliding_platform_local_offset, self->rot_rows);
         FastVecAdd(updated, position, updated);
         {
-            char *child = state->child;
+            char *child = (void *)state->child;
             qcopy(child + 0x10, updated);
             func_002A0F48(child);
         }
         {
-        char *child_matrix = state->child;
+        char *child_matrix = (void *)state->child;
         source = (VecQuad *)self->rot_rows;
         destination = (VecQuad *)(child_matrix + 0xC0);
         for (i = 0; i < 3; i++) {
@@ -152,7 +142,7 @@ void sliding_l02_platform_update_pal(Moby *self) {
         }
         mat_normalize_columns(child_matrix + 0xC0);
         }
-        func_002A10E8(state->child);
-        *(unsigned short *)(((char *)state->child) + 0x34) |= 6;
+        func_002A10E8((void *)state->child);
+        *(unsigned short *)(((char *)(void *)state->child) + 0x34) |= 6;
     }
 }

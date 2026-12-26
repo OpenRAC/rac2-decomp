@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s8 g_cam_mode_table[];
 extern s8 coll_convert_packed_points_to_vectors(void *, s8 *, s32);
@@ -35,7 +36,7 @@ extern s32 FastDecTimer(void *);
 extern s32 g_game_time;
 
 /* Updates one camera object each frame; returns 1 when it should be removed (for example when it leaves the world). */
-s32 cam_moby_update(void *arg0) {
+s32 cam_moby_update(Moby *arg0) {
     s8 buffer[0x210];
     s8 *vars;
     s32 result;
@@ -44,7 +45,7 @@ s32 cam_moby_update(void *arg0) {
 
     static void *tgt[] = {&&case02, &&case02, &&case4, &&case5, &&case13, &&case13};
 
-    vars = (*(s8 **)((s8 *)(arg0) + (0x68)));
+    vars = (arg0->pvars);
     result = 0;
     cam_mode = (*(u8 *)((s8 *)(vars) + (0x5D)));
     if (cam_mode >= 6) {
@@ -84,15 +85,15 @@ case13:
     goto done;
 
 done:
-    coord = (*(f32 *)((s8 *)(arg0) + (0x10)));
+    coord = (arg0->position[0]);
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;
     }
-    coord = (*(f32 *)((s8 *)(arg0) + (0x14)));
+    coord = (arg0->position[1]);
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;
     }
-    coord = (*(f32 *)((s8 *)(arg0) + (0x18)));
+    coord = (arg0->position[2]);
     if (coord < 2.0f || coord > 1021.0f) {
         return 1;
     }

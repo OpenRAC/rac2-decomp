@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/armed_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ArmedEnemyReleaseHeldObjectVars {
-    /* 0x00 */ u8 pad_00[0x2E4];
-    /* 0x2E4 */ void *unk_2E4;
-} ArmedEnemyReleaseHeldObjectVars;
 
 extern void armed_enemy_release_held_object(char *, VecQuad *);
 extern void vec_random_direction(char *, float, float);
@@ -22,18 +17,18 @@ extern char g_zero_l02_vector[] __attribute__((sda));
    sub-object's +0x10 and +0xF0 records; then releases the sub-object in every case. The
    caller's quadword is copied to the stack (as retail does) and not read again. */
 void armed_enemy_release_held_object_pal(Moby *self, VecQuad *pos) {
-    ArmedEnemyReleaseHeldObjectVars *state = self->pvars;
+    ArmedEnemyVars *state = self->pvars;
     float copy[4];
     float vec[4];
 
     *(VecQuad *)copy = *pos;
-    if (self->in_view != 0 && state->unk_2E4 != 0) {
+    if (self->in_view != 0 && (void *)state->child != 0) {
         vec_random_direction((char *)vec, 0.120000005f, 0.20000002f);
         FastVecAdd(vec, vec, g_zero_l02_vector);
-        part_spawn_flying_fragment_pal(self, 0x9D8, ((char *)state->unk_2E4) + 0x10, ((char *)state->unk_2E4) + 0xF0,
+        part_spawn_flying_fragment_pal(self, 0x9D8, ((char *)(void *)state->child) + 0x10, ((char *)(void *)state->child) + 0xF0,
                     0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.004f);
     }
-    DeleteMoby(state->unk_2E4);
-    state->unk_2E4 = 0;
+    DeleteMoby((void *)state->child);
+    state->child = 0;
 }
 

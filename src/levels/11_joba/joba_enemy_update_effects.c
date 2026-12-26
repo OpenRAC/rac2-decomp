@@ -23,17 +23,8 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/arachnoid.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaEnemyVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ s16 unk_70;
-    /* 0x72 */ u8 pad_72[0x20E];
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ s32 unk_284;
-    /* 0x288 */ s32 unk_288;
-} JobaEnemyVars;
 
 extern void ref_L11_003F2C28_00(void *, void *);
 extern void ref_L11_003F2C28_01(void *, s32, s32, s32);
@@ -47,7 +38,7 @@ extern u8 ref_L11_003F2C28_07[];
 /* Runs the enemy's effect and sound helpers each frame, sets them up once, and counts up
    its small frame counters. */
 void joba_enemy_update_effects(Moby *moby) {
-    JobaEnemyVars *vars = moby->pvars;
+    ArachnoidVars *vars = moby->pvars;
     s32 *state = (s32 *)((u8 *)vars + 0x28C);
     s8 *counter;
     void *call_buffer;
@@ -57,9 +48,9 @@ void joba_enemy_update_effects(Moby *moby) {
     ref_L11_003F2C28_04();
     ref_L11_003F2C28_00(ref_L11_003F2C28_06, moby);
     ref_L11_003F2C28_00(ref_L11_003F2C28_07, moby);
-    ref_L11_003F2C28_02(moby, &vars->unk_70);
+    ref_L11_003F2C28_02(moby, &vars->unk_070);
 
-    if (vars->unk_70 == 0) {
+    if (vars->unk_070 == 0) {
         if (*state != 0) {
             counter = (u8 *)vars + 0x274;
             goto loop_setup;

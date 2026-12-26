@@ -3,13 +3,13 @@
 
 extern void prompt_bar_set_spacing_us2(void *, float);
 extern void *pool_alloc_cell(void *);
-extern int *ui_return_second_arg(int, int);
+extern int *ui_use_cell(int, int);
 extern void prompt_bar_init_us2(void *, void *, void *);
 extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts_us2(void *, int, int, int);
 extern void prompt_bar_set_text_offsets_us2(void *, float, float, float, float, float, float);
 extern int menu_handle_page_input_c_us2(void *, int);
-extern int g_onoff_menu_prompt_ids[2] __attribute__((sda));
+extern int g_widescreen_screen_prompt_ids[2] __attribute__((sda));
 
 extern int g_prompt_bar_params_a[2] __attribute__((sda));
 
@@ -21,7 +21,7 @@ void menu_l00_init_page_record_g_us2(char *menu, void *parent)
     int first_text, second_text;
     *(void **)menu = parent;
     if (parent) {
-        cell = ui_return_second_arg(16, pool_alloc_cell(parent));
+        cell = ui_use_cell(16, pool_alloc_cell(parent));
         *(int **)(menu + 0x2DC) = cell;
         cell[1] = 0;
         cell[2] = 0;
@@ -55,7 +55,7 @@ void menu_l00_init_page_record_h_us2(char *menu, void *parent)
     int first_text, second_text;
     *(void **)menu = parent;
     if (parent) {
-        cell = ui_return_second_arg(16, pool_alloc_cell(parent));
+        cell = ui_use_cell(16, pool_alloc_cell(parent));
         *(int **)(menu + 0x2DC) = cell;
         cell[1] = 0;
         cell[2] = 0;
@@ -89,7 +89,7 @@ void menu_l00_init_page_record_i_us2(char *menu, void *parent)
     int first_text, second_text;
     *(void **)menu = parent;
     if (parent) {
-        cell = ui_return_second_arg(16, pool_alloc_cell(parent));
+        cell = ui_use_cell(16, pool_alloc_cell(parent));
         *(int **)(menu + 0x2DC) = cell;
         cell[1] = 0;
         cell[2] = 0;

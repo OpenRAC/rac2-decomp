@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/aranos_projectile_falling.h"
+#include "pvars/miniturret.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -34,7 +36,6 @@ extern int PlayMobySound(int, int, char *);
 extern char *moby_spawn_template_effect(void *, char *, int, void *);
 /* Returns the weapon table record that belongs to item 12. */
 static inline V1306Material *V1306Current(void) { return (V1306Material *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon; }
-#define V1306_FLAG (V1306Current()->flag != 0)
 
 extern int math_random_int_below(int mode);
 
@@ -341,25 +342,25 @@ void moby_l00_follow_source_position(void *object)
     Vec4f input;
     Vec4f output;
     Moby *base = (char *)object;
-    char *state;
+    MiniturretVars *state;
     Moby *source;
     char *kind;
     char *extra;
 
     input.w = 0.0f;
     state = base->pvars;
-    input.x = *(float *)(state + 0x74);
-    input.y = *(float *)(state + 0x78);
-    input.z = *(float *)(state + 0x7c);
-    source = *(char **)(state + 0x70);
+    input.x = state->unk_74;
+    input.y = state->unk_78;
+    input.z = state->unk_7C;
+    source = state->attached;
     func_00282CF0_11(&output,
         (const Vec4f *)source->position, &input);
     func_00282CC0_23((Vec4f *)base->position, &output,
         (Vec4f *)base->position);
-    source = *(char **)(state + 0x70);
-    *(float *)(state + 0x74) = source->position[0];
-    *(float *)(state + 0x78) = source->position[1];
-    *(float *)(state + 0x7c) = source->position[2];
+    source = state->attached;
+    state->unk_74 = source->position[0];
+    state->unk_78 = source->position[1];
+    state->unk_7C = source->position[2];
     kind = source->pclass;
     if (*(short *)(kind + 0x46) == 0x12) {
         extra = source->pvars;
@@ -739,12 +740,12 @@ void turning_fading_moby_update(char *object)
 {
     Moby *moby = object;
     unsigned char mode = moby->state;
-    char *vars = moby->pvars;
+    AranosProjectileFallingVars *vars = moby->pvars;
     float result;
 
     switch (mode) {
     case 0:
-        if (*(int *)(vars + 20) != 0) {
+        if (vars->unk_14 != 0) {
             projectile_bouncing_update(moby);
         } else {
             projectile_falling_update(moby);
@@ -776,7 +777,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     float scale, length, twice, speed, force;
     packet = g_particle_packet_template;
     child = object->pvars;
-    scale = IntToFloat(V1306_FLAG) + 1.0f;
+    scale = IntToFloat((V1306Current()->flag != 0)) + 1.0f;
     FastVecScale(direction, direction, scale);
     FastVecSub((char *)&delta, g_camera_l00_position, object->position);
     length = FastVecLength((char *)&delta);
@@ -797,7 +798,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
         vec_scale_to_length((char *)&vector, (char *)&vector, scale * func_002A7878_1(3.5f, 6.5f) * (1.0f/60.0f));
         FastVecAdd((char *)&vector, (char *)&vector, direction);
         life1 = math_random_int_range(60,120);
-        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 0, V1306_FLAG);
+        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 0, (V1306Current()->flag != 0));
     }
     twice = length + length;
     for (n = 0; n < 4; n++) {
@@ -812,7 +813,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
         vec_scale_to_length((char *)&vector, (char *)&vector, scale * func_002A7878_1(6.5f, 10.0f) * (1.0f/60.0f));
         FastVecAdd((char *)&vector, (char *)&vector, direction);
         life1 = math_random_int_range(60,90);
-        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, V1306_FLAG);
+        part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, (V1306Current()->flag != 0));
     }
     random.q = 0;
     random.f[0] = func_002A7878_1(-1.0f, 1.0f);
@@ -825,7 +826,7 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
     FastVecAdd((char *)&vector, (char *)&vector, (char *)&delta);
     clamp_vector_length((char *)&vector, (char *)&vector, 1.0f/6.0f);
     life1 = math_random_int_range(60,90);
-    part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, V1306_FLAG);
+    part_spawn_spinning_debris(object->position, (char *)&vector, life1, 1, (V1306Current()->flag != 0));
     if (length < 6.0f) i = FloatToInt(length) + 1;
     else i = 4;
     twice = 0.0f;
@@ -840,8 +841,8 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
         second = g_big_explosion_table_b;
         speed *= step;
         speed -= twice * step;
-        asset1 = gfx_swap_packed_color_channels(first.entry[math_random_int_below(6)], V1306_FLAG);
-        asset2 = gfx_swap_packed_color_channels(second.entry[math_random_int_below(6)], V1306_FLAG);
+        asset1 = gfx_swap_packed_color_channels(first.entry[math_random_int_below(6)], (V1306Current()->flag != 0));
+        asset2 = gfx_swap_packed_color_channels(second.entry[math_random_int_below(6)], (V1306Current()->flag != 0));
         life1 = math_random_int_range(15,20);
         life2 = math_random_int_range(25,30);
         part_spawn_firework_spark(object->position, direction, asset1, asset2, force, life1, life2, speed, 0, 0);
@@ -850,21 +851,21 @@ void part_spawn_big_explosion(Moby *object, char *direction, char *axis)
         float size = scale * 4.0f;
         part_create_explosion(object,object->position,direction,15,127,127,127,32,size);
         red=127; green=32; blue=0;
-        swap_color_channel_words(&red,&green,&blue,V1306_FLAG);
+        swap_color_channel_words(&red,&green,&blue,(V1306Current()->flag != 0));
         part_create_explosion(object,object->position,direction,24,(unsigned char)red,(unsigned char)green,(unsigned char)blue,32,size);
     }
     red2=127; green2=63; blue2=0;
-    swap_color_channel_words(&red2,&green2,&blue2,V1306_FLAG);
+    swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->flag != 0));
     part_create_explosion(object,object->position,direction,20,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,48,scale*4.0f);
     red2=96; green2=16; blue2=0;
-    swap_color_channel_words(&red2,&green2,&blue2,V1306_FLAG);
+    swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->flag != 0));
     part_create_explosion(object,object->position,direction,27,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,64,scale*3.5f);
     red2=32; green2=0; blue2=0;
-    swap_color_channel_words(&red2,&green2,&blue2,V1306_FLAG);
+    swap_color_channel_words(&red2,&green2,&blue2,(V1306Current()->flag != 0));
     part_create_explosion(object,object->position,direction,29,(unsigned char)red2,(unsigned char)green2,(unsigned char)blue2,32,scale*3.0f);
     *child = 0;
     object->unk_BC = 0;
-    if (V1306_FLAG) PlayMobySound(0,0,object);
+    if ((V1306Current()->flag != 0)) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
     { ScalarTransitionPulseView *camera = &g_camera_l00_state;
     if (length < 20.0f) camera->amount = 0.4f - length * 0.0175f;

@@ -1,18 +1,8 @@
 #include "common.h"
+#include "pvars/floating_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateFloatingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x90];
-    /* 0x90 */ f32 rotation_b[4];
-    /* 0xA0 */ u8 pad_A0[0x10];
-    /* 0xB0 */ f32 unk_B0[4];
-    /* 0xC0 */ s32 unk_C0;
-    /* 0xC4 */ u8 pad_C4[0x4];
-    /* 0xC8 */ void *attached;
-} UpdateFloatingPlatformVars;
 
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height(void);
@@ -72,7 +62,7 @@ extern float g_swing_rise_speed __attribute__((sda));
 void UpdateFloatingPlatform(Moby *moby)
 {
     Vec oldPos,oldRot,anchor,target,delta,prevRot,prevPos,out;
-    UpdateFloatingPlatformVars *vars=moby->pvars;
+    FloatingPlatformVars *vars=moby->pvars;
     Moby *other;
     u8 *cursor;
     float height;
@@ -219,7 +209,7 @@ void UpdateFloatingPlatform(Moby *moby)
     }
     case 2:
         if(height-g_swing_sink_height_limit<moby->position[2]) moby->position[2]-=g_swing_sink_speed*(1.0f/60.0f);
-        if(fast_dec_word_timer((u8 *)vars+0xC4)) moby_set_state(moby,3,-1);
+        if(fast_dec_word_timer(&vars->unk_C4)) moby_set_state(moby,3,-1);
         break;
     case 3:
         if(moby->position[2]<height) {

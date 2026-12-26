@@ -1,18 +1,9 @@
 #include "names.h"
 /* func_PAL_L22_00401BA0, the PAL copy of func_L22_003FD2D8: the same C, where rename func_L22_003FD958 becomes func_PAL_L22_00402258; wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f); wrap D_L22_001B0D48 (({e}) * 1.2f). */
 #include "common.h"
+#include "pvars/spinning_effect2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinningEffect2Vars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0xA];
-    /* 0x2A */ s16 unk_2A;
-    /* 0x2C */ u8 pad_2C[0x18];
-    /* 0x44 */ f32 player_distance;
-} SpinningEffect2Vars;
 
 extern char g_spawn_point[];
 extern float g_pickup_pull_distance;
@@ -130,7 +121,7 @@ void spinning_effect_update_alt_pal(Moby *moby) {
     count = moby->state_time;
     if (count <= 65534) moby->state_time = count + 1;
     else moby->state_time = 0;
-    if (ctl->unk_2A != 0 && (moby->state_time & 31) == 0) {
+    if (ctl->staggered != 0 && (moby->state_time & 31) == 0) {
         FastVecScale(rot, ctl->unk_10, 6.0f);
         FastVecScale(scratch.late.trace, ctl->unk_10, -3.0f);
         FastVecAdd(rot, rot, moby->position);
@@ -153,6 +144,6 @@ void spinning_effect_update_alt_pal(Moby *moby) {
         FastVecAdd(scratch.late.b, scratch.late.b, moby->position);
         if (CollLine(scratch.late.b, scratch.late.a, 18, 0, 0))
             qcopy(moby->position, g_spawn_point);
-        ctl->unk_2A = 0;
+        ctl->staggered = 0;
     }
 }

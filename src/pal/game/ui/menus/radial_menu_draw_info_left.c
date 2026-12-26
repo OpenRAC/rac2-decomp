@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 
 extern void func_0033AF48_2();
@@ -7,11 +8,11 @@ extern int func_002DAF68_1();
 
 extern void func_00336A78_5();
 
-extern void hud_draw_colored_quad_widget();
+extern void icon_draw();
 
 extern void func_00336320_4();
 
-extern void info_panel_draw_counters();
+extern void planet_screen_draw_counters();
 
 
 extern char *func_L00_0042BAD0_6(u8 *);
@@ -37,10 +38,10 @@ extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_table[];
 extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
 
-extern void *object_construct_derived_a(void *);
-extern char *hud_construct_widget_base(char *);
-extern void *object_construct_derived_b(void *);
-extern void *object_construct_derived_c(void *);
+extern void *sprite_construct(void *);
+extern char *label_construct(char *);
+extern void *bar_construct(void *);
+extern void *icon_construct(void *);
 
 /* func_0033F218 is in 0033F030-radial-g8.c. */
 
@@ -54,14 +55,14 @@ extern const Word2 g_radial_info_left_word_pair_b;
 extern const Word2 g_radial_info_left_word_pair_c;
 extern const Word2 g_radial_info_shared_word_pair;
 extern char g_menu_item_table_first[];
-extern char *g_resident_data_base __attribute__((sda));
-extern void object_set_helper_result(void *, void *, int);
+extern UiState *g_ui __attribute__((sda));
+extern void sprite_set_image(void *, void *, int);
 extern void DrawItemGrid(int *);
 
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 
 /* Draws the left item grid of the radial menu by filling in a descriptor for DrawItemGrid (PAL: text widgets moved). */
-void radial_menu_draw_info_left_pal(char *self)
+void quick_select_screen_draw_weapon_grid_pal(UiQuickSelectScreen *self)
 {
     Word2 pair_a = g_radial_info_left_word_pair_a;
     Word2 pair_b = g_radial_info_left_word_pair_b;
@@ -69,28 +70,28 @@ void radial_menu_draw_info_left_pal(char *self)
     Word2 pair_d = g_radial_info_left_word_pair_c;
     Word2 pair_shared = g_radial_info_shared_word_pair;
     int desc[23];
-    char *child;
+    UiSprite *child;
 
     initDescriptor_340498(desc);
-    desc[19] = *(int *)(self + 0x820);
-    desc[21] = *(int *)(self + 0x81C) == 0;
-    desc[3] = *(int *)(self + 0x814);
-    desc[4] = *(int *)(self + 0x818);
-    desc[16] = (int)(self + 0xa78);
+    desc[19] = self->in_ring;
+    desc[21] = self->selected == 0;
+    desc[3] = self->column;
+    desc[4] = self->row;
+    desc[16] = (int)self->name;
     desc[9] = (int)&pair_shared;
     desc[1] = 4;
     desc[2] = 6;
     desc[0] = (int)g_menu_item_table_first;
-    desc[17] = (int)(self + 0x880);
-    desc[13] = (int)(self + 0x260);
+    desc[17] = (int)&self->name_label;
+    desc[13] = (int)&self->bar;
     desc[14] = 0;
-    child = self + 0x17C;
-    object_set_helper_result(child, g_resident_data_base + 0x8710, 0x23);
+    child = &self->panel;
+    sprite_set_image(child, g_ui->images, 0x23);
     desc[10] = (int)child;
-    desc[12] = (int)(self + 0x214);
-    desc[11] = (int)(self + 0x98);
-    desc[15] = (int)(self + 0x7D0);
-    desc[18] = *(int *)(self + 0x80C);
+    desc[12] = (int)&self->cursor;
+    desc[11] = (int)&self->backdrop;
+    desc[15] = (int)&self->icon;
+    desc[18] = (int)self->position;
     desc[8] = (int)&pair_d;
     desc[7] = (int)&pair_c;
     desc[6] = (int)&pair_b;
@@ -125,11 +126,11 @@ typedef struct {
    its own copy of it at that address */
 extern MenuEntry D_001FCE0[];
 extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void AddMenuItemToRing(MenuState *, MenuEntry *, int);
+extern void quick_select_screen_add_item(MenuState *, MenuEntry *, int);
 extern void *memset(void *, int, unsigned int);
-extern void object_set_first_float4(void *, float, float, float, float);
+extern void widget_set_position(void *, float, float, float, float);
 
-extern void *object_construct_derived_a(void *);
-extern char *hud_construct_widget_base(char *);
-extern void *object_construct_derived_b(void *);
-extern void *object_construct_derived_c(void *);
+extern void *sprite_construct(void *);
+extern char *label_construct(char *);
+extern void *bar_construct(void *);
+extern void *icon_construct(void *);

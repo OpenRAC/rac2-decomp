@@ -3,16 +3,8 @@
    0.020000001f. */
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/vaporizer_bolt.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct VaporizerVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ s16 unk_18;
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ s16 unk_20;
-} VaporizerVars;
 
 extern char *level_get_slot_body(int a0, int a1);
 
@@ -44,7 +36,7 @@ typedef struct {
    reloaded chain pointer at every store, as retail's addu order shows. */
 void vaporizer_add_chain_joint_pal(Moby *object, char *position)
 {
-    VaporizerVars *state = object->pvars;
+    VaporizerBoltVars *state = object->pvars;
     char **table = (char **)level_get_slot_body(0xc04, state->unk_1A);
     short index = state->unk_20;
     char **entry;

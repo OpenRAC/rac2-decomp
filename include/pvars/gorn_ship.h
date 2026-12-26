@@ -1,18 +1,22 @@
 #ifndef PVARS_GORN_SHIP_H
 #define PVARS_GORN_SHIP_H
 
-#include "common.h"
+#include "structs/moby_blocks.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
+/*
+ * Class 4625.
+ * Its update: gorn_ship_update.
+ */
 typedef struct GornShipVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0xDC];
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ u8 pad_020[0x160];
+    /* 0x180 */ TargetInfo info;
+    /* 0x1B0 */ HitReaction reaction;
     /* 0x260 */ s32 unk_260;
     /* 0x264 */ s32 unk_264;
     /* 0x268 */ s32 unk_268;
     /* 0x26C */ s32 parts_left;
-    /* 0x270 */ s32 unk_270;
+    /* 0x270 */ u8 pad_270[0x4];
     /* 0x274 */ s32 timer_274;
     /* 0x278 */ s32 unk_278;
     /* 0x27C */ f32 unk_27C;
@@ -25,7 +29,8 @@ typedef struct GornShipVars {
     /* 0x444 */ s32 timer_444;
     /* 0x448 */ s32 unk_448;
     /* 0x44C */ s32 route_index;
-    /* 0x450 */ u8 pad_450[0x8];
+    /* 0x450 */ s32 unk_450;
+    /* 0x454 */ s32 shot_index;
     /* 0x458 */ s32 sound;
     /* 0x45C */ s32 unk_45C;
     /* 0x460 */ u8 pad_460[0x83];
@@ -52,6 +57,9 @@ typedef struct GornShipVars {
     /* 0x623 */ u8 unk_623;
     /* 0x624 */ u8 pad_624[0xC];
     /* 0x630 */ f32 unk_630[4];
+    /* 0x640 */ u8 pad_640[0x20];
 } GornShipVars;
+
+typedef char GornShipVarsSizeCheck[(sizeof(GornShipVars) == 0x660) ? 1 : -1];
 
 #endif /* PVARS_GORN_SHIP_H */

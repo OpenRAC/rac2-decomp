@@ -1,18 +1,19 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "enums/item_id.h"
 
 /* Adapted from the public RAC1 pause-menu grid renderer (GPL-3.0). */
 
-extern void meter_set_max(unsigned char *, int);
-extern void meter_set_value(char *, int);
-extern int *object_get_fourth_field(void *);
-extern void object_set_flag_value(void *, int);
-extern int object_is_flag_positive(void *);
-extern void object_set_first_float4(void *, float, float, float, float);
-extern void hud_set_widget_value_pair(void *, int, int);
-extern int hud_get_widget_value_int(void *);
-extern void hud_set_widget_field_b(int, unsigned int);
-extern void object_set_first_pair(void *, int, int);
+extern void bar_set_max(unsigned char *, int);
+extern void bar_set_value(char *, int);
+extern int *widget_get_colors(void *);
+extern void widget_set_visible(void *, int);
+extern int widget_is_visible(void *);
+extern void widget_set_position(void *, float, float, float, float);
+extern void icon_set(void *, int, int);
+extern int icon_get_id(void *);
+extern void label_set_text(int, unsigned int);
+extern void bar_set_fill_colors(void *, int, int);
 extern void shop_choose_item_colors(int, unsigned int *, unsigned int *, unsigned int *);
 extern char *GetLocalizedString(int);
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
@@ -27,8 +28,7 @@ typedef struct {
     char pad70[112];
 } GridWeapon;
 extern GridWeapon g_weapon_table[];
-typedef struct { char pad[0x40]; int item[4]; } GridEquipped;
-extern GridEquipped g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern int g_help_entry_state[];
 extern int g_grid_labels[4], g_grid_offset[2];
 
@@ -76,8 +76,8 @@ void DrawItemGrid(Grid *grid)
 {
     int row, col;
     int size = 0xE0;
-    if (grid->background) *(int *)object_get_fourth_field(grid->background) = 0x30F0C070;
-    object_set_flag_value(grid->label, 0);
+    if (grid->background) *(int *)widget_get_colors(grid->background) = 0x30F0C070;
+    widget_set_visible(grid->label, 0);
     for (row = 0; row < grid->rows; row++) {
         unsigned int grey = 0x80808080;
         unsigned int disabledColor = grey;
@@ -91,82 +91,82 @@ void DrawItemGrid(Grid *grid)
                 }
             }
             if (hide) continue;
-            if (grid->meter) object_set_flag_value(grid->meter, 0);
-            if (grid->background) *(int *)object_get_fourth_field(grid->background) = 0x30F0C070;
-            object_set_flag_value(grid->sprite, 0);
+            if (grid->meter) widget_set_visible(grid->meter, 0);
+            if (grid->background) *(int *)widget_get_colors(grid->background) = 0x30F0C070;
+            widget_set_visible(grid->sprite, 0);
             if (grid->cellBackground) {
                 POSITION(grid->cellBackground, grid->cellStep, grid->cellOrigin, col, row);
                 DRAW(grid->cellBackground);
             }
             if (grid->cells[index].type == 2) {
-                hud_set_widget_value_pair(grid->sprite, grid->cells[index].icon, grid->cells[index].frame);
-                object_set_flag_value(grid->sprite, 1);
+                icon_set(grid->sprite, grid->cells[index].icon, grid->cells[index].frame);
+                widget_set_visible(grid->sprite, 1);
                 POSITION(grid->sprite, grid->iconStep, grid->iconOrigin, col, row);
             } else if (g_item_owned_flags[grid->cells[index].item] || grid->cells[index].item == 7 ||
                        (grid->cells[index].item == 55 &&
                         (g_game_flag_table[0x84] || g_game_flag_table[0x86] || g_game_flag_table[0x89]))) {
                 POSITION(grid->sprite, grid->iconStep, grid->iconOrigin, col, row);
-                object_set_flag_value(grid->sprite, 1);
-                *(int *)object_get_fourth_field(grid->sprite) = 0x60F0F0B0;
+                widget_set_visible(grid->sprite, 1);
+                *(int *)widget_get_colors(grid->sprite) = 0x60F0F0B0;
                 if (grid->cells[index].icon == 0xEA85) {
-                    hud_set_widget_value_pair(grid->sprite, 0xEA85, 0);
+                    icon_set(grid->sprite, 0xEA85, 0);
                 } else {
                     int item = grid->cells[index].item;
                     if (item == 55) {
-                        hud_set_widget_value_pair(grid->sprite, WEAPON_AT(item)->icon, 0);
-                        if (!g_item_owned_flags[ITEM_HYPNOMATIC]) *(int *)object_get_fourth_field(grid->sprite) = disabledColor;
+                        icon_set(grid->sprite, WEAPON_AT(item)->icon, 0);
+                        if (!g_item_owned_flags[ITEM_HYPNOMATIC]) *(int *)widget_get_colors(grid->sprite) = disabledColor;
                     } else if (item == 7) {
                         int icon = 0xEA9A;
                         if (!g_item_owned_flags[ITEM_ARMOR_MAGNETIZER]) {
                             if (g_item_owned_flags[ITEM_QWARK_STATUETTE]) icon = WEAPON_AT(49)->icon;
-                            else object_set_flag_value(grid->sprite, 0);
+                            else widget_set_visible(grid->sprite, 0);
                         }
-                        hud_set_widget_value_pair(grid->sprite, icon, 0);
+                        icon_set(grid->sprite, icon, 0);
                     } else {
-                        hud_set_widget_value_pair(grid->sprite, WEAPON_AT(item)->icon, 0);
+                        icon_set(grid->sprite, WEAPON_AT(item)->icon, 0);
                     }
                 }
                 if (grid->equippedSet != 2 &&
-                    g_pause_menu_state.item[grid->equippedSet] == grid->cells[index].item &&
+                    g_menu_system.equipped[grid->equippedSet] == grid->cells[index].item &&
                     grid->highlightEquipped && grid->background)
-                    *(int *)object_get_fourth_field(grid->background) = 0x80FFDE8D;
+                    *(int *)widget_get_colors(grid->background) = 0x80FFDE8D;
                 if (grid->cells[index].item && grid->cells[index].item == grid->selectedItem &&
-                    object_is_flag_positive(grid->sprite)) {
+                    widget_is_visible(grid->sprite)) {
                     int count;
-                    hud_set_widget_field_b((int)grid->label, GetLocalizedString(WEAPON(grid->cells[index].item)->textId));
-                    if (hud_get_widget_value_int(grid->sprite) == WEAPON(49)->icon)
-                        hud_set_widget_field_b((int)grid->label, GetLocalizedString(WEAPON(49)->textId));
-                    if (hud_get_widget_value_int(grid->sprite) == WEAPON(55)->icon && !g_item_owned_flags[ITEM_HYPNOMATIC]) {
+                    label_set_text((int)grid->label, GetLocalizedString(WEAPON(grid->cells[index].item)->textId));
+                    if (icon_get_id(grid->sprite) == WEAPON(49)->icon)
+                        label_set_text((int)grid->label, GetLocalizedString(WEAPON(49)->textId));
+                    if (icon_get_id(grid->sprite) == WEAPON(55)->icon && !g_item_owned_flags[ITEM_HYPNOMATIC]) {
                         count = !!g_game_flag_table[0x84] + !!g_game_flag_table[0x86] + !!g_game_flag_table[0x89];
                         if (count > 0) {
                             GridLabels labels = *(GridLabels *)g_grid_labels;
-                            hud_set_widget_field_b((int)grid->label, GetLocalizedString(labels.value[count]));
+                            label_set_text((int)grid->label, GetLocalizedString(labels.value[count]));
                         }
                     }
-                    object_set_first_float4(grid->label, grid->labelOrigin[0] + grid->origin[0],
+                    widget_set_position(grid->label, grid->labelOrigin[0] + grid->origin[0],
                                  grid->labelOrigin[1] + grid->origin[1], 0.0f, 0.0f);
-                    object_set_flag_value(grid->label, 1);
+                    widget_set_visible(grid->label, 1);
                     DRAW(grid->label);
                 }
                 if (grid->meter && WEAPON(grid->cells[index].item)->exists) {
                     if (WEAPON(grid->cells[index].item)->icon == 0xEA7E) {
-                        *(int *)object_get_fourth_field(grid->sprite) = disabledColor;
+                        *(int *)widget_get_colors(grid->sprite) = disabledColor;
                     } else {
                         GridOffset offset = *(GridOffset *)g_grid_offset;
                         unsigned int a, b, color;
-                        meter_set_max(grid->meter, WEAPON(grid->cells[index].item)->maxExperience);
-                        meter_set_value(grid->meter, g_help_entry_state[grid->cells[index].item] >> 5);
-                        object_set_first_float4(grid->meter,
+                        bar_set_max(grid->meter, WEAPON(grid->cells[index].item)->maxExperience);
+                        bar_set_value(grid->meter, g_help_entry_state[grid->cells[index].item] >> 5);
+                        widget_set_position(grid->meter,
                             ((grid->iconStep[0] * (float)col + grid->iconOrigin[0]) + (float)offset.x) + grid->origin[0],
                             ((grid->iconStep[1] * (float)row + grid->iconOrigin[1]) + (float)offset.y) + grid->origin[1], 0.0f, 0.0f);
-                        object_set_flag_value(grid->meter, 1);
+                        widget_set_visible(grid->meter, 1);
                         a = 0; b = 0; color = 0;
                         shop_choose_item_colors(grid->cells[index].item, &a, &b, &color);
-                        object_set_first_pair(grid->meter, a, b);
-                        *(int *)object_get_fourth_field(grid->sprite) = color;
+                        bar_set_fill_colors(grid->meter, a, b);
+                        *(int *)widget_get_colors(grid->sprite) = color;
                         if (WEAPON(grid->cells[index].item)->maxExperience <= 0) {
-                            meter_set_max(grid->meter, 100);
-                            meter_set_value(grid->meter, 100);
+                            bar_set_max(grid->meter, 100);
+                            bar_set_value(grid->meter, 100);
                         }
                         DRAW(grid->meter);
                     }
@@ -178,7 +178,7 @@ void DrawItemGrid(Grid *grid)
         }
     }
     if (grid->showSelection) {
-        object_set_flag_value(grid->selection, 1);
+        widget_set_visible(grid->selection, 1);
         POSITION(grid->selection, grid->cellStep, grid->cellOrigin, grid->selectedColumn, grid->selectedRow);
     }
 }

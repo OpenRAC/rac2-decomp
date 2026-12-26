@@ -1,13 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
-extern char *g_resident_data_base[] __attribute__((sda));
-extern void menu_set_flag_restart_fades(void *, int);
+extern UiState *g_ui[] __attribute__((sda));
+extern void meter_show(void *, int);
 
 /* Passes a value on to another part of the level object, if one is loaded. */
 void level_forward_value_b_us2(int value) {
-    if (g_resident_data_base[0] != 0)
-        menu_set_flag_restart_fades(g_resident_data_base[0] + 0x37ED0, value);
+    if (g_ui[0] != 0)
+        meter_show(&g_ui[0]->hud.hud.meter, value);
 }
 
 typedef int BatchA_A08_s32;

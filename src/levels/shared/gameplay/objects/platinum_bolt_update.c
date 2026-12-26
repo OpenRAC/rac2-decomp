@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PlatinumBoltVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ u8 pad_0E[0x2];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x58];
-    /* 0x78 */ s32 unk_78;
-} PlatinumBoltVars;
 
 extern int g_current_map_index MACRO_ADDR;
 extern unsigned char g_level_progress_flags[];
@@ -46,7 +37,7 @@ void platinum_bolt_update(Moby *moby)
     int i;
     switch ((unsigned char)moby->state) {
     case 0:
-        if (*(int *)vars == -1 || g_level_progress_flags[*(int *)(char *)vars + (g_current_map_index << 2)]) goto remove;
+        if (vars->unk_00 == -1 || g_level_progress_flags[vars->unk_00 + (g_current_map_index << 2)]) goto remove;
         {
             qcopy_nc(vars->unk_10,moby->position);
             vars->unk_10[3]=moby->rot[2];
@@ -54,9 +45,9 @@ void platinum_bolt_update(Moby *moby)
             moby->rot[1]=math_random_angle();
             moby->rot[2]=math_random_angle();
             ((float *)moby)[0xFC/4]=math_random_angle();
-            ((float *)vars)[0x68/4]=g_bolt_spin_speed_a*0.0002908882452175021f;
-            ((float *)vars)[0x64/4]=g_bolt_spin_speed_b*0.0002908882452175021f;
-            ((float *)vars)[0x60/4]=g_bolt_spin_speed_c*0.0002908882452175021f;
+            vars->unk_68=g_bolt_spin_speed_a*0.0002908882452175021f;
+            vars->unk_64=g_bolt_spin_speed_b*0.0002908882452175021f;
+            vars->unk_60=g_bolt_spin_speed_c*0.0002908882452175021f;
             if (moby->draw_dist<64) moby->draw_dist=64;
             moby->state=1;
             moby_init_randomized_vars(moby);
@@ -93,7 +84,7 @@ void platinum_bolt_update(Moby *moby)
             if (!vars->unk_0C && *(int *)(player+0x2294)!=0x31) goto inactive;
             g_platinum_bolt_timer=180;
             value_set_entry_by_index(0x124B,-1);
-            g_level_progress_flags[*(int *)(char *)vars+(g_current_map_index<<2)]=1;
+            g_level_progress_flags[vars->unk_00+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             MemcardSave(0,-1);
             PlayMobySound(1,0,moby);
@@ -137,10 +128,10 @@ void platinum_bolt_update(Moby *moby)
         {
         Hero *player = &g_hero;
         if (player->anim_flags&2) set_hero_animation(0,0,30.0f);
-        if (!moby->seq && fast_dec_word_timer((char *)vars+0x6C)) {
+        if (!moby->seq && fast_dec_word_timer(&vars->unk_6C)) {
             g_platinum_bolt_timer=180;
             value_set_entry_by_index(0x124B,-1);
-            g_level_progress_flags[*(int *)(char *)vars+(g_current_map_index<<2)]=1;
+            g_level_progress_flags[vars->unk_00+(g_current_map_index<<2)]=1;
             g_platinum_bolt_counter++;
             g_camera_lock_flag=0;
             hero_reset_position_and_direction(player->motion.pos,player->motion.rot,0,0);

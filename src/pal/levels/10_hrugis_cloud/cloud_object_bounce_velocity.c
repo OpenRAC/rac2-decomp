@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/cloud_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef union { VecQuad bits;float f[4]; } Vector4;
@@ -22,9 +23,9 @@ void cloud_object_bounce_velocity_pal(Moby *object)
         if(!g_cloud_boss_actor)return;
         direction.bits=(*(VecQuad *)((char *)(g_cloud_boss_actor)+0xC0));
         vec_scale_to_length(&direction,&direction,0.32000002f);
-        (*(VecQuad *)((char *)(work)+0))=direction.bits;
+        (*(VecQuad *)((CloudObjectVars *)work)->unk_00)=direction.bits;
     }else {
-        (*(VecQuad *)((char *)(work)+0))=g_probe_hit_vector.bits;
+        (*(VecQuad *)((CloudObjectVars *)work)->unk_00)=g_probe_hit_vector.bits;
         vec_scale_to_length(work,work,0.040000003f);
     }
 }

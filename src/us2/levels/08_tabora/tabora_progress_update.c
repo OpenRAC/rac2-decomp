@@ -4,23 +4,11 @@
    0x31 and the level's object is class 0xEEF. D_00139568_1 is D_00139568: gcse numbers its reaching
    registers by a hash of the symbol's name, and the tied $s4/$s5 pair follows that order. */
 #include "common.h"
+#include "pvars/progress.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ProgressVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 area;
-    /* 0x10 */ u8 pad_10[0x10];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x8];
-    /* 0x30 */ s32 unk_30;
-} ProgressVars;
 
 extern Moby *g_moby_array;
 extern u8 g_game_flag_table[], D_00139568_1[];
@@ -199,7 +187,7 @@ relocate_child:
         }
         break;
     case 3:
-        if (coll_point_inside_region(&g_hero.motion,*(int *)state)) {
+        if (coll_point_inside_region(&g_hero.motion,state->unk_00)) {
             if (req_push_queue(g_request_l08_queue,0x56)) {
                 req_launch_queued(g_request_l08_queue);
                 STUB_printf(g_str_tabora_progress_tenth);

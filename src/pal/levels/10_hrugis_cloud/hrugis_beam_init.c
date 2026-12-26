@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/hrugis_beam.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HrugisBeamInitVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180;
-} HrugisBeamInitVars;
 
 extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
@@ -33,12 +28,12 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 
 /* Sets the Hrugis beam up: its state, flags, size and damage values (PAL copy of hrugis_beam_init). */
 void hrugis_beam_init_pal(Moby *moby) {
-    HrugisBeamInitVars *vars = moby->pvars;
+    HrugisBeamVars *vars = moby->pvars;
     u8 *motion = (u8 *)func_0037BA88(moby);
 
     *(s32 *)(motion + 0x148) = 2;
     func_0037CCB0(moby, 1);
-    vars->unk_180 = 2.0f;
+    vars->info.health = 2.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;

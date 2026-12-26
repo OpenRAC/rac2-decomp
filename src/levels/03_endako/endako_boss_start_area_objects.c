@@ -1,16 +1,10 @@
 #include "common.h"
+#include "pvars/endako_path_actor.h"
+#include "pvars/endako_respawning_enemy.h"
+#include "pvars/laser_bot.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
-#include "pvars/rivet_bot.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EndakoPathCheckVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ u8 pad_54[0x23C];
-    /* 0x290 */ s32 unk_290;
-} EndakoPathCheckVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoRobotVars {
@@ -119,14 +113,14 @@ void endako_boss_start_area_objects(Moby *entity) {
     u16 *p;
     u8 *e;
 
-    part_start_record_effect_by_index(state->unk_58, state->unk_5C);
+    part_start_record_effect_by_index(*(s32 *)&state->aim.position[2], *(s32 *)&state->aim.position[3]);
     g_status_flag_b[0x04] = 1;
     g_status_flag_b[0x3C] = 1;
     help_unlock_entry(13);
     moby_handle_request_slot_state(13);
-    for (p = (u16 *)g_entity_id_lists[state->unk_80];
-         (state->unk_80 & 0xFF) != 0xFF && state->unk_80 <= g_object_group_count[0] &&
-         p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_entity_id_lists[state->unk_80]);
+    for (p = (u16 *)g_entity_id_lists[*(s32 *)((u8 *)state + 0x80)];
+         (*(s32 *)((u8 *)state + 0x80) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0x80) <= g_object_group_count[0] &&
+         p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)g_entity_id_lists[*(s32 *)((u8 *)state + 0x80)]);
          p++) {
         e = g_moby_record_base + ((*p & 0x7FFF) << 8);
         if (e == 0)
@@ -156,7 +150,7 @@ void endako_boss_update_helpers(Moby *entity) {
     endako_wake_objects_low_counters(entity);
     endako_boss_update_attachment(entity);
     if (entity->behavior >= 2)
-        func_2FD088(5, 0, state->ratio / func_2F0148(state->unk_24));
+        func_2FD088(5, 0, state->info.health / func_2F0148(state->info.max_health));
     if (state->unk_3BC != 0)
         func_2E77F0(endako_boss_draw_target_markers, entity);
     if (entity->in_view != 0)
@@ -192,7 +186,7 @@ void endako_boss_pick_pose(Moby *entity, s32 selector) {
 void endako_boss_blend_parts(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
 
-    if (state->unk_D1 == 0) func_312550(entity, 7, (u8 *)state + 0xD0);
+    if (state->unk_0D1 == 0) func_312550(entity, 7, (u8 *)state + 0xD0);
     func_2EFD00((u8 *)state + 0xE0, 2, state->unk_338);
     state->unk_338 = func_2F0048(state->unk_338, 0.41597018f);
     func_324210(entity, (u8 *)state + 0x110, 0, 0.03f, 0.3f);
@@ -203,7 +197,7 @@ void endako_boss_blend_parts(Moby *entity) {
 /* hands every record of the stream at slot 0xAC to func_3A2F48 */
 void endako_boss_process_group(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
-    s32 index = state->unk_AC;
+    s32 index = state->unk_0AC;
     StreamEntry *entry;
 
     if (index == -1) return;
@@ -238,18 +232,8 @@ void endako_boss_remove_target(Moby *entity, s32 index) {
 
 /* func_L03_003F6948 is defined in L03_003F6948-g8.c. */
 
-
 /* func_L03_003F6E88 is defined in L03_003F6E88-g8.c. */
 
-/* The voice-load state the level shares with the engine: the key at +0x24, a
-   cleared word at +0x28 and the busy flag at +0x68. */
-typedef struct {
-    u8 pad00[0x24];
-    s32 key;
-    s32 unk28;
-    u8 pad2C[0x3C];
-    s32 active;
-} L03VoiceState;
 
 extern MusicStreamState g_music_state;
 
@@ -300,13 +284,13 @@ void endako_boss_start_voice_line(Moby *entity, s32 requested) {
 /* Gives every sweeper bot in the boss's group a fresh random delay. */
 /* walks entity's stream, asking func_31BA30 for the value it stores at +0x2D8
  * of every record whose halfword at +0xAA is 0xFF3 */
-void sweeper_bot_reset_delays(u8 *entity) {
+void sweeper_bot_reset_delays(Moby *entity) {
     StreamEntry *entry;
     StreamEntry *p;
     Moby *record;
 
-    if (entity[0x21] == 0xFF) return;
-    entry = (StreamEntry *)g_entity_id_lists[entity[0x21]];
+    if (entity->group == 0xFF) return;
+    entry = (StreamEntry *)g_entity_id_lists[entity->group];
     if (entry == 0) return;
     p = entry;
     do {
@@ -326,14 +310,14 @@ void sweeper_bot_reset_delays(u8 *entity) {
 /* Checks whether the actor has reached its path point; 1 means it did. */
 /* asks the current entry to resolve; 1 when it consumed the query */
 u32 path_check_point_reached(Moby *entity) {
-    EndakoPathCheckVars *state = entity->pvars;
+    EndakoRespawningEnemyVars *state = entity->pvars;
     u8 *sub = entity->position;
-    Entry *entry = g_path_l03_entry_table[state->unk_290];
+    Entry *entry = g_path_l03_entry_table[state->path];
     u32 local[4];
 
     if (func_31CFF8(sub, entry->field10, entry->field00)) {
-        if (func_3437D8(state->unk_290, sub, local,
-                        state->unk_50) == 0)
+        if (func_3437D8(state->path, sub, local,
+                        state->move.radius) == 0)
             return 1;
     }
     return 0;
@@ -341,12 +325,11 @@ u32 path_check_point_reached(Moby *entity) {
 
 /* func_L03_0041D258 is in L03_0041D258-g8.c. */
 
-
 /* Moves a path robot along its path and plays its engine sound. */
 /* Projects the state position onto its path, clamps lateral displacement,
  * advances the path blend nearby, and maintains its movement sound. */
 void rivet_bot_move_along_path(Moby *entity) {
-    RivetBotVars *state = entity->pvars;
+    EndakoPathActorVars *state = entity->pvars;
     u8 *entry = (u8 *)g_path_l03_entry_table[state->unk_210];
     float delta[4], along[4], across[4], axis[4], point[4], scaled[4];
     float distance;
@@ -357,18 +340,18 @@ void rivet_bot_move_along_path(Moby *entity) {
     func_2EF0C8(across, along, axis);
     func_2EF298(across, across, 1.0f);
     func_2EF298(along, along, 1.0f);
-    func_2EEFE0(delta, (u8 *)state + 0x1F0, entry + 0x10);
+    func_2EEFE0(delta, state->aim.position, entry + 0x10);
     delta[2] = 0;
     distance = func_2EF0A0(delta, across);
-    if (distance > state->unk_218) distance = state->unk_218;
-    else if (distance < -state->unk_218) distance = -state->unk_218;
+    if (distance > state->distance) distance = state->distance;
+    else if (distance < -state->distance) distance = -state->distance;
     func_2EEFF8(point, entry + 0x10, entry + 0x20, state->unk_340);
     func_2EF298(scaled, across, distance);
     func_2EEFB0(point, point, scaled);
-    func_2EEFE0(delta, (u8 *)state + 0x1F0, point);
+    func_2EEFE0(delta, state->aim.position, point);
     delta[2] = 0;
     side = func_2EF0A0(delta, along);
-    if (func_2EF190((u8 *)state + 0x1F0, point) < 6.0f) {
+    if (func_2EF190(state->aim.position, point) < 6.0f) {
         float target = (side < 0.0f);
         func_31EBA8(&state->unk_340, target, 0.016666668f);
     }
@@ -385,7 +368,7 @@ void rivet_bot_move_along_path(Moby *entity) {
         state->slot = -1;
     }
     func_32CEA0(entity, point);
-    state->unk_1A8 = 0;
+    *(s32 *)&state->move.velocity[2] = 0;
 }
 
 /* func_L03_0041DFA8 lives in L03_003F09C0-g8.c (it reaches D_L03_001B1BF0
@@ -400,15 +383,15 @@ void rivet_bot_move_along_path(Moby *entity) {
 /* Updates the actor's small timers and effects every frame. */
 /* re-arms the entity's two channel counters and its 200-second timer */
 void robot_update_timers(Moby *entity) {
-    u8 *state = entity->pvars;
+    LaserBotVars *state = entity->pvars;
     u32 timer;
 
-    func_320318(entity, state + 0x50);
-    func_2EEC20(state + 0x320);
-    func_2EEC20(state + 0x322);
+    func_320318(entity, (u8 *)state + 0x50);
+    func_2EEC20((u8 *)state + 0x320);
+    func_2EEC20((u8 *)state + 0x322);
     timer = entity->state_time;
     if (timer <= 0xFFFE) entity->state_time = (u16)(timer + 1);
-    func_326730(entity, state + 0x200, 0, 1, 2.0f);
+    func_326730(entity, (u8 *)state + 0x200, 0, 1, 2.0f);
 }
 
 /* Switches the entity to state 6 and stores a value in its private data. */

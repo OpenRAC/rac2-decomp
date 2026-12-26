@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -24,8 +25,8 @@ extern s32 weapon_select_aim_target(void *, s32, void *, s32, f32, f32);
 /* Updates a Siberius enemy that has several health stages. It spawns two attached parts when it starts, takes damage, and switches animation each time a stage is lost. */
 void UpdatePhasedDamageState(Moby *moby)
 {
-    u8 *vars = moby->pvars;
-    u8 *part;
+    SiberiusBossVars *vars = moby->pvars;
+    Moby *part;
     f32 damage, scale;
 
     if (moby->state == 0) {
@@ -34,29 +35,29 @@ void UpdatePhasedDamageState(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        vars[0x48] = FloatToInt(30.0f);
-        vars[0x4A] = FloatToInt(11.2f);
-        vars[0x2E] = 1;
+        vars->info.look_range = FloatToInt(30.0f);
+        vars->info.look_height = FloatToInt(11.2f);
+        vars->info.morph = 1;
         moby->update_dist = 255;
         part = CreateMoby(0xD41 /* moby class 3393 */);
         if (part) {
             moby_init_child_from_parent(part, moby);
-            *(u16 *)(part + 0x34) |= 0x400;
-            *(u8 **)(vars + 0x410) = part;
+            part->flags |= 0x400;
+            vars->main_part = part;
         }
         part = CreateMoby(0xD45 /* moby class 3397 */);
         if (part) {
             moby_init_child_from_parent(part, moby);
-            *(u8 **)(vars + 0x414) = part;
-            *(u16 *)(part + 0x34) |= 0x100;
+            vars->child = part;
+            part->flags |= 0x100;
         }
-        if (*(s16 *)(vars + 0x24) == 0) {
-            *(s16 *)(vars + 0x24) = 100;
-            *(f32 *)(vars + 0x20) = 100.0f;
+        if (vars->info.max_health == 0) {
+            vars->info.max_health = 100;
+            vars->info.health = 100.0f;
         } else {
             scale = 1.0f - math_interpolate_between_limits(5, 20, 0.0f, 0.5f);
-            *(s16 *)(vars + 0x24) = FloatToInt(scale * (f32)*(s16 *)(vars + 0x24));
-            *(f32 *)(vars + 0x20) *= scale;
+            vars->info.max_health = FloatToInt(scale * (f32)vars->info.max_health);
+            vars->info.health *= scale;
         }
         {
             s32 active = g_boss_active_flag;
@@ -70,34 +71,34 @@ void UpdatePhasedDamageState(Moby *moby)
         moby_set_state(moby, 1, 2);
         boss_reset_with_children(moby);
     }
-    *(f32 *)(vars + 0x30) = g_boss_default_param;
+    vars->info.aim_height = g_boss_default_param;
     damage = moby_update_aim_target_strength(moby, moby_get_hit(moby, 0x10000, 0));
-    if ((*(s32 *)(vars + 0x420) >= 3 || (u32)(moby->state - 10) >= 5) &&
-        (damage != 0.0f || vars[0x2E] == 2)) {
+    if ((vars->tier >= 3 || (u32)(moby->state - 10) >= 5) &&
+        (damage != 0.0f || vars->info.morph == 2)) {
         s32 amount = (s32)(damage * 32.0f);
 
-        g_boss_hit_counters[vars[0x37]] += amount;
-        vars[0x167] = 150;
-        gfx_start_color_fade(moby, vars + 0x160, amount);
-        if (*(s32 *)(vars + 0x420) < 2)
-            ApproachValue((f32 *)(vars + 0x20), *(f32 *)(vars + 0x430), damage);
+        g_boss_hit_counters[vars->info.hit_kind] += amount;
+        vars->unk_167 = 150;
+        gfx_start_color_fade(moby, (u8 *)vars + 0x160, amount);
+        if (vars->tier < 2)
+            ApproachValue((f32 *)&vars->info.health, vars->unk_430, damage);
         else
-            ApproachValue((f32 *)(vars + 0x20), 0.0f, damage);
-        if (vars[0x2E] == 2) {
-            if ((f32)*(s32 *)(vars + 0x420) <= 1.0f)
-                *(f32 *)(vars + 0x20) = *(f32 *)(vars + 0x430);
+            ApproachValue((f32 *)&vars->info.health, 0.0f, damage);
+        if (vars->info.morph == 2) {
+            if ((f32)vars->tier <= 1.0f)
+                vars->info.health = vars->unk_430;
             else
-                *(f32 *)(vars + 0x20) = 0.0f;
+                vars->info.health = 0.0f;
         }
-        if (*(f32 *)(vars + 0x20) <= *(f32 *)(vars + 0x430)) {
-            *(f32 *)(vars + 0x430) = (f32)*(s16 *)(vars + 0x24) - (f32)*(s16 *)(vars + 0x24) *
-                ((f32)(*(s32 *)(vars + 0x420) + 2) * 0.16694492f);
-            (*(s32 *)(vars + 0x420))++;
-            *(s32 *)(vars + 0x458) = FloatToInt(math_interpolate_between_limits(3, 7, 1.0f, 4.0f));
-            if (*(f32 *)(vars + 0x20) - 1.0f < *(f32 *)(vars + 0x430))
-                *(f32 *)(vars + 0x430) = *(f32 *)(vars + 0x20) - 1.0f;
-            if (*(f32 *)(vars + 0x430) < 0.0f)
-                *(f32 *)(vars + 0x430) = 0.0f;
+        if (vars->info.health <= vars->unk_430) {
+            vars->unk_430 = (f32)vars->info.max_health - (f32)vars->info.max_health *
+                ((f32)(vars->tier + 2) * 0.16694492f);
+            (vars->tier)++;
+            vars->unk_458 = FloatToInt(math_interpolate_between_limits(3, 7, 1.0f, 4.0f));
+            if (vars->info.health - 1.0f < vars->unk_430)
+                vars->unk_430 = vars->info.health - 1.0f;
+            if (vars->unk_430 < 0.0f)
+                vars->unk_430 = 0.0f;
             if (moby->behavior == 0)
                 moby_set_state(moby, 10, -1);
             else
@@ -105,9 +106,9 @@ void UpdatePhasedDamageState(Moby *moby)
         }
     }
     moby->hit_slot = 255;
-    vars[0x2E] = 1;
+    vars->info.morph = 1;
     if (moby->behavior == 0)
         weapon_select_aim_target(moby, -1, &g_hero.motion, 0, 16.0f, 4.0f);
     else
-        weapon_select_aim_target(moby, *(s32 *)(vars + 0x188), 0, 0, 0.0f, 0.0f);
+        weapon_select_aim_target(moby, vars->unk_188, 0, 0, 0.0f, 0.0f);
 }

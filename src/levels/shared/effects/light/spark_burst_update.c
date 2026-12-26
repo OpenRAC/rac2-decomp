@@ -1,20 +1,6 @@
 #include "common.h"
+#include "pvars/spark_burst2.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkBurst2Vars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0x10];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ void *unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ u16 unk_50;
-    /* 0x52 */ u8 pad_52[0x6];
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-} SparkBurst2Vars;
 
 extern void moby_set_state(void *, int, int);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
@@ -55,8 +41,8 @@ void spark_l04_burst_update(Moby *moby)
         break;
     case 2:
         if (!(vars->unk_58 < 1.0f)) {
-            *(unsigned short *)(((unsigned char *)vars->unk_48) + 0x34) = vars->unk_50;
-            set_moby_color(vars->unk_48, ((unsigned char *)vars)[0x54], ((unsigned char *)vars)[0x55], ((unsigned char *)vars)[0x56]);
+            *(unsigned short *)(((unsigned char *)vars->linked) + 0x34) = vars->unk_50;
+            set_moby_color(vars->linked, vars->unk_54, vars->unk_55, vars->unk_56);
             DeleteMoby(moby);
             return;
         }
@@ -67,7 +53,7 @@ void spark_l04_burst_update(Moby *moby)
     if (vars->unk_40)
         moby_transform_point_and_rotation_by_parent(moby, (void *)vars->unk_40, vars, temporary, vars, temporary);
     if (vars->unk_44) {
-        unsigned char *other = vars->unk_48;
+        unsigned char *other = vars->linked;
         moby_transform_point_and_rotation_by_parent(other, (void *)vars->unk_44, other + 0x10, other + 0xf0, other + 0x10, other + 0xf0);
         qcopy(vars->unk_20, other + 0x10);
     }

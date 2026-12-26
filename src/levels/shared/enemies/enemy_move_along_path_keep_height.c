@@ -28,9 +28,9 @@ void enemy_move_along_path_keep_height(Moby *object)
     state->move.velocity[2] = 0;
     flags = moby_l01_turn_toward_target(object, path + ((state->path_point << 4) + 0x10));
     if (object->behavior == ROBOT_GUARD_GOES_TO_POINT) {
-        char *target = state->target;
-        float angle = fast_arc_tan(*(float *)(target + 0x10) - object->position[0],
-                                   *(float *)(target + 0x14) - object->position[1]);
+        Moby *target = state->target;
+        float angle = fast_arc_tan(target->position[0] - object->position[0],
+                                   target->position[1] - object->position[1]);
         StepAngleTowardTarget(&object->rot[2], angle, 6.0000005f, 0);
     }
     probeRadius = 0.5f;

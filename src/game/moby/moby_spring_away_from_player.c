@@ -3,16 +3,9 @@
    mode == 0 arm lands on the restore of $s0, across a qcopy. */
 
 #include "common.h"
+#include "pvars/decoy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobySpringVars {
-    /* 0x00 */ u8 pad_00[0x44];
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ f32 side_distance;
-    /* 0x4C */ f32 speed;
-} MobySpringVars;
 
 extern char ref_0030E8A8_00[];
 
@@ -30,7 +23,7 @@ extern int moby_move_and_collide(char *, float *, float, float, float, int);
 /* Pushes a springy object down when the player stands on it and lets it bounce back up. Keeps it above the floor. */
 void moby_spring_away_from_player(Moby *obj)
 {
-    MobySpringVars *vars = obj->pvars;
+    DecoyVars *vars = obj->pvars;
     Hero *hero = &g_hero;
     short flag = hero->still_frames;
     float up[4] __attribute__((aligned(16)));

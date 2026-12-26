@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/lancer.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -104,7 +105,7 @@ char *SpawnAimedShot(VecQuad *origin, Moby *owner, char *target)
                 *(unsigned short *)(collision + 0x1E) |= 0x80;
         }
         state->fade = 1;
-        ownerIndex = *(short *)(owner->pvars + 0x12);
+        ownerIndex = ((LancerVars *)owner->pvars)->owner_index;
         state->ownerIndex = ownerIndex;
         ownerKind = owner->oclass;
         state->ownerKind = ownerKind;

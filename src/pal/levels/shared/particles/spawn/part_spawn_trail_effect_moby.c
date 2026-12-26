@@ -1,6 +1,7 @@
 /* func_PAL_L02_00405E88, the PAL copy of func_L02_00401530: the same C with the 270-frame count
    becomes 225. */
 #include "common.h"
+#include "pvars/projectile3.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -21,7 +22,7 @@ extern void func_002A0F48(void *);
 char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, VecQuad *target, unsigned char count_min,
                         unsigned char count_max, unsigned char interval, float damage, float unk_param, float approach_rate) {
     Moby *moby;
-    char *vars;
+    Projectile3Vars *vars;
     SpawnHeader *header;
 
     moby = CreateMoby(0xB5A);
@@ -35,14 +36,14 @@ char *part_spawn_trail_effect_moby_pal(VecQuad *position, VecQuad *velocity, Vec
     header->mode = 0;
     vars = moby->pvars;
     qcopy(vars, velocity);
-    qcopy(vars + 0x10, target);
-    *(int *)(vars + 0x70) = 0xE1;
-    *(unsigned char *)(vars + 0x75) = count_min;
-    *(unsigned char *)(vars + 0x76) = count_max;
-    *(unsigned char *)(vars + 0x77) = interval;
-    *(float *)(vars + 0x68) = unk_param;
-    *(float *)(vars + 0x6C) = damage;
-    *(float *)(vars + 0x64) = approach_rate;
+    qcopy(vars->unk_10, target);
+    vars->unk_70 = 0xE1;
+    vars->count_min = count_min;
+    vars->count_max = count_max;
+    vars->interval = interval;
+    vars->unk_68 = unk_param;
+    vars->damage = damage;
+    vars->approach_rate = approach_rate;
     func_002A0F48(moby);
 end:
     return moby;

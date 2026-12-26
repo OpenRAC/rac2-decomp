@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/item_seller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -63,7 +64,7 @@ void item_seller_update(Moby *obj) {
     part_spawn_effect_on_matching_things(obj, 0, 0x11D3, 2.5f);
     switch (obj->state) {
     case 0:
-        *(s32 *)(data + 0x120) = 0;
+        ((ItemSellerVars *)data)->existing = 0;
         if (g_item_seller_busy || g_item_seller_bought_flag || (request_flags = (s32)g_request_flag_table, *(s32 *)(request_flags + 0x7C) < 0)) {
             DeleteMoby(obj);
             return;
@@ -150,18 +151,18 @@ void item_seller_update(Moby *obj) {
             obj->in_view = 0;
             obj->flags |= 1;
         }
-        if (*(s32 *)(data + 0x120) && g_shop_mode == 2) {
-            *(u16 *)(*(s32 *)(data + 0x120) + 0x34) |= 1;
-            *(u8 *)(*(s32 *)(data + 0x120) + 0x31) = 0;
+        if (((ItemSellerVars *)data)->existing && g_shop_mode == 2) {
+            *(u16 *)(((ItemSellerVars *)data)->existing + 0x34) |= 1;
+            *(u8 *)(((ItemSellerVars *)data)->existing + 0x31) = 0;
         }
         if (!game_is_either_mode_two()) {
             BUSY = 0;
             obj->in_view = 1;
             obj->flags &= 0xfffe;
             if (obj->group != 0xff) moby_set_byte_on_group(obj->group, 1);
-            if (*(s32 *)(data + 0x120)) {
-                DeleteMoby(*(s32 *)(data + 0x120));
-                *(s32 *)(data + 0x120) = 0;
+            if (((ItemSellerVars *)data)->existing) {
+                DeleteMoby(((ItemSellerVars *)data)->existing);
+                ((ItemSellerVars *)data)->existing = 0;
             }
             if (!g_item_seller_bought_flag) {
                 g_item_seller_bought_flag = 1;
@@ -176,8 +177,8 @@ void item_seller_update(Moby *obj) {
     }
 
     if (obj->state == 1 || obj->state == 2 || obj->state == 6) {
-        if (!obj->next_seq && fast_dec_word_timer(data + 0x11C))
-            *(s32 *)(data + 0x11C) = FloatToInt(math_random_float_range(1200.f, 2400.f));
+        if (!obj->next_seq && fast_dec_word_timer((int)&((ItemSellerVars *)data)->unk_11C))
+            ((ItemSellerVars *)data)->unk_11C = FloatToInt(math_random_float_range(1200.f, 2400.f));
         else if ((obj->anim_flags & 2) && obj->next_seq)
             anim_start_blended(obj, 0, 0, 10);
     }
@@ -186,24 +187,24 @@ void item_seller_update(Moby *obj) {
     if (vec_distance_xy((int)obj->position, (&g_hero.motion)) < 8.f
         && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                      g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
-        if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) *(s32 *)(data + 0x114) = 120;
-        else fast_dec_word_timer(data + 0x114);
-    } else if (*(s32 *)(data + 0x114)) {
-        *(s32 *)(data + 0x114) = 0;
-        qcopy((void *)(data + 0x100), (Vec4 *)g_hero.motion.body_center);
+        if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) ((ItemSellerVars *)data)->unk_114 = 120;
+        else fast_dec_word_timer((int)&((ItemSellerVars *)data)->unk_114);
+    } else if (((ItemSellerVars *)data)->unk_114) {
+        ((ItemSellerVars *)data)->unk_114 = 0;
+        qcopy((void *)((ItemSellerVars *)data)->unk_100, (Vec4 *)g_hero.motion.body_center);
     }
-    if (fast_dec_word_timer(data + 0x118)) {
-        *(s32 *)(data + 0x118) = FloatToInt(math_random_float_range(180.f, 300.f));
+    if (fast_dec_word_timer((int)&((ItemSellerVars *)data)->unk_118)) {
+        ((ItemSellerVars *)data)->unk_118 = FloatToInt(math_random_float_range(180.f, 300.f));
         ang = FastAddRotations(obj->rot[2], math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
         pitch = math_random_float_range(0.f, 30.f) * 0.01745329424738884f;
-        vec_build_spherical_offset(data + 0x100, 6.f, ang, pitch);
-        FastVecAdd(data + 0x100, data + 0x100, (int)obj->position);
+        vec_build_spherical_offset((int)((ItemSellerVars *)data)->unk_100, 6.f, ang, pitch);
+        FastVecAdd((int)((ItemSellerVars *)data)->unk_100, (int)((ItemSellerVars *)data)->unk_100, (int)obj->position);
     }
-    if (*(s32 *)(data + 0x114)) {
+    if (((ItemSellerVars *)data)->unk_114) {
         qcopy(&target, (Vec4 *)g_hero.motion.body_center);
         speed = .04f;
     } else {
-        qcopy(&target, (void *)(data + 0x100));
+        qcopy(&target, (void *)((ItemSellerVars *)data)->unk_100);
     }
     qcopy(&raised, (void *)obj->position);
     raised.f[2] += 2.f;
@@ -214,11 +215,11 @@ void item_seller_update(Moby *obj) {
     else if (yaw < -.8726647f) yaw = -.8726647f;
     if (pitch > .52359885f) pitch = .52359885f;
     else if (pitch < -.017453294f) pitch = -.017453294f;
-    *(float *)(data + 0x64) = pitch;
-    *(float *)(data + 0x68) = yaw * .5f;
-    *(float *)(data + 0xe8) = yaw * .3f;
-    if (*(s32 *)(data + 0x120)) moby_copy_joint_transform_to_object(obj, *(s32 *)(data + 0x120), 2, 0);
-    if (g_unlocked_item_flags) *(float *)(data + 0x70) = 2.75f;
+    ((ItemSellerVars *)data)->pitch = pitch;
+    ((ItemSellerVars *)data)->unk_068 = yaw * .5f;
+    ((ItemSellerVars *)data)->unk_0E8 = yaw * .3f;
+    if (((ItemSellerVars *)data)->existing) moby_copy_joint_transform_to_object(obj, ((ItemSellerVars *)data)->existing, 2, 0);
+    if (g_unlocked_item_flags) ((ItemSellerVars *)data)->unk_070 = 2.75f;
     update_joint(obj, data, 0, speed, .3f);
     update_joint(obj, data + 0x80, 1, speed, .3f);
 }

@@ -1,27 +1,11 @@
 #include "common.h"
+#include "pvars/sliding_platform.h"
+#include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/chainblade.h"
-#include "pvars/chainblade_flight.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarNebulaTurretVars {
-    /* 0x00 */ u8 pad_00[0x35];
-    /* 0x35 */ u8 unk_35;
-    /* 0x36 */ u8 pad_36[0x10A];
-    /* 0x140 */ s16 unk_140;
-    /* 0x142 */ u8 pad_142[0xFE];
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ s32 unk_244;
-    /* 0x248 */ u8 pad_248[0x28];
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ s32 unk_274;
-    /* 0x278 */ s32 unk_278;
-    /* 0x27C */ u8 pad_27C[0x2];
-    /* 0x27E */ s16 unk_27E;
-} MaktarNebulaTurretVars;
 
 extern void func_002A05A8(char *);
 
@@ -40,7 +24,6 @@ extern void DeleteMoby(char *);
 extern void moby_detach_manipulator(char *, char *);
 
 extern void AttachManipulator(char *, int, char *);
-
 
 extern void value_set_and_smooth(char *, char *, int, int, float);
 
@@ -82,13 +65,11 @@ extern void moby_update_ground_check(char *);
 
 extern float fast_vec_dist(char *, char *);
 
-
 extern void heavy_lancer_update(char *);
 
 extern char g_camera_l02_position;
 
 extern int g_moby_l02_pool __attribute__((sda));
-
 
 /* func_L02_003D26B0 is defined in L02_003D26B0-aim-g8.c. */
 
@@ -114,7 +95,7 @@ void chainblade_update_effects_timers(Moby *self) {
         state->unk_32A = -1;
     }
     state->unk_32A = (unsigned short)state->unk_32A + 1;
-    state->unk_32E = state->unk_32E + 1;
+    state->timer = *(u16 *)&state->timer + 1;
     value_set_and_smooth(self, (char *)state + 0x340, 6, 1, 2.5f);
 }
 
@@ -150,8 +131,8 @@ void chainblade_advance_health_phase(Moby *self) {
     if (state->unk_318 != 0)
         return;
     (state->unk_31A)++;
-    while (state->unk_20 <
-           (float)state->unk_24 * (3.0f - (float)state->unk_31A) * 0.33333334f)
+    while (state->info.health <
+           (float)state->info.max_health * (3.0f - (float)state->unk_31A) * 0.33333334f)
         (state->unk_31A)++;
     state->unk_318 = 1;
 }
@@ -168,17 +149,17 @@ void chainblade_clear_phase_flag(Moby *self) {
 /* Tells if the helper unit is active and the boss health has dropped below the current phase limit. */
 int chainblade_is_helper_ready(Moby *self) {
     ChainbladeVars *state = self->pvars;
-    char *helper = state->boss;
+    Moby *helper = (void *)state->boss;
     unsigned char helperState;
     int hit = 0;
 
     if (helper != 0) {
-        helperState = *(unsigned char *)(helper + 0x20);
+        helperState = helper->state;
         if (helperState != 0xFE) {
             if (helperState != 0xFD) {
                 if (helperState >= 3) {
-                    if (state->unk_20 <
-                        (float)state->unk_24 *
+                    if (state->info.health <
+                        (float)state->info.max_health *
                             (3.0f - (float)state->unk_31A) * 0.33333334f) {
                         hit = 1;
                     }
@@ -191,7 +172,7 @@ int chainblade_is_helper_ready(Moby *self) {
 
 /* Decides if the boss should take off: after a wait, with rising odds the longer it waits. */
 int chainblade_should_take_off(Moby *self) {
-    ChainbladeFlightVars *state = self->pvars;
+    ChainbladeVars *state = self->pvars;
     short timer = state->timer;
     int delta;
 
@@ -215,7 +196,6 @@ int chainblade_should_take_off(Moby *self) {
 
 /* func_L02_003D4ED0 is matched in L02_003D4ED0.c (built with -frac2-qcopy). */
 
-
 extern void func_321E78(char *, char *, float, float, float, float);
 
 extern void func_322330(char *, char *, float, float, float, float, int);
@@ -228,13 +208,13 @@ void chainblade_steer_toward(Moby *self, VecQuad *goal, float heading, float til
     VecQuad vec = *goal;
     float *v = (float *)&vec;
 
-    func_321E78(self->position, (char *)state + 0x1B0, v[0], 0.025f, 0.025f, 1.5000001f);
-    func_321E78(&self->position[1], (char *)state + 0x1B4, v[1], 0.025f, 0.025f, 1.5000001f);
-    func_321E78(&self->position[2], &state->unk_1B8, v[2], 0.025f, 0.025f, 1.5000001f);
-    func_322330(&self->rot[2], (char *)state + 0x1C4, heading, 0.003490659f, 0.003490659f,
+    func_321E78(self->position, state->move.velocity, v[0], 0.025f, 0.025f, 1.5000001f);
+    func_321E78(&self->position[1], &state->move.velocity[1], v[1], 0.025f, 0.025f, 1.5000001f);
+    func_321E78(&self->position[2], (s32 *)&state->move.velocity[2], v[2], 0.025f, 0.025f, 1.5000001f);
+    func_322330(&self->rot[2], &state->move.turn_velocity, heading, 0.003490659f, 0.003490659f,
                 0.22107507f, 0);
-    func_322330(&self->rot[1], (char *)state + 0x2F0, tilt, state->unk_124,
-                state->unk_128, state->unk_12C, 0);
+    func_322330(&self->rot[1], (char *)state + 0x2F0, tilt, state->move.turn_accel,
+                state->move.turn_braking, state->move.max_turn_speed, 0);
     func_327620(self, &state->random_angle, &state->unk_304, 0.5f, 0.087266475f, -1.0f);
 }
 
@@ -306,7 +286,7 @@ void chainblade_start_chain_throw(Moby *self, int side) {
 /* Ends the chain throw: frees the effect trail, hides the chain links and restores the joint settings. */
 void chainblade_end_chain_throw(Moby *self) {
     ChainbladeVars *state = self->pvars;
-    char *trail = state->child;
+    char *trail = (void *)state->child;
     char **slots;
     char *node;
     int i;
@@ -337,7 +317,7 @@ void chainblade_end_chain_throw(Moby *self) {
 /* Frees the chain links and the effect trail and releases the joint blocks they used. */
 void chainblade_free_chain_links(Moby *self) {
     ChainbladeVars *state = self->pvars;
-    char *trail = state->child;
+    char *trail = (void *)state->child;
     char **slots;
     char *leftBlock;
     int i;
@@ -444,15 +424,13 @@ extern void flamethrower_robot_wake(char *, int);
 
 extern void blade_ball_wake(char *, int);
 
-
-
 /* Builds a four-float vector and hands it to the two vector helpers, tints the three colour
    records of the actor's state from it, then walks the three actors the state points at:
    each gets the angle to the hero written at 0xF8 and the behaviour its type selects. */
 /* Places the three actors the Chainblade was holding around its body, turns each towards the hero, resets each by its type, then lets go of them. */
 void chainblade_release_held_actors(Moby *self) {
     float anchor[4];
-    ChainbladeVars *state = self->pvars;
+    SlidingPlatformVars *state = self->pvars;
     char *actor;
     int i;
     int count;
@@ -525,7 +503,7 @@ void chainblade_release_held_actors(Moby *self) {
 
 /* Updates the turret's linked object each frame: animates it, copies its tint, draws effects and hides it when the camera is very close. */
 void turret_update_linked_object(Moby *self) {
-    MaktarNebulaTurretVars *state = self->pvars;
+    BrawlerLegsVars *state = self->pvars;
     int red, green, blue;
 
     gfx_update_color_fade(self, &state->unk_140);
@@ -541,7 +519,7 @@ void turret_update_linked_object(Moby *self) {
     get_moby_color(self, &red, &green, &blue);
     set_moby_color(
         (char *)(g_moby_l02_pool +
-                 (*(int *)(self->pvars + 0x244) << 8)),
+                 (((BrawlerLegsVars *)self->pvars)->unk_244 << 8)),
         red, green, blue);
     gfx_add_draw_callback_third(heavy_lancer_update, self);
     if (self->in_view != 0) {
@@ -555,8 +533,6 @@ void turret_update_linked_object(Moby *self) {
         self->state_time += 1;
     }
 }
-
-
 
 extern float coll_project_point_on_segment(void *, void *, void *, char *);
 
@@ -586,7 +562,7 @@ typedef struct {
    0.95). */
 /* Fires four beam hits from pairs of joints at the target, each leaving a hit effect. */
 void turret_spawn_beam_hits(Moby *self) {
-    MaktarNebulaTurretVars *state = self->pvars;
+    BrawlerLegsVars *state = self->pvars;
     float jointStart[4];
     float jointEnd[4];
     float hit[4];
@@ -602,7 +578,7 @@ void turret_spawn_beam_hits(Moby *self) {
     int endJoint;
     float one;
 
-    if (state->unk_240 != 0) {
+    if (state->body_part != 0) {
         obj = (char *)((state->unk_244 << 8) + g_moby_l02_pool);
         one = 1.0f;
         saved = *(int *)(obj + 0x98);
@@ -614,7 +590,7 @@ void turret_spawn_beam_hits(Moby *self) {
             endJoint = i * 2 + 2;
             moby_transform_joint_to_world(self, startJoint, jointStart);
             moby_transform_joint_to_world(self, endJoint, jointEnd);
-            coll_project_point_on_segment(hit, jointStart, jointEnd, (char *)state->unk_240 + 0x10);
+            coll_project_point_on_segment(hit, jointStart, jointEnd, (char *)state->body_part + 0x10);
             FastVecSub(offset, hit, selfPos);
             perp[0] = -diff[1];
             perp[1] = diff[0];
@@ -622,14 +598,14 @@ void turret_spawn_beam_hits(Moby *self) {
             FastVecScale(perp, perp, 2.0f);
             perp[2] = one;
             perp[3] = HIT_PUSH_MARK;
-            make_hit_descriptor(&rec, self, 0x10001, perp, (float)state->unk_35);
+            make_hit_descriptor(&rec, self, 0x10001, perp, (float)state->info.unk_15[0]);
             rec.b18 = 0;
             rec.b19 = 1;
             rec.h1a = (u16)self->oclass;
             coll_process_hit(0.65f, hit, 0, self, &rec);
             coll_process_hit(0.95f, jointEnd, 0, self, &rec);
         }
-        *(int *)((*(int *)(self->pvars + 0x244) << 8) + g_moby_l02_pool + 0x98) = saved;
+        *(int *)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + g_moby_l02_pool + 0x98) = saved;
     }
 }
 
@@ -659,13 +635,9 @@ void turret_update_linked_joints(Moby *self) {
 
 /* func_L02_003DAF90 uses its dedicated G16 vector unit. */
 
-
-
 /* func_L02_003DB030 is matched in L02_003DB030-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 /* func_L02_003DB158 is matched in L02_003DB158-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
-
-
 
 /* func_L02_003DB200 is matched in L02_003DB200-g8.c (built with -frac2-zero-ti-por). */
 

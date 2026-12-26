@@ -1,26 +1,7 @@
 #include "common.h"
+#include "pvars/bot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyAimVars {
-    /* 0x00 */ u8 pad_00[0x2A4];
-    /* 0x2A4 */ f32 pitch_2A4;
-    /* 0x2A8 */ f32 yaw_2A8;
-    /* 0x2AC */ u8 pad_2AC[0x78];
-    /* 0x324 */ f32 pitch_324;
-    /* 0x328 */ f32 yaw_328;
-} MobyAimVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyTurnVars {
-    /* 0x00 */ u8 pad_00[0x194];
-    /* 0x194 */ void *target;
-    /* 0x198 */ u8 pad_198[0x18];
-    /* 0x1B0 */ f32 unk_1B0[4];
-    /* 0x1C0 */ u8 pad_1C0[0x60];
-    /* 0x220 */ void *unk_220;
-} MobyTurnVars;
 
 /* Big level-side array: keep the absolute materialisation (`lui+addiu`), never $gp. */
 extern unsigned char g_hero_l03_state_block[] __attribute__((nosda));
@@ -101,7 +82,7 @@ void moby_aim_body_toward_point(Moby *object, void *target) {
     Vec4f inverseFrame[4];
     float pitch;
     float yaw;
-    MobyAimVars *vars;
+    BotVars *vars;
 
     if (object->oclass == 0x93C /* moby class 2364 */) {
         if (object->next_seq == 1)
@@ -144,10 +125,10 @@ void moby_aim_body_toward_point(Moby *object, void *target) {
     yaw = yaw * 0.5f;
     pitch = pitch * 0.5f;
 
-    vars->yaw_2A8 = yaw;
-    vars->pitch_2A4 = pitch;
-    vars->pitch_324 = pitch;
-    vars->yaw_328 = yaw;
+    vars->head_turn.goal[2] = yaw;
+    vars->head_turn.goal[1] = pitch;
+    vars->body_turn.goal[1] = pitch;
+    vars->body_turn.goal[2] = yaw;
 }
 
 /* The group count is read through $gp here; the group table is absolute and the entity base is
@@ -250,7 +231,6 @@ typedef struct {
     unsigned char pad1[0x378 - 0x360];
     int stamp;
 } L03State;
-
 
 /* Per object kind (a0->kind: 1 and 7, 8, 2..6, else) it picks a pair of ids and a scale, turns
    the object's phase (the float at 0x35C of its state) by that scale, stores the result of
@@ -359,28 +339,28 @@ extern float g_turn_move_speed __attribute__((sda));
 /* Turns the object with its state: it stops when the state has no time left, otherwise it
    spreads the turn over the frame and lets the state and the object react to it. */
 void moby_turn_toward_move_direction(Moby *object) {
-    MobyTurnVars *vars = object->pvars;
+    BotVars *vars = object->pvars;
     Moby *target;
     float turnValue;
     float turnSize;
 
-    turnValue = FastVecLength(vars->unk_1B0);
+    turnValue = FastVecLength(vars->move.velocity);
     if (turnValue <= 0.0f)
         return;
-    turnSize = FastVecLength(vars->unk_1B0);
+    turnSize = FastVecLength(vars->move.velocity);
     if (turnSize > 0.016666668f) {
-        turnValue = fast_arc_tan(vars->unk_1B0[0], vars->unk_1B0[1]);
+        turnValue = fast_arc_tan(vars->move.velocity[0], vars->move.velocity[1]);
         turnValue = FastAddRotations(turnValue, 3.14159274f);
         ref_L03_003C4240_00(object, turnValue);
     }
     ref_L03_003C4240_01(object, object->position, 0x10, object->rot[2],
                         g_turn_move_speed * 0.016666668f,
                         g_turn_move_accel * 0.00027777778f);
-    ref_L03_003C4240_02(vars->unk_220, object->position, (unsigned char *)vars + 0x368);
-    target = vars->target;
+    ref_L03_003C4240_02((void *)vars->route, object->position, &vars->route_start);
+    target = (void *)vars->move.wall_moby;
     if (target != 0) {
         if (target->oclass == MOBY_CLASS_BRIDGEBOT || target->oclass == 0x93C /* moby class 2364 */ ||
             target->oclass == 0x964)
-            ref_L03_003C4240_03(vars->target, object->position);
+            ref_L03_003C4240_03((void *)vars->move.wall_moby, object->position);
     }
 }

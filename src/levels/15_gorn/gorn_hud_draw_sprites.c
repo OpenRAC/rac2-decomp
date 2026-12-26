@@ -9,7 +9,7 @@
    tests have no effect on the result and leave no instruction, but retail shows them: after each y
    conversion retail ends a block (the x and y conversions are made before it, the remaining draw
    arguments after it), and the display-mode compare holds the 1 that the icon's real mode test
-   reads. The icon's y is screen_coord, the shape of scaled_screen_coord in src/game/ui/menus/menu_page_draw_9.c.
+   reads. The icon's y is screen_coord, the shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c.
    The "%d" format string lies in the small-data area and is addressed with one unsplit `la`, which
    is why retail loads the frame count before it. */
 
@@ -34,7 +34,7 @@ extern s32 g_screen_l15_mode;
 extern Block g_gorn_hud_color;
 extern char g_str_gorn_hud_format[] MACRO_ADDR;
 
-extern void *table_find_by_id(void *, s32);
+extern void *image_table_find(void *, s32);
 extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
 extern s32 fast_dec_word_timer(s32 *);
 extern f32 IntToFloat(s32);
@@ -43,7 +43,7 @@ extern void hud_draw_sprite_gradient(s32, s32, s32, s32, s32, Block *);
 extern s32 sprintf(char *, char *, ...);
 extern void text_draw_medium(s32, s32, u64, char *, s32);
 
-/* The shape of scaled_screen_coord in src/game/ui/menus/menu_page_draw_9.c, with this level's display scale. */
+/* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
     f32 scaled = value * g_screen_l15_scale + 0.5f;

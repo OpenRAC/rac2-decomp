@@ -1,13 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
+
 /* func_US2_00337A38, the USA v2.00 copy of func_00336B90: the same C. */
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef float f32;
 
-typedef unsigned int u32;
 
  /* text width */
 
@@ -18,7 +16,7 @@ extern void text_box_draw_frame(char *, unsigned int, unsigned int, float, float
 
 /* Reads a float through a pointer field; returns when it is zero or when a word field is zero, otherwise calls a helper, adjusts a float loaded from another pointer field by half or all of the helper's result depending on a small mode word, and finally calls a second helper with three pointers and three floats taken from the object and from two further pointer fields. */
 /* Complete boot bodies from liolu PRs #72 and #75; refreshed in one combined batch. */
-void menu_set_word_40_us2(u8 *a0, s32 a1) { *(s32 *)(a0 + 0x40) = a1; }
+void menu_set_word_40_us2(UiBar *a0, s32 a1) { a0->max = a1; }
 
 /* Measured target: byte-identical across all 27 levels. */
 /* shared native body of family 5b6bba31 */

@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/protopet.h"
 #include "structs/moby.h"
-#include "pvars/protopet_spawn.h"
 #include "structs/vector.h"
 
 extern s32 moby_set_table_entry_byte(u8 *, s32, s32);
@@ -8,11 +8,11 @@ extern void moby_set_state(u8 *, u8, s32);
 
 /* Activates the waiting object at its supplied position and saves its impulse. */
 void protopet_launch_shot(Moby *self, void *position, void *impulse) {
-    ProtopetSpawnVars *state;
+    ProtopetVars *state;
     if ((u32)(self->state - 1) >= 2) return;
     state = self->pvars;
-    ((u8 *)state)[0x2E] = 1;
-    state->unk_20 = state->unk_24;
+    state->info.morph = 1;
+    state->info.health = state->info.max_health;
     self->unk_7F = 0;
     self->flags = (self->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     self->collision = self->pclass->collision;
@@ -23,10 +23,10 @@ void protopet_launch_shot(Moby *self, void *position, void *impulse) {
     self->collision = self->pclass->collision;
     self->flags |= MOBY_IS_TARGET;
     *(VecQuad *)self->position = *(VecQuad *)position;
-    *(VecQuad *)((u8 *)state + 0x1A0) = *(VecQuad *)impulse;
-    state->unk_104 = 0.009999999776482582f;
-    state->unk_100 = 0.49000000953674316f;
-    state->unk_108 = 2.0f;
-    state->unk_10C = 5.0f;
-    state->unk_180 = 0;
+    *(VecQuad *)state->move.velocity = *(VecQuad *)impulse;
+    state->move.clearance = 0.009999999776482582f;
+    state->move.radius = 0.49000000953674316f;
+    state->move.max_step_up = 2.0f;
+    state->move.max_step_down = 5.0f;
+    state->move.blocked_frames = 0;
 }

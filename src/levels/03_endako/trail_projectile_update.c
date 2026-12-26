@@ -1,18 +1,8 @@
 #include "common.h"
+#include "pvars/endako_trail_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EndakoTrailProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x10];
-    /* 0x30 */ s32 timer;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ s32 unk_38;
-} EndakoTrailProjectileVars;
-
 
 extern float g_trail_projectile_trace_length __attribute__((sda));
 extern char g_effect_descriptor_default[] __attribute__((sda));
@@ -49,7 +39,7 @@ void trail_l03_projectile_update(Moby *moby)
         FastVecAdd(nextPosition, moby->position, vars);
         vec_scale_to_length(traceEnd, moby->rot_rows, g_trail_projectile_trace_length);
         FastVecAdd(traceEnd, traceEnd, nextPosition);
-        make_hit_descriptor(matrix, moby, 1, g_effect_descriptor_default, (float)vars->unk_38);
+        make_hit_descriptor(matrix, moby, 1, g_effect_descriptor_default, (float)vars->damage);
         *(VecQuad *)(trailPosition) = *(VecQuad *)moby->position;
         FastVecScale(trailStep, vars, -0.2f);
         i = 4;
@@ -63,7 +53,7 @@ void trail_l03_projectile_update(Moby *moby)
             FastVecAdd(trailPosition, trailPosition, trailStep);
         } while (i >= 0);
         if (CollLine(nextPosition, traceEnd, 0, moby, matrix) && g_hero_ground_collision.surface > 0) {
-            *(VecQuad *)((char *)vars + 0x20) = *(VecQuad *)(g_hero_ground_collision.point.f);
+            *(VecQuad *)vars->unk_20 = *(VecQuad *)(g_hero_ground_collision.point.f);
             *(VecQuad *)vars->unk_10 = *(VecQuad *)(g_hero_ground_collision.normal.f);
             vars->unk_34 = g_trail_projectile_trace_length;
             part_l00_spawn_spark_burst_3(g_hero_ground_collision.point.f, 10, 1);
@@ -78,7 +68,7 @@ void trail_l03_projectile_update(Moby *moby)
         float value;
         value = fast_arc_tan(vec_length_xy(vars->unk_10), vars->unk_10[2]);
         StepAngleTowardTarget(rotation, 0, value, 0.104719773f);
-        *(VecQuad *)moby->position = *(VecQuad *)((char *)vars + 0x20);
+        *(VecQuad *)moby->position = *(VecQuad *)vars->unk_20;
         vec_scale_to_length(nextPosition, moby->rot_rows, -vars->unk_34);
         FastVecAdd(moby->position, moby->position, nextPosition);
         ApproachValue(&vars->unk_34, 0.0f, 0.00500000035f);

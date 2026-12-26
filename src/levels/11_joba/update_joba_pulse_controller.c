@@ -1,12 +1,6 @@
 #include "common.h"
+#include "pvars/joba_pulse.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateJobaPulseControllerVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-} UpdateJobaPulseControllerVars;
 
 extern int g_enemy_freeze_flag;
 extern int g_pulse_last_value[] NOT_SDA __attribute__((sda));
@@ -17,7 +11,7 @@ extern void gfx_draw_spinning_glow_sprites(char *);
 /* Fades the object in and out by pulsing its colour value up and down, and counts its frames. It asks for a refresh whenever the level counter changes. */
 void UpdateJobaPulseController(Moby *moby)
 {
-    UpdateJobaPulseControllerVars *vars = moby->pvars;
+    JobaPulseVars *vars = moby->pvars;
     unsigned short frame_count;
     int fade;
     int old, current;

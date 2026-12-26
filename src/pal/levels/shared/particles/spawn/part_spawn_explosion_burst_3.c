@@ -3,20 +3,8 @@
  * by 6/5 (0.0040555 by 36/25), 16 becomes 13, and the two fire loops count up.
  */
 #include "common.h"
+#include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartL16SpawnExplosionBurstVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-} PartL16SpawnExplosionBurstVars;
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -164,7 +152,7 @@ void part_l16_spawn_explosion_burst_pal(Moby *object, void *unused)
     SpawnExplosionEffects_pal(object, g_particle_template, object->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, state->unk_14 * 20.0f);
     sign = 1;
     angle = fast_arc_tan(g_camera_l16_state.target[0] - object->position[0], g_camera_l16_state.target[1] - object->position[1]);
-    for (nk = 0; nk < state->unk_2C; nk++) {
+    for (nk = 0; nk < state->c2c; nk++) {
         float radius, roll, turn;
         position[0] = object->position[0] + math_random_signed_float_range(0.0f, 1.0f) * state->unk_14;
         sign = -sign;

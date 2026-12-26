@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/menu.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -20,7 +20,7 @@ void SetupGifPaging(long);
 
 void DoGifPaging(void);
 
-void resident_four_option_menu_draw(void);
+void resident_camera_screen_draw(void);
 
 /* 
  * Function: func_002D2EE0
@@ -46,45 +46,29 @@ extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
-unsigned long long menu_page_draw_2(void)
+unsigned long long camera_page_draw(void)
 {
     SetupGifPaging(0);
-    resident_four_option_menu_draw();
+    resident_camera_screen_draw();
     DoGifPaging();
     return 0;
 }
 
-typedef struct {
-    char reserved00[0x14];
-    char *source;
-    int value;
-    char reserved1c[0x118];
-    int fallback;
-} CallbackState;
-extern CallbackState g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern int g_menu_input_flags;
 
-extern int resident_two_toggle_a_update(int);
+extern int resident_helpdesk_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the buttons to the page handler. */
-int menu_page_update(void) {
+int helpdesk_page_update(void) {
     int result = 0;
     int flags = g_menu_input_flags;
     if (flags & 0x10) {
-        int value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            value = -1;
-            goto return_value;
-        }
-        value = 0;
-return_value:
-        return value;
+        return menu_go_back();
     }
     if (flags & 0x900)
         result = 1;
     else
-        resident_two_toggle_a_update(flags);
+        resident_helpdesk_screen_update(flags);
     return result;
 }

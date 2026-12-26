@@ -23,13 +23,8 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/color_fade_sync.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TodanoMobySyncVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ void *unk_08;
-} TodanoMobySyncVars;
 
 extern s32 g_todano_frame_counter;
 extern s8 ref_L12_003A6EF8_01[];
@@ -39,7 +34,7 @@ extern void ref_L12_003A6EF8_02(void *, void *, s32 *);
    the new one and calls a callback for the object. */
 void moby_sync_level_setting(Moby *moby) {
     s32 *current;
-    TodanoMobySyncVars *vars;
+    ColorFadeSyncVars *vars;
 
     if (moby->group != MOBY_NO_GROUP) {
         s32 wanted  = g_todano_frame_counter;

@@ -1,16 +1,6 @@
 #include "common.h"
+#include "pvars/guard.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlotTimersVars {
-    /* 0x00 */ u8 pad_00[0x2E0];
-    /* 0x2E0 */ s16 unk_2E0;
-    /* 0x2E2 */ u8 pad_2E2[0x6];
-    /* 0x2E8 */ u16 unk_2E8;
-    /* 0x2EA */ u8 unk_2EA;
-    /* 0x2EB */ u8 pad_2EB[0xD];
-    /* 0x2F8 */ void *unk_2F8;
-} SlotTimersVars;
 
 /* func_PAL_L12_00418E80, the PAL copy of func_L12_00413F68: the same C, with the three
    timer values scaled to 50 Hz. */
@@ -33,21 +23,21 @@ extern void func_3296A8(void *arg0, void *arg1, s32 arg2, f32 x, s32 arg3);
 
 /* Steps the measured slot timer and restarts the tracked sub-object. */
 void slot_timers_update_pal(Moby *moby) {
-    SlotTimersVars *vars = moby->pvars;
+    GuardVars *vars = moby->pvars;
     u16 counter;
 
-    if (vars->unk_2EA != 0) {
-        vars->unk_2EA = 0;
-        if (vars->unk_2E0 < (g_slot_timer_threshold * 5 + 2) / 6)
-            vars->unk_2E0 = ((s32)(func_31E2E0(g_guard_cooldown_min, g_guard_cooldown_max)) * 5 + 2) / 6;
+    if (*(u8 *)((u8 *)vars + 0x2EA) != 0) {
+        *(u8 *)((u8 *)vars + 0x2EA) = 0;
+        if (*(s16 *)&vars->head_turn.manip.joint < (g_slot_timer_threshold * 5 + 2) / 6)
+            *(s16 *)&vars->head_turn.manip.joint = ((s32)(func_31E2E0(g_guard_cooldown_min, g_guard_cooldown_max)) * 5 + 2) / 6;
     }
-    if (func_2F15C8(&vars->unk_2E0) == 0)
-        vars->unk_2E8 = (g_slot_timer_reset_value * 5 + 2) / 6;
-    func_2F15C8((u8 *)vars + 0x2E2);
+    if (func_2F15C8((s16 *)&vars->head_turn.manip.joint) == 0)
+        *(u16 *)&vars->head_turn.manip.next = (g_slot_timer_reset_value * 5 + 2) / 6;
+    func_2F15C8(&vars->head_turn.manip.scale_on);
     func_2F15C8((u8 *)vars + 0x2E6);
-    func_2F15C8(&vars->unk_2E8);
+    func_2F15C8((u16 *)&vars->head_turn.manip.next);
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
-    func_3296A8(vars->unk_2F8, (u8 *)vars + 0x420, 3, g_slot_timer_effect_param, 1);
+    func_3296A8(*(void **)&vars->head_turn.manip.quat[2], (u8 *)vars + 0x420, 3, g_slot_timer_effect_param, 1);
 }

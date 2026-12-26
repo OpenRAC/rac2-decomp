@@ -1,15 +1,6 @@
 #include "common.h"
+#include "pvars/feltzin_target_spawner.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinTargetSpawnerVars {
-    /* 0x00 */ u8 pad_00[0x230];
-    /* 0x230 */ f32 unk_230;
-    /* 0x234 */ u8 pad_234[0x30];
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ s32 unk_268;
-    /* 0x26C */ s32 unk_26C;
-} FeltzinTargetSpawnerVars;
 
 extern s32 fast_dec_word_timer(u8 *a0);
 extern s32 func_0030CBA8(s32 a0);

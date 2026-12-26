@@ -67,7 +67,7 @@ int mothership_fire_weapon(Moby *moby, char *target_pos) {
         return 1;
     mothership_turn_joints(moby, 2.0f, 2.0f);
     if (moby->state == 0x10) {
-        int m = state->unk_336;
+        int m = state->blink_level_336;
         if ((moby->state_time & ((1 << (9 - m)) - 1)) != ((1 << (9 - m)) - 1))
             return 1;
         FastVecSub((char *)vec, target_pos, g_mothership_shot_origin);
@@ -76,7 +76,7 @@ int mothership_fire_weapon(Moby *moby, char *target_pos) {
         SpawnExplosion(g_mothership_shot_origin, 0, 2, 3, 2, 2, 0xA, 0, 0.5f, 20.0f, 1, 1, 0, 0);
         snd_start_in_slot(0x1A, 0, 0);
     } else {
-        int m = state->unk_334;
+        int m = state->blink_level_334;
         if ((moby->state_time & ((1 << (9 - m)) - 1)) != ((1 << (9 - m)) - 1))
             return 1;
         FastVecSub((char *)vec, target_pos, g_mothership_aim_direction);

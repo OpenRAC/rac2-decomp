@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/placement_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PlacementObjectVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 normal[4];
-    /* 0x20 */ s32 timer;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-} PlacementObjectVars;
 
 extern unsigned char *g_global_object_data __attribute__((sda));
 
@@ -153,13 +142,13 @@ void placement_object_update(Moby *obj)
     } else {
         Hero *player = &g_hero;
         int state = player->state.current;
-        char *attached;
+        Moby *attached;
 
         if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6
             || state == 116 || state == 129) {
             ctx->unk_2C = 1;
         } else if (((attached = player->ground_moby) != 0
-                    && (*(short *)(attached + 170) == MOBY_CLASS_TAXI || *(short *)(attached + 170) == 0xB21 /* moby class 2849 */))
+                    && (attached->oclass == MOBY_CLASS_TAXI || attached->oclass == 0xB21 /* moby class 2849 */))
                    || (hit != 0 && (*(short *)(hit + 170) == 0xB21 /* moby class 2849 */ || *(short *)(hit + 170) == 0xB5B /* moby class 2907 */))) {
             ctx->unk_2C = 1;
         } else {

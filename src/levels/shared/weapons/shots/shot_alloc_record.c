@@ -167,7 +167,7 @@ extern char g_shot_history_points[];
 extern char g_homing_moby_index_list[] MACRO_ADDR;
 
 /* Spawns a projectile (moby 0xED7) from owner at position, aimed at target or along the view. */
-char *SpawnAimedProjectile(char *owner, void *position, char *target, void *color, float height)
+char *SpawnAimedProjectile(Moby *owner, void *position, char *target, void *color, float height)
 {
     Vector aim, offset, tmp1, tmp2, tmp3, tmp4;
     Moby *m = (Moby *)CreateMoby(0xed7 /* moby class 3799 */);
@@ -225,9 +225,9 @@ char *SpawnAimedProjectile(char *owner, void *position, char *target, void *colo
                 FastVecCross(m->rot_rows[2], m->rot_rows[1], m->rot_rows[0]);
             }
         } else if (g_hero.item_near_wall == 1) {
-            vec_scale_to_length(m->rot_rows[0], owner + 0xd0, -1.0f);
-            FastVecScale(m->rot_rows[1], owner + 0xc0, -1.0f);
-            qcopy(m->rot_rows[2], owner + 0xe0);
+            vec_scale_to_length(m->rot_rows[0], owner->rot_rows[1], -1.0f);
+            FastVecScale(m->rot_rows[1], owner->rot_rows, -1.0f);
+            qcopy(m->rot_rows[2], owner->rot_rows[2]);
         } else if (target) {
             FastVecSub(m->rot_rows[0], aim, m->position);
             vec_scale_to_length(m->rot_rows[0], m->rot_rows[0], 1.0f);
@@ -273,7 +273,7 @@ char *SpawnAimedProjectile(char *owner, void *position, char *target, void *colo
         }
 
         /* Trace from the owner (at the spawn height) to the spawn point. */
-        *(VecQuad *)offset = *(VecQuad *)(owner + 0x10);
+        *(VecQuad *)offset = *(VecQuad *)owner->position;
         offset[2] = ((float *)position)[2];
         if (CollLine(offset, position, 0, g_hero.moby, 0)) {
             m->unk_BC = 1;

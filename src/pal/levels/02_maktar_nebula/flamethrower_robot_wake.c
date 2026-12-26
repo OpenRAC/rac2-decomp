@@ -2,16 +2,6 @@
 #include "structs/moby.h"
 #include "pvars/flamethrower_robot.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlamethrowerRobotKnockOutVars {
-    /* 0x00 */ u8 pad_00[0xD0];
-    /* 0xD0 */ f32 unk_D0[4];
-    /* 0xE0 */ u8 pad_E0[0x1F4];
-    /* 0x2D4 */ u32 unk_2D4;
-    /* 0x2D8 */ u8 pad_2D8[0xA];
-    /* 0x2E2 */ u16 unk_2E2;
-} FlamethrowerRobotKnockOutVars;
-
 extern void moby_set_state();
 extern void set_moby_color(void *, void *, void *, void *);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
@@ -30,7 +20,7 @@ void flamethrower_robot_wake_pal(Moby *moby, int wait_threshold) {
     int one = 1;
     u32 flags;
 
-    vars->unk_20 = (float)vars->unk_24;
+    vars->info.health = (float)vars->info.max_health;
     vars->unk_2E2 = one;
     moby_set_controller_speed_limits(moby, 0.0064000003f, 0.16000001f,
                   0.0016755164f, 0.12566373f);
@@ -38,21 +28,20 @@ void flamethrower_robot_wake_pal(Moby *moby, int wait_threshold) {
     if (moby->next_seq != 2)
         anim_start_blended_pal(moby, 2, 0, 0);
     moby->collision = *(u32 *)((u32)((u8 *)moby->pclass) + 0x10);
-    vars->unk_6A = 0;
-    vars->unk_2E = one;
+    vars->reaction.phase = 0;
+    vars->info.morph = one;
     moby->in_view = one;
     flags = moby->flags;
     moby->unk_7F = 0;
     moby->flags = (flags | 0x1000) & 0xFFB8;
     vars->alert_delay = wait_threshold;
-    vars->unk_88 = 0;
-    if (vars->unk_50 != 0) {
-        vars->unk_50 = 0;
-        set_moby_color(moby, vars->unk_54, vars->unk_55, vars->unk_56);
-        vars->unk_52 = one;
+    vars->reaction.flags = 0;
+    if (vars->reaction.fade.timer != 0) {
+        vars->reaction.fade.timer = 0;
+        set_moby_color(moby, vars->reaction.fade.normal[0], vars->reaction.fade.normal[1], vars->reaction.fade.normal[2]);
+        vars->reaction.fade.goes_back = one;
     }
 }
-
 
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float,
                           int, int, int, int);
@@ -65,17 +54,17 @@ extern void flamethrower_robot_knock_out(u8 *);
 
 /* arms the actor: its two effect tracks, then the shared state resets */
 void flamethrower_robot_knock_out_pal(Moby *moby) {
-    FlamethrowerRobotKnockOutVars *vars = moby->pvars;
+    FlamethrowerRobotVars *vars = moby->pvars;
     float direction[3];
 
     vars->unk_2E2 = 0;
-    vars->unk_2D4 = 0;
+    *(u32 *)&vars->unk_2D4 = 0;
     if (moby->in_view) {
         SpawnExplosion_pal(moby->position, 0, 5, 5, 0x19, 0x14, 0xA, 1, 0.5f, 0.0f,
                       1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
         vec_random_direction(direction, 0.10000001f, 0.14000002f);
-        FastVecAdd(direction, direction, vars->unk_D0);
+        FastVecAdd(direction, direction, vars->reaction.velocity);
         part_spawn_masked_debris_pal(moby, 0xFF, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     anim_start_blended_pal(moby, 0, 0, 3);

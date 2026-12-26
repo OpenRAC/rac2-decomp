@@ -1,23 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/therm_water.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakEffectGroupVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 unk_14;
-    /* 0x15 */ u8 pad_15[0x3];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ s32 cuboid_index;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x4];
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ s32 sound;
-} NotakEffectGroupVars;
 
 extern char g_effect_target_records[], g_hero_l06_position[];
 extern char g_effect_items[], g_effect_models[], g_effect_data[], g_effect_aux_buffer[], g_effect_more_data[];
@@ -40,12 +26,12 @@ typedef struct {
 /* Runs a group of effect objects for the owner: sets them up, updates each step and hides them when the hero is too close. */
 void effect_group_update_pal(Moby *obj)
 {
-    NotakEffectGroupVars *vars;
+    ThermWaterVars *vars;
     Context context;
     float position[4];
     int count, id, allowed;
-    unsigned char *player = g_hero.ship_moby;
-    if (player && *(short *)(player + 0xAA) == 0x45 && player[0x20] != 254 && player[0x20] != 253 && g_hero.state.current == HERO_STATE_RIDE) return;
+    Moby *player = g_hero.ship_moby;
+    if (player && player->oclass == 0x45 && player->state != 254 && player->state != 253 && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = obj->pvars;
     if (!vars) return;
     count = 1;
@@ -93,7 +79,7 @@ void effect_group_update_pal(Moby *obj)
         allowed = 1;
         if (*(int *)(g_hero_l06_position + 0x2C0)) {
             qcopy(position, g_hero_l06_position);
-            position[2] = *(float *)vars;
+            position[2] = vars->unk_00;
             if (IsPointInCuboid((char *)position, vars->cuboid_index)) allowed = 0;
         }
         if (allowed) {

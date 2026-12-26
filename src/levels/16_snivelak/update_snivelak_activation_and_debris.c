@@ -1,21 +1,6 @@
 #include "common.h"
+#include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateSnivelakActivationAndDebrisVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ f32 unk_1F0[4];
-    /* 0x200 */ u8 pad_200[0x38];
-    /* 0x238 */ s32 unk_238;
-    /* 0x23C */ u8 pad_23C[0x2];
-    /* 0x23E */ s16 timer;
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ s32 unk_244;
-    /* 0x248 */ u8 pad_248[0x4];
-    /* 0x24C */ s32 unk_24C;
-    /* 0x250 */ u8 pad_250[0x104];
-    /* 0x354 */ s32 unk_354;
-} UpdateSnivelakActivationAndDebrisVars;
 
 /* Preserve the observed integer/FP argument banks and the dispatcher's 64-bit flags. */
 extern void small_enemy_part_update(u8 *), turret_l16_aim_at_hero(u8 *), EmitSnivelakBoneParticles(u8 *);
@@ -58,7 +43,7 @@ extern struct {
 /* Updates the object's activation states, death debris and timed aiming sequence. */
 void UpdateSnivelakActivationAndDebris(Moby *moby)
 {
-    UpdateSnivelakActivationAndDebrisVars *state = moby->pvars;
+    SnivelakActivationVars *state = moby->pvars;
     float velocity[4] __attribute__((aligned(16)));
     float aim[4] __attribute__((aligned(16)));
     DispatchFlags flags;
@@ -92,7 +77,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
         state->unk_238 = math_random_int_range(580, 600);
         break;
     case 3:
-        flags = moby_dispatch_action_by_kind(moby, (DispatchContext *)((u8 *)state + 0x140));
+        flags = moby_dispatch_action_by_kind(moby, (DispatchContext *)&state->reaction.fade.timer);
         if ((flags & 1UL) == 1UL) {
             for (i = 0; i < 4; i++) {
                 vec_random_direction(velocity, 0.13333334f, 0.20000002f);
@@ -145,7 +130,7 @@ void UpdateSnivelakActivationAndDebris(Moby *moby)
     case 3:
         if (math_is_value_within_step(moby, 1.0f)) {
             moby_transform_joint_to_world((char *)moby, 2, (char *)velocity);
-            FastVecSub(aim, state->unk_1F0, velocity);
+            FastVecSub(aim, state->aim.position, velocity);
             vec_scale_to_length(aim, aim, 0.416666687f);
             snivelak_spawn_spark_projectile(moby, aim, velocity, 0, 2.0f);
         }

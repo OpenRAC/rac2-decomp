@@ -8,11 +8,11 @@ typedef struct { char pad[0x118]; char *loaded; unsigned int limit; } State;
 extern Stream g_copy_setup_data;
 extern Slot g_menu_chunk_table[] MACRO_ADDR;
 extern int g_block_load_disc_handle;
-extern State g_pause_menu_state;
+extern State g_menu_system;
 extern void menu_stream_chunk_table_init(int);
 
 /* Starts the block load: clears the loader's saved values and marks the chunk slots whose key is below the limit. */
-int menu_block_load_start_us2(char *menu)
+int help_log_text_enter_us2(char *menu)
 {
     int i;
     unsigned int *key;
@@ -24,7 +24,7 @@ int menu_block_load_start_us2(char *menu)
     flags = &g_menu_chunk_table[0].flags;
     key = &g_menu_chunk_table[0].key;
     for (i = 0; i < 5; i++) {
-        if (*key != 0 && *key < g_pause_menu_state.limit)
+        if (*key != 0 && *key < g_menu_system.limit)
             *flags |= 2;
         flags += 2;
         key += 2;
@@ -40,7 +40,7 @@ extern int g_subtitle_entries __attribute__((sda));
 extern int g_block_load_object_word;
 
 /* Finishes the loader: stops a running read, then stores the loaded block values. */
-int menu_block_load_finish_us2(char *menu)
+int help_log_text_leave_us2(char *menu)
 {
     if (g_sequence_active_flag != 0 && *(int *)(menu + 0x50) == 3)
         load_request_disc_read_break();
@@ -76,7 +76,7 @@ typedef struct {
 /* func_US2_002D8F70, the v2.00 copy of func_002D8338: the read now takes two steps, first one
    sector holding a table of byte offsets, then the block at the entry D_001A7BB4 selects. */
 /* Advances the loader: reads the offset table, then the block for the current language, and unpacks and relocates its entries. */
-int menu_block_loader_update_us2(char *menu)
+int help_log_text_update_us2(char *menu)
 {
     Loader *loader = (Loader *)menu;
 
@@ -114,7 +114,7 @@ int menu_block_loader_update_us2(char *menu)
         break;
     case 3:
         if (g_sequence_active_flag == 0) {
-            char *data = g_pause_menu_state.loaded;
+            char *data = g_menu_system.loaded;
             int *header = (int *)(data + g_data_header_offset);
             int count = *header++;
             int size = *header++;
@@ -125,7 +125,7 @@ int menu_block_loader_update_us2(char *menu)
             loader->saved_base = g_subtitle_entries;
             loader->saved_count = g_subtitle_state[11];
             g_subtitle_state[11] = count;
-            base = g_pause_menu_state.loaded;
+            base = g_menu_system.loaded;
             g_subtitle_entries = (int)base;
             for (i = 0; i < g_subtitle_state[11]; i++) {
                 int reloc = (int)base - 8;
@@ -158,7 +158,7 @@ extern void gfx_draw_screen_line(int, int, int, int, int, int);
 /* func_US2_002D9178, the v2.00 copy of func_002D84B0: the lower scroll limit is rounded to whole
    row steps, a scroll step is capped at four, and text goes through the scaled print function. */
 /* Draws a scrolling list of menu rows with checkboxes, highlighting the selected row. */
-int menu_text_list_draw_checkboxes_us2(char *menu)
+int menu_list_draw_us2(char *menu)
 {
     MenuTextRectangle rectangle, initial;
     short *row;

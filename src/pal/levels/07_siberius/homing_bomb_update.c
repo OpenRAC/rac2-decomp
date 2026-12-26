@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/homing_bomb.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern f32 func_2E5318(f32 a, f32 b);
@@ -53,7 +54,7 @@ extern void part_spawn_falling_puff_pal(u8 *a0);
 /* Updates the homing bomb: it flies toward the player and, when it touches something, explodes with a sound and damage, then waits to be reset. */
 void homing_bomb_update_pal(Moby *moby)
 {
-    u8 *vars;
+    HomingBombVars *vars;
     u8 *hit_ptr;
     char *position;
     char *tuning;
@@ -84,7 +85,7 @@ void homing_bomb_update_pal(Moby *moby)
         snd_play_from_class_bank(6, 0, (char *)moby, 0xE5F);
         position = moby->position;
         coll_sweep_from_object((char *)moby, position, 0x10000, 6.0f, 5.0f, 1.0f, 0, 1, 0);
-        coll_sweep_from_object((char *)moby, position, 1, 4.0f, (f32)vars[0x34], 1.0f, 0, 1, 0);
+        coll_sweep_from_object((char *)moby, position, 1, 4.0f, (f32)vars->info.damage, 1.0f, 0, 1, 0);
         FastVecSub(direction, g_hero_position_block, position);
         vec_scale_to_length(direction, direction, 1.0f);
         part_spawn_blast_effect_moby_pal((char *)moby, position, (char *)direction, 0.0f);

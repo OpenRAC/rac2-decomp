@@ -94,7 +94,7 @@ extern int fast_decompress_pal(int, int);
 extern int load_start_disc_read(int, int, int);
 extern int g_selected_map_index;
 extern MenuPage *g_active_menu_object;
-extern MenuSystem g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern MemoryCardState g_memcard_state;
 extern Settings g_is_pal_video __attribute__((sda));
 extern unsigned char g_item_enabled_flags[] __attribute__((sda));
@@ -161,7 +161,7 @@ int UpdateMenuResourceStream_pal(MenuStream *stream)
     } else if (flags & 4) {
         index = g_active_menu_object->focus->data.grid.cell;
     } else if (flags & 0x100) {
-        MenuSystem *menus = &g_pause_menu_state;
+        MenuSystem *menus = &g_menu_system;
         MemoryCardState *card = &g_memcard_state;
 
         index = menus->current->focus->data.save.slot;

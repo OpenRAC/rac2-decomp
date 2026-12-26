@@ -1,4 +1,7 @@
-#include "names.h"
+#include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
+
 /* func_002D3FA0 (2,468 bytes, 28 places): the options page with three rectangles and labels.
  * Own unit: -O2 -G8 -ffunction-sections -fno-gcse -frac2-frame-pointer-liveness -frac2-la-fp-const-first
  * (config/cflags.txt; docs/build/compiler-notes.md). Rectangle 2's two y values go through
@@ -7,10 +10,7 @@
  * (cse path length, copy-variable merges, argument-source rules) and did not close it; the
  * helper is allowed by owner ruling, 13 November 2026. y3 uses label_y3 on (void *)textResult.
  */
-#include "include_asm.h"
-#include "names.h"
-typedef struct { char pad[0x1CC]; unsigned char *entries; int count; int timer; } MenuEntryState;
-extern MenuEntryState g_pause_menu_state;
+extern MenuSystem g_menu_system;
 typedef struct {
     int value, displayChoice, selectionMask, requiredBits, icon;
 } PreviewChoice;
@@ -23,7 +23,7 @@ typedef struct { unsigned char bytes[16]; } MenuCorners;
 extern MenuCorners g_options_menu_corners;
 extern char g_str_two_string_fmt[];
 extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 extern int GetIconFrame(int, int);
@@ -40,7 +40,7 @@ extern void tex_upload_object_textures(char *, int), mem_restore_scratch_area(vo
 extern int tex_run_upload_and_setup(void);
 extern void render_environment_mapped_object(char *);
 extern void SetupGifPaging(int), DoGifPaging(void);
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern int g_hud_mode;
 /* Returns value * scale + half truncated to an integer, a screen y coordinate; the handle and
    mode tests do not change the result. */
@@ -131,7 +131,7 @@ static __inline__ int label_y3(void *handle, float value, float scale, float hal
     return result;
 }
 /* Draws the options screen: the titles, the framed boxes, the row of choice icons around the selected one, the help text and the live model preview. */
-int options_menu_draw(void)
+int ship_page_draw(void)
 {
     MenuCorners corners = g_options_menu_corners;
     char text[32];
@@ -149,10 +149,10 @@ int options_menu_draw(void)
     unsigned long cC;
     float px, py;
     SetupGifPaging(0);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base[0] + 0x8710, 0XD0), 0x60442D00, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base[0] + 0x8710, 0XD1), 0x60241700, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base[0] + 0x8710, 0XD2), 0x55F0C070, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base[0] + 0x8710, 0XD3), 0x55F0C070, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD0), 0x60442D00, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD1), 0x60241700, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD2), 0x55F0C070, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui[0]->images, 0XD3), 0x55F0C070, (float)(g_screen_width[0] / 2), (float)hud_coord((float)(g_screen_height[0] / 2), g_hud_scale[0], 0.5f, one), 1.0f, 1.0f, 0.0f);
     ya = hud_coord(326.0f, g_hud_scale[0], 0.5f, one);
     yb = hud_coord(387.0f, g_hud_scale[0], 0.5f, one);
     cB = color;
@@ -213,11 +213,11 @@ int options_menu_draw(void)
     DrawMobysSetup();
     mem_fill_scratch_area();
     mem_save_scratch_area();
-    tex_upload_object_textures(g_pause_menu_state.entries, g_pause_menu_state.count);
+    tex_upload_object_textures((unsigned char *)g_menu_system.preview_parts, g_menu_system.preview_part_count);
     mem_restore_scratch_area();
     tex_run_upload_and_setup();
     SetupGifPaging(0);
-    render_environment_mapped_object(g_pause_menu_state.entries);
+    render_environment_mapped_object((unsigned char *)g_menu_system.preview_parts);
     DoGifPaging();
     gfx_set_scissor_clamped(0, g_screen_width[0] - 1, 0, g_screen_height[0] - 1);
     return 0;

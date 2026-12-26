@@ -480,10 +480,10 @@ void robot_update(Moby *self)
         } else if (vec_distance_xy(self->position, vars->aim.moby->position) > 2.8f) {
             moby_turn_toward_target_and_step(self, vars->aim.position, vars->approach_angle);
         } else {
-            char *target = vars->aim.moby;
+            Moby *target = vars->aim.moby;
             moby_step_controller(self, self->position,
-                          fast_arc_tan(*(float *)(target + 0x10) - self->position[0],
-                                        *(float *)(target + 0x14) - self->position[1]));
+                          fast_arc_tan(target->position[0] - self->position[0],
+                                        target->position[1] - self->position[1]));
         }
         if (vec_distance_xy(self->position, vars->aim.moby->position) > 5.0f && self->seq == 8) {
             if (self->next_seq != 0xB)

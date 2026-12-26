@@ -1,22 +1,7 @@
 #include "common.h"
+#include "pvars/saur_beast.h"
+#include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaAnimPlayVars {
-    /* 0x00 */ u8 pad_00[0x27C];
-    /* 0x27C */ u32 unk_27C;
-} JobaAnimPlayVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaSaurBeastVars {
-    /* 0x00 */ u8 pad_00[0x27C];
-    /* 0x27C */ f32 brake;
-    /* 0x280 */ u8 pad_280[0x2A0];
-    /* 0x520 */ s32 collision;
-    /* 0x524 */ u8 pad_524[0x14];
-    /* 0x538 */ f32 unk_538;
-    /* 0x53C */ s32 unk_53C;
-} JobaSaurBeastVars;
 
 extern void gfx_update_color_fade(u8 *a0, void *a1);
 
@@ -32,7 +17,6 @@ extern void *g_group_id_lists[];
 
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 
-
 extern f32 FastCos(f32 a0);
 
 extern f32 FastSin(f32 a0);
@@ -42,8 +26,6 @@ extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
 extern void saur_beast_draw_beam_quad(u8 *a0, f32 *a1);
 
 extern void saur_beast_draw_beam_quad_overlay(u8 *a0, f32 *a1);
-
-
 
 /* func_L11_00425F10 lives in L11_00425F10-g-g8.c (-G8 -g: it reaches level globals
    through $gp and needs the -g line labels before its divisions). */
@@ -65,7 +47,7 @@ extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int
 int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frameSpeed = 0.0f;
-    JobaSaurBeastVars *data = object->pvars;
+    TribeFighterVars *data = object->pvars;
     int done = 0;
     f32 distance, acceleration;
     FastVecSub(delta, target, object->position);
@@ -105,15 +87,15 @@ int saur_beast_walk_to_target(Moby *object, void *target, f32 desiredHeading, f3
    animation seeded on 0x2A0. */
 /* Prepares the object for its next action and starts a short two-part animation. */
 void saur_beast_prepare_two_stage_anim(Moby *moby) {
-    u8 *vars = moby->pvars;
+    TribeFighterVars *vars = moby->pvars;
 
-    gfx_update_color_fade(moby, vars + 0x50);
-    FastDecTimer(vars + 0x260);
-    FastDecTimer(vars + 0x26);
+    gfx_update_color_fade(moby, (u8 *)vars + 0x50);
+    FastDecTimer(&vars->unk_260);
+    FastDecTimer(&vars->info.hit_timer);
     if (moby->state_time <= 0xFFFE)
         (moby->state_time)++;
-    moby_update_eased_node(moby, vars + 0x2A0, 0.03f, 0.3f, 4);
-    value_set_and_smooth(moby, vars + 0x2A0, 3.5f, 4, 1);
+    moby_update_eased_node(moby, (u8 *)vars + 0x2A0, 0.03f, 0.3f, 4);
+    value_set_and_smooth(moby, (u8 *)vars + 0x2A0, 3.5f, 4, 1);
 }
 
 /* Finds the Joba Tribesman and the other group member in the object's id list and alerts them; the tribesman also counts a kill when this object's health is gone. */
@@ -190,30 +172,28 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
     }
 }
 
-
 /* Applies the class setup to this object and its owner, or to this object alone when they
    are the same. */
 void anim_play_on_self_and_owner(Moby *moby, u32 self_anim, u32 owner_anim, u32 anim_arg2, u32 anim_arg3) {
-    JobaAnimPlayVars *vars = moby->pvars;
+    SaurBeastVars *vars = moby->pvars;
 
-    if (vars->unk_27C != 0) {
+    if ((u32)vars->unk_27C != 0) {
         anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
-        anim_start_blended((u8 *)vars->unk_27C, owner_anim, anim_arg2, anim_arg3);
+        anim_start_blended((u8 *)(u32)vars->unk_27C, owner_anim, anim_arg2, anim_arg3);
     } else if (moby->next_seq != self_anim) {
         anim_start_blended(moby, self_anim, anim_arg2, anim_arg3);
     }
 }
 
-
 /* func_L11_00431860 lives in L11_00431860-g8.c. */
 
 /* Runs the class setup on the sub-record, unmarks two state halfwords and steps the timer. */
 void saur_beast_step_timer_clear_flags(Moby *moby) {
-    u8 *vars = moby->pvars;
+    SaurBeastVars *vars = moby->pvars;
 
-    gfx_update_color_fade(moby, vars + 0x50);
-    FastDecTimer(vars + 0x270);
-    FastDecTimer(vars + 0x272);
+    gfx_update_color_fade(moby, (u8 *)vars + 0x50);
+    FastDecTimer(&vars->unk_270);
+    FastDecTimer((u8 *)vars + 0x272);
     if (moby->state_time <= 0xFFFE)
         (moby->state_time)++;
 }

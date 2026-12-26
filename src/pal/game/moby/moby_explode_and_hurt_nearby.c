@@ -72,7 +72,7 @@ static inline int func_00333048_kind(int index)
    point at D_001B5200+0x140, a ring effect, then a hit on every moby in range. The ring prototype is
    interleaved as (pointer, float, float, ints...): the EE passes the two floats in $f12/$f13
    either way, and this order gives retail's argument scheduling. */
-void moby_explode_and_hurt_nearby_pal(char *object)
+void moby_explode_and_hurt_nearby_pal(Moby *object)
 {
     float direction[4] __attribute__((aligned(16)));
     float spark[4] __attribute__((aligned(16)));
@@ -92,7 +92,7 @@ void moby_explode_and_hurt_nearby_pal(char *object)
         yaw = math_random_angle();
         vec_build_spherical_offset(spark, distance, yaw, math_random_angle());
         spark[2] += math_random_float_range(0.35f, 0.6f);
-        FastVecAdd(spark, spark, object + 0x10);
+        FastVecAdd(spark, spark, object->position);
         distance = math_random_float_range(0.002f, 0.020000001f);
         yaw = math_random_angle();
         vec_build_spherical_offset(direction, distance, yaw, math_random_angle());
@@ -100,12 +100,12 @@ void moby_explode_and_hurt_nearby_pal(char *object)
     }
     camera = g_active_camera;
     for (j = 0; j < 50; j++) {
-        angle = fast_arc_tan(camera->pos[0] - *(float *)(object + 0x10),
-                              camera->pos[1] - *(float *)(object + 0x14));
+        angle = fast_arc_tan(camera->pos[0] - object->position[0],
+                              camera->pos[1] - object->position[1]);
         FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-        direction[0] = *(float *)(object + 0x10) + math_random_signed_float_range(0.0f, 0.15f);
-        direction[1] = *(float *)(object + 0x14) + math_random_signed_float_range(0.0f, 0.15f);
-        direction[2] = *(float *)(object + 0x18) + math_random_signed_float_range(0.0f, 0.15f);
+        direction[0] = object->position[0] + math_random_signed_float_range(0.0f, 0.15f);
+        direction[1] = object->position[1] + math_random_signed_float_range(0.0f, 0.15f);
+        direction[2] = object->position[2] + math_random_signed_float_range(0.0f, 0.15f);
         distance = g_explode_hurt_distance_a;
         angle = FastAddRotations(angle, math_random_signed_float_range(0.0f, -1.5707965f));
         spark[0] = FastCos(angle) * 0.020000001f * distance;
@@ -115,8 +115,8 @@ void moby_explode_and_hurt_nearby_pal(char *object)
         part_spawn_floating_dust_pal(direction, spark, 0x10b);
     }
     RemoveMobyFromIndexList(object, g_explosion_moby_index_list);
-    part_spawn_explosion_pal(object + 0x10, 1.0f, 20.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, g_turret_target_moby);
-    count = coll_process_hit(object + 0x10, 0, object, 0, 3.0f);
+    part_spawn_explosion_pal(object->position, 1.0f, 20.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, g_turret_target_moby);
+    count = coll_process_hit(object->position, 0, object, 0, 3.0f);
     if (count > 0) {
         char **list = g_nearby_mobys;
         k = count;
@@ -125,7 +125,7 @@ void moby_explode_and_hurt_nearby_pal(char *object)
             if (moby->pclass->type == MOBY_TYPE_CREATURE
                 || (moby->flags & MOBY_TAKES_HITS)) {
                 float radius;
-                FastVecSub(direction, moby->position, object + 0x10);
+                FastVecSub(direction, moby->position, object->position);
                 vec_scale_to_length(direction, direction, 1.0f);
                 vec_scale_to_length(hit.vector, hit.vector, 1.0f);
                 radius = 10.0f;

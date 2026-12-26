@@ -1,19 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/water_floater.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WaterFloaterVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ u8 pad_08[0x18];
-    /* 0x20 */ f32 tilt_phase;
-    /* 0x24 */ f32 turn_phase;
-    /* 0x28 */ f32 unk_28;
-} WaterFloaterVars;
 
 extern u8 g_str_water_floater_debug[];
 extern float g_water_floater_scale __attribute__((sda));
@@ -63,7 +54,7 @@ void water_floater_update_pal(Moby *moby)
         moby_scale_owner_words_by_angles(moby, &vars->tilt_phase, &vars->turn_phase, g_water_floater_scale,
                       g_water_floater_angle_a * 0.0003490659f,
                       g_water_floater_angle_b * 0.0003490659f);
-        math_step_damped_spring_pal(moby->position, (float *)((u8 *)vars + 0x10), *(float *)vars,
+        math_step_damped_spring_pal(moby->position, (float *)((u8 *)vars + 0x10), vars->unk_00,
                           g_water_floater_speed * 0.00040000002f, g_water_floater_limit, 3.0f);
         math_step_damped_spring_pal(&moby->position[1], (float *)((u8 *)vars + 0x14), vars->unk_04,
                           g_water_floater_speed * 0.00040000002f, g_water_floater_limit, 3.0f);

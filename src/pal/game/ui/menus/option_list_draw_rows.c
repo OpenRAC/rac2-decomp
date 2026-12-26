@@ -1,57 +1,56 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
 
-typedef unsigned char u8;
-extern float *object_get_first_field(void *);
+extern float *widget_get_position(void *);
 extern void gfx_disable_screen_flag(void),gfx_enable_screen_flag(void);
-extern int hud_draw_widget_text(void *);
-extern void text_label_draw_pal(void *);
+extern int label_get_width(void *);
+extern void label_draw_pal(void *);
 extern void gfx_draw_screen_rectangle(int,int,int,int,int,void *);
-extern int *object_get_fourth_field(u8 *);
-extern void object_set_second_float4(void *,float,float,float,float);
-extern void hud_set_widget_field_b(void *,int);
+extern int *widget_get_colors(u8 *);
+extern void widget_set_scale(void *,float,float,float,float);
+extern void label_set_text(void *,int);
 extern char *GetLocalizedString(int);
 typedef struct {unsigned int first,second;} MenuColors;
 
 /* Draws the option list rows with their text, highlight boxes and selection colors. (PAL) */
-void option_list_draw_rows_pal(char *menu)
+void option_list_draw_rows_pal(UiOptionList *menu)
 {
-    float *pos=object_get_first_field(menu);
+    float *pos=widget_get_position(&menu->label);
     int i=0;
     MenuColors colors, first, second;
     gfx_disable_screen_flag();
-    pos[0]=(*(float **)(menu+0x5C))[0];
-    for(i=0;i<*(int *)(menu+0xC0);i++) {
+    pos[0]=(menu->position)[0];
+    for(i=0;i<menu->count;i++) {
         int offset=i*20;
-        pos[1]=(float)(*(int *)(menu+0xB8)+*(int *)(menu+0xBC)*i)+(*(float **)(menu+0x5C))[1];
-        object_set_second_float4(menu,*(float *)(offset+*(unsigned int *)(menu+0x68)),0.0f,0.0f,0.0f);
-        if(*(int *)(offset+*(unsigned int *)(menu+0x68)+4)==0x10FC) pos[1]+=3.0f;
-        if(*(int *)(menu+0xC4)) hud_set_widget_field_b(menu,*(int *)(offset+*(unsigned int *)(menu+0x68)+4));
-        else hud_set_widget_field_b(menu,GetLocalizedString(*(int *)(offset+*(unsigned int *)(menu+0x68)+4)));
-        { char *entry=menu+i*4;
+        pos[1]=(float)(menu->first_y+menu->row_height*i)+(menu->position)[1];
+        widget_set_scale(&menu->label,*(float *)(offset+(unsigned int)menu->rows),0.0f,0.0f,0.0f);
+        if(*(int *)(offset+(unsigned int)menu->rows+4)==0x10FC) pos[1]+=3.0f;
+        if(menu->text_is_pointer) label_set_text(&menu->label,*(int *)(offset+(unsigned int)menu->rows+4));
+        else label_set_text(&menu->label,GetLocalizedString(*(int *)(offset+(unsigned int)menu->rows+4)));
+        { char *entry=(char *)menu+i*4;
             if(*(int *)(entry+0x6C)) {
-                if(*(int *)(menu+0xCC)==i) {
+                if(menu->marked_row==i) {
                     int x,y;
-                    first.second=first.first=(*(unsigned int *)(menu+0xAC)&0xffffff)|0x20000000;
+                    first.second=first.first=((unsigned int)menu->selected_color&0xffffff)|0x20000000;
                     colors=first;
-                    x=(int)(pos[0]-(float)(hud_draw_widget_text(menu)>>1)-2.0f-16.0f);
+                    x=(int)(pos[0]-(float)(label_get_width(&menu->label)>>1)-2.0f-16.0f);
                     y=(int)(pos[1]+2.0f);
-                    gfx_draw_screen_rectangle(x,y,(int)(pos[0]-(float)(hud_draw_widget_text(menu)>>1)-2.0f-16.0f+8.0f),(int)(pos[1]-2.0f+16.0f),0,&colors);
+                    gfx_draw_screen_rectangle(x,y,(int)(pos[0]-(float)(label_get_width(&menu->label)>>1)-2.0f-16.0f+8.0f),(int)(pos[1]-2.0f+16.0f),0,&colors);
                 }
-                if(*(int *)(menu+0x60)==i) {
-                    *(int *)object_get_fourth_field((u8 *)menu)=*(int *)(menu+0xAC);
-                    if(*(int *)(menu+0xC8)) {
+                if(menu->selected==i) {
+                    *(int *)widget_get_colors((u8 *)menu)=menu->selected_color;
+                    if(menu->marks_selected) {
                         int x,y;
-                        second.second=second.first=(*(unsigned int *)(menu+0xAC)&0xffffff)|0x20000000;
+                        second.second=second.first=((unsigned int)menu->selected_color&0xffffff)|0x20000000;
                         colors=second;
-                        x=(int)(pos[0]-(float)(hud_draw_widget_text(menu)>>1)-8.0f);
+                        x=(int)(pos[0]-(float)(label_get_width(&menu->label)>>1)-8.0f);
                         y=(int)(pos[1]-2.0f);
-                        gfx_draw_screen_rectangle(x,y,(int)(pos[0]+(float)(hud_draw_widget_text(menu)>>1)+9.0f),(int)(pos[1]+2.0f+16.0f),0,&colors);
+                        gfx_draw_screen_rectangle(x,y,(int)(pos[0]+(float)(label_get_width(&menu->label)>>1)+9.0f),(int)(pos[1]+2.0f+16.0f),0,&colors);
                     }
-                } else *(int *)object_get_fourth_field((u8 *)menu)=*(int *)(menu+0xB0);
-            } else *(int *)object_get_fourth_field((u8 *)menu)=*(int *)(menu+0xB4);
+                } else *(int *)widget_get_colors((u8 *)menu)=menu->normal_color;
+            } else *(int *)widget_get_colors((u8 *)menu)=menu->disabled_color;
         }
-        text_label_draw_pal(menu);
+        label_draw_pal(&menu->label);
     }
     gfx_enable_screen_flag();
 }

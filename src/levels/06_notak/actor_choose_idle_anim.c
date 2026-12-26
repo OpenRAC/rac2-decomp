@@ -1,65 +1,19 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/breakable_object4050.h"
+#include "pvars/breakable_object_alt.h"
+#include "pvars/five_mechanism.h"
+#include "pvars/notak_path_gunner.h"
+#include "pvars/notak_wandering_creature.h"
+#include "pvars/patrol_shooter.h"
+#include "pvars/wake_actors.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorChooseVars {
-    /* 0x00 */ u8 pad_00[0x23C];
-    /* 0x23C */ s32 unk_23C;
-    /* 0x240 */ u8 pad_240[0x252];
-    /* 0x492 */ s16 unk_492;
-    /* 0x494 */ u8 pad_494[0x10C];
-    /* 0x5A0 */ s32 unk_5A0;
-} NotakActorChooseVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakObjectStartVars {
     /* 0x00 */ u8 pad_00[0x8];
     /* 0x08 */ f32 unk_08;
 } NotakObjectStartVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorAim2Vars {
-    /* 0x00 */ u8 pad_00[0x2C0];
-    /* 0x2C0 */ f32 unk_2C0;
-    /* 0x2C4 */ u8 pad_2C4[0x4];
-    /* 0x2C8 */ f32 unk_2C8;
-} NotakActorAim2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorSteerVars {
-    /* 0x00 */ u8 pad_00[0x470];
-    /* 0x470 */ f32 unk_470;
-    /* 0x474 */ f32 brake;
-    /* 0x478 */ u8 pad_478[0x8];
-    /* 0x480 */ s32 unk_480;
-    /* 0x484 */ u8 pad_484[0x124];
-    /* 0x5A8 */ s32 unk_5A8;
-} NotakActorSteerVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorTickVars {
-    /* 0x00 */ u8 pad_00[0x204];
-    /* 0x204 */ s32 unk_204;
-    /* 0x208 */ u8 pad_208[0x40];
-    /* 0x248 */ s32 timer;
-    /* 0x24C */ u8 pad_24C[0x44];
-    /* 0x290 */ f32 unk_290;
-    /* 0x294 */ u8 pad_294[0x4];
-    /* 0x298 */ f32 unk_298;
-} NotakActorTickVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorSetVars {
-    /* 0x00 */ u8 pad_00[0x31C];
-    /* 0x31C */ f32 unk_31C;
-} NotakActorSetVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WakeActorsVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} WakeActorsVars;
 
 extern short *g_group_l06_id_lists[];
 extern char *g_moby_l06_table[] __attribute__((sda));
@@ -146,11 +100,10 @@ extern float FastDiffRots(float, float);
 extern int ComputeRegionRouteHeading(char *, int, float *, char *, int, char *, char *, float,
                              float);
 
-
 /* Picks the actor's next walking or idle animation after it reaches a goal or finishes a turn. */
 void actor_choose_idle_anim(Moby *moby)
 {
-    NotakActorChooseVars *vars = moby->pvars;
+    PatrolShooterVars *vars = moby->pvars;
 
     if (vars->unk_5A0 == 1) {
         if (vars->unk_23C == -1) {
@@ -159,16 +112,16 @@ void actor_choose_idle_anim(Moby *moby)
                 if (moby->next_seq != 0x13) {
                     func_35A270(moby, 0x13, 0, 20);
                 }
-                ((char *)vars)[0x48] = func_32E728(20.0f);
-                ((char *)vars)[0x4A] = func_32E728(24.0f);
+                vars->info.look_range = func_32E728(20.0f);
+                vars->info.look_height = func_32E728(24.0f);
             }
         } else {
             func_35A550(moby, 8, 2);
             if (moby->next_seq != 0x12) {
                 func_35A270(moby, 0x12, 0, 20);
             }
-            ((char *)vars)[0x48] = func_32E728(20.0f);
-            ((char *)vars)[0x4A] = func_32E728(24.0f);
+            vars->info.look_range = func_32E728(20.0f);
+            vars->info.look_height = func_32E728(24.0f);
         }
     } else if (vars->unk_492 != 0 && func_32D238((char *)vars + 0x25C)) {
         vars->unk_492 = 0;
@@ -177,22 +130,22 @@ void actor_choose_idle_anim(Moby *moby)
             if (moby->next_seq != 0x11) {
                 func_35A270(moby, 0x11, 0, 20);
             }
-            ((char *)vars)[0x48] = func_32E728(20.0f);
-            ((char *)vars)[0x4A] = func_32E728(24.0f);
+            vars->info.look_range = func_32E728(20.0f);
+            vars->info.look_height = func_32E728(24.0f);
         } else {
             if (moby->next_seq != 0x13) {
                 func_35A270(moby, 0x13, 0, 20);
             }
-            ((char *)vars)[0x48] = func_32E728(20.0f);
-            ((char *)vars)[0x4A] = func_32E728(24.0f);
+            vars->info.look_range = func_32E728(20.0f);
+            vars->info.look_height = func_32E728(24.0f);
         }
     } else if (vars->unk_492 == 0 && func_32D238((char *)vars + 0x25C)) {
         func_35A550(moby, 9, 2);
         if (moby->next_seq != 0x12) {
             func_35A270(moby, 0x12, 0, 20);
         }
-        ((char *)vars)[0x48] = func_32E728(20.0f);
-        ((char *)vars)[0x4A] = func_32E728(24.0f);
+        vars->info.look_range = func_32E728(20.0f);
+        vars->info.look_height = func_32E728(24.0f);
     }
 }
 
@@ -219,7 +172,7 @@ void object_start_tumble(Moby *moby)
 /* Turns the head toward the hero, within a limited left-right and up-down range. */
 void actor_aim_head_at_hero(Moby *moby)
 {
-    NotakActorAim2Vars *vars = moby->pvars;
+    NotakWanderingCreatureVars *vars = moby->pvars;
     float to_hero[3];
 
     func_32D5F8((char *)to_hero, g_gate_trigger_vec, moby->position);
@@ -241,7 +194,7 @@ void actor_aim_head_at_hero(Moby *moby)
 /* A breakable object: waits to be hit, then bursts into particles and disappears. */
 void breakable_l06_object_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    BreakableObject4050Vars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -250,7 +203,7 @@ void breakable_l06_object_update(Moby *moby)
         break;
     case 1:
         if (func_35CBA0((char *)moby, 0x4010000, 0) != 0) {
-            if (*(int *)vars == 0) {
+            if (vars->unk_00 == 0) {
                 func_35A550((char *)moby, 2, -1);
             }
         }
@@ -272,7 +225,7 @@ void breakable_l06_object_update(Moby *moby)
 /* Same breakable object behaviour as func_L06_00457AD0, used by another object type. */
 void breakable_object_alt_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    BreakableObjectAltVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -281,7 +234,7 @@ void breakable_object_alt_update(Moby *moby)
         break;
     case 1:
         if (func_35CBA0((char *)moby, 0x4010000, 0) != 0) {
-            if (*(int *)vars == 0) {
+            if (vars->unk_00 == 0) {
                 func_35A550((char *)moby, 2, -1);
             }
         }
@@ -343,7 +296,7 @@ void actor_init_and_check_hits(Moby *moby)
     if (moby->state == 0) {
         I(0x480) = path_build_route_nodes(moby, I(0x230), v + 0x260, 16);
         STUB_printf(g_str_actor_hit_debug, I(0x480));
-        qcopy(v + 0x460, moby->position);
+        qcopy(((PatrolShooterVars *)v)->unk_460, moby->position);
         F(0x46C) = moby->rot[2];
         B(0x70) = 15;
         I(0xA8) = 3;
@@ -376,7 +329,7 @@ void actor_init_and_check_hits(Moby *moby)
         H(0x24C) = math_random_int_range(0, 0x5F);
         I(0x498) = -1;
         I(0x5A0) = H(0x490);
-        qzero_nc(v + 0x5B0);
+        qzero_nc(((PatrolShooterVars *)v)->goal);
         moby_set_state(moby, 1, 0);
         if (moby->next_seq != 1)
             anim_start_blended(moby, 1, 0, 0);
@@ -393,7 +346,7 @@ void actor_init_and_check_hits(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range = 0x16;
     }
-    hit_result = moby_apply_damage_to_object(moby, v + 0x60, 0);
+    hit_result = moby_apply_damage_to_object(moby, &((PatrolShooterVars *)v)->reaction.fade.timer, 0);
     if (hit_result != 0) {
         if (B(0x37) == 10)
             B(0xD7) = 1;
@@ -422,7 +375,7 @@ void actor_init_and_check_hits(Moby *moby)
    +0x474 of its state; returns 1 when the actor's state changed. */
 int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float speed_scale, float slow_distance, float turn_rate)
 {
-    NotakActorSteerVars *vars = moby->pvars;
+    PatrolShooterVars *vars = moby->pvars;
     float to_goal[4];
     float step[4];
     float next_pos[4];
@@ -437,7 +390,7 @@ int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float spe
     distance = FastVecLength(to_goal);
     accel_step = speed_scale * 0.0008333333535119891f;
     if (slow_distance < distance) {
-        int path_count = vars->unk_480;
+        int path_count = vars->node_count;
 
         desired_yaw = 0.0f;
         ComputeRegionRouteHeading(moby->position, (int)goal, &desired_yaw, (char *)vars + 0x260, path_count, (char *)vars + 0x488,
@@ -519,14 +472,12 @@ void part_spawn_colored_burst(float *pos, int count) {
     }
 }
 
-
-
 /* func_L06_0041FC58 is matched in its own unit, src/levels/06_notak/actor_find_path_area_point.c (-frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Counts down the actor's timers and puffs out a few dust particles each frame. */
 void actor_tick_timers_spawn_dust(Moby *moby)
 {
-    NotakActorTickVars *vars = moby->pvars;
+    NotakPathGunnerVars *vars = moby->pvars;
     float velocity[4], position[4];
     int count;
     unsigned char *first, *particle;
@@ -536,7 +487,7 @@ void actor_tick_timers_spawn_dust(Moby *moby)
         if (vars->timer < 300)
             vars->timer = math_random_int_range(480, 600);
     }
-    if (fast_dec_word_timer((char *)vars + 0x24C) && vars->unk_204 != 2)
+    if (fast_dec_word_timer(&vars->unk_24C) && vars->unk_204 != 2)
         fast_dec_word_timer(&vars->timer);
     fast_dec_word_timer((char *)vars + 0x240);
     if (moby->state_time < 65534) ++moby->state_time;
@@ -586,7 +537,6 @@ void actor_tick_timers_spawn_dust(Moby *moby)
 
 /* func_L06_00420080 is defined in L06_00420080.c. */
 
-
 /* func_L06_00420548 is defined in L06_00420548-g.c. */
 
 /* func_L06_00420740 is defined in L06_00420740.c. */
@@ -600,7 +550,7 @@ void five_state_mechanism_update(char *moby)
 {
     static void *cases[5] = {&&state_init, &&state_wait_trigger, &&state_first_anim, &&state_wait_timer, &&state_last_anim};
     Moby *obj = moby;
-    char *vars;
+    FiveMechanismVars *vars;
     unsigned int step;
 
     step = obj->state;
@@ -610,7 +560,7 @@ void five_state_mechanism_update(char *moby)
     goto done;
 state_init:
     obj->state = 1;
-    *(int *)vars = 0x5DC;
+    vars->unk_00 = 0x5DC;
     goto done;
 state_wait_trigger:
     if (obj->unk_BC == 0)
@@ -645,7 +595,7 @@ state_last_anim:
     func_35A270(obj, 0, 0, 0);
 restore:
     obj->collision = *(int *)((int)((u8 *)obj->pclass) + 0x10);
-    *(int *)vars = 0x5DC;
+    vars->unk_00 = 0x5DC;
     func_35B810(obj->group, 0);
     goto done;
 done:
@@ -654,7 +604,6 @@ done:
 
 /* func_L06_00430318 is defined in L06_00430318-g8.c. */
 
-
 /* func_L06_00443280 is defined in L06_00443280-g8.c. */
 
 /* func_L06_00443A38 is defined in L06_0041DED8-g8.c. */
@@ -662,7 +611,7 @@ done:
 /* Starts or stops the actor's glow effect. */
 int actor_set_glow_effect(Moby *moby, int unused, int mode)
 {
-    NotakActorSetVars *vars = moby->pvars;
+    NotakWanderingCreatureVars *vars = moby->pvars;
     int result;
 
     if (mode == 0) {
@@ -676,17 +625,16 @@ int actor_set_glow_effect(Moby *moby, int unused, int mode)
 /* Counts down the actor's timers, ages it by one frame and updates its effects. */
 void actor_tick_timers_effects(Moby *moby)
 {
-    char *vars = moby->pvars;
+    NotakWanderingCreatureVars *vars = moby->pvars;
     unsigned int age;
 
-    func_32D268(vars + 0x310);
-    func_32D268(vars + 0x312);
+    func_32D268(&vars->unk_310);
+    func_32D268(&vars->unk_312);
     age = moby->state_time;
     if (age <= 0xFFFE)
         moby->state_time = age + 1;
-    func_366160(moby, vars + 0x260, 2.5f, 0, 1);
+    func_366160(moby, (char *)vars + 0x260, 2.5f, 0, 1);
 }
-
 
 /* func_L06_00444168 and func_L06_00444300 live in L06_0041DED8-g8.c (func_L06_00444300 reaches
  * its constants through $gp; the pair is the level 6 twin of func_L14_00428A08/func_L14_00428BA0). */
@@ -770,7 +718,6 @@ void gate_trigger_flag_c_update(Moby *moby)
 
 /* func_L06_00456278 is in L06_00456278.c. */
 
-
 /* Clears the level's pool of small effect objects. */
 void effect_pool_clear(void)
 {
@@ -783,10 +730,7 @@ void effect_pool_clear(void)
 
 /* func_L06_004573E8 is in L06_004573E8-g8.c. */
 
-
 /* func_L06_004577B0 lives in L06_0041DED8-g8.c: it reads its first angle through $gp. */
-
-
 
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
@@ -844,9 +788,9 @@ void wake_actors_trigger_update(Moby *moby)
     vars = moby->pvars;
     hit_moby = (char *)func_35CBA0((char *)moby, 0x10000, 0);
     if (hit_moby && *(short *)(*(char **)(hit_moby + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
-        if (*(int *)vars == 255) { func_458138((char *)moby); return; }
+        if (vars->unk_00 == 255) { func_458138((char *)moby); return; }
         {
-            id_list = g_group_l06_id_lists[*(int *)vars];
+            id_list = g_group_l06_id_lists[vars->unk_00];
             if (id_list == 0) { func_458138((char *)moby); return; }
             {
                 id_cursor = id_list;

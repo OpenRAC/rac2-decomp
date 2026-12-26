@@ -1,5 +1,6 @@
 /* func_PAL_L00_0040FC40, the PAL copy of func_L00_0040B098: the same C, where rename func_002C16C0 becomes func_PAL_002C23B8; wrap life (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "pvars/homing_shot3799.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -41,7 +42,7 @@ void line_particles_spawn_pal(Moby *self, Vec4 *origin)
     u8 *part;
 
     start.q = (VecQuad)origin->q;
-    length = *(float *)(self->pvars + 0x18);
+    length = ((HomingShot3799Vars *)self->pvars)->length;
     count = FloatToInt(length * 10.0f) / 4;
     qcopy(position.f, from);
     FastVecSub(step.f, self->position, start.f);

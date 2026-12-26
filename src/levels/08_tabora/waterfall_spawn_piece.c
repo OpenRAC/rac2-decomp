@@ -8,19 +8,19 @@ extern void func_002A0F48(void *moby);
 void *waterfall_spawn_piece(void *parent, int class_id, short rotation_speed, int is_open, int link_index, unsigned char min_alpha,
                         unsigned char rotates) {
     Moby *parent_bytes = (unsigned char *)parent;
-    unsigned char *child = (unsigned char *)CreateMoby(class_id);
+    Moby *child = (unsigned char *)CreateMoby(class_id);
     unsigned char *child_vars;
 
     if (child) {
-        child[0x30] = parent_bytes->update_dist;
-        *(unsigned short *)(child + 0x32) = (u16)parent_bytes->draw_dist;
-        child[0x31] = 1;
-        qcopy(child + 0x10, parent_bytes->position);
-        qcopy(child + 0xF0, parent_bytes->rot);
-        *(float *)(child + 0xF8) = parent_bytes->rot[2];
-        *(int *)(child + 0xF0) = 0;
-        *(int *)(child + 0xF4) = 0;
-        child_vars = (unsigned char *)*(unsigned int *)(child + 0x68);
+        child->update_dist = parent_bytes->update_dist;
+        child->draw_dist = (u16)parent_bytes->draw_dist;
+        child->in_view = 1;
+        qcopy(child->position, parent_bytes->position);
+        qcopy(child->rot, parent_bytes->rot);
+        child->rot[2] = parent_bytes->rot[2];
+        *(int *)child->rot = 0;
+        *(int *)&child->rot[1] = 0;
+        child_vars = (unsigned char *)(unsigned int)child->pvars;
         *(unsigned short *)(child_vars + 0x4) = rotation_speed;
         child_vars[0x1C] = is_open;
         *(float *)(child_vars + 0x8) = IntToFloat(is_open);
@@ -29,7 +29,7 @@ void *waterfall_spawn_piece(void *parent, int class_id, short rotation_speed, in
         child_vars[0x1E] = min_alpha;
         *(unsigned short *)(child_vars + 0x6) = 0;
         func_002A0F48(child);
-        child[0x20] = 0;
+        child->state = 0;
     }
     return child;
 }

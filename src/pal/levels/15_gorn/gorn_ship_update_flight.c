@@ -120,13 +120,13 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
         mat_get_euler_angles(matrix, state->angles);
     }
     if ((unsigned char)(s8)object->state == 4) {
-        if (state->unk_180 <= 400.0f) {
+        if (state->info.health <= 400.0f) {
             state->unk_268 = 0;
             if (!state->unk_45C) {
                 PlayMobySound(4, 0, object);
                 state->unk_45C = 1;
             }
-            damage_level = FloatToInt(state->unk_180 * 0.02f);
+            damage_level = FloatToInt(state->info.health * 0.02f);
             if (damage_level < 7 && damage_level != state->parts_left) {
                 moby_spawn_large_explosion_pal(object->position, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 moby_transform_joint_to_world(object, g_gorn_ship_part_joints[7-damage_level], matrix);
@@ -140,13 +140,13 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
         }
     }
     else {
-        if (state->unk_180 <= 100.0f) {
+        if (state->info.health <= 100.0f) {
             state->unk_268 = 0;
             if (!state->unk_45C) {
                 PlayMobySound(4, 0, object);
                 state->unk_45C = 1;
             }
-            damage_level = FloatToInt(state->unk_180 * 0.08f);
+            damage_level = FloatToInt(state->info.health * 0.08f);
             if (damage_level < 7 && damage_level != state->parts_left) {
                 moby_spawn_large_explosion_pal(object->position, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 moby_transform_joint_to_world(object, g_gorn_ship_part_joints[7-damage_level], matrix);

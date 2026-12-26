@@ -127,11 +127,10 @@ extern void moby_compute_point_ahead_scaled(void *, void *);
 extern void moby_set_flag_bit(void *, int);
 extern int group_is_state_word_matching(void *);
 extern void moby_place_held_object(void *);
-#define ANIM_COUNT(p, offset) (*(u8 *)(*(u8 **)(*(u8 **)((p) + 0x24) + (offset)) + 0x10))
 
 
 /* Updates a bot moby (Bridgebot, Gadgebot and similar) that follows the hero's commands: sets it up, counts it for challenges and switches its state. (PAL: frame counts scaled to 50 Hz) */
-void update_commanded_moby_pal(u8 *object)
+void update_commanded_moby_pal(Moby *object)
 {
     Vec4 point, first, second;
     TargetMoby *mob = (TargetMoby *)object;
@@ -199,7 +198,7 @@ void update_commanded_moby_pal(u8 *object)
         vars->turn_step = 0.008f;
         moby_set_state(object, 1, 0);
         if (mob->animation)
-            anim_start_blended(object, 0, math_random_int_below(ANIM_COUNT(object, 0x48)), 0);
+            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x48) + 0x10))), 0);
         if (mob->type == MOBY_CLASS_BRIDGEBOT) {
             for (i = 0; i < 8; i++) {
                 u16 *ids;
@@ -298,11 +297,11 @@ void update_commanded_moby_pal(u8 *object)
         if (distance > g_bot_chase_distance) {
             moby_set_state(object, 3, 1);
             if (mob->animation == 2) return;
-            anim_start_blended(object, 2, math_random_int_below(ANIM_COUNT(object, 0x50)), 8);
+            anim_start_blended(object, 2, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x50) + 0x10))), 8);
         } else {
             moby_set_state(object, 4, 1);
             if (mob->animation == 0) return;
-            anim_start_blended(object, 0, math_random_int_below(ANIM_COUNT(object, 0x48)), 8);
+            anim_start_blended(object, 0, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x48) + 0x10))), 8);
         }
         break;
     case 3:
@@ -311,17 +310,17 @@ void update_commanded_moby_pal(u8 *object)
         if (vars->target) {
             moby_set_state(object, 9, 2);
             if (mob->animation != 3)
-                anim_start_blended(object, 3, math_random_int_below(ANIM_COUNT(object, 0x54)), 8);
+                anim_start_blended(object, 3, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x54) + 0x10))), 8);
         } else {
             moby_set_state(object, 11, 2);
             if (mob->animation != 0)
-                anim_start_blended(object, 0, math_random_int_below(ANIM_COUNT(object, 0x48)), 8);
+                anim_start_blended(object, 0, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x48) + 0x10))), 8);
         }
         break;
     case 2:
         if (mob->mode != 0) {
             moby_set_state(object, 2, 0);
-            if (mob->animation) anim_start_blended(object, 0, math_random_int_below(ANIM_COUNT(object, 0x48)), 8);
+            if (mob->animation) anim_start_blended(object, 0, math_random_int_below((*(u8 *)(*(u8 **)((u8 *)object->pclass + 0x48) + 0x10))), 8);
             vars->tilt_timer = ((s32)(math_random_int_range(60, 120)) * 5 + 2) / 6;
             vars->tilt_pitch = 0;
             vars->tilt_yaw = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/race_item_box.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -21,8 +22,8 @@ extern void glow_ring_update_variant(unsigned char *a0);
 
 /* Update for the hoverbike race item box: waits for its owner slot to be active, then shows or hides itself. */
 void hoverbike_race_item_box_update(Moby *moby) {
-    unsigned char *vars = moby->pvars;
-    int owner_index = *(int *)(vars + 8);
+    RaceItemBoxVars *vars = moby->pvars;
+    int owner_index = vars->owner_index;
     unsigned char *owner_entry;
 
     if (owner_index != -1) {
@@ -32,7 +33,7 @@ void hoverbike_race_item_box_update(Moby *moby) {
         }
     }
     if (moby->state == 0) {
-        *(int *)vars = 0;
+        vars->unk_00 = 0;
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x7F;
         moby->state = 1;
@@ -182,7 +183,8 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
 {
     float target[4], delta[4], rotation[4], axis[4], position[4], velocity[4];
     L04_EE090Vars *vars = moby->pvars;
-    unsigned char *cursor_moby, *chosen_target, *shot;
+    unsigned char *cursor_moby, *chosen_target;
+    Moby *shot;
     int found_count, slot;
     float speed_scale, ground_z;
 
@@ -315,7 +317,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
         delta[2] = weapon_compute_shot_launch_speed(rotation, target, 0, speed_scale, -0.00272222236f);
         *(VecQuad *)position = *(VecQuad *)moby->position;
         shot = SpawnChildMoby(moby, position);
-        *(float *)(shot + 0x2C) = *(float *)(*(unsigned char **)(shot + 0x24) + 0x24);
+        shot->scale = *(float *)((unsigned char *)shot->pclass + 0x24);
         vec_random_direction(position, 2.0f, 3.0f);
         position[2] = 0;
         FastVecAdd(position, position, target);

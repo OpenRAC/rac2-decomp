@@ -434,13 +434,13 @@ void guard_alert_nearby(u8 *object)
     u16 *entry;
     Moby *other;
 
-    if (object[0x21] == 0xFF)
+    if (((Moby *)object)->group == 0xFF)
         return;
-    list_start = g_door_list_table[object[0x21]];
+    list_start = g_door_list_table[((Moby *)object)->group];
     if (list_start == 0)
         return;
-    for (entry = list_start; object[0x21] != 0xFF && object[0x21] <= g_level_l13_progress_stage && entry != 0 &&
-           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_door_list_table[object[0x21]]);
+    for (entry = list_start; ((Moby *)object)->group != 0xFF && ((Moby *)object)->group <= g_level_l13_progress_stage && entry != 0 &&
+           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_door_list_table[((Moby *)object)->group]);
          entry++) {
         other = g_object_table_base + ((*entry & 0x7FFF) << 8);
         if (other == 0)
@@ -600,13 +600,13 @@ void guard_alt_alert_nearby(u8 *object)
     u16 *entry;
     Moby *other;
 
-    if (object[0x21] == 0xFF)
+    if (((Moby *)object)->group == 0xFF)
         return;
-    list_start = g_door_list_table[object[0x21]];
+    list_start = g_door_list_table[((Moby *)object)->group];
     if (list_start == 0)
         return;
-    for (entry = list_start; object[0x21] != 0xFF && object[0x21] <= g_level_l13_progress_stage && entry != 0 &&
-           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_door_list_table[object[0x21]]);
+    for (entry = list_start; ((Moby *)object)->group != 0xFF && ((Moby *)object)->group <= g_level_l13_progress_stage && entry != 0 &&
+           ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_door_list_table[((Moby *)object)->group]);
          entry++) {
         other = g_object_table_base + ((*entry & 0x7FFF) << 8);
         if (other == 0)

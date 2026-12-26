@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 cuboid_index;
-    /* 0x0C */ void *unk_0C;
-} GateVars;
 
 extern void DeleteMoby(void *);
 extern int hero_is_current_selected_id(void *);
@@ -25,7 +18,7 @@ void gate_l13_update(Moby *moby) {
         *(int *)&vars->unk_0C=0;
         vars->unk_04=0;
         moby->flags|=MOBY_OWN_MATRIX;
-        if (*(int *)vars) moby->state=1;
+        if (vars->unk_00) moby->state=1;
         else moby->state=4;
         break;
     case 1:

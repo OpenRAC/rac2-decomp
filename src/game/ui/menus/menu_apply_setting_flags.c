@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
 #include "structs/pad.h"
 
-typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
 typedef struct { char reserved[0x1C4]; int flags; } CallbackMenuState;
 
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 
 extern volatile unsigned char g_extras_unlocked_flag;
 
@@ -29,7 +30,7 @@ extern int g_menu_input_flags[];
 
 extern int g_scroll_list_repeat_timer __attribute__((sda));
 
-extern SelectionCallback g_pause_menu_state;
+extern MenuSystem g_menu_system;
 
 extern int g_scroll_list_index_copy[];
 
@@ -37,18 +38,18 @@ extern int snd_play_from_global_bank(int, unsigned int, void *);
 
 extern PadState g_pad_state;
 
-extern int resident_tab_menu_update_alt(int);
+extern int resident_tab_screen_update_alt(int);
 
-extern int resident_tab_menu_update(int);
+extern int resident_tab_screen_update(int);
 
-extern char *tab_menu_get_selected_entry(void *);
+extern char *tab_screen_get_selected_entry(void *);
 
 extern void menu_start_action(int);
 
 /* Turns on a few menu setting flags when the panel exists and the matching options are set. */
-int menu_apply_setting_flags(void)
+int random_stuff_page_enter(void)
 {
-    if (g_resident_data_base != 0) {
+    if (g_ui != 0) {
         if (g_extras_unlocked_flag != 0) {
             *(volatile int *)&g_extras_entry3_enabled = 1;
             *(volatile int *)&g_extras_entry2_enabled = 1;
@@ -64,24 +65,13 @@ int menu_apply_setting_flags(void)
 }
 
 /* Handles input for a scrolling list of seven entries: up and down move the choice with a click sound, confirm and back leave. */
-int menu_handle_scroll_list_input(void)
+int endorsements_page_update(void)
 {
     int flags = g_menu_input_flags[0];
     int result = 0;
-    if (flags & 0x10) {
-        int value;
-        int status;
+    if (flags & PAD_TRIANGLE) {
         g_scroll_list_repeat_timer = 0;
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            status = -1;
-            goto finish;
-        }
-        status = 0;
-finish:
-        return status;
+        return menu_go_back();
     }
     if (flags & 0x900) {
         g_scroll_list_repeat_timer = 0;
@@ -106,31 +96,21 @@ finish:
 }
 
 /* Handles menu input: confirm or back leave, otherwise it passes the buttons on and sends the chosen entry's key and value to the menu. */
-int menu_handle_input_send_selection(void)
+int help_page_update(void)
 {
     struct { short reserved; unsigned short key; int value; } message;
     CallbackMenuState *state = (CallbackMenuState *)&g_pad_state;
     int flags = state->flags;
     int result = 0;
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_menu_state.source + 0xE0);
-        int status;
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            status = -1;
-            goto finish;
-        }
-        status = 0;
-    finish:
-        return status;
+    if (flags & PAD_TRIANGLE) {
+        return menu_go_back();
     }
     if (flags & 0x900) {
         result = 1;
     } else {
-        resident_tab_menu_update(flags);
-        if ((state->flags & 0x40) && g_resident_data_base != 0) {
-            char *data = tab_menu_get_selected_entry(g_resident_data_base + 0x3BE08);
+        resident_tab_screen_update(flags);
+        if ((state->flags & 0x40) && g_ui != 0) {
+            char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);
             menu_start_action((int)&message);
@@ -140,31 +120,21 @@ int menu_handle_input_send_selection(void)
 }
 
 /* Like the menu input above, but plays a refusal sound when the chosen entry has no value. */
-int menu_handle_input_send_selection_or_refuse(void)
+int special_page_update(void)
 {
     struct { short reserved; unsigned short key; int value; } message;
     CallbackMenuState *state = (CallbackMenuState *)&g_pad_state;
     int flags = state->flags;
     int result = 0;
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_menu_state.source + 0xE0);
-        int status;
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            status = -1;
-            goto finish;
-        }
-        status = 0;
-finish:
-        return status;
+    if (flags & PAD_TRIANGLE) {
+        return menu_go_back();
     }
     if (flags & 0x900)
         result = 1;
     else {
-        resident_tab_menu_update_alt(flags);
-        if ((state->flags & 0x40) && g_resident_data_base != 0) {
-            char *data = tab_menu_get_selected_entry(g_resident_data_base + 0x3BE08);
+        resident_tab_screen_update_alt(flags);
+        if ((state->flags & 0x40) && g_ui != 0) {
+            char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);
             if (message.value == 0)
@@ -188,27 +158,16 @@ extern MenuFields g_eight_entry_menu_fields;
 extern int g_eight_entry_jump_table[];
 
 /* Handles input for an eight entry menu: moves the choice, plays sounds, and starts the screen for the chosen entry if it is available. */
-int menu_handle_eight_entry_input(void)
+int short_cuts_page_update(void)
 {
     static void *cases[8] = {&&entry_0, &&entry_1, &&entry_2, &&entry_3, &&entry_4, &&entry_5, &&entry_6, &&entry_7};
     int flags = (int)g_pad_state.pressed_unmasked;
     int old = g_eight_entry_cursor;
     int result = 0;
 
-    if (flags & 0x10) {
-        int value;
-        int status;
+    if (flags & PAD_TRIANGLE) {
         g_eight_entry_cursor = 0;
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            status = -1;
-            goto finish;
-        }
-        status = 0;
-finish:
-        return status;
+        return menu_go_back();
     }
     if (flags & 0x900) {
         g_eight_entry_cursor = 0;

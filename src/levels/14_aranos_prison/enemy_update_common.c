@@ -6,6 +6,7 @@
  * func_002A7750 on a hit.
  */
 #include "common.h"
+#include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 
 
@@ -48,55 +49,55 @@ int enemy_update_common(Moby *o)
     unsigned char *p = o->pvars;
     float turn;
     if (o->state == 0) {
-        p[0x48] = FloatToInt(15.0f);
-        p[0x4A] = FloatToInt(9.6f);
+        ((ClimbingEnemyVars *)p)->info.look_range = FloatToInt(15.0f);
+        ((ClimbingEnemyVars *)p)->info.look_height = FloatToInt(9.6f);
         DAMAGE(p)->hit_anim = 6;
         DAMAGE(p)->f3c = 0.15f;
         DAMAGE(p)->hit_anim_mode = 2;
         DAMAGE(p)->f34 = DAMAGE(p)->f30 = 1.0f;
         turn = g_enemy_turn_degrees * 0.017453294f;
         DAMAGE(p)->f40 = o->position[2] - 3.0f;
-        *(float *)(p + 0x54) = 0.3f;
-        *(float *)(p + 0x50) = 1.0f;
-        *(float *)(p + 0x78) = 0.10000001f;
-        *(float *)(p + 0x74) = *(float *)(p + 0x70) = 0.005f;
-        *(float *)(p + 0x68) = *(float *)(p + 0x64) = 0.0034906589f;
-        *(float *)(p + 0x60) = 3.1415927f;
+        ((ClimbingEnemyVars *)p)->move.clearance = 0.3f;
+        ((ClimbingEnemyVars *)p)->move.radius = 1.0f;
+        ((ClimbingEnemyVars *)p)->move.max_speed = 0.10000001f;
+        ((ClimbingEnemyVars *)p)->move.braking = ((ClimbingEnemyVars *)p)->move.accel = 0.005f;
+        ((ClimbingEnemyVars *)p)->move.turn_braking = ((ClimbingEnemyVars *)p)->move.turn_accel = 0.0034906589f;
+        ((ClimbingEnemyVars *)p)->move.max_slope = 3.1415927f;
         *(float *)(p + 0x12C) = math_random_int_below(2) ? -turn : turn;
-        *(unsigned short *)(p + 0x132) = g_enemy_u16_param_a;
-        *(unsigned short *)(p + 0x134) = g_enemy_u16_params[0];
-        p[0x2E] = 1;
-        qcopy(p + 0x2E0, o->position);
-        *(int *)(p + 0x31C) = 1;
-        *(float *)(p + 0x2B4) = 4.0f;
-        enemy_spawn_child_parts(o, p + 0x300, 0, 2);
-        *(float *)(p + 0x20) = 3.0f;
-        *(unsigned short *)(p + 0x24) = 3;
+        ((ClimbingEnemyVars *)p)->move.weave_min_frames = g_enemy_u16_param_a;
+        ((ClimbingEnemyVars *)p)->move.weave_max_frames = g_enemy_u16_params[0];
+        ((ClimbingEnemyVars *)p)->info.morph = 1;
+        qcopy(((ClimbingEnemyVars *)p)->unk_2E0, o->position);
+        ((ClimbingEnemyVars *)p)->unk_31C = 1;
+        ((ClimbingEnemyVars *)p)->range = 4.0f;
+        enemy_spawn_child_parts(o, &((ClimbingEnemyVars *)p)->unk_300, 0, 2);
+        ((ClimbingEnemyVars *)p)->info.health = 3.0f;
+        ((ClimbingEnemyVars *)p)->info.max_health = 3;
         o->position[2] += 0.5f;
         coll_get_ground_distance_below(o->position, o, o->position);
-        if (*(int *)(p + 0x2BC) != -1) {
+        if (((ClimbingEnemyVars *)p)->unk_2BC != -1) {
             moby_set_state(o, 7, 3);
             if (o->next_seq) anim_start_blended(o, 0, 0, 0);
         } else {
             moby_set_state(o, 1, 0);
             if (o->next_seq != 2) anim_start_blended(o, 2, 0, 0);
         }
-        if (*(int *)(p + 0x2B8) != -1)
-            moby_init_with_callback((char *)g_moby_l14_pool + *(int *)(p + 0x2B8) * 256);
+        if (((ClimbingEnemyVars *)p)->unk_2B8 != -1)
+            moby_init_with_callback((char *)g_moby_l14_pool + ((ClimbingEnemyVars *)p)->unk_2B8 * 256);
     }
     if (o->in_view && fast_vec_dist(o->position, g_tether_l14_origin_vec) < 24.0f) {
         moby_update_ground_check(o);
         o->shadow_range = 22;
     }
-    if (moby_apply_damage_to_object(o, (char *)DAMAGE(p), 0) && *(float *)(p + 0x20) <= 0.0f) {
+    if (moby_apply_damage_to_object(o, (char *)DAMAGE(p), 0) && ((ClimbingEnemyVars *)p)->info.health <= 0.0f) {
         moby_explode_into_parts(o);
         return 1;
     }
-    if (p[0x2E] == 2) {
-        if (p + 0x300)
-            group_destroy_attached_parts(o, p + 0x300);
+    if (((ClimbingEnemyVars *)p)->info.morph == 2) {
+        if ((unsigned char *)&((ClimbingEnemyVars *)p)->unk_300)
+            group_destroy_attached_parts(o, &((ClimbingEnemyVars *)p)->unk_300);
         return 1;
     }
-    *(int *)(p + 0x2F0) = weapon_select_aim_target(o, *(int *)(p + 0x2B0), 0, 0, *(float *)(p + 0x2B4), 1.5f);
+    ((ClimbingEnemyVars *)p)->unk_2F0 = weapon_select_aim_target(o, ((ClimbingEnemyVars *)p)->unk_2B0, 0, 0, ((ClimbingEnemyVars *)p)->range, 1.5f);
     return 0;
 }

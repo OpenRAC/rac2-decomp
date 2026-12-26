@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/spinning_trigger.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinningTriggerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 state_id;
-} SpinningTriggerVars;
-
 
 extern void moby_set_state(char *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -31,7 +25,7 @@ void spinning_trigger_burst_update(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        mat_apply_offset_to_object(obj, 0.0f, 0.0f, -(*(float *)vars * 0.0002908882452175021f));
+        mat_apply_offset_to_object(obj, 0.0f, 0.0f, -(vars->unk_00 * 0.0002908882452175021f));
         hit = moby_get_hit(obj, 0x4010000, 0);
         if (hit != 0) {
             hitMoby = *(char **)(hit + 0x20);

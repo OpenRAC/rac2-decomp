@@ -345,7 +345,7 @@ s32 g_aim_target_count DATA_SECTION(D_001A8CD4) = 0;
 
 s32 g_unlock_code_entered DATA_SECTION(D_001A8CEC) = 0;
 
-s32 g_resident_data_base DATA_SECTION(D_001A8CFC) = 0;
+s32 D_001A8CFC DATA_SECTION(D_001A8CFC) = 0;
 
 s32 g_misc_return_word DATA_SECTION(D_001A8D18) = {
 #include "data_inc/D_001A8D18.inc"
@@ -945,7 +945,7 @@ u8 g_pause_camera_copy_vec[16] DATA_SECTION(D_001AA4A0) = {
 #include "data_inc/D_001AA4A0.inc"
 };
 
-u8 g_pause_start_action_data[16] DATA_SECTION(D_001AA4B0) = {
+u8 D_001AA4B0[16] DATA_SECTION(D_001AA4B0) = {
 #include "data_inc/D_001AA4B0.inc"
 };
 
@@ -1029,23 +1029,23 @@ s32 g_pause_sprite_values[1] DATA_SECTION(D_001AB7A8) = {
 #include "data_inc/D_001AB7A8.inc"
 };
 
-s32 g_pause_icons_seven[1] DATA_SECTION(D_001AB7D0) = {
+s32 D_001AB7D0[1] DATA_SECTION(D_001AB7D0) = {
 #include "data_inc/D_001AB7D0.inc"
 };
 
-s32 g_pause_icons_five_a[1] DATA_SECTION(D_001AB7F0) = {
+s32 D_001AB7F0[1] DATA_SECTION(D_001AB7F0) = {
 #include "data_inc/D_001AB7F0.inc"
 };
 
-s32 g_pause_icons_five_b[1] DATA_SECTION(D_001AB808) = {
+s32 D_001AB808[1] DATA_SECTION(D_001AB808) = {
 #include "data_inc/D_001AB808.inc"
 };
 
-s32 g_pause_icons_three[1] DATA_SECTION(D_001AB820) = {
+s32 D_001AB820[1] DATA_SECTION(D_001AB820) = {
 #include "data_inc/D_001AB820.inc"
 };
 
-s32 g_pause_icons_two[1] DATA_SECTION(D_001AB830) = {
+s32 D_001AB830[1] DATA_SECTION(D_001AB830) = {
 #include "data_inc/D_001AB830.inc"
 };
 
@@ -2209,23 +2209,23 @@ char g_str_menu_option_format[8] DATA_SECTION(D_001ADDD8) = {
 #include "data_inc/D_001ADDD8.inc"
 };
 
-s32 g_onoff_menu_prompt_ids[2] DATA_SECTION(D_001ADDE0) = {
+s32 D_001ADDE0[2] DATA_SECTION(D_001ADDE0) = {
 #include "data_inc/D_001ADDE0.inc"
 };
 
-s32 g_four_option_label_x_first DATA_SECTION(D_001ADE00) = {
+s32 D_001ADE00 DATA_SECTION(D_001ADE00) = {
 #include "data_inc/D_001ADE00.inc"
 };
 
-s32 g_four_option_label_x_second DATA_SECTION(D_001ADE08) = {
+s32 D_001ADE08 DATA_SECTION(D_001ADE08) = {
 #include "data_inc/D_001ADE08.inc"
 };
 
-s32 g_four_option_label_x_third DATA_SECTION(D_001ADE10) = {
+s32 D_001ADE10 DATA_SECTION(D_001ADE10) = {
 #include "data_inc/D_001ADE10.inc"
 };
 
-s32 g_four_option_label_x_fourth DATA_SECTION(D_001ADE18) = {
+s32 D_001ADE18 DATA_SECTION(D_001ADE18) = {
 #include "data_inc/D_001ADE18.inc"
 };
 
@@ -2237,19 +2237,19 @@ OptionTriple g_mode_option_text DATA_SECTION(D_001ADE28) = {
 #include "data_inc/D_001ADE28.inc"
 };
 
-s32 g_audio_menu_prompt_ids[2] DATA_SECTION(D_001ADE48) = {
+s32 D_001ADE48[2] DATA_SECTION(D_001ADE48) = {
 #include "data_inc/D_001ADE48.inc"
 };
 
-s32 g_single_toggle_a_prompt_ids[2] DATA_SECTION(D_001ADE78) = {
+s32 D_001ADE78[2] DATA_SECTION(D_001ADE78) = {
 #include "data_inc/D_001ADE78.inc"
 };
 
-s32 g_two_toggle_b_prompt_ids[2] DATA_SECTION(D_001ADE88) = {
+s32 D_001ADE88[2] DATA_SECTION(D_001ADE88) = {
 #include "data_inc/D_001ADE88.inc"
 };
 
-s32 g_single_toggle_c_prompt_ids[2] DATA_SECTION(D_001ADE98) = {
+s32 D_001ADE98[2] DATA_SECTION(D_001ADE98) = {
 #include "data_inc/D_001ADE98.inc"
 };
 
@@ -2461,33 +2461,33 @@ char g_menu_small_icon_desc[8] DATA_SECTION(D_001AE0C0) = {
 #include "data_inc/D_001AE0C0.inc"
 };
 
-s32 g_tab_menu_tab_values DATA_SECTION(D_001AE0C8) = {
+s32 D_001AE0C8 DATA_SECTION(D_001AE0C8) = {
 #include "data_inc/D_001AE0C8.inc"
 };
 
-f32 g_tab_menu_cursor_offset_x DATA_SECTION(D_001AE0D8) = {
+f32 D_001AE0D8 DATA_SECTION(D_001AE0D8) = {
 #include "data_inc/D_001AE0D8.inc"
 };
 
-f32 g_tab_menu_cursor_base_y DATA_SECTION(D_001AE0DC) = {
+f32 D_001AE0DC DATA_SECTION(D_001AE0DC) = {
 #include "data_inc/D_001AE0DC.inc"
 };
 
-f32 g_tab_menu_cursor_step_y DATA_SECTION(D_001AE0E0) = {
+f32 D_001AE0E0 DATA_SECTION(D_001AE0E0) = {
 #include "data_inc/D_001AE0E0.inc"
 };
 
-f32 g_tab_menu_list_offset_x DATA_SECTION(D_001AE0E8) = {
+f32 D_001AE0E8 DATA_SECTION(D_001AE0E8) = {
 #include "data_inc/D_001AE0E8.inc"
 };
 
-f32 g_tab_menu_list_offset_y DATA_SECTION(D_001AE0EC) = {
+f32 D_001AE0EC DATA_SECTION(D_001AE0EC) = {
 #include "data_inc/D_001AE0EC.inc"
 };
 
-f32 g_tab_menu_list_setting_first DATA_SECTION(D_001AE0F0) = 0;
+f32 D_001AE0F0 DATA_SECTION(D_001AE0F0) = 0;
 
-f32 g_tab_menu_list_setting_second DATA_SECTION(D_001AE0F4) = {
+f32 D_001AE0F4 DATA_SECTION(D_001AE0F4) = {
 #include "data_inc/D_001AE0F4.inc"
 };
 

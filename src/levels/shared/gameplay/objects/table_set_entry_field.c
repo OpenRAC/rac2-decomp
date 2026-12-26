@@ -1,20 +1,8 @@
 #include "common.h"
+#include "pvars/collectable_pickup.h"
+#include "pvars/taxi.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CollectablePickupVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 timer;
-    /* 0x0C */ f32 unk_0C;
-} CollectablePickupVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PathVars {
-    /* 0x00 */ u8 pad_00[0xF8];
-    /* 0xF8 */ s32 table_entry;
-} PathVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw5Vars {
@@ -48,7 +36,6 @@ extern void hud_show_pickup_notice(void);
 extern int fast_dec_word_timer(int *);
 extern void DeleteMoby(void *);
 extern void vec_scale_to_length(void *, void *, float);
-
 
 typedef struct { float point[4][4]; u32 color[4]; float uv[8]; unsigned long tag[4]; } L06Quad;
 extern void VU1_addGSregister(int, unsigned long);
@@ -87,24 +74,23 @@ s32 vec_find_point_nearest_wanted_distance(char *point, char *pointList, float w
     return best;
 }
 
-
 extern void ref_L06_0039A2F0_00(void *, s32, s32);
 
 /* Looks for a matching record in a small list and updates it, or adds a new record at the end of the list. */
-void record_add_or_update_entry(s32 valueA, s32 valueB, s32 owner, s32 mode, s32 *list)
+void record_add_or_update_entry(s32 valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
 {
     char *newEntry;
     s32 count;
     s32 index;
     s32 tag = mode;
     s16 key;
-    s16 subtype = *(s16 *)(owner + 0xB2);
-    s16 classId = *(s16 *)(owner + 0xAA);
+    s16 subtype = owner->uid;
+    s16 classId = owner->oclass;
 
     if (mode == 1)
-        key = (s16)(valueA - owner);
+        key = (s16)(valueA - (s32)owner);
     else
-        key = (s16)(valueA - *(u16 *)(owner + 0x68));
+        key = (s16)(valueA - *(u16 *)&owner->pvars);
 
     for (index = 0; index < list[0]; index++) {
         char *entry = (char *)list + 4 + index * 16;
@@ -137,18 +123,18 @@ void collectable_pickup_update(Moby *moby)
     switch ((u8)moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        if (!g_map_visited_flags[*(int *)vars]) moby_set_state(moby, 1, -1);
+        if (!g_map_visited_flags[vars->unk_00]) moby_set_state(moby, 1, -1);
         else DeleteMoby(moby);
         break;
     case 1:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.0f &&
             math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 2.0f) {
-            moby_mark_flag_and_append_to_list(*(int *)vars);
+            moby_mark_flag_and_append_to_list(vars->unk_00);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;
             vars->timer = 180;
         }
-        if (*(int *)vars == 24 && g_progress_flag) {
+        if (vars->unk_00 == 24 && g_progress_flag) {
             moby_mark_flag_and_append_to_list(24);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;
@@ -180,20 +166,12 @@ void collectable_pickup_update(Moby *moby)
     }
 }
 
-
-
 /* Returns 1 if this is a Taxi moby that is in one of its flying states (2 to 6). */
 s32 taxi_is_flying(Moby *moby) {
     if (moby->oclass != MOBY_CLASS_TAXI)
         return 0;
     return (u32)(moby->state - 2) < 5;
 }
-
-
-
-
-
-
 
 extern char g_path_l17_table[];
 extern char g_path_point_template[];
@@ -204,7 +182,7 @@ extern void FastVecAdd(void *, void *, void *);
 /* Moves a set of seven local points to follow the moby, and stores them in a shared table entry. */
 void path_update_attached_point_table(Moby *moby)
 {
-    PathVars *vars;
+    TaxiVars *vars;
     char *outPoint;
     char *sourcePoint;
     char *position;
@@ -234,8 +212,6 @@ void path_update_attached_point_table(Moby *moby)
     base->path_constrain_pending = *(unsigned short *)&vars->table_entry;
 }
 
-
-
 /* func_L06_003E5D30 is defined in L06_003E5D30-g8.c. */
 
 /* func_L06_004009B8 is defined in L06_004009B8-g8.c. */
@@ -248,11 +224,9 @@ void path_update_attached_point_table(Moby *moby)
 
 /* func_L06_00403DA8 is defined in L06_00403DA8.c. */
 
-
 /* func_L06_00444D00 is defined in L06_00444D00.c. */
 
 /* func_L06_004638F0 is defined in L06_004638F0.c. */
-
 
 /* Draws a flat textured square twice, the second one slightly in front, as the look of the swaying effect moby. */
 void gfx_draw_double_layer_quad(Moby *moby)
@@ -296,8 +270,6 @@ void cam_set_follow_distance(float distance) {
     if (*(s16 *)(cameraState + 0x86) == 0)
         *(float *)(*(s32 *)(cameraState + 0x70) + 0x24C) = distance;
 }
-
-
 
 /* func_L06_0047A408 is defined in L06_0047A408.c. */
 

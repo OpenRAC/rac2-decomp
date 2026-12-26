@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/progress.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TaboraMobyReplaceVars {
-    /* 0x00 */ u8 pad_00[0x2C];
-    /* 0x2C */ s32 unk_2C;
-} TaboraMobyReplaceVars;
 
 extern char *g_moby_array SDATA(D_L08_001B29DC);
 extern void func_002A0F48(void *), DeleteMoby(void *);
@@ -14,7 +9,7 @@ extern void func_002A0F48(void *), DeleteMoby(void *);
 /* Replaces a tracked object with a fresh one of another kind that copies its position, rotation and size, then removes the old one. */
 void moby_replace_tracked(Moby *object)
 {
-    TaboraMobyReplaceVars *state = object->pvars;
+    ProgressVars *state = object->pvars;
     Moby *source;
     Moby *replacement;
     float scale, numerator, denominator, ratio;

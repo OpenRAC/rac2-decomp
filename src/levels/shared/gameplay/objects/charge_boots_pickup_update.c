@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/charge_boots_pickup.h"
+#include "pvars/charging_weapon.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -30,14 +32,14 @@ extern unsigned char g_action_flag __attribute__((sda));
 /* Updates the Charge Boots pickup (moby class 3696): when Ratchet walks up to it, the pickup sound plays and it is collected. */
 void charge_boots_pickup_update(Moby *arg)
 {
-    int *object = arg->pvars;
+    ChargeBootsPickupVars *object = arg->pvars;
     unsigned char state = arg->state;
 
     switch (state) {
     case 0:
         arg->update_dist = 255;
-        if (g_action_flag != 0 && object[17] != 0) {
-            func_0029F338_4((char *)object[17]);
+        if (g_action_flag != 0 && object->unk_44 != 0) {
+            func_0029F338_4((char *)object->unk_44);
             func_0029F338_4(arg);
             return;
         } else {
@@ -52,12 +54,12 @@ void charge_boots_pickup_update(Moby *arg)
                 value_set_entry_by_index(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
-                if (object[17] != 0) {
-                    func_0029F338_4((char *)object[17]);
+                if (object->unk_44 != 0) {
+                    func_0029F338_4((char *)object->unk_44);
                     func_0029F338_4(arg);
                     return;
                 }
-                object[16] = 120;
+                object->unk_40 = 120;
             }
         }
         break;
@@ -238,18 +240,18 @@ extern void func_0035F450(int a, int b, void *c, int d);
 void moby_init_first_frame(char *object)
 {
     Moby *o = object;
-    int *q = o->pvars;
+    ChargingWeaponVars *q = o->pvars;
 
     if (o->state)
         return;
 
-    q[2] = 64;
-    q[4] = 50;
-    q[0] = 0;
-    q[3] = -1;
-    q[5] = 0;
+    q->timer_08 = 64;
+    q->timer_10 = 50;
+    q->unk_00 = 0;
+    q->unk_0C = -1;
+    q->unk_14 = 0;
     o->state = 1;
-    q[6] = -1;
+    q->unk_18 = -1;
 
     o->scale = *(float *)((int)((u8 *)o->pclass) + 36) * 0.8f;
 }

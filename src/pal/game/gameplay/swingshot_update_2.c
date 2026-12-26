@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -25,7 +26,7 @@ void part_spawn_sparkles_pal(Moby *object)
     char first[16];
     char second[16];
     char third[16];
-    unsigned char *state;
+    NanotechBallVars *state;
     char *basis;
     void *effect;
     unsigned char kind;
@@ -39,7 +40,7 @@ void part_spawn_sparkles_pal(Moby *object)
                                g_sparkle_time_max * 0.020000001f));
     math_apply_axis_rotation_to_quat(third, second, first, math_random_angle());
 
-    effect = state[0x57] != 0 ? g_sparkle_other_color : g_sparkle_default_color;
+    effect = state->uses_second_colors != 0 ? g_sparkle_other_color : g_sparkle_default_color;
     kind = g_sparkle_life;
     random_seed = (unsigned char)math_random_int_below(255);
     part_spawn_hero_relative(object->position, third, effect, kind, random_seed, 1, g_sparkle_scale);

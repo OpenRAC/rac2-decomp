@@ -33,7 +33,7 @@ void hero_update_linked_object_clock(void)
     Hero *level = &g_hero;
     int animA;
     int animB;
-    int *linkedObj;
+    Moby *linkedObj;
 
     if (level->vehicle_mode != HERO_AS_RATCHET)
         return;
@@ -43,10 +43,10 @@ void hero_update_linked_object_clock(void)
         return;
     linkedObj = (int *)(int)level->items[3].moby;
     if (linkedObj != 0)
-        *(float *)((char *)linkedObj + 72) = level->anim_speed;
+        linkedObj->anim_speed = level->anim_speed;
     linkedObj = (int *)(int)level->items[3].moby2;
     if (linkedObj != 0)
-        *(float *)((char *)linkedObj + 72) = level->anim_speed;
+        linkedObj->anim_speed = level->anim_speed;
 }
 
 /* A14-struct-2field-20 freshly exact-verified under family reservation */
@@ -110,7 +110,7 @@ void hero_sync_linked_object_clock(void)
 {
     Hero *base = &g_hero;
     int animId;
-    int linkedObj;
+    Moby *linkedObj;
 
     if ((int)base->linked_moby == 0)
         return;
@@ -119,7 +119,7 @@ void hero_sync_linked_object_clock(void)
     if (hero_lookup_anim_by_key(base->moby->next_seq, &animId) == 0)
         return;
     linkedObj = (int)base->linked_moby;
-    *(float *)(linkedObj + 0x48) = base->anim_speed;
+    linkedObj->anim_speed = base->anim_speed;
 }
 
 

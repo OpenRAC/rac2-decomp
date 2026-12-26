@@ -1,24 +1,13 @@
 #include "names.h"
 /* func_PAL_L00_00424128, the PAL copy of func_L00_0041EE58: the same C, where rename func_L00_0041FC20 becomes func_PAL_L00_00424EF0; rename func_00334160 becomes func_PAL_00335DD0; rename func_L00_004200F0 becomes func_PAL_L00_004253C0. */
 #include "common.h"
+#include "pvars/homing_shot3209.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HomingShotPalVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 shot_age;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ void *target;
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0x4];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 timer_38;
-} HomingShotPalVars;
 
 /* Homing shot, the twin of func_L00_003E2510 (L00_003D37E8-missile.c), with the same shape: the
  * lead correction and the length call share a tail that jump2 cross-jumps, and the store to t on
@@ -64,15 +53,15 @@ void homing_l00_shot_update_4_pal(Moby *obj)
     float previous[4], scratch[4], delta[4], temp[4];
     unsigned char hit[48];
     float particle[4];
-    HomingShotPalVars *state = obj->pvars;
-    char *target;
+    HomingShot3209Vars *state = obj->pvars;
+    Moby *target;
     char *info;
     char *part;
     float *tracking_delta;
     float length, speed, scale;
     int work, i;
 
-    if (!save_is_record_value(state->unk_18, state->shot_age)) {
+    if (!save_is_record_value((s32)state->unk_18, state->shot_age)) {
         DeleteMoby(obj);
         table_clear_entry_flag(state->unk_34);
         return;
@@ -80,18 +69,18 @@ void homing_l00_shot_update_4_pal(Moby *obj)
     vec_transform_or_copy(obj->position, obj->position);
     qcopy(previous, obj->position);
     gravity_get_up_direction(obj->position, scratch, 1);
-    target = state->target;
+    target = (void *)state->target;
     if (target) {
-        if (*(unsigned char *)(target + 0x20) == 0xFE) goto clear_target;
-        if (*(unsigned char *)(target + 0x20) == 0xFD) goto clear_target;
+        if (target->state == 0xFE) goto clear_target;
+        if (target->state == 0xFD) goto clear_target;
         if (moby_is_target_dead(target)) goto clear_target;
         {
             { float *t = delta;
-            FastVecSub(t, ((char *)state->target) + 0x10, obj->position);
+            FastVecSub(t, ((char *)(void *)state->target) + 0x10, obj->position);
             tracking_delta = t;
-            info = moby_get_private_value_0(state->target);
+            info = moby_get_private_value_0((void *)state->target);
             if (info) {
-                FastVecScale((char *)temp, ((char *)state->target) + 0xE0, *(float *)(info + 0x10));
+                FastVecScale((char *)temp, ((char *)(void *)state->target) + 0xE0, *(float *)(info + 0x10));
                 FastVecAdd(tracking_delta, tracking_delta, temp);
                 length = FastVecLength(tracking_delta);
             } else {
@@ -135,13 +124,13 @@ target_done:
             obj->state = 1;
             state->target = 0;
             obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            state->timer_38 = 5;
-        } else if (fast_dec_word_timer(&state->timer_38)) {
+            state->timer = 5;
+        } else if (fast_dec_word_timer(&state->timer)) {
             rocket_spawn_smoke_burst_pal(obj->position);
             obj->state = 1;
             state->target = 0;
             obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            state->timer_38 = 5;
+            state->timer = 5;
         }
         work = math_random_int_below(255);
         part = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x205080, work, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
@@ -172,7 +161,7 @@ target_done:
         ref_L00_0041EE58_00(shot_update_and_draw_trail, obj);
         break;
     case 1:
-        if (fast_dec_word_timer(&state->timer_38)) {
+        if (fast_dec_word_timer(&state->timer)) {
             table_clear_entry_flag(state->unk_34);
             DeleteMoby(obj);
             return;

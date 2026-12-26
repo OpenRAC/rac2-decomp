@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/goal_controller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -17,7 +18,7 @@ extern void moby_set_state(void *object, unsigned char mode, int value);
 void *sheep_board_create_child(void *owner, void *position, void *velocity, unsigned int index)
 {
     Moby *object = (char *)CreateMoby(0x1335 /* moby class 4917 */);
-    char *child;
+    GoalControllerVars *child;
 
     if (object != 0) {
         child = object->pvars;
@@ -25,7 +26,7 @@ void *sheep_board_create_child(void *owner, void *position, void *velocity, unsi
         object->update_dist = 0xFF;
         object->unk_BC = index;
         *(VecQuad *)object->position = *(VecQuad *)position;
-        *(VecQuad *)child = *(VecQuad *)velocity;
+        *(VecQuad *)child->unk_00 = *(VecQuad *)velocity;
         moby_set_state(object, 2, -1);
     }
     return object;

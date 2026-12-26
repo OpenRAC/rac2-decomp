@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/levitator_pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
@@ -18,7 +19,7 @@ extern float FastAddRotations(float, float);
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
 void levitator_l11_pad_update_us2(Moby *moby)
 {
-    char *vars = moby->pvars;
+    LevitatorPadVars *vars = moby->pvars;
     Hero *hero;
     Hero *other_hero;
     int camera_entry, cuboid_index, glow_alpha;
@@ -31,10 +32,10 @@ void levitator_l11_pad_update_us2(Moby *moby)
         break;
     case 1:
         if (flag_set_first_pending(moby) != 0) {
-            camera_entry = *(int *)vars;
+            camera_entry = vars->cam_lock;
             if (camera_entry != -1) {
                 cam_lock_entry(camera_entry);
-                *(int *)vars = -1;
+                vars->cam_lock = -1;
             }
         }
         hero = &g_hero;
@@ -42,14 +43,14 @@ void levitator_l11_pad_update_us2(Moby *moby)
             if (g_unlocked_item_flags[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
                 hero->levitator_timer = 0xA;
-                turn_rate = *(float *)(vars + 0xC);
+                turn_rate = vars->turn;
                 if (turn_rate != 0.0f)
                     hero->levitator_next_power = turn_rate;
             }
         } else {
             other_hero = &g_hero;
             if (other_hero->state.current == HERO_STATE_LEVITATOR) {
-                cuboid_index = *(int *)(vars + 8);
+                cuboid_index = vars->level;
                 if (cuboid_index >= 0 && IsPointInCuboid(&other_hero->motion, cuboid_index) != 0)
                     hero_l11_set_move_state_us2(HERO_STATE_FALL, 1);
             }
@@ -57,8 +58,8 @@ void levitator_l11_pad_update_us2(Moby *moby)
         break;
     }
     if (moby->in_view != 0) {
-        pulse = FastAddRotations(*(float *)(vars + 4), 0.10471977f);
-        *(float *)(vars + 4) = pulse;
+        pulse = FastAddRotations(vars->pulse, 0.10471977f);
+        vars->pulse = pulse;
         glow_alpha = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow_alpha > 0x80)
             glow_alpha = 0x80;

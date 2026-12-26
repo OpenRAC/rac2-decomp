@@ -1,14 +1,8 @@
 #include "include_asm.h"
 
-
 #include "common.h"
+#include "pvars/projectile3.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Moby2Vars {
-    /* 0x00 */ u8 pad_00[0x6C];
-    /* 0x6C */ f32 unk_6C;
-} Moby2Vars;
 
 extern char ref_L02_004012A0_00[] __attribute__((nosda));
 extern void ref_L02_004012A0_01(void *, int, int, int, int, int, int, int, int, int, int,
@@ -22,7 +16,7 @@ extern void ref_L02_004012A0_05(void *, void *, void *, float);
    other kind turns the object's own basis, scales it and hands it on. */
 void moby_update_effect_by_class_pal(Moby *moby) {
     char *moby_ref = moby;
-    Moby2Vars *vars = moby->pvars;
+    Projectile3Vars *vars = moby->pvars;
     float scaled_vec[4];
     short kind = moby->oclass;
 
@@ -35,7 +29,7 @@ void moby_update_effect_by_class_pal(Moby *moby) {
     }
     ref_L02_004012A0_02(scaled_vec, (const float *)ref_L02_004012A0_00, moby->position);
     ref_L02_004012A0_03(scaled_vec, scaled_vec, 1.0f);
-    ref_L02_004012A0_04(moby, moby->position, 0x10001, 0, 1, 0, 0.25f, vars->unk_6C, 1.0f);
+    ref_L02_004012A0_04(moby, moby->position, 0x10001, 0, 1, 0, 0.25f, vars->damage, 1.0f);
     ref_L02_004012A0_05(moby, moby->position, scaled_vec, 0.0f);
 }
 

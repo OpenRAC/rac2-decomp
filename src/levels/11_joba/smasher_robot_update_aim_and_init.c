@@ -30,33 +30,33 @@ void smasher_robot_update_aim_and_init(Moby *object)
     Moby *other;
     float speed, angle;
     if (object->state == 0) {
-        state->unk_18 = &state->unk_100;
+        state->blocks.move = &state->move.radius;
         speed = math_random_float_range(15.0f, 40.0f) * 0.01745329424738884f;
         if (math_random_int_below(2)) speed = -speed;
         state->speed = speed;
         if (math_random_int_below(2) == 1) object->flags |= MOBY_MIRRORED;
-        state->unk_48 = FloatToInt(15.0f);
-        state->unk_4A = FloatToInt(12.0f);
-        state->unk_80 = 0.8f;
-        state->unk_8C = 0.4f;
-        state->unk_BC = -1;
-        state->unk_BD = -1;
-        state->unk_BE = -1;
-        state->unk_BF = -1;
-        state->unk_C2 = -1;
-        state->unk_108 = 0.4f;
+        state->info.look_range = FloatToInt(15.0f);
+        state->info.look_height = FloatToInt(12.0f);
+        state->reaction.radius = 0.8f;
+        state->reaction.bounce = 0.4f;
+        state->reaction.small_top_time = -1;
+        state->reaction.small_land_time = -1;
+        state->reaction.big_top_time = -1;
+        state->reaction.big_land_time = -1;
+        state->reaction.death_top_time = -1;
+        state->move.max_step_up = 0.4f;
         state->unk_4AC = 8.0f;
-        state->unk_60 = 10;
-        state->unk_98 = 5;
-        state->unk_84 = 0.8f;
-        state->unk_C3 = -1;
-        state->unk_100 = 0.6f;
-        state->unk_104 = 0.2f;
-        state->unk_10C = 0.4f;
-        state->unk_110 = 1.5707964897155762f;
-        state->unk_130 = 0.523598849773407f;
-        state->unk_12C = 0.0055555556900799274f;
-        state->unk_28 = 3;
+        state->reaction.state = 10;
+        state->reaction.behavior = 5;
+        state->reaction.height = 0.8f;
+        state->reaction.death_land_time = -1;
+        state->move.radius = 0.6f;
+        state->move.clearance = 0.2f;
+        state->move.max_step_down = 0.4f;
+        state->move.max_slope = 1.5707964897155762f;
+        state->move.walk_angle = 0.523598849773407f;
+        state->move.gravity = 0.0055555556900799274f;
+        state->info.weight = 3;
         state->angle = 0;
         enemy_spawn_child_parts(object, (char *)state + 0x4A0, 0, 1);
         state->unk_4CA = 0;
@@ -79,20 +79,20 @@ void smasher_robot_update_aim_and_init(Moby *object)
             if (other->oclass == 0xA03 /* moby class 2563 */ || other->oclass == 0xB89 /* moby class 2953 */)
                 *(int *)(hit + 0x2C) = 0;
         }
-        if (moby_apply_damage_to_object(object, (char *)state + 0x50, 0) == 5) {
-            state->unk_E0 = 0;
-            state->unk_E4 = 0.8377581834793091f;
+        if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0) == 5) {
+            *(s32 *)state->reaction.spin = 0;
+            state->reaction.spin[1] = 0.8377581834793091f;
         }
         smasher_robot_update_pairing(object);
         if (state->unk_4D2) {
             matrix_from_basis_rows(state->unk_230, object->rot_rows);
             gravity_get_up_direction(object->position, (char *)state + 0x260, 0);
             if (!arena_is_point_in_inner_zone((int)object->parent, object->position)) {
-                state->unk_20 = 0;
+                *(s32 *)&state->info.health = 0;
                 moby_set_state(object, 11, 5);
             }
         }
     }
-    if (object->state >= 2 && state->unk_2E == 2)
+    if (object->state >= 2 && state->info.morph == 2)
         smasher_robot_deactivate(object);
 }

@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
-#include "pvars/sweeper_bot.h"
 #include "structs/vector.h"
 
 
@@ -15,12 +15,12 @@ extern void value_set_and_smooth(void *, float *, float, int, int);
 /* Advance the warning light and emit its attached effect while it is visible. */
 void sweeper_bot_update_warning_light(Moby *entity)
 {
-    SweeperBotVars *state = entity->pvars;
+    EndakoRespawningEnemyVars *state = entity->pvars;
     unsigned int timer;
     int colour;
     Vec4 effect;
 
-    FastDecTimer((short *)((u8 *)state + 0x2D0));
+    FastDecTimer((short *)&state->unk_2D0);
     FastDecTimer((short *)((u8 *)state + 0x2D2));
     timer = entity->state_time;
     if (timer <= 0xFFFE) entity->state_time = timer + 1;

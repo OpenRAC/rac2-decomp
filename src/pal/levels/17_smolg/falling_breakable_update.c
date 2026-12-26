@@ -1,17 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/falling_breakable.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FallingBreakableVars {
-    /* 0x00 */ u8 pad_00[0x90];
-    /* 0x90 */ s32 unk_90;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ f32 unk_98;
-    /* 0x9C */ s32 unk_9C;
-} FallingBreakableVars;
 
 extern float g_falling_breakable_rate __attribute__((sda));
 extern int g_aim_hit_result NOT_SDA;

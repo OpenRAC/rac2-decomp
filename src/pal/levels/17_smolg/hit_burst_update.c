@@ -1,21 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/smolg_follower.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmolgFollowerVars {
-    /* 0x00 */ u8 pad_00[0x3E];
-    /* 0x3E */ u16 unk_3E;
-    /* 0x40 */ u8 pad_40[0x4C];
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ s32 unk_90;
-    /* 0x94 */ u8 pad_94[0x4];
-    /* 0x98 */ f32 unk_98;
-    /* 0x9C */ f32 unk_9C;
-    /* 0xA0 */ s32 sound;
-} SmolgFollowerVars;
 
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
@@ -82,7 +70,7 @@ void follower_l17_update_pal(Moby *obj)
         obj->state = 1;
     }
     state->unk_8C |= 4;
-    state->unk_3E |= 8;
+    *(u16 *)&state->info.unk_1E |= 8;
     stage[0] = FastCos(obj->rot[2]) * (0.080000006f);
     stage[1] = FastSin(obj->rot[2]) * (0.080000006f);
     stage[2] = 0;

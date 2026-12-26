@@ -56,10 +56,10 @@ extern void racer_reset_for_race(Moby *);
 /* Sets up a race controller's participants: counts the 21 member slots, copies the route links of
    the first racer into the controller, gives each racer a random group (at most four per group),
    its start delay and route duration, then starts it. */
-void InitRaceParticipants(unsigned char *controller)
+void InitRaceParticipants(Moby *controller)
 {
     int used[10];
-    L04RaceState *race_state = *(L04RaceState **)(controller + 0x68);
+    L04RaceState *race_state = controller->pvars;
     int first;
     int count;
     int i, j, start_delay;

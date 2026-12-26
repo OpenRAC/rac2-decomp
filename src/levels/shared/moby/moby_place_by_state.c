@@ -1,35 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/portal.h"
+#include "pvars/ranged_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyComputeVars {
-    /* 0x00 */ u8 pad_00[0x100];
-    /* 0x100 */ f32 radius;
-    /* 0x104 */ u8 pad_104[0xEC];
-    /* 0x1F0 */ f32 unk_1F0[4];
-    /* 0x200 */ u8 pad_200[0x118];
-    /* 0x318 */ s32 path;
-    /* 0x31C */ u8 pad_31C[0x18];
-    /* 0x334 */ s32 unk_334;
-    /* 0x338 */ u8 pad_338[0x8];
-    /* 0x340 */ f32 unk_340[4];
-} MobyComputeVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PortalVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad_08[0x8];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 pad_18[0x6];
-    /* 0x1E */ s16 unk_1E;
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 unk_30[4];
-} PortalVars;
 
 extern void gfx_l00_draw_billboard_quad(void *, void *, float, float);
 
@@ -187,26 +162,26 @@ extern char *g_matrix_l02_record_table;
    copies the +0x340 vector to the stack and hands it to the level's nine-place routine. */
 int moby_compute_aligned_direction(Moby *object, char *output)
 {
-    MobyComputeVars *pvars = object->pvars;
+    RangedEnemyVars *pvars = object->pvars;
     VecQuad scratch, axis, side_offset, opposite_offset, from_pivot;
     int result;
 
     if (pvars->unk_334 == -1) {
-        FastVecSub((float *)&scratch, pvars->unk_1F0, pvars->unk_340);
+        FastVecSub((float *)&scratch, pvars->aim.position, pvars->target);
         set_vector_unit_z(&axis);
         FastVecCross(&side_offset, &scratch, &axis);
         vec_scale_to_length((char *)&side_offset, (char *)&side_offset, 1.5f);
         FastVecScale(&opposite_offset, &side_offset, -1.0f);
-        FastVecSub((float *)&from_pivot, object->position, pvars->unk_340);
+        FastVecSub((float *)&from_pivot, object->position, pvars->target);
         if (FastVecDot(&from_pivot, &side_offset) < 0.0f) {
-            FastVecAdd(output, &side_offset, pvars->unk_340);
+            FastVecAdd(output, &side_offset, pvars->target);
             result = 1;
         } else {
-            FastVecAdd(output, &opposite_offset, pvars->unk_340);
+            FastVecAdd(output, &opposite_offset, pvars->target);
             result = 0;
         }
     } else {
-        FastVecSub((float *)&scratch, pvars->unk_1F0,
+        FastVecSub((float *)&scratch, pvars->aim.position,
                       (float *)(g_matrix_l02_record_table + (pvars->unk_334 << 7) + 0x30));
         result = 1;
         vec_set_length_xy((char *)&scratch, (char *)&scratch,
@@ -216,11 +191,10 @@ int moby_compute_aligned_direction(Moby *object, char *output)
         if (!(0.0f <= FastVecDot(&axis, object->rot_rows[1])))
             result = 0;
     }
-    scratch = *(VecQuad *)pvars->unk_340;
-    path_clamp_move_to_area(&scratch, output, output, pvars->path, pvars->radius);
+    scratch = *(VecQuad *)pvars->target;
+    path_clamp_move_to_area(&scratch, output, output, pvars->path, pvars->move.radius);
     return result;
 }
-
 
 extern char *g_moby_l02_pool __attribute__((sda));
 

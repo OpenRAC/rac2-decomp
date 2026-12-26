@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -13,7 +14,7 @@ void *spark_trail_create_pal(char *origin, char *direction, VecQuad *position, c
     Moby *object = CreateMoby(0xD5E);
 
     if (object != 0) {
-        char *vars = object->pvars;
+        SparkTrailVars *vars = object->pvars;
         float offset[4];
 
         object->update_dist = 0xFF;
@@ -21,13 +22,13 @@ void *spark_trail_create_pal(char *origin, char *direction, VecQuad *position, c
         object->in_view = 1;
         object->state = 0;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-        vec_scale_to_length(vars + 0x20, direction, 0.16000001f);
+        vec_scale_to_length(vars->unk_20, direction, 0.16000001f);
         *(VecQuad *)object->position = *position;
-        vec_scale_to_length(offset, vars + 0x20, -1.5f);
-        FastVecAdd(vars + 0x50, origin, offset);
-        *(int *)(vars + 0x38) = 0x11;
-        *(float *)(vars + 0x3C) = 1.0f / IntToFloat(0x11);
-        *(char **)(vars + 0x34) = owner;
+        vec_scale_to_length(offset, vars->unk_20, -1.5f);
+        FastVecAdd(vars->unk_50, origin, offset);
+        vars->unk_38 = 0x11;
+        vars->unk_3C = 1.0f / IntToFloat(0x11);
+        vars->owner = owner;
         part_l00_spawn_spark_spray_2_pal(object->position);
     }
     return object;

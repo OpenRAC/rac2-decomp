@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/rotating_piece.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RotatingPieceVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 heading;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ void *child;
-} RotatingPieceVars;
 
 extern void STUB_printf(const char *, ...);
 extern char g_str_rotating_piece_spawn_failed[];
@@ -45,15 +34,15 @@ void rotating_piece_update(Moby *object) {
         if (child) {
             child[0x30] = object->update_dist;
             {
-                ActorPrefix *metadata = data->child;
+                ActorPrefix *metadata = (void *)data->child;
                 metadata->kind = ((ActorPrefix *)object)->kind;
             }
             {
-                ActorPrefix *snapshot = data->child;
+                ActorPrefix *snapshot = (void *)data->child;
                 snapshot->position = ((ActorPrefix *)object)->position;
             }
             {
-                ActorPrefix *flags = data->child;
+                ActorPrefix *flags = (void *)data->child;
                 flags->flags |= 0x41;
             }
         } else {

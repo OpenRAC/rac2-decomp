@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TaboraMobyMoveVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180[4];
-    /* 0x190 */ f32 movement[4];
-    /* 0x1A0 */ f32 unk_1A0[4];
-    /* 0x1B0 */ u8 pad_1B0[0xE];
-    /* 0x1BE */ s16 unk_1BE;
-    /* 0x1C0 */ u8 pad_1C0[0x48];
-    /* 0x208 */ f32 speed;
-} TaboraMobyMoveVars;
 
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
@@ -29,7 +18,7 @@ extern int moby_move_and_collide(void *,void *,int,float,float,float);
 int moby_move_to_target_braking(Moby *moby,float accel,float speed,float turn,float blend,float angle) {
     float old[4] __attribute__((aligned(16)));
     float dir[4] __attribute__((aligned(16)));
-    TaboraMobyMoveVars *vars=moby->pvars;
+    DesertDuneMonsterVars *vars=moby->pvars;
     float distance, velocity, limit, timer;
     int braking=0;
     *(VecQuad *)old=*(VecQuad *)moby->position;
@@ -52,7 +41,7 @@ int moby_move_to_target_braking(Moby *moby,float accel,float speed,float turn,fl
     moby_move_and_collide(moby,vars->movement,0,0.0f,limit,0.0f);
     moby->position[2]-=2.0f;
     FastVecSub(vars->movement,vars->movement,vars->unk_1A0);
-    vars->speed=math_turn_angle_toward_target(vars->speed,turn,0.0005817764904350042f,(char *)vars+0x1C0,0.0017453294713050127f,0.03490659222006798f);
+    vars->speed_208=math_turn_angle_toward_target(vars->speed_208,turn,0.0005817764904350042f,(char *)vars+0x1C0,0.0017453294713050127f,0.03490659222006798f);
     moby->rot[1]=math_turn_angle_toward_target(moby->rot[1],angle,0.0004848137323278934f,(char *)vars+0x220,0.0017453294713050127f,0.03490659222006798f);
     FastVecScale(vars->unk_1A0,vars->unk_1A0,0.95f);
     FastVecSub(dir,moby->position,old);

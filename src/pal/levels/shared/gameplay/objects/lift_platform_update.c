@@ -46,10 +46,10 @@ extern int PlayMobySound(int, int, void *);
 #define W(o) (*(unsigned short *)((o) + 0xB2))
 #define SLOT(id) ((SoundSlot *)&D_00188660[id])
 
-void lift_platform_update_pal(unsigned char *obj)
+void lift_platform_update_pal(Moby *obj)
 {
     Vec old, oldRot, delta;
-    Lift *s = ((Moby *)obj)->pvars;
+    Lift *s = obj->pvars;
     int id;
     unsigned char *p;
     int w;
@@ -60,12 +60,12 @@ void lift_platform_update_pal(unsigned char *obj)
 
     qcopy(old, ((Moby *)obj)->position);
     qcopy(oldRot, ((Moby *)obj)->rot);
-    switch (((Moby *)obj)->state) {
+    switch (obj->state) {
     case 0:
         s->active = 0;
         s->flags |= 1;
         qcopy(s->home, ((Moby *)obj)->position);
-        ((Moby *)obj)->state = 1;
+        obj->state = 1;
         if (s->startDown == 0) {
             s->upperZ = s->home[2];
             s->lowerZ = s->travel;
@@ -81,7 +81,7 @@ void lift_platform_update_pal(unsigned char *obj)
     case 1:
         if (hero_is_current_selected_id(obj)) {
             s->active = 1;
-            w = W(obj);
+            w = W(((unsigned char *)obj));
             if (w & 1) {
                 p = &g_moby_nibble_table[((short)w >> 1) + (g_current_map_index << 10)];
                 u = *p;
@@ -107,9 +107,9 @@ void lift_platform_update_pal(unsigned char *obj)
                 }
             }
         }
-        if (math_fabs(Z(obj) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && s->down == 0 && Z(obj) > ((PlayerView *)&g_hero)->position[2]) {
-            if (s->active != 1 && !(g_moby_group_flags[((Moby *)obj)->mission + (g_current_map_index << 4)] & 0x80)) {
-                w2 = W(obj);
+        if (math_fabs(Z(((unsigned char *)obj)) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && s->down == 0 && Z(((unsigned char *)obj)) > ((PlayerView *)&g_hero)->position[2]) {
+            if (s->active != 1 && !(g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80)) {
+                w2 = W(((unsigned char *)obj));
                 if (g_level_save_state_backup.locked[(short)w2] == 0) {
                     v = g_moby_nibble_table[((short)w2 >> 1) + (g_current_map_index << 10)];
                     if (w2 & 1) {
@@ -127,9 +127,9 @@ play:
             break;
         }
 second:
-        if (math_fabs(Z(obj) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && s->down == 1 && ((PlayerView *)&g_hero)->position[2] > Z(obj)) {
-            if (s->active != 1 && !(g_moby_group_flags[((Moby *)obj)->mission + (g_current_map_index << 4)] & 0x80)) {
-                w2 = W(obj);
+        if (math_fabs(Z(((unsigned char *)obj)) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && s->down == 1 && ((PlayerView *)&g_hero)->position[2] > Z(((unsigned char *)obj))) {
+            if (s->active != 1 && !(g_moby_group_flags[obj->mission + (g_current_map_index << 4)] & 0x80)) {
+                w2 = W(((unsigned char *)obj));
                 if (g_level_save_state_backup.locked[(short)w2] == 0) {
                     v2 = g_moby_nibble_table[((short)w2 >> 1) + (g_current_map_index << 10)];
                     if (w2 & 1) {
@@ -150,7 +150,7 @@ play2:
         qcopy(delta, ((Moby *)obj)->position);
         delta[2] = s->upperZ;
         if (fast_vec_dist(((Moby *)obj)->position, delta) > 0.04f) {
-            math_step_value_toward_target((float *)&((Moby *)obj)->position[2], (float *)&s->speed, delta[2], 0.0028000001f, 0.0024f, 0.120000005f);
+            math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, delta[2], 0.0028000001f, 0.0024f, 0.120000005f);
             s->timer++;
         } else if (!hero_is_current_selected_id(obj)) {
             id = s->sound;
@@ -172,17 +172,17 @@ play2:
         break;
     case 3:
         flag_set_first_pending(obj);
-        if (s->lowerZ < Z(obj)) {
-            if (Z(obj) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z(obj) > ((PlayerView *)&g_hero)->position[2]) {
+        if (s->lowerZ < Z(((unsigned char *)obj))) {
+            if (Z(((unsigned char *)obj)) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z(((unsigned char *)obj)) > ((PlayerView *)&g_hero)->position[2]) {
                 if (IsPointInCuboid(&g_hero.motion, s->contact) == 0) {
-                    math_step_value_toward_target((float *)&((Moby *)obj)->position[2], (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
+                    math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
                     s->timer++;
                 }
             } else {
-                math_step_value_toward_target((float *)&((Moby *)obj)->position[2], (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
+                math_step_value_toward_target((float *)&obj->position[2], (float *)&s->speed, s->lowerZ, 0.0028000001f, 0.0024f, 0.120000005f);
                 s->timer++;
             }
-        } else if (!hero_is_current_selected_id(obj) && Z(obj) <= s->lowerZ) {
+        } else if (!hero_is_current_selected_id(obj) && Z(((unsigned char *)obj)) <= s->lowerZ) {
             id = s->sound;
             s->down = 1;
             if (id != -1 && SLOT(id)->owner == obj && SLOT(id)->active) {

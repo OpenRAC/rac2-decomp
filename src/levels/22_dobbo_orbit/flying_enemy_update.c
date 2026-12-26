@@ -104,11 +104,11 @@ void flying_l22_enemy_update(Moby *obj) {
             else moby_check_target_point_from_offset(obj, ((Vec4 *)&g_hero.motion));
             break;
         case 3:
-            flags = moby_dispatch_action_by_kind(obj, (unsigned char *)ctx + 0x140);
+            flags = moby_dispatch_action_by_kind(obj, &ctx->reaction.fade.timer);
             if ((flags & 1) || collision) {
                 Vec4 *saved_position;
                 snd_start_in_slot(17, 0, 0);
-                if (ctx->unk_38 == g_hero.moby && moby_is_counter_below_limit()) stored_object_forward(((Vec4 *)&g_hero.motion), 0);
+                if ((void *)ctx->info.attacker == g_hero.moby && moby_is_counter_below_limit()) stored_object_forward(((Vec4 *)&g_hero.motion), 0);
                 for (i = 0; i < 5; i++) {
                     vec_random_direction(&delta, g_flyer_wander_min * 0.0166666675f, g_flyer_wander_max * 0.0166666675f);
                     delta.f[2] = math_fabs(delta.f[2]) * g_flyer_wander_z_scale;
@@ -119,9 +119,9 @@ void flying_l22_enemy_update(Moby *obj) {
                 FastVecSub(&temp, g_camera_l22_position, &delta);
                 vec_scale_to_length(&temp, &temp, 1.0f);
                 SpawnExplosion(obj->position, 0, 25, 20, 20, 10, 15, 1, 1, 0, 0, 0, 1.5f, 20.0f);
-                ctx->unk_178 = 0;
+                ctx->reaction.flags = 0;
                 obj->collision = obj->pclass->collision;
-                ctx->unk_20 = ctx->unk_24;
+                ctx->info.health = ctx->info.max_health;
                 saved_position = &old;
                 /* This fresh scratch vector is consumed through calls; no C field
                  * access depends on moving across its copy. */
@@ -179,7 +179,7 @@ void flying_l22_enemy_update(Moby *obj) {
         if (obj->state_time >= 61 && !(obj->state_time & 63)) part_spawn_joint_trails(obj, ctx->target, 50.0f);
         if (fast_vec_dist(obj->position, &delta) < 0.1f) {
             moby_set_state(obj, 2, 0);
-            ctx->unk_88 &= ~0x10;
+            ctx->move.flags &= ~0x10;
         } else moby_l22_steer_toward_target(obj, &delta, 0, g_flyer_steer_turn_b);
         break;
     case 7:
@@ -220,7 +220,7 @@ void flying_l22_enemy_update(Moby *obj) {
         qcopy(ctx->target, &old);
         moby_set_state(obj, 7, 5);
         ctx->unk_28C = 0;
-        ctx->unk_88 |= 0x10;
+        ctx->move.flags |= 0x10;
         break;
     }
     }

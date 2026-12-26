@@ -1,5 +1,6 @@
 /* func_PAL_L04_0041D788, the PAL copy of func_L04_00418BF0: the same C, where rename func_L04_003FA5A8 becomes func_PAL_L04_003FE7B0; lit 0.010000001f becomes 0.008333334f. */
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -37,7 +38,7 @@ extern unsigned char *homing_rocket_spawn_pal(unsigned char *, float *, unsigned
 /* The rail-grind trick on Barlow's hoverbike tracks: arms after a jump onto a rail, reads the
    stick for the trick direction, spins and leans the bike, and draws the trick ring whose
    colour climbs with the combo. */
-void hoverbike_update_rail_grind_trick_pal(Moby *self, u8 *s)
+void hoverbike_update_rail_grind_trick_pal(Moby *self, HoverbikeRacerVars *s)
 {
     Vector offset;
     Vector delta;
@@ -53,69 +54,69 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, u8 *s)
     if (g_current_race_index == 4) {
         limit = 500;
     }
-    if (*(int *)(s + 0x720) != 0 && limit < *(int *)(s + 0x738)) {
-        height = *(float *)(s + 0x310) - *(float *)(*(u8 **)(*(u8 **)(s + 0x734) + 0x68) + 0x11C);
+    if (s->unk_720 != 0 && limit < s->unk_738) {
+        height = s->unk_310 - *(float *)(*(u8 **)(s->unk_734 + 0x68) + 0x11C);
         if (1.0f < height && height < 15.0f) {
-            if (*(int *)(s + 0x724) == 0 && math_fabs(*(float *)(s + 0x4A4)) < 1.5707964f && *(short *)(s + 0x274) == 0
-                && *(int *)(s + 0x4D8) == 0) {
-                *(float *)(s + 0x6A0) = 0.0f;
-                *(int *)(s + 0x754) = 0;
-                *(int *)(s + 0x728) = 0;
-                *(float *)(s + 0x740) = -999.0f;
-                *(int *)(s + 0x724) = 1;
-                *(u8 **)(s + 0x730) = *(u8 **)(s + 0x734);
-                if (math_random_float_range(*(float *)(s + 0x6A0), 1.0f) < 0.5f) {
-                    *(float *)(s + 0x6A4) = -0.5f;
+            if (s->unk_724 == 0 && math_fabs(s->unk_4A4) < 1.5707964f && s->unk_274 == 0
+                && s->unk_4D8 == 0) {
+                s->lean = 0.0f;
+                s->unk_754 = 0;
+                s->combo = 0;
+                s->stick = -999.0f;
+                s->unk_724 = 1;
+                s->owner = s->unk_734;
+                if (math_random_float_range(s->lean, 1.0f) < 0.5f) {
+                    s->unk_6A4 = -0.5f;
                 } else {
-                    *(float *)(s + 0x6A4) = 0.5f;
+                    s->unk_6A4 = 0.5f;
                 }
             }
         }
-        *(int *)(s + 0x720) = 0;
-        *(int *)(s + 0x73C) = -1;
-        *(int *)(s + 0x744) = 0;
+        s->unk_720 = 0;
+        s->unk_73C = -1;
+        s->unk_744 = 0;
     }
-    (*(int *)(s + 0x738))++;
-    if (*(int *)(s + 0x724) != 1) {
+    (s->unk_738)++;
+    if (s->unk_724 != 1) {
         return;
     }
-    FastVecSub(delta, self->position, *(u8 **)(s + 0x730) + 0x10);
-    height = *(float *)(s + 0x310) - *(float *)(*(u8 **)(*(u8 **)(s + 0x730) + 0x68) + 0x11C);
-    if (*(int *)(s + 0x728) < 4
-        && (height < 0.1f || FastVecDot(delta, delta) > 500.0f || math_fabs(*(float *)(s + 0x6A4)) > 0.55f)) {
-        if (math_fabs(*(float *)(s + 0x6A4)) > 0.55f) {
+    FastVecSub(delta, self->position, (u8 *)s->owner + 0x10);
+    height = s->unk_310 - *(float *)(*(u8 **)((u8 *)s->owner + 0x68) + 0x11C);
+    if (s->combo < 4
+        && (height < 0.1f || FastVecDot(delta, delta) > 500.0f || math_fabs(s->unk_6A4) > 0.55f)) {
+        if (math_fabs(s->unk_6A4) > 0.55f) {
             g_race_trick_state = 4;
         }
-        *(int *)(s + 0x724) = 0;
+        s->unk_724 = 0;
         return;
     }
     stick = pad_read_float_history(1);
-    if (*(int *)(s + 0x73C) == -1 && (0.9f < stick || (stick < 0.4f && (g_pad_held_rail & 0xF000)))) {
-        if (*(float *)(s + 0x740) == -999.0f) {
+    if (s->unk_73C == -1 && (0.9f < stick || (stick < 0.4f && (g_pad_held_rail & 0xF000)))) {
+        if (s->stick == -999.0f) {
             if (0.9f < stick) {
-                *(float *)(s + 0x740) = ReadPadFloatHistory(1);
-                *(int *)(s + 0x758) = 0;
+                s->stick = ReadPadFloatHistory(1);
+                s->unk_758 = 0;
             } else {
                 unsigned int pressed = g_pad_pressed_rail;
 
                 if (pressed & 0x1000) {
-                    *(float *)(s + 0x740) = -1.5707964f;
+                    s->stick = -1.5707964f;
                 } else if (pressed & 0x4000) {
-                    *(float *)(s + 0x740) = 1.5707964f;
+                    s->stick = 1.5707964f;
                 } else if (pressed & 0x8000) {
-                    *(float *)(s + 0x740) = 3.1415927f;
+                    s->stick = 3.1415927f;
                 } else {
-                    *(float *)(s + 0x740) = 0.0f;
+                    s->stick = 0.0f;
                 }
-                *(int *)(s + 0x758) = 1;
+                s->unk_758 = 1;
             }
         }
-        *(int *)(s + 0x73C) = 0;
+        s->unk_73C = 0;
     }
-    if (*(int *)(s + 0x73C) >= 0) {
+    if (s->unk_73C >= 0) {
         unsigned int held;
 
-        (*(int *)(s + 0x73C))++;
+        (s->unk_73C)++;
         held = g_pad_state.held;
         if (held & 0x1000) {
             stick = -1.5707964f;
@@ -125,57 +126,57 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, u8 *s)
             stick = 3.1415927f;
         } else if (held & 0x2000) {
             stick = 0.0f;
-        } else if (*(int *)(s + 0x758) == 0) {
+        } else if (s->unk_758 == 0) {
             stick = ReadPadFloatHistory(1);
         }
-        turn = FastDiffRots(*(float *)(s + 0x740), stick);
-        if (*(int *)(s + 0x758) != 0 ? 1.3f < turn : 2.0f < turn) {
-            *(float *)(s + 0x740) = stick;
-            if (*(int *)(s + 0x728) >= 4) {
-                if (*(int *)(s + 0x744) == 0) {
+        turn = FastDiffRots(s->stick, stick);
+        if (s->unk_758 != 0 ? 1.3f < turn : 2.0f < turn) {
+            s->stick = stick;
+            if (s->combo >= 4) {
+                if (s->unk_744 == 0) {
                     if (math_random_float_range(0.0f, 1.0f) < 0.5f) {
-                        *(int *)(s + 0x744) = 2;
+                        s->unk_744 = 2;
                     } else {
-                        *(int *)(s + 0x744) = 1;
+                        s->unk_744 = 1;
                     }
                 } else {
-                    *(int *)(s + 0x744) += 2;
+                    s->unk_744 += 2;
                 }
             } else {
-                turn = math_fabs(*(float *)(s + 0x6A0));
-                if (*(int *)(s + 0x758) != 0) {
+                turn = math_fabs(s->lean);
+                if (s->unk_758 != 0) {
                     spin = turn + 0.55f;
                 } else {
                     spin = turn + 0.4f;
                 }
                 lean = spin;
-                if (*(int *)(s + 0x73C) < 12) {
+                if (s->unk_73C < 12) {
                     lean += 0.1f;
                 }
-                *(float *)(s + 0x6A0) = lean;
+                s->lean = lean;
                 if (math_fabs(lean) < 0.55f
                     && (g_pad_state.stick < 0.0f || (g_pad_state.held & 0x8000))) {
-                    *(float *)(s + 0x6A0) = -*(float *)(s + 0x6A0);
+                    s->lean = -s->lean;
                 }
             }
-            *(int *)(s + 0x73C) = -1;
+            s->unk_73C = -1;
         }
-        if (*(int *)(s + 0x728) >= 4) {
-            limit = *(int *)(s + 0x758) != 0 ? 12 : 8;
+        if (s->combo >= 4) {
+            limit = s->unk_758 != 0 ? 12 : 8;
         } else {
-            limit = *(int *)(s + 0x758) != 0 ? 29 : 25;
+            limit = s->unk_758 != 0 ? 29 : 25;
         }
-        if (limit < *(int *)(s + 0x73C)) {
-            *(int *)(s + 0x73C) = -1;
+        if (limit < s->unk_73C) {
+            s->unk_73C = -1;
         }
     }
-    ApproachValue((float *)(s + 0x6A0), 0.0f, 0.010000001f);
-    if (*(float *)(s + 0x6A0) != 0.0f) {
-        ApproachValue((float *)(s + 0x6A4), *(float *)(s + 0x6A0), 0.038000003f);
+    ApproachValue((float *)&s->lean, 0.0f, 0.010000001f);
+    if (s->lean != 0.0f) {
+        ApproachValue((float *)&s->unk_6A4, s->lean, 0.038000003f);
     } else {
-        ApproachValue((float *)(s + 0x6A4), *(float *)(s + 0x6A0), 0.010000001f);
+        ApproachValue((float *)&s->unk_6A4, s->lean, 0.010000001f);
     }
-    if (*(int *)(s + 0x728) >= 34) {
+    if (s->combo >= 34) {
         float yaw, pitch;
 
         rest.q = 0;
@@ -191,14 +192,14 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, u8 *s)
         FastVecAdd(point, point, self->position);
         yaw = fast_arc_tan(self->position[0] - point[0], self->position[1] - point[1]);
         pitch = -fast_arc_tan(vec_distance_xy(point, self->position), self->position[2] - point[2]);
-        homing_rocket_spawn_pal(*(u8 **)(s + 0x730), point, self, yaw, pitch, 0.0f, yaw, pitch);
-        *(int *)(s + 0x724) = 2;
+        homing_rocket_spawn_pal((u8 *)s->owner, point, self, yaw, pitch, 0.0f, yaw, pitch);
+        s->unk_724 = 2;
     }
-    FastVecScale(offset, g_hoverbike_trick_offset_vec, *(float *)(s + 0x6A4));
+    FastVecScale(offset, g_hoverbike_trick_offset_vec, s->unk_6A4);
     FastVecAdd(offset, offset, self->position);
     level_clear_leftover_flag(self);
     {
-        int combo = *(int *)(s + 0x728);
+        int combo = s->combo;
 
         if (combo < 8) {
             stick = (float)combo * 0.125f;
@@ -225,10 +226,10 @@ void hoverbike_update_rail_grind_trick_pal(Moby *self, u8 *s)
         }
         hud_add_moby_marker(self, limit, 2.0f, offset, 0x22, 0.0f, -1, 90.0f, 4);
     }
-    if (*(float *)(s + 0x6A4) == 0.0f && *(float *)(s + 0x6A0) == 0.0f) {
-        (*(int *)(s + 0x728))++;
+    if (s->unk_6A4 == 0.0f && s->lean == 0.0f) {
+        (s->combo)++;
     } else {
-        *(int *)(s + 0x728) = 0;
+        s->combo = 0;
     }
-    *(int *)(s + 0x738) = 0;
+    s->unk_738 = 0;
 }

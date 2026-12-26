@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/ui.h"
+#include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -11,12 +13,6 @@ typedef struct PartDrawVars {
     /* 0x68 */ u8 pad_68[0x10];
     /* 0x78 */ s32 unk_78;
 } PartDrawVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct VehicleVars {
-    /* 0x00 */ u8 pad_00[0x58];
-    /* 0x58 */ f32 unk_58;
-} VehicleVars;
 
 /* Functions of 0032EB28.c whose retail body reaches its resident object through $gp
    (`addiu $v0,$gp,-0x16C8`). A file named *-g8.c is built with -G8 (config/cflags.txt),
@@ -42,18 +38,18 @@ extern float g_screen_element_scale_y __attribute__((sda));
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 
 /* Draws a screen element at its stored place and size, unless it is switched off. */
-void gfx_draw_screen_element_stored(char *object)
+void sprite_draw(UiSprite *object)
 {
     float *first;
     float *second;
-    if (**(float **)(object + 0x10) == 0.0f)
+    if (*object->base.visible == 0.0f)
         return;
-    if (*(int *)(object + 0x40) == 0)
+    if (object->image == 0)
         return;
-    first = *(float **)object;
-    second = *(float **)(object + 4);
-    gfx_draw_scaled_object_two_axes(*(int *)(object + 0x40), **(int **)(object + 0xC), first[0], first[1],
-                 second[0], second[1] * g_screen_element_scale_y, **(float **)(object + 0x38));
+    first = object->base.position;
+    second = object->base.scale;
+    gfx_draw_scaled_object_two_axes(object->image, *(int *)object->base.colors, first[0], first[1],
+                 second[0], second[1] * g_screen_element_scale_y, *object->frame);
 }
 
 extern void gfx_append_vu1_preset_c(void);
@@ -115,27 +111,27 @@ extern void vehicle_settle_on_ground(void *);
 /* Speeds up or slows down the vehicle and moves it forward by that speed. It then updates its corners, ground probes and ground contact. */
 void vehicle_update_speed_and_move(Moby *object)
 {
-    VehicleVars *data = object->pvars;
+    TimedGroundActorVars *data = object->pvars;
     float value;
     int flag;
     char buffer[16];
 
     if (g_stick_length != 0.0f && g_vehicle_steer_active_flag != 0) {
-        value = data->unk_58 + g_stick_length * (1.0f / 120.0f);
-        data->unk_58 = value;
+        value = data->radius_58 + g_stick_length * (1.0f / 120.0f);
+        data->radius_58 = value;
         if (math_fabs(value) > g_vehicle_max_speed * (1.0f / 60.0f))
-            data->unk_58 = g_vehicle_max_speed * g_stick_length_sda * (1.0f / 60.0f);
+            data->radius_58 = g_vehicle_max_speed * g_stick_length_sda * (1.0f / 60.0f);
     } else {
-        data->unk_58 = data->unk_58 * 0.85f;
+        data->radius_58 = data->radius_58 * 0.85f;
     }
 
     flag = g_vehicle_steer_active_flag;
-    value = data->unk_58 * 25.0f;
+    value = data->radius_58 * 25.0f;
     object->anim_speed = value;
     if (flag == 0)
         object->anim_speed = value + (g_vehicle_steer_damping + g_vehicle_steer_damping);
 
-    vec_scale_to_length(buffer, object->rot_rows, data->unk_58);
+    vec_scale_to_length(buffer, object->rot_rows, data->radius_58);
     FastVecAdd(object->position, object->position, buffer);
     BuildObjectBasisVectors(object);
     SweepMobyArcProbe(object);

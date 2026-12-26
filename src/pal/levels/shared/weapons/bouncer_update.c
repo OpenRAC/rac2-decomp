@@ -1,20 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/bouncer.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BouncerVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 owner[4];
-    /* 0x20 */ f32 was_running;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 handle;
-    /* 0x2C */ s32 timer;
-} BouncerVars;
 
 extern PadState g_pad_state;
 extern u8 g_hoverbomb_weapon_index;

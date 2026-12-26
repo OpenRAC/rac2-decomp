@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_ground_actor.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -42,7 +43,7 @@ void QueueRadialMobyImpacts(Moby *object)
     int count;
     int i;
     Moby *target;
-    float radius = *(float *)(object->pvars + 0x64);
+    float radius = ((TimedGroundActorVars *)object->pvars)->radius_64;
 
     count = coll_process_hit(radius < g_shockwave_ring_duration ? radius : g_shockwave_ring_duration, object->position, 0, object, 0);
     for (i = 0; i < count; i++) {

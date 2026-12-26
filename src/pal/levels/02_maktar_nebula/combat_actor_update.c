@@ -3,29 +3,10 @@
 /* func_PAL_L02_003F4D60: the combat actor update (animation, steering and attack states).
    Its own unit for -frac2-hazard-labels: two branches target the mtc1 hazard nop. */
 #include "common.h"
+#include "pvars/combat_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CombatActorVars {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ u8 unk_34;
-    /* 0x35 */ u8 pad_35[0x117];
-    /* 0x14C */ s32 unk_14C;
-    /* 0x150 */ u8 pad_150[0x350];
-    /* 0x4A0 */ f32 target[4];
-    /* 0x4B0 */ void *unk_4B0;
-    /* 0x4B4 */ f32 unk_4B4;
-    /* 0x4B8 */ u8 pad_4B8[0x14];
-    /* 0x4CC */ f32 unk_4CC;
-    /* 0x4D0 */ s32 unk_4D0;
-    /* 0x4D4 */ u8 pad_4D4[0x16];
-    /* 0x4EA */ s16 unk_4EA;
-    /* 0x4EC */ s16 unk_4EC;
-    /* 0x4EE */ s16 sub_state;
-    /* 0x4F0 */ s16 unk_4F0;
-} CombatActorVars;
 
 extern void moby_set_state(u8 *, int, int);
 extern int math_random_int_below(int);
@@ -136,7 +117,7 @@ void combat_actor_update_pal(Moby *object) {
             moby_l01_turn_toward_target_pal(object, state->target);
         break;
     case 5:
-        flags = moby_dispatch_action_by_kind(object, (char *)state + 0x60);
+        flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if ((object->seq == 16 && math_random_int_below(30) == 0) || (flags & 1)) {
             moby_set_anim_type_three_pal(object, 0, -1);
             actor_tear_down_pal(object);
@@ -149,7 +130,7 @@ void combat_actor_update_pal(Moby *object) {
         if (flag_set_first_pending((u8 *)object)) {
             object->unk_BC = 0;
             if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 0);
-            state->unk_14C = -1;
+            state->move.area_path = -1;
         }
         if (object->unk_BC == 0 &&
             object->state_time > state->unk_4F0) {
@@ -158,7 +139,7 @@ void combat_actor_update_pal(Moby *object) {
         } else if (object->unk_BC == 1) {
             if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent))) {
                 moby_set_state((u8 *)object, 4, 2);
-                state->unk_14C = cam_hook_return_minus_one(object->parent);
+                state->move.area_path = cam_hook_return_minus_one(object->parent);
             }
             moby_l01_turn_toward_target_pal(object, arena_get_camera_point(object->parent));
         }
@@ -216,9 +197,9 @@ void combat_actor_update_pal(Moby *object) {
         animation_frame = moby_get_anim_value(object);
         if (object->seq == 12) {
             if (animation_frame >= 19.0f && animation_frame <= 25.0f) {
-                coll_test_hit_at_bone(object, 0, 0.35f, (float)state->unk_34, 0x10001, 1.0f, 0, 1, 0);
-                coll_test_hit_at_bone(object, 1, 0.15f, (float)state->unk_34, 0x10001, 1.0f, 0, 1, 0);
-                coll_test_hit_at_bone(object, 2, 0.15f, (float)state->unk_34, 0x10001, 1.0f, 0, 1, 0);
+                coll_test_hit_at_bone(object, 0, 0.35f, (float)state->info.damage, 0x10001, 1.0f, 0, 1, 0);
+                coll_test_hit_at_bone(object, 1, 0.15f, (float)state->info.damage, 0x10001, 1.0f, 0, 1, 0);
+                coll_test_hit_at_bone(object, 2, 0.15f, (float)state->info.damage, 0x10001, 1.0f, 0, 1, 0);
             }
             if (object->seq == 12 && animation_frame >= 17.0f && animation_frame <= 25.0f) {
                 gfx_add_draw_callback_first((void (*)(void *))widget_submit_effects, object);

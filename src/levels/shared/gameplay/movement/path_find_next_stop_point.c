@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/path_enemy.h"
 #include "structs/moby.h"
 
 extern s32 *ref_L12_0041A578_00[];
@@ -38,7 +39,7 @@ s32 path_find_next_stop_point(Moby *moby, s32 start_index) {
     s32 last_index;
     f32 *flag_ptr;
 
-    path = (s8 *)tables[*(s32 *)(moby->pvars + 0x110)];
+    path = (s8 *)tables[((PathEnemyVars *)moby->pvars)->unk_110];
     count = *(s32 *)path;
     last_index = count - 1;
     flag_ptr = (f32 *)(byte_offset + (s32)path);

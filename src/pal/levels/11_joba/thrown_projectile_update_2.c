@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/thrown_projectile3707.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/thrown_projectile.h"
 extern float FastAddRotations(float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(void *, int, char *, float);
@@ -26,14 +26,14 @@ extern char *g_hit_l11_result NOT_SDA;
 void thrown_l11_projectile_update_2_pal(Moby *moby)
 {
     float next_pos[4], velocity[4], unused_zero[4];
-    ThrownProjectileVars *vars = moby->pvars;
+    ThrownProjectile3707Vars *vars = moby->pvars;
     char *effect_slot;
     float size_a, size_b;
     switch (moby->state) {
     case 0:
-        moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_20[0] * 0.7f);
-        moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_20[0] * 0.5f);
-        moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_20[0]);
+        moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_20 * 0.7f);
+        moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_20 * 0.5f);
+        moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_20);
         FastVecAdd(next_pos, moby->position, vars);
         if (coll_test_point(next_pos, 0, moby, g_projectile_coll_radius) &&
             g_hit_l11_result && g_hit_l11_result != vars->unk_10) {
@@ -46,7 +46,7 @@ void thrown_l11_projectile_update_2_pal(Moby *moby)
         size_a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         size_b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
         part_spawn_gravity_fade(moby->position, velocity, 15, g_spark_l11_puff_color, 3, 80, 0, size_a, size_b, 0.0f, 0);
-        if (vars->unk_20[1] < moby->position[2] && vars->unk_20[1] > 0.0f)
+        if (vars->unk_24 < moby->position[2] && vars->unk_24 > 0.0f)
             moby_set_state(moby, 2, -1);
         effect_slot = moby_get_hit(moby, 0x10000, 0);
         if (effect_slot) {
@@ -85,7 +85,7 @@ typedef struct {
 
 /* Creates the object-type 0xE7B effect for an owner: copies the start velocity and position,
    picks a random heading and turn rate, and registers it. Returns the new object or NULL. */
-char *joba_swirl_effect_create_pal(char *owner, void *velocity, void *position, float param_a, float param_b,
+char *joba_swirl_effect_create_pal(Moby *owner, void *velocity, void *position, float param_a, float param_b,
                         float scale, float param_d)
 {
     Moby *obj = (Moby *)CreateMoby(0xE7B);
@@ -98,7 +98,7 @@ char *joba_swirl_effect_create_pal(char *owner, void *velocity, void *position, 
         obj->draw_dist = 255;
         obj->in_view = 1;
         obj->state = 0;
-        obj->light = *(long long *)(owner + 0x38);
+        obj->light = (long long)owner->light;
         qcopy(obj->position, position);
 
         state = obj->pvars;

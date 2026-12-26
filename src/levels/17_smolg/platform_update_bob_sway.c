@@ -1,12 +1,8 @@
 #include "common.h"
+#include "pvars/flashing.h"
+#include "pvars/ride_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmolgPlatformVars {
-    /* 0x00 */ u8 pad_00[0x12C];
-    /* 0x12C */ f32 base_height;
-} SmolgPlatformVars;
 
 /* This unit is built with -G8: every body here reaches a global through $gp. */
 
@@ -21,7 +17,6 @@ extern float g_platform_sway_period __attribute__((sda));
 extern float g_platform_tilt_period __attribute__((sda));
 
 extern float g_platform_footprint_half_size __attribute__((sda));
-
 
 extern void math_update_wrapped_angle_offset(char *, char *, char *, float, float, float);
 
@@ -41,7 +36,7 @@ extern float math_fabs(float);
    0x120/0x124 pair then takes the other two scaled words. */
 void platform_update_bob_sway(Moby *moby)
 {
-    SmolgPlatformVars *state = moby->pvars;
+    RidePlatformVars *state = moby->pvars;
 
     if (moby->state == 3) {
         math_update_wrapped_angle_offset(moby, (char *)state + 0x11C, (char *)state + 0x118, g_platform_bob_amplitude,
@@ -89,7 +84,7 @@ void flashing_update(Moby *moby)
     s32 dim_color = 0x80404040;
     s32 bright_color = 0x80FFFFFF;
     s32 color;
-    s32 vars;
+    FlashingVars *vars;
 
     frame = frame + value;
     value = frame % period;
@@ -99,7 +94,7 @@ void flashing_update(Moby *moby)
         color = bright_color;
     moby->glow_color = color;
     vars = (s32)moby->pvars;
-    *(u32 *)(vars + 0x8C) |= 1;
-    *(u16 *)(vars + 0x3E) |= 8;
+    vars->unk_8C |= 1;
+    *(u16 *)&vars->info.unk_1E |= 8;
     moby->update_dist = 0;
 }

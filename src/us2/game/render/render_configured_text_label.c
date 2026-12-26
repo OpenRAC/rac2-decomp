@@ -1,6 +1,6 @@
 #include "names.h"
 /* func_US2_002CD670 (2,108 bytes, USA v2.00), G8: the v2.00 copy of func_002CC6B0
- * (src/game/render/render_configured_text_label.c), adapted: text ids 0x31B9/0x31B8/0x2C56, gap constant 16
+ * (src/game/render/menu_label_draw.c), adapted: text ids 0x31B9/0x31B8/0x2C56, gap constant 16
  * (s[8] = 16, scroll pitch 48), a new $gp word D_US2_001AB9D0 (the last w+0x34 seen: a change of
  * it restarts the scroll at -(height * 8)).
  * Rules: -frac2-keep-user-copies(-strict) and -frac2-combine-keep-dead-sets keep the dead user
@@ -28,7 +28,7 @@ extern int g_label_outline_flag __attribute__((sda));
 extern int g_last_window_value __attribute__((sda));
 extern int g_pad_pressed_flags[];
 extern char *g_active_menu_object NOT_SDA;
-extern char g_pause_page_c[];
+extern char g_page_map_missions[];
 extern void VU1_addGSregister(int, long);
 extern int menu_list_active_entries(int *, unsigned int *, int *, int);
 extern int text_find_pair_in_table(short, int, unsigned short *);
@@ -57,7 +57,7 @@ static inline void set_window_vertical(Win *p, unsigned short top, unsigned shor
 #pragma rac2_sched2_order 1308 1305 1313 1333 1256 1310 1319
 #pragma rac2_sched2_order 1411 1394 1421 1391 1415 1396 1419 1399 1413 1417 1405 1402
 /* Draws one line of help or item text inside a menu label box, and scrolls it when it is too long to fit (USA v2.00). */
-int render_configured_text_label_us2(unsigned char *label) {
+int menu_label_draw_us2(unsigned char *label) {
     char buf[0x40];
     int id;
     int help_result;
@@ -225,7 +225,7 @@ int render_configured_text_label_us2(unsigned char *label) {
 
     SetupGifPaging(0);
     tex = GetEffectTextureDescriptor(font);
-    if (g_active_menu_object == g_pause_page_c || g_label_centered_flag != 0) { origin_y = center_y; origin_x = center_x + 1; } else { origin_x = 1; origin_y = g_label_origin_y; }
+    if (g_active_menu_object == g_page_map_missions || g_label_centered_flag != 0) { origin_y = center_y; origin_x = center_x + 1; } else { origin_x = 1; origin_y = g_label_origin_y; }
     memset(&tmp, 0, 0x18);
     tmp.s[0] = origin_y;
     tmp.s[1] = *(unsigned short *)(label + 0x24) + origin_y;

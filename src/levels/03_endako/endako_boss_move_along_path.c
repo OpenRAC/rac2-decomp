@@ -70,7 +70,7 @@ void endako_boss_move_along_path(Moby *entity) {
         tilt=0.17453295f;
         target=fast_arc_tan(delta[0],delta[1]);
     } else {
-        target=fast_arc_tan(state->unk_50-entity->position[0],state->unk_54-entity->position[1]);
+        target=fast_arc_tan(state->aim.position[0]-entity->position[0],state->aim.position[1]-entity->position[1]);
         tilt=0;
         blend=state->blend*6.0f-0.1f;
         if(blend>1) blend=1;

@@ -1,22 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/interpolated_particle_emitter.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateInterpolatedParticleEmitterVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 sound_slot;
-    /* 0x40 */ void *unk_40;
-} UpdateInterpolatedParticleEmitterVars;
 
 extern int g_hero_l03_mode;
 extern char g_effect_descriptor_default[] __attribute__((sda)), g_collision_start_point[], g_sound_state[];
@@ -38,7 +24,7 @@ extern void snd_stop_voice(int),gfx_add_draw_callback_first(void *,void *),gfx_l
  * emits particles while active, and releases its sound and object after fading. */
 void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
     float offset_step[4], ray_start[4], ray_end[4], hit[12], spawn_vec[4], spawn_vel[4];
-    UpdateInterpolatedParticleEmitterVars *vars = moby->pvars;
+    InterpolatedParticleEmitterVars *vars = moby->pvars;
     char *position, *sound_slot;
     float angle, speed;
 

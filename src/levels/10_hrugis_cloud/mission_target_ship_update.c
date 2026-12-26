@@ -1,14 +1,6 @@
 #include "common.h"
+#include "pvars/mission_target.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionTargetVars {
-    /* 0x00 */ u8 pad_00[0x260];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ u8 pad_268[0x4];
-    /* 0x26C */ s32 effect_id;
-} MissionTargetVars;
 
 /* func_L10_00418768 needs -fstrict-aliasing (config/cflags.txt): retail loads the record
    table base D_001B251C ahead of the state reload at +0x144, which the scheduler may only
@@ -80,7 +72,7 @@ void mission_target_ship_update(Moby *moby) {
             hrugis_start_timed_effect(moby);
         if (func_0037D6E0(moby) != 0)
             func_0037D528(moby);
-        func_003087A0((u8 *)vars + 0x268);
+        func_003087A0(&vars->unk_268);
         part_spawn_small_tail_trail(moby);
     }
     record = g_effect_l10_record_table + vars->effect_id * 0x70;

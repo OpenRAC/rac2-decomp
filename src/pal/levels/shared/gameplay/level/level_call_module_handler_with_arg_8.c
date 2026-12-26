@@ -20,7 +20,7 @@ void level_l00_call_module_handler_8_pal(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        radial_menu_draw(value + 0x3A570);
+        quick_select_screen_draw(value + 0x3A570);
 }
 
 extern int D_L00_001A904C_7 __attribute__((sda));

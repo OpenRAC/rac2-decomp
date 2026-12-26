@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L05_0041EA08, the PAL copy of func_L05_00419CC8: the same C, where expr 0.016666668f becomes 0.020000001f. */
 #include "common.h"
+#include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -21,7 +22,7 @@ char *moby_spawn_shot_effect_pal(char *owner, void *pos, void *dir, int color1, 
 {
     Moby *moby = CreateMoby(0xFFA);
     float up[4];
-    char *state;
+    FeltzinProjectileVars *state;
     float speed;
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
@@ -30,7 +31,7 @@ char *moby_spawn_shot_effect_pal(char *owner, void *pos, void *dir, int color1, 
         int life;
         float start, end;
         state = moby->pvars;
-        *(int *)(state+0x30) = kind;
+        state->unk_30 = kind;
         speed = initial * (0.020000001f);
         if (kind) speed = g_shot_l05_speed_scale * (0.020000001f);
         moby->state = 0;
@@ -38,32 +39,32 @@ char *moby_spawn_shot_effect_pal(char *owner, void *pos, void *dir, int color1, 
         life = FloatToInt(g_shot_life_distance / speed);
         end = g_shot_effect_end;
         start = g_shot_effect_start;
-        *(char **)(state+4) = owner;
-        *(int *)state = life;
-        *(float *)(state+0x3c) = start;
-        *(float *)(state+0x40) = (end-start)/(float)life;
-        *(float *)(state+8) = math_random_angle();
-        *(float *)(state+0xc) = scale;
-        *(int *)(state+0x38) = value;
-        if (*(int *)(state+0x30)) {
-            *(int *)(state+0x20)=0x00FF2020;
-            *(int *)(state+0x24)=0x7FEF2020;
-            *(int *)(state+0x34)=0;
+        state->owner = owner;
+        state->life = life;
+        state->unk_3C = start;
+        state->unk_40 = (end-start)/(float)life;
+        state->unk_08 = math_random_angle();
+        state->unk_0C = scale;
+        state->unk_38 = value;
+        if (state->unk_30) {
+            state->color_20=0x00FF2020;
+            state->color_24=0x7FEF2020;
+            state->unk_34=0;
         } else {
-            *(int *)(state+0x20)=color1;
-            *(int *)(state+0x24)=color2 | 0x7F000000;
+            state->color_20=color1;
+            state->color_24=color2 | 0x7F000000;
         }
         if (!orient) {
             qcopy(moby->rot_rows,owner+0xc0);
             qcopy(moby->rot_rows[1],owner+0xd0);
             qcopy(moby->rot_rows[2],owner+0xe0);
-            vec_scale_to_length(state+0x10,dir,speed);
+            vec_scale_to_length(state->unk_10,dir,speed);
         } else {
             vec_scale_to_length(moby->rot_rows,dir,1.0f);
             FastVecCross(moby->rot_rows[1],moby->rot_rows,up);
             vec_scale_to_length(moby->rot_rows[1],moby->rot_rows[1],1.0f);
             FastVecCross(moby->rot_rows[2],moby->rot_rows[1],moby->rot_rows);
-            qcopy(state+0x10,dir);
+            qcopy(state->unk_10,dir);
         }
         qcopy(moby->position,pos);
         gfx_add_draw_callback_third(gfx_draw_energy_blast,moby);

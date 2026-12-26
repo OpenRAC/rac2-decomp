@@ -9,7 +9,7 @@ void level_l00_menu_draw_with_prompts_pal(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        menu_draw_with_prompts(value + 0x3CF50);
+        popup_draw(value + 0x3CF50);
 }
 
 extern int popup_update_position(int, int);

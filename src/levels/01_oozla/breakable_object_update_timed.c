@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/breakable_object_timed.h"
 #include "structs/moby.h"
 
 
@@ -19,10 +20,10 @@ extern int flag_set_first_pending(char *);
 extern void DeleteMoby(char *);
 
 /* Update for a breakable object: counts itself, waits to be hit, bursts with a sound and retires after a timer. */
-void breakable_object_update_timed(char *moby_arg)
+void breakable_object_update_timed(Moby *moby_arg)
 {
     Moby *moby = moby_arg;
-    char *vars = *(char **)(moby_arg + 0x68);
+    BreakableObjectTimedVars *vars = moby_arg->pvars;
     float offset[4];
     int active_count;
 
@@ -32,7 +33,7 @@ void breakable_object_update_timed(char *moby_arg)
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *(int *)vars == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
             g_oozla_intro_timer = counter_abs - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -59,10 +60,10 @@ void breakable_object_update_timed(char *moby_arg)
             retiring->collision = 0;
             count = active_abs;
             retiring->flags = flags | 1;
-            *(int *)(vars + 4) = 0x78;
+            vars->unk_04 = 0x78;
             active_abs = count + 1;
         }
-        if (fast_dec_word_timer(vars + 4) != 0) {
+        if (fast_dec_word_timer(&vars->unk_04) != 0) {
             g_breakable_count = g_breakable_count - 1;
             DeleteMoby(moby);
         }

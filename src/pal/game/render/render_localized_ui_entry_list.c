@@ -34,8 +34,8 @@ typedef struct {
     MenuPage *current;
 } MenuSystem;
 
-extern MenuSystem g_pause_menu_state;
-extern MenuPage g_menu_page_main, g_menu_page_pause;
+extern MenuSystem g_menu_system;
+extern MenuPage g_page_level_select_one, g_page_level_select;
 extern MenuDescriptor g_menu_widget_a, g_menu_widget_b, g_menu_widget_c, g_menu_widget_d, g_menu_widget_e, g_menu_widget_f;
 extern unsigned char g_font_glyphs_small[], g_font_glyphs_medium[], g_font_glyphs_large[];
 /* Pairs of text ids: the id to look for, then the id of the text it is formatted with. */
@@ -85,7 +85,7 @@ int RenderLocalizedUiEntryList_pal(MenuDescriptor *menu) {
     font_height = 12;
     font_texture_index = 1;
     glyphs = g_font_glyphs_small;
-    focused = g_pause_menu_state.current->focus == menu;
+    focused = g_menu_system.current->focus == menu;
     if (menu->flags & 4) {
         font_height = 14;
         font_texture_index = 3;
@@ -163,7 +163,7 @@ int RenderLocalizedUiEntryList_pal(MenuDescriptor *menu) {
                 color = 0x80303030;
             }
             text = GetLocalizedString(menu->items[selection_index].text_id);
-            if ((g_pause_menu_state.current == &g_menu_page_main || g_pause_menu_state.current == &g_menu_page_pause) &&
+            if ((g_menu_system.current == &g_page_level_select_one || g_menu_system.current == &g_page_level_select) &&
                 (menu == &g_menu_widget_a || menu == &g_menu_widget_b || menu == &g_menu_widget_c ||
                  menu == &g_menu_widget_d || menu == &g_menu_widget_e || menu == &g_menu_widget_f)) {
                 int j, found = -1;

@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/pair_game.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PairGameUpdateVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-} PairGameUpdateVars;
 
 /* func_PAL_L00_003B9E80: the PAL copy of func_L00_003B63D8 (src/levels/shared/gameplay/objects/pair_update.c),
    with its rates and frame counts for 50 Hz: a 60 Hz count n becomes (n * 5 + 2) / 6 (the
@@ -55,7 +49,7 @@ void pair_game_update_pal(Moby *object)
     /* 00283698 reads three source rows and writes all four destination rows. */
     float inverse[4][4];
     Vector velocity,spawn,offset;
-    PairGameUpdateVars *context=object->pvars;
+    PairGameVars *context=object->pvars;
     int mode;
     switch(object->state) { case 0: {
         if(!g_game_l00_mode) {request_begin_slot(7,1,(int)object,2,0);return;}

@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
-#include "pvars/swamp_beast.h"
 
 extern void swamp_beast_collect_nearby(void *, void **, int *);
 
@@ -19,30 +19,30 @@ extern int moby_turn_toward_target_and_step(void *, void *, f32);
    because the flag changes the other bodies of a shared unit. */
 /* Moves a swimming creature for one frame. It moves faster while it is touching other objects, and limits how fast it can turn. */
 void swamp_beast_move(Moby *object, void *input) {
-    SwampBeastVars *vars = object->pvars;
+    OozlaSwampBeastVars *vars = object->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;
 
-    if (((u8 *)vars)[0x35D] != 0) {
+    if (vars->unk_35D != 0) {
         swamp_beast_collect_nearby(object, list, &count);
     }
-    saved_speed_a = vars->speed_a;
-    saved_speed_b = vars->speed_b;
+    saved_speed_a = vars->move.accel;
+    saved_speed_b = vars->move.max_speed;
     if (count > 0) {
-        vars->speed_b = saved_speed_b + saved_speed_b;
-        vars->speed_a = saved_speed_a + saved_speed_a;
+        vars->move.max_speed = saved_speed_b + saved_speed_b;
+        vars->move.accel = saved_speed_a + saved_speed_a;
     }
-    enemy_update_wander_heading(object, input, &vars->unk_110);
+    enemy_update_wander_heading(object, input, &vars->move.radius);
     moby_follow_attached_target(object);
-    if (vars->unk_1B8 > 0.083333336f) {
-        f32 scaled = vars->unk_1B8 * 0.9f;
+    if (vars->move.velocity[2] > 0.083333336f) {
+        f32 scaled = vars->move.velocity[2] * 0.9f;
 
-        vars->unk_1B8 = (scaled < 0.083333336f) ? scaled : 0.083333336f;
+        vars->move.velocity[2] = (scaled < 0.083333336f) ? scaled : 0.083333336f;
     }
-    vars->speed_a = saved_speed_a;
-    vars->speed_b = saved_speed_b;
-    if (((u8 *)vars)[0x35D] != 0) {
+    vars->move.accel = saved_speed_a;
+    vars->move.max_speed = saved_speed_b;
+    if (vars->unk_35D != 0) {
         swamp_beast_clear_collected_marks(list, &count);
     }
 }
@@ -50,31 +50,31 @@ void swamp_beast_move(Moby *object, void *input) {
 /* The same as func_L01_003B49D8, with the extra helper call the object asks for. */
 /* Same as the function above but uses a different move helper and returns its result. */
 int swamp_beast_move_with_speed(Moby *object, void *input, f32 *speed) {
-    SwampBeastVars *vars = object->pvars;
+    OozlaSwampBeastVars *vars = object->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;
     int result;
 
-    if (((u8 *)vars)[0x35D] != 0) {
+    if (vars->unk_35D != 0) {
         swamp_beast_collect_nearby(object, list, &count);
     }
-    saved_speed_a = vars->speed_a;
-    saved_speed_b = vars->speed_b;
+    saved_speed_a = vars->move.accel;
+    saved_speed_b = vars->move.max_speed;
     if (count > 0) {
-        vars->speed_b = saved_speed_b + saved_speed_b;
-        vars->speed_a = saved_speed_a + saved_speed_a;
+        vars->move.max_speed = saved_speed_b + saved_speed_b;
+        vars->move.accel = saved_speed_a + saved_speed_a;
     }
     result = moby_turn_toward_target_and_step(object, input, *speed);
     moby_follow_attached_target(object);
-    if (vars->unk_1B8 > 0.083333336f) {
-        f32 scaled = vars->unk_1B8 * 0.9f;
+    if (vars->move.velocity[2] > 0.083333336f) {
+        f32 scaled = vars->move.velocity[2] * 0.9f;
 
-        vars->unk_1B8 = (scaled < 0.083333336f) ? scaled : 0.083333336f;
+        vars->move.velocity[2] = (scaled < 0.083333336f) ? scaled : 0.083333336f;
     }
-    vars->speed_a = saved_speed_a;
-    vars->speed_b = saved_speed_b;
-    if (((u8 *)vars)[0x35D] != 0) {
+    vars->move.accel = saved_speed_a;
+    vars->move.max_speed = saved_speed_b;
+    if (vars->unk_35D != 0) {
         swamp_beast_clear_collected_marks(list, &count);
     }
     return result;

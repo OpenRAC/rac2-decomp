@@ -1,35 +1,14 @@
 #include "common.h"
+#include "pvars/boldan_linked_door.h"
+#include "pvars/boldan_progress_flags_from_triggers.h"
+#include "pvars/cam_value_from_trigger_boxes.h"
+#include "pvars/lift_arm.h"
+#include "pvars/lift_arm_tilt_up.h"
+#include "pvars/rising_platform3826.h"
+#include "pvars/rising_platform_sound.h"
+#include "pvars/toggle_switch_trigger_boxes.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LiftArmVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-} LiftArmVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RisingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-} RisingPlatformVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BoldanLinkedDoorVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 cuboid_index;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 timer_24;
-    /* 0x28 */ s32 timer_28;
-    /* 0x2C */ s32 sound_index;
-} BoldanLinkedDoorVars;
 
 extern f32 func_2F9748(f32, f32);
 extern s32 func_32A4D0(u8 *, s32);
@@ -48,7 +27,6 @@ extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_moby_slot_table __attribute__((sda));
 extern u8 *D_L13_001B291C_2;
 extern u8 g_hero[];
-
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -97,9 +75,6 @@ void boldan_init_level_objects(void) {
     }
 }
 
-
-
-
 /* func_L13_0035E890 is in ../shared/L13_0035E890-init-g8.c; v2.00/PAL also use it in Notak. */
 
 /* func_L13_0038C328 is in the -g8 sibling (L13_00306F38-g8.c): it addresses its
@@ -107,21 +82,21 @@ void boldan_init_level_objects(void) {
 
 /* Toggles between two states each time the player enters a trigger box, calling a switch action each time. */
 void toggle_switch_trigger_boxes_update(Moby *moby) {
-    s32 *vars = moby->pvars;
+    ToggleSwitchTriggerBoxesVars *vars = moby->pvars;
     switch (moby->state) {
     case 0:
         moby->update_dist = 0xFF;
         func_3248E0(moby, 1, -1);
         break;
     case 1:
-        if (func_32A4D0(g_hero_position, vars[0]) != 0) {
-            func_337400(vars[4], vars[6]);
+        if (func_32A4D0(g_hero_position, vars->unk_00) != 0) {
+            func_337400(vars->unk_10, vars->unk_18);
             func_3248E0(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_32A4D0(g_hero_position, vars[1]) != 0) {
-            func_337400(vars[5], vars[7]);
+        if (func_32A4D0(g_hero_position, vars->unk_04) != 0) {
+            func_337400(vars->unk_14, vars->unk_1C);
             func_3248E0(moby, 1, -1);
         }
         break;
@@ -131,8 +106,6 @@ void toggle_switch_trigger_boxes_update(Moby *moby) {
 /* func_L13_00397600 is in L13_00397600.c. */
 
 /* func_L13_00397A18 is in L13_00397A18.c. */
-
-
 
 /* Spins the object a small step around its vertical axis each frame. */
 void moby_spin_yaw(Moby *moby) {
@@ -179,7 +152,7 @@ void lift_arm_tilt_down_update(Moby *moby) {
     LiftArmVars *vars = moby->pvars;
     f32 step[4];
 
-    if (*(s32 *)vars != 0) {
+    if (vars->unk_00 != 0) {
         if (vec_distance_xy(moby->position, g_hero_position) < 8.0f) {
             if (moby->state == 0) {
                 moby->state = 1;
@@ -236,10 +209,10 @@ void lift_arm_tilt_down_update(Moby *moby) {
 
 /* Lift arm that tilts up when the player is near or presses the control, then slides back after a short wait. */
 void lift_arm_tilt_up_update(Moby *moby) {
-    LiftArmVars *vars = moby->pvars;
+    LiftArmTiltUpVars *vars = moby->pvars;
     f32 step[4];
 
-    if (*(s32 *)vars != 0) {
+    if (vars->unk_00 != 0) {
         if (vec_distance_xy(moby->position, g_hero_position) < 8.0f) {
             if (moby->state == 0) {
                 moby->state = 1;
@@ -296,20 +269,17 @@ void lift_arm_tilt_up_update(Moby *moby) {
 
 /* func_L13_004067F8 is in L13_004067F8-g8.c. */
 
-
 /* Sets a camera distance value depending on which of two trigger boxes the player is in. */
 void cam_set_value_from_trigger_boxes(Moby *moby) {
-    s32 *vars = moby->pvars;
+    CamValueFromTriggerBoxesVars *vars = moby->pvars;
     u8 *base = g_hero_position;
-    if (func_32A4D0(base, vars[0]) != 0) g_hero_l13_height_limit = 30.0f;
-    if (func_32A4D0(base, vars[1]) != 0) g_hero_l13_height_limit = 95.0f;
+    if (func_32A4D0(base, vars->unk_00) != 0) g_hero_l13_height_limit = 30.0f;
+    if (func_32A4D0(base, vars->unk_04) != 0) g_hero_l13_height_limit = 95.0f;
 }
 
 /* func_L13_0041BDA8 is in L13_0041BDA8.c. */
 
 /* func_L13_0041CD18 is in L13_00306F38-f7-g8.c. */
-
-
 
 /* The object's five states, state 0 to 4. The dispatch reads the level's own jump table
    (the five-word table in the level's data at 0x2ADD00); `cases` only keeps the labels alive. */
@@ -345,7 +315,7 @@ void linked_l13_door_update(Moby *moby) {
     goto done;
 state_setup:
     vars->sound_index = -1;
-    if (g_door_list_table[*(s32 *)vars] == 0) {
+    if (g_door_list_table[vars->unk_00] == 0) {
         STUB_printf(g_str_linked_door_msg_a);
         DeleteMoby(moby);
         return;
@@ -377,10 +347,10 @@ state_switch_on:
     soundId = vars->sound_index;
     if (soundId == -1 || *(u8 **)((soundSlot = VOICE_ROW(soundId)) + 0x88) != moby || ((VoicePoolRow *)soundSlot)->voice.state == VOICE_FREE)
         vars->sound_index = snd_start_in_slot(0x13, 4, moby);
-    if (fast_dec_word_timer((u8 *)vars + 0x24) != 0 && vars->unk_14 == 0) {
-        for (listEntry = g_door_list_table[*(s32 *)vars];
-             (*(s32 *)vars & 0xFF) != 0xFF && *(s32 *)vars <= g_level_l13_progress_stage && listEntry != 0 &&
-             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[*(s32 *)vars]);
+    if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->unk_14 == 0) {
+        for (listEntry = g_door_list_table[vars->unk_00];
+             (vars->unk_00 & 0xFF) != 0xFF && vars->unk_00 <= g_level_l13_progress_stage && listEntry != 0 &&
+             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->unk_00]);
              listEntry++) {
             target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
             if (target == 0)
@@ -390,7 +360,7 @@ state_switch_on:
         }
         vars->unk_14 = 1;
     }
-    if (fast_dec_word_timer((u8 *)vars + 0x28) != 0 && vars->unk_18 == 0) {
+    if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->unk_18 == 0) {
         *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->unk_04 << 8) + 0x68) + 0x3C) = 1;
         vars->unk_18 = 1;
     }
@@ -401,10 +371,10 @@ state_switch_on:
     }
     goto done;
 state_switch_off:
-    if (fast_dec_word_timer((u8 *)vars + 0x24) != 0 && vars->unk_14 != 0) {
-        for (listEntry = g_door_list_table[*(s32 *)vars];
-             (*(s32 *)vars & 0xFF) != 0xFF && *(s32 *)vars <= g_level_l13_progress_stage && listEntry != 0 &&
-             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[*(s32 *)vars]);
+    if (fast_dec_word_timer(&vars->timer_24) != 0 && vars->unk_14 != 0) {
+        for (listEntry = g_door_list_table[vars->unk_00];
+             (vars->unk_00 & 0xFF) != 0xFF && vars->unk_00 <= g_level_l13_progress_stage && listEntry != 0 &&
+             ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[vars->unk_00]);
              listEntry++) {
             target = (u8 *)g_object_table_base[0] + ((*listEntry & 0x7FFF) << 8);
             if (target == 0)
@@ -414,7 +384,7 @@ state_switch_off:
         }
         vars->unk_14 = 0;
     }
-    if (fast_dec_word_timer((u8 *)vars + 0x28) != 0 && vars->unk_18 != 0) {
+    if (fast_dec_word_timer(&vars->timer_28) != 0 && vars->unk_18 != 0) {
         *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (vars->unk_04 << 8) + 0x68) + 0x3C) = 0;
         vars->unk_18 = 0;
     }
@@ -434,45 +404,43 @@ extern u8 g_game_flag_table[];
 
 /* Marks five progress flags when the player enters four trigger boxes or another object reaches a certain state. */
 void boldan_set_progress_flags_from_triggers(Moby *moby) {
-    s32 *vars = moby->pvars;
-    if (IsPointInCuboid((u8 *)g_hero_position, vars[2]) != 0) {
+    BoldanProgressFlagsFromTriggersVars *vars = moby->pvars;
+    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index_08) != 0) {
         if (g_game_flag_table[0x25] == 0) {
             g_game_flag_table[0x25] = 1;
         }
     }
-    if (IsPointInCuboid((u8 *)g_hero_position, vars[3]) != 0) {
+    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index_0C) != 0) {
         if (g_game_flag_table[0x24] == 0) {
             g_game_flag_table[0x24] = 1;
         }
     }
-    if (IsPointInCuboid((u8 *)g_hero_position, vars[0]) != 0) {
+    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index_00) != 0) {
         if (g_game_flag_table[0x27] == 0) {
             g_game_flag_table[0x27] = 1;
         }
     }
-    if (IsPointInCuboid((u8 *)g_hero_position, vars[1]) != 0) {
+    if (IsPointInCuboid((u8 *)g_hero_position, vars->cuboid_index_04) != 0) {
         if (g_game_flag_table[0x28] == 0) {
             g_game_flag_table[0x28] = 1;
         }
     }
-    if (*((u8 *)g_object_table_base[0] + (vars[4] << 8) + 0x20) == 2) {
+    if (*((u8 *)g_object_table_base[0] + (vars->unk_10 << 8) + 0x20) == 2) {
         if (g_game_flag_table[0x26] == 0) {
             g_game_flag_table[0x26] = 1;
         }
     }
 }
 
-
 /* func_L13_0042BE60: the catalogue entry starts 8 bytes before the body (a stray
    "addiu $sp,$sp,0x190 ; nop" tail). Not a function start — left as retail asm. */
-
 
 extern int PlayMobySound(s32, s32, u8 *);
 extern float math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Waits for another object to reach its active state, then lifts this object up to its top height. */
 void rising_l13_platform_update(Moby *moby) {
-    RisingPlatformVars *vars = moby->pvars;
+    RisingPlatform3826Vars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
         vars->unk_08 = moby->position[2];
@@ -480,7 +448,7 @@ void rising_l13_platform_update(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 v = *((u8 *)g_object_table_base[0] + (*(u32 *)vars << 8) + 0x20);
+        u8 v = *((u8 *)g_object_table_base[0] + (vars->unk_00 << 8) + 0x20);
         if (v == 2) {
             PlayMobySound(0, 0, moby);
             moby->state = v;
@@ -498,7 +466,7 @@ extern u8 g_str_rising_platform_sound[];
 
 /* Waits for another object to reach its active state, then lifts this object up to its top height and starts a sound. */
 void rising_platform_sound_update(Moby *moby) {
-    RisingPlatformVars *vars = moby->pvars;
+    RisingPlatformSoundVars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
         vars->unk_08 = moby->position[2];
@@ -506,7 +474,7 @@ void rising_platform_sound_update(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 v = *((u8 *)g_object_table_base[0] + (*(u32 *)vars << 8) + 0x20);
+        u8 v = *((u8 *)g_object_table_base[0] + (vars->unk_00 << 8) + 0x20);
         if (v == 2) {
             moby->state = v;
             func_2AF870(g_str_rising_platform_sound);

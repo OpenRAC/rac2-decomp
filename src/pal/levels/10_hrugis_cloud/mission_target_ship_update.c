@@ -1,16 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/mission_target.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionTargetVars {
-    /* 0x00 */ u8 pad_00[0x260];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ u8 pad_268[0x4];
-    /* 0x26C */ s32 effect_id;
-} MissionTargetVars;
 
 extern u8 *g_moby_pool_base __attribute__((sda));
 extern u8 g_effect_l10_record_table[];
@@ -75,7 +67,7 @@ void mission_target_ship_update_pal(Moby *moby) {
             hrugis_start_timed_effect_pal(moby);
         if (moby_can_take_next_step(moby) != 0)
             follower_start_wander_pal(moby);
-        fast_dec_word_timer((u8 *)vars + 0x268);
+        fast_dec_word_timer(&vars->unk_268);
         part_spawn_small_tail_trail_pal(moby);
     }
     sound = g_effect_l10_record_table + vars->effect_id * 0x70;

@@ -1,18 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/two.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TwoVars {
-    /* 0x00 */ u32 cuboid_index_00;
-    /* 0x04 */ u32 cuboid_index_04;
-    /* 0x08 */ u32 unk_08;
-    /* 0x0C */ u16 unk_0C;
-    /* 0x0E */ u16 timer;
-} TwoVars;
 
 extern s32 FastDecTimer(s16 *timer);
 extern s32 subtitle_request_voice_line_us2(s32 key, s32 selection);
@@ -50,20 +42,20 @@ after:
     mode = entity->state;
     if (mode != 1)
         goto end;
-    substate = state->unk_08;
+    substate = state->substate;
     switch (substate) {
     case 0: {
         u8 *block = &g_hero.motion;
         if (IsPointInCuboid(block, state->cuboid_index_00) != 0) {
             if (*(u32 *)(block + 0x221C) == 15)
-                state->unk_08 = mode;
+                state->substate = mode;
         }
         break;
     }
     case 1: {
         Hero *block = &g_hero;
         if ((u32)block->state.current == 0x3E) {
-            state->unk_08 = 0;
+            state->substate = 0;
         } else if (IsPointInCuboid(block->motion.pos, state->cuboid_index_04) != 0) {
             if (g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
                 g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = substate;

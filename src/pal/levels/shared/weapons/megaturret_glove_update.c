@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/megaturret_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct {
@@ -23,7 +24,7 @@ void megaturret_glove_update_pal(Moby *owner)
 {
     InputVector origin, target;
     InputVector *targetVector;
-    char *context = (owner->pvars);
+    MegaturretGloveVars *context = (owner->pvars);
     int allowed;
     float radius;
 
@@ -32,8 +33,8 @@ void megaturret_glove_update_pal(Moby *owner)
     radius = g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f;
     CalculateAimedLaunchVelocity(targetVector, &origin, 0, 0, 1.5f, radius, 0.3f, 0.0044f);
     allowed = 1;
-    (*(int *)((char *)(context) + 0x24)) = coll_trace_projectile_to_impact_pal(&origin, targetVector, context,
-        context + 0x10, owner, 0, 0, 0.0044f);
+    (context->unk_24) = coll_trace_projectile_to_impact_pal(&origin, targetVector, context,
+        context->unk_10, owner, 0, 0, 0.0044f);
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (!fast_dec_word_timer((int *)&g_hero.weapon_cooldown))
@@ -45,30 +46,30 @@ void megaturret_glove_update_pal(Moby *owner)
     switch ((owner->state)) {
     case 0:
         (owner->state) = 1;
-        (*(int *)((char *)(context) + 0x24)) = 0;
+        (context->unk_24) = 0;
         /* Fall through. */
     case 1:
         if ((g_pad_held_flags & g_hero.items[0].button_mask) && !g_hero.item_use_locked && allowed) {
             if (weapon_spend_ammo(-1, 1)) {
                 start_equipped_item_animation_pal();
                 (owner->state) = 2;
-                (*(int *)((char *)(context) + 0x20)) = 17;
+                (context->unk_20) = 17;
             } else {
                 PlayMobySound(2, 0, owner);
             }
         }
         break;
     case 2:
-        if (fast_dec_word_timer(context + 0x20)) {
+        if (fast_dec_word_timer(&context->unk_20)) {
             PlayMobySound(0, 0, owner);
             megaturret_spawn_shot_pal(owner, &origin, targetVector);
             cancel_hero_item_animation_pal();
             (owner->state) = 3;
-            (*(int *)((char *)(context) + 0x20)) = 8;
+            (context->unk_20) = 8;
         }
         break;
     case 3:
-        if (fast_dec_word_timer(context + 0x20))
+        if (fast_dec_word_timer(&context->unk_20))
             (owner->state) = 1;
         break;
     }

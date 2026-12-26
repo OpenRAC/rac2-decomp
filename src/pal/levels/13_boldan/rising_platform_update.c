@@ -1,21 +1,9 @@
 #include "common.h"
+#include "pvars/rising_platform3826.h"
+#include "pvars/rising_platform_sound.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RisingL13PlatformUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-} RisingL13PlatformUpdateVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RisingPlatformSoundUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-} RisingPlatformSoundUpdateVars;
 
 extern f32 func_2F9748(f32, f32);
 extern s32 func_32A4D0(u8 *, s32);
@@ -50,7 +38,7 @@ extern u8 g_str_rising_platform_sound[];
 
 /* Platform that sinks 6 units once its trigger moby reaches state 2, with a sound. */
 void rising_l13_platform_update_pal(Moby *moby) {
-    RisingL13PlatformUpdateVars *vars = moby->pvars;
+    RisingPlatform3826Vars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
         vars->unk_08 = moby->position[2];
@@ -58,7 +46,7 @@ void rising_l13_platform_update_pal(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 state_value = *((u8 *)g_object_table_base[0] + (*(u32 *)vars << 8) + 0x20);
+        u8 state_value = *((u8 *)g_object_table_base[0] + (vars->unk_00 << 8) + 0x20);
         if (state_value == 2) {
             PlayMobySound(0, 0, moby);
             moby->state = state_value;
@@ -70,13 +58,12 @@ void rising_l13_platform_update_pal(Moby *moby) {
     }
 }
 
-
 extern void STUB_printf(u8 *);
 extern void STUB_printf(u8 *);
 
 /* Platform that sinks 6 units once its trigger moby reaches state 2 (silent variant that only prints). */
 void rising_platform_sound_update_pal(Moby *moby) {
-    RisingPlatformSoundUpdateVars *vars = moby->pvars;
+    RisingPlatformSoundVars *vars = moby->pvars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
         vars->unk_08 = moby->position[2];
@@ -84,7 +71,7 @@ void rising_platform_sound_update_pal(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        u8 state_value = *((u8 *)g_object_table_base[0] + (*(u32 *)vars << 8) + 0x20);
+        u8 state_value = *((u8 *)g_object_table_base[0] + (vars->unk_00 << 8) + 0x20);
         if (state_value == 2) {
             moby->state = state_value;
             STUB_printf(g_str_rising_platform_sound);

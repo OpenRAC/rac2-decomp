@@ -1,8 +1,8 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
 /* Returns the text scale for a panel mode: 0.7, 0.8 or 1.0 (new in v2.00). */
-float text_panel_get_scale_us2(void *object, int index)
+float text_panel_get_scale_us2(UiTextBox *object, int index)
 {
     switch (index) {
     case 0:

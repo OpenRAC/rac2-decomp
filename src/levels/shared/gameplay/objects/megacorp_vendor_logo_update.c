@@ -1,38 +1,10 @@
 #include "common.h"
+#include "pvars/flashing_ring.h"
+#include "pvars/megacorp_vendor.h"
+#include "pvars/spiderbot_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MegacorpVendorVars {
-    /* 0x00 */ u8 pad_00[0x40];
-    /* 0x40 */ f32 unk_40;
-} MegacorpVendorVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlashingRingVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ s32 timer_0C;
-    /* 0x10 */ s32 timer_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x38];
-    /* 0x50 */ s32 unk_50;
-} FlashingRingVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpiderbotGloveVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 normal[4];
-    /* 0x20 */ s32 timer;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-} SpiderbotGloveVars;
-
 
 extern float g_vendor_logo_spin_speed __attribute__((sda));
 
@@ -82,12 +54,9 @@ extern int g_sparkle_chance __attribute__((sda));
 
 extern float func_002E3A60(float);
 
-
 extern int func_003104E8(int);
 
 extern void part_draw_bolt_glow_rings(char *);
-
-
 
 extern void euler_rotation_basis(void *, void *);
 
@@ -98,7 +67,6 @@ extern void func_002A0F48(void *);
 /* turns each of the three carried objects with a swinging pitch */
 
 struct Carrier;
-
 
 typedef struct Carrier {
     char pad0[0x14];
@@ -162,9 +130,7 @@ extern float g_sparkle_scale_a __attribute__((sda));
 
 extern float g_sparkle_scale_b __attribute__((sda));
 
-
 extern void FastVecScale(void *, void *, float);
-
 
 extern void vec_random_direction(void *, float, float);
 
@@ -237,7 +203,6 @@ void part_spawn_sparkle_trail_above_ground(Moby *moby)
     } while (i >= 0);
 }
 
-
 extern float g_wind_min_count __attribute__((sda));
 
 extern float g_wind_max_count __attribute__((sda));
@@ -256,12 +221,9 @@ extern float func_002E35D0(char *);
 
 extern float func_002E35A0(float *);
 
-
 extern char *g_glow_manager_moby MACRO_ADDR;
 
 extern int g_glow_queue_count MACRO_ADDR;
-
-
 
 extern void get_moby_color(char *, int *, int *, int *);
 
@@ -278,7 +240,7 @@ typedef struct {
 extern Ent g_glow_queue[];
 extern void DeleteMoby(void *);
 /* Queues a moby for the glow effect manager, creating the manager if needed. If the queue is full it runs the callback or deletes the moby. */
-void part_queue_moby_for_glow(char *moby, int extra, void (*callback)(char *))
+void part_queue_moby_for_glow(Moby *moby, int extra, void (*callback)(char *))
 {
     char *manager = g_glow_manager_moby;
     int red;
@@ -287,14 +249,14 @@ void part_queue_moby_for_glow(char *moby, int extra, void (*callback)(char *))
     int count;
     if (manager == 0 || *(short *)(manager + 0xAA) != 0xC41 /* moby class 3137 */ ||
         *(unsigned char *)(manager + 0x20) == 0xFE || *(unsigned char *)(manager + 0x20) == 0xFD) {
-        char *new_manager = CreateMoby(0xC41 /* moby class 3137 */);
+        Moby *new_manager = CreateMoby(0xC41 /* moby class 3137 */);
         g_glow_manager_moby = new_manager;
-        *(unsigned char *)(new_manager + 0x30) = 0xFF;
+        new_manager->update_dist = 0xFF;
     }
     count = g_glow_queue_count;
-    *(unsigned short *)(moby + 0x34) |= 2;
-    *(int *)(moby + 0x48) = 0;
-    *(int *)(moby + 0x44) = 0;
+    moby->flags |= 2;
+    *(int *)&moby->anim_speed = 0;
+    *(int *)&moby->anim_time = 0;
     if (count < 0x40) {
         int slot_index;
         get_moby_color(moby, &red, &green, &blue);
@@ -311,7 +273,6 @@ void part_queue_moby_for_glow(char *moby, int extra, void (*callback)(char *))
         DeleteMoby(moby);
     }
 }
-
 
 extern void moby_release_and_reset_impact_slot(char *);
 
@@ -365,14 +326,14 @@ void flashing_ring_update(Moby *moby)
         break;
     case 2:
         if (moby_vars->unk_00 != 0) {
-            if (fast_dec_word_timer((char *)moby_vars + 0x10) != 0) {
+            if (fast_dec_word_timer(&moby_vars->timer_10) != 0) {
                 if (moby->glow_color == g_flashing_ring_color_a)
                     moby->glow_color = g_flashing_ring_color_b;
                 else
                     moby->glow_color = g_flashing_ring_color_a;
                 moby_vars->timer_10 = 10;
             }
-            if (fast_dec_word_timer((char *)moby_vars + 0xC) != 0)
+            if (fast_dec_word_timer(&moby_vars->timer_0C) != 0)
                 moby->unk_BC = 0;
         }
         if ((moby->anim_flags & 2) != 0) {
@@ -393,8 +354,6 @@ void flashing_ring_update(Moby *moby)
 
 extern float FastAddRotations(float, float);
 extern void FastVecAdd(void *, void *, void *);
-
-
 
 extern int fast_dec_word_timer(char *);
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);

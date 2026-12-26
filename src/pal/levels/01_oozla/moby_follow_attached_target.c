@@ -1,15 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaMobyFollowVars {
-    /* 0x00 */ u8 pad_00[0x198];
-    /* 0x198 */ void *unk_198;
-    /* 0x19C */ u8 pad_19C[0x1E8];
-    /* 0x384 */ s32 unk_384;
-} OozlaMobyFollowVars;
 
 extern char *g_moby_l01_table MACRO_ADDR;
 extern float vec_distance_xy(void *, void *);
@@ -25,7 +18,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 void moby_follow_attached_target_pal(Moby *moby)
 {
     float position[4], offset[4], matrix[16];
-    OozlaMobyFollowVars *state = moby->pvars;
+    OozlaSwampBeastVars *state = moby->pvars;
     Moby *target;
     int index = state->unk_384;
     if (index != -1) {
@@ -59,8 +52,8 @@ void moby_follow_attached_target_pal(Moby *moby)
         clamp_vector_length(offset, offset, 0.120000005f);
         FastVecAdd(moby->position, moby->position, offset);
     } else {
-        char *attached = state->unk_198;
-        if (attached && (*(short *)(attached + 0xAA) == 0xA56 || *(short *)(attached + 0xAA) == 0xA53))
-            state->unk_384 = (attached - g_moby_l01_table) >> 8;
+        Moby *attached = (void *)state->move.ground_moby;
+        if (attached && (attached->oclass == 0xA56 || attached->oclass == 0xA53))
+            state->unk_384 = ((char *)attached - g_moby_l01_table) >> 8;
     }
 }

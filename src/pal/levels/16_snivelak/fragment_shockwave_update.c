@@ -1,21 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/fragment_shockwave.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FragmentShockwaveUpdateVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x14];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ f32 radius;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-} FragmentShockwaveUpdateVars;
 
 extern char g_aim_target_position[];
 extern f32 g_shockwave_growth_rate __attribute__((sda));
@@ -35,7 +23,7 @@ extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 /* Moves a fragment until impact and runs its fading shock-wave effect. */
 void fragment_shockwave_update_pal(Moby *self) {
     VecQuad previous;
-    FragmentShockwaveUpdateVars *vars = self->pvars;
+    FragmentShockwaveVars *vars = self->pvars;
 
     switch (self->state) {
     case 0: {
@@ -43,7 +31,7 @@ void fragment_shockwave_update_pal(Moby *self) {
         char *position = self->position;
         qcopy(old,position);
         FastVecAdd(position, position, vars);
-        vars->unk_08 -= vars->unk_24;
+        vars->unk_00[2] -= vars->speed;
         part_spawn_spinning_fragment_pal(self);
         if (CollLine(old, position, 0, (s32)self->parent, 0)) {
             qcopy(position ,g_aim_target_position);

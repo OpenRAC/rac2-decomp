@@ -3,7 +3,7 @@
 
 extern void SetupGifPaging(long);
 extern void DoGifPaging(void);
-extern void resident_menu_screen_draw_parts(void);
+extern void resident_item_screen_draw(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 void SetupGifPaging(long);
@@ -29,10 +29,10 @@ void DoGifPaging(void);
 
 /* External functions declared with exact aliases from task.externals */
 
-long long menu_draw_screen_via_helper_us2(void)
+long long items_page_draw_us2(void)
 {
     SetupGifPaging(0LL);
-    resident_menu_screen_draw_parts();
+    resident_item_screen_draw();
     DoGifPaging();
     return 0LL;
 }

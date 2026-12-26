@@ -1,25 +1,11 @@
 #include "common.h"
+#include "pvars/dobbo_path_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HeightSeparationVars {
-    /* 0x00 */ u8 pad_00[0x188];
-    /* 0x188 */ void *ground;
-    /* 0x18C */ u8 pad_18C[0xA4];
-    /* 0x230 */ void *unk_230;
-    /* 0x234 */ u8 pad_234[0x30];
-    /* 0x264 */ f32 unk_264;
-    /* 0x268 */ u8 pad_268[0x20];
-    /* 0x288 */ f32 unk_288;
-    /* 0x28C */ u8 pad_28C[0x8];
-    /* 0x294 */ f32 height;
-} HeightSeparationVars;
 
 extern s32 g_max_l09_group_id __attribute__((sda));
 extern u8 *g_moby_record_table MACRO_ADDR;
 extern u16 *g_track_entry_table[];
-
 
 extern f32 g_dobbo_height_limit_offset __attribute__((sda));
 extern f32 g_dobbo_height_base_offset __attribute__((sda));
@@ -39,7 +25,7 @@ extern void moby_scale_owner_words_by_angles(u8 *, void *, void *, f32, f32, f32
 /* Keeps the object at a smooth height above the ground and pushes it away from others in its group. */
 void dobbo_update_height_separation(Moby *obj)
 {
-    HeightSeparationVars *state = obj->pvars;
+    DobboPathEnemyVars *state = obj->pvars;
     f32 origin[4] __attribute__((aligned(16)));
     f32 push_sum[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
@@ -55,7 +41,7 @@ void dobbo_update_height_separation(Moby *obj)
         state->height = height;
         qcopy(origin, obj->position);
         origin[2] = height + (g_dobbo_height_top_offset - g_dobbo_height_base_offset);
-        ground = state->ground;
+        ground = (void *)state->move.ground_moby;
         if (ground == 0 || (ground != g_hero.moby && ground->oclass != 0xD57 /* moby class 3415 */ &&
                        ground->pclass->type >= 11)) {
             limit = state->unk_288 + g_dobbo_height_base_offset;
@@ -68,7 +54,7 @@ void dobbo_update_height_separation(Moby *obj)
         if (current < limit)
             state->height = current + (limit - current) * g_dobbo_height_blend_up;
         if (obj->state >= 6 && obj->state <= 8) {
-            limit = *(f32 *)(((u8 *)state->unk_230) + 0x18) + g_dobbo_height_limit_offset;
+            limit = *(f32 *)(((u8 *)(void *)state->aim.moby) + 0x18) + g_dobbo_height_limit_offset;
             current = state->height;
             if (current < limit)
                 state->height = current + (limit - current) * g_dobbo_height_blend_down;

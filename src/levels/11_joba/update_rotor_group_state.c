@@ -1,25 +1,8 @@
 #include "common.h"
+#include "pvars/chain_creature.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateRotorGroupStateVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50[4];
-    /* 0x60 */ u8 pad_60[0xA0];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0xA0];
-    /* 0x1B0 */ f32 unk_1B0[4];
-    /* 0x1C0 */ u8 pad_1C0[0x164];
-    /* 0x324 */ void *unk_324;
-    /* 0x328 */ u8 pad_328[0x4C];
-    /* 0x374 */ s16 unk_374;
-    /* 0x376 */ u8 pad_376[0x2];
-    /* 0x378 */ s16 unk_378;
-    /* 0x37A */ u8 pad_37A[0x12];
-    /* 0x38C */ s32 sound;
-} UpdateRotorGroupStateVars;
 
 extern int g_moby_l11_table __attribute__((sda));
 extern char g_camera_l11_position[];
@@ -61,19 +44,18 @@ extern int weapon_select_aim_target(char *, int, int, int, float, float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(char *);
 typedef struct { char pad[0x330]; int children[10]; char gap[0x28]; unsigned char flags[10]; } ChildSlots;
-#define CHILD(o,i) ((char *)(D_L11_001B359C + (((ChildSlots *)(*(char **)((o)+0x68)))->children[i] << 8)))
 
 void chain_creature_update_damage(char *);
 
 /* Runs the chain creature through its states: following its path, firing at the hero, and bursting apart when it dies. */
 void UpdateRotorGroupState(Moby *obj)
 {
-    UpdateRotorGroupStateVars *vars=obj->pvars;
+    ChainCreatureVars *vars=obj->pvars;
     float target[4], pos[4], direction[4], velocity[4], random[4];
     int i, count;
     char *p;
     chain_creature_update_damage(obj);
-    qcopy(target,vars->unk_50);
+    qcopy(target,vars->aim.position);
     vec_distance_xy(obj->position,(char *)target);
     { float x=target[0], y=target[1];
       float ox=obj->position[0], oy=obj->position[1];
@@ -92,7 +74,7 @@ void UpdateRotorGroupState(Moby *obj)
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq!=0) anim_start_blended(obj,0,0,10);
             chain_creature_choose_path(obj);
-            p=vars->unk_324;
+            p=(void *)vars->path;
             qcopy(obj->position,p+0x10);
             obj->rot[2]=fast_arc_tan(*(float *)(p+0x20)-obj->position[0],*(float *)(p+0x24)-obj->position[1]);
             euler_rotation_basis(obj->rot_rows,obj->rot);
@@ -150,12 +132,12 @@ void UpdateRotorGroupState(Moby *obj)
             for (i=0;i<10;i++) {
                 if (!((ChildSlots *)vars)->flags[i]) {
                     if (count>=4) {
-                        qcopy(pos,(char *)vars+0x100+i*16);
+                        qcopy(pos,((char *)vars->unk_100)+i*16);
                         vec_random_direction(random,0.1666666716337204f,0.3333333432674408f);
                         FastVecAdd((char *)velocity,(char *)direction,(char *)random);
-                        part_spawn_masked_debris(CHILD((char *)obj,i),3,velocity,3,6,3,6,255);
+                        part_spawn_masked_debris(((char *)(g_moby_l11_table + (((ChildSlots *)(*(char **)(((char *)obj)+0x68)))->children[i] << 8))),3,velocity,3,6,3,6,255);
                         part_spawn_blast_burst(obj,(char *)pos);
-                        drone_kill_with_effects(CHILD((char *)obj,i));
+                        drone_kill_with_effects(((char *)(g_moby_l11_table + (((ChildSlots *)(*(char **)(((char *)obj)+0x68)))->children[i] << 8))));
                     } else {
                         char *records=(char *)g_moby_l11_table;
                         (vars->unk_378)--;
@@ -168,7 +150,7 @@ void UpdateRotorGroupState(Moby *obj)
             qcopy(pos,vars->unk_1B0);
             vec_random_direction(random,0.3333333432674408f,0.5f);
             FastVecAdd((char *)velocity,(char *)direction,(char *)random);
-            part_spawn_masked_debris((char *)(g_moby_l11_table+(*(int *)(((char *)obj->pvars)+0x358)<<8)),7,velocity,3,6,3,6,255);
+            part_spawn_masked_debris((char *)(g_moby_l11_table+(((ChainCreatureVars *)obj->pvars)->unk_358<<8)),7,velocity,3,6,3,6,255);
             part_spawn_blast_burst(obj,(char *)pos);
             moby_set_anim_type_three(obj,0,-1);
             chain_creature_clear_sound_flags(obj);

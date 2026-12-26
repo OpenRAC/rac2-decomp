@@ -5,6 +5,7 @@
  * (-frac2-reload-lone-class-no-rotate -frac2-reload-reuse-pseudo-reg, config/cflags.txt). The
  * hud_coord dead-test helper is allowed by owner ruling (7 November 2026). */
 #include "common.h"
+#include "structs/ui_pal.h"
 
 typedef struct {
     int value;
@@ -26,12 +27,12 @@ extern CounterState g_bolt_counter_state __attribute__((sda));
 typedef struct { float value[7]; } CounterWidths;
 extern float g_bolt_counter_widths[];
 extern char g_str_bolt_counter_format[];
-extern unsigned char *g_resident_data_base __attribute__((sda));
+extern UiState *g_ui __attribute__((sda));
 extern float g_hud_scale __attribute__((sda));
 extern int FastTweenColor(int, int, float);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
-extern void *table_find_by_id(unsigned char *, int);
+extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern void text_draw_right_aligned_small(int, int, unsigned long long, unsigned char *, int);
 
@@ -141,10 +142,10 @@ void DrawBoltCounterDeltas_pal(void)
             if (text_length > 0) {
                 width = widths.value[text_length - 1];
                 active = one;
-                table_entry = table_find_by_id(g_resident_data_base + 0x8710, 178);
+                table_entry = image_table_find(g_ui->images, 178);
                 gfx_draw_scaled_object_two_axes((char *)table_entry, first_color,
                     (float)first_x, (float)hud_coord((float)first_y, g_hud_scale, 0.5f, active), scale, scale, width);
-                table_entry = table_find_by_id(g_resident_data_base + 0x8710, 179);
+                table_entry = image_table_find(g_ui->images, 179);
                 gfx_draw_scaled_object_two_axes((char *)table_entry, second_color,
                     (float)second_x, (float)hud_coord((float)second_y, g_hud_scale, 0.5f, active), scale, scale, width);
                 text_draw_right_aligned_small(x, hud_coord((float)y, g_hud_scale, 0.5f, one), (int)color, (unsigned char *)text, func_001157AC(text));

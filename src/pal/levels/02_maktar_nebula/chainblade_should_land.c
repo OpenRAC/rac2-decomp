@@ -1,8 +1,8 @@
 #include "names.h"
 /* func_PAL_L02_003D8E08, the PAL copy of func_L02_003D4D68: the same C, where scale 0x384 - *(short *)(state + 0x32A). */
 #include "common.h"
+#include "pvars/chainblade.h"
 #include "structs/moby.h"
-#include "pvars/chainblade_flight.h"
 
 extern float vec_distance_xy(char *, void *);
 
@@ -17,7 +17,7 @@ extern int g_chainblade_landing_point __attribute__((sda));
 
 /* Decides if the boss should land: only near the arena centre, after a long enough wait, with rising odds. */
 int chainblade_should_land_pal(Moby *self) {
-    ChainbladeFlightVars *state = self->pvars;
+    ChainbladeVars *state = self->pvars;
     short timer;
     int delta;
 

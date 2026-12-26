@@ -1,14 +1,6 @@
 #include "common.h"
+#include "pvars/rising_moby.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RisingMobyVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ u32 unk_5C;
-    /* 0x60 */ u8 pad_60[0x30];
-    /* 0x90 */ f32 unk_90[4];
-    /* 0xA0 */ f32 unk_A0;
-} RisingMobyVars;
 
 extern void moby_set_state(u8 *, s32, s32);
 extern s32 flag_is_third_pending_set(u8 *);

@@ -1,16 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/flying_away.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlyingAwayVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ f32 speed;
-    /* 0x10 */ f32 unk_10;
-} FlyingAwayVars;
 
 extern void FastVecAdd(void *dst, void *src, void *src2);
 extern void moby_set_state();

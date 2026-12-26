@@ -1,31 +1,19 @@
 #include "common.h"
+#include "pvars/fragment_burst.h"
+#include "pvars/moby4070.h"
+#include "pvars/notak_linked_rotation.h"
+#include "pvars/notak_linked_trigger.h"
+#include "pvars/particle_emitter4075.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct ChainedSegmentVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ f32 dir_tag;
-    /* 0x10 */ u8 pad_10[0xC];
-    /* 0x1C */ f32 seg_length;
-} ChainedSegmentVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct NotakProjectileDrawVars {
     /* 0x00 */ u8 pad_00[0x48];
     /* 0x48 */ s32 unk_48;
 } NotakProjectileDrawVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakLinkedTriggerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 first_index;
-    /* 0x08 */ s32 unk_08;
-} NotakLinkedTriggerVars;
 
 extern u8 *g_moby_l06_table MACRO_ADDR;
 extern void cam_lock_entry(int);
@@ -35,7 +23,6 @@ extern char g_trail_vertex_buffer[];
 extern float IntToFloat(int);
 extern void DrawNotakRibbonWithHalo(char *, int, int, int, float, float, float);
 extern void gfx_l06_draw_facing_glow_sprite(char *);
-
 
 extern float FastAddRotations(float, float);
 extern void func_002A0F48(char *);
@@ -62,7 +49,6 @@ extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 extern int FloatToInt(float);
-
 
 extern char *g_camera_l06_state_ptr[];
 
@@ -164,9 +150,9 @@ extern void func_002A0F48(char *);
 /* Spawns a chained segment from the record at +0x68 and recurses while length remains. */
 char *chained_segment_spawn(Moby *moby)
 {
-    ChainedSegmentVars *vars = moby->pvars;
+    NotakLinkedRotationVars *vars = moby->pvars;
     Moby *segment = 0;
-    char *segment_vars;
+    NotakLinkedRotationVars *segment_vars;
     float angle;
     float dir_tag;
     float seg_length;
@@ -181,27 +167,27 @@ char *chained_segment_spawn(Moby *moby)
             segment_vars = segment->pvars;
             segment->scale = moby->scale;
             segment->light = moby->light;
-            *(char **)(segment_vars + 0x10) = moby;
-            *(int *)segment_vars = *(int *)vars;
+            *(char **)&segment_vars->unk_10 = moby;
+            segment_vars->unk_00 = vars->unk_00;
             seg_length = vars->seg_length;
-            *(float *)(segment_vars + 0x1C) = seg_length;
-            *(float *)(segment_vars + 4) = vars->unk_04 - seg_length;
+            segment_vars->seg_length = seg_length;
+            segment_vars->unk_04 = vars->unk_04 - seg_length;
             angle = FastAddRotations(moby->rot[2], 3.1415927f);
-            *(float *)(segment_vars + 8) = angle;
+            segment_vars->angle = angle;
             qcopy(segment->rot, moby->rot);
             segment->rot[2] = angle;
             dir_tag = vars->dir_tag;
             if (dir_tag == 0.0001f)
-                *(float *)(segment_vars + 0xC) = 1.0f;
+                segment_vars->dir_tag = 1.0f;
             else if (dir_tag == -0.0001f)
-                *(float *)(segment_vars + 0xC) = -1.0f;
+                segment_vars->dir_tag = -1.0f;
             else if (dir_tag == 1.0f)
-                *(float *)(segment_vars + 0xC) = -0.0001f;
+                segment_vars->dir_tag = -0.0001f;
             else if (dir_tag == -1.0f)
-                *(float *)(segment_vars + 0xC) = 0.0001f;
-            moby_transform_joint_to_world(*(char **)(segment_vars + 0x10), 0, segment->position);
+                segment_vars->dir_tag = 0.0001f;
+            moby_transform_joint_to_world((char *)segment_vars->unk_10, 0, segment->position);
             func_002A0F48(segment);
-            if (*(float *)(segment_vars + 4) > 0.0f)
+            if (segment_vars->unk_04 > 0.0f)
                 chained_segment_spawn(segment);
         }
     }
@@ -209,7 +195,6 @@ char *chained_segment_spawn(Moby *moby)
 }
 
 /* func_L06_004587E8 is defined in L06_004587E8-axis-g8.c. */
-
 
 /* Draws every active ribbon trail of the projectile, then its glowing sprite. */
 void projectile_draw_trails(Moby *moby)
@@ -271,7 +256,6 @@ void part_emit_paired_spin(float *pos, int count) {
     }
 }
 
-
 extern float func_0032D788(void *, void *);
 
 /* Fills in the length of each segment of a closed path of points. */
@@ -296,14 +280,14 @@ void path_l06_compute_segment_lengths(char *path) {
 }
 
 /* Works out how much room there is above the object and returns a size class (0, 1 or 2). */
-int actor_classify_headroom(char *moby, char *vars)
+int actor_classify_headroom(char *moby, Moby4070Vars *vars)
 {
     float height = coll_get_ground_height_under_object(moby + 0x10);
     float gap;
 
-    *(float *)(vars + 0x120) = height;
-    gap = *(float *)(*(char **)(vars + 0x11C)) - height;
-    *(float *)(vars + 0x128) = height + gap * 0.5f;
+    vars->height = height;
+    gap = *(float *)(vars->unk_11C) - height;
+    vars->unk_128 = height + gap * 0.5f;
     if (gap < 0.41f) {
         return 2;
     }
@@ -348,7 +332,7 @@ extern float fast_arc_tan(float, float);
 /* Sweeps for a free heading when a sweep is pending, else (or when none is free) faces the
    target. The found block before the sweep is what puts the flag test's fallback on its own
    branch: its store goes into the sweep's branch-likely slot, leaving that branch behind. */
-void actor_choose_free_heading(Moby *moby, char *vars)
+void actor_choose_free_heading(Moby *moby, Moby4070Vars *vars)
 {
     float probe_point[3];
     char *path;
@@ -356,32 +340,32 @@ void actor_choose_free_heading(Moby *moby, char *vars)
     float step_size;
     float swept_angle;
 
-    if (*(int *)(vars + 0x124) != 0)
+    if (vars->timer != 0)
         goto search;
     goto fallback;
 found:
-    *(float *)(vars + 0x12C) = heading;
+    vars->target_heading = heading;
     return;
 search:
     probe_point[0] = FastCos(moby->rot[2]) * 5.2f;
     probe_point[1] = FastSin(moby->rot[2]) * 5.2f;
     probe_point[2] = 0.0f;
     FastVecAdd(probe_point, probe_point, moby->position);
-    path = *(char **)(vars + 0x118);
+    path = vars->path;
     if (point_in_path_xy(probe_point, path + 0x10, *(int *)path) != 0 &&
         CollLine(moby->position, probe_point, 0x24, moby, 0) == 0 &&
         coll_test_point(probe_point, 0x24, moby, 1.5f) == 0)
         return;
-    step_size = math_fabs(*(float *)(vars + 0x130));
+    step_size = math_fabs(vars->unk_130);
     heading = moby->rot[2];
     swept_angle = 0.0f;
     do {
-        heading = FastAddRotations(heading, *(float *)(vars + 0x130));
+        heading = FastAddRotations(heading, vars->unk_130);
         probe_point[0] = FastCos(heading) * 5.2f;
         probe_point[1] = FastSin(heading) * 5.2f;
         probe_point[2] = 0.0f;
         FastVecAdd(probe_point, probe_point, moby->position);
-        path = *(char **)(vars + 0x118);
+        path = vars->path;
         if (point_in_path_xy(probe_point, path + 0x10, *(int *)path) == 0 ||
             CollLine(moby->position, probe_point, 0x24, moby, 0) != 0 ||
             coll_test_point(probe_point, 0x24, moby, 1.5f) != 0) {
@@ -391,20 +375,20 @@ search:
         goto found;
     } while (swept_angle < 6.283186f);
 fallback:
-    *(float *)(vars + 0x12C) = fast_arc_tan(*(float *)(vars + 0xE0) - moby->position[0],
-                                         *(float *)(vars + 0xE4) - moby->position[1]);
+    vars->target_heading = fast_arc_tan(vars->unk_0E0[0] - moby->position[0],
+                                         vars->unk_0E0[1] - moby->position[1]);
 }
 
 /* Eases the object's height toward the stored target height using the vertical velocity, adding
    a downward pull when it is near the ceiling value, and halves the horizontal velocity after a
    collision. The three floats are probably acceleration, deceleration and maximum speed. */
-void actor_apply_fall_move(Moby *moby, char *vars, float accel, float decel, float max_speed)
+void actor_apply_fall_move(Moby *moby, Moby4070Vars *vars, float accel, float decel, float max_speed)
 {
     char position[16];
     char *vars_copy = vars;
 
-    if (*(float *)(*(char **)(vars + 0x11C)) - 0.3f < moby->position[2]) {
-        *(float *)(vars + 0xC8) -= 0.163333335f;
+    if (*(float *)(vars->unk_11C) - 0.3f < moby->position[2]) {
+        vars->unk_0C0[2] -= 0.163333335f;
     }
     qcopy(position, moby->position);
     math_step_value_toward_target(position + 8, vars_copy + 0xC8, *(float *)(vars_copy + 0x128), accel, decel, max_speed);
@@ -416,10 +400,10 @@ void actor_apply_fall_move(Moby *moby, char *vars, float accel, float decel, flo
 /* Speeds up when the object faces within the first angle of the wanted heading, slows down when
    it is off by more than the second, clamps the speed, and writes the velocity along the current
    heading. Returns 1 when speeding up. */
-int actor_adjust_speed_facing(Moby *moby, char *vars, float target_heading, float speed_up_angle, float accel, float slow_down_angle, float decel,
+int actor_adjust_speed_facing(Moby *moby, Moby4070Vars *vars, float target_heading, float speed_up_angle, float accel, float slow_down_angle, float decel,
                       float max_speed, float min_speed)
 {
-    float speed = vec_length_xy(vars + 0xC0);
+    float speed = vec_length_xy(vars->unk_0C0);
     float heading_error = FastDiffRots(moby->rot[2], target_heading);
     int speeding_up = 0;
 
@@ -434,8 +418,8 @@ int actor_adjust_speed_facing(Moby *moby, char *vars, float target_heading, floa
     } else if (speed < min_speed) {
         speed = min_speed;
     }
-    *(float *)(vars + 0xC0) = FastCos(moby->rot[2]) * speed;
-    *(float *)(vars + 0xC4) = FastSin(moby->rot[2]) * speed;
+    vars->unk_0C0[0] = FastCos(moby->rot[2]) * speed;
+    vars->unk_0C0[1] = FastSin(moby->rot[2]) * speed;
     return speeding_up;
 }
 
@@ -548,7 +532,7 @@ void burst_on_hit_update(Moby *moby)
 /* Waits until hit, then bursts into fragments and removes itself. */
 void fragment_burst_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    FragmentBurstVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -557,7 +541,7 @@ void fragment_burst_update(Moby *moby)
         break;
     case 1:
         if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
-            if (*(int *)vars == 0) {
+            if (vars->unk_00 == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
         }
@@ -636,7 +620,7 @@ void flying_fragment_update(Moby *moby)
 /* Updates an emitter that rests, then spits particles while the hero is near, and bursts when hit. */
 void particle_l06_emitter_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ParticleEmitter4075Vars *vars = moby->pvars;
     char *hit;
     float pos[4];
     moby->alpha = 0x80;
@@ -660,23 +644,23 @@ void particle_l06_emitter_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->alpha = 0x80;
-        *(int *)vars = math_random_int_range(40, 250);
+        vars->unk_00 = math_random_int_range(40, 250);
         moby->state = 2;
-        *(int *)(vars + 8) = -1;
+        vars->voice_index = -1;
         break;
     case 1:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
             part_emit_facing(moby);
         }
-        if (fast_dec_word_timer(vars + 4)) {
-            *(int *)vars = math_random_int_range(200, 250);
-            if (*(int *)(vars + 8) != -1) {
-                VoicePoolRow *sound = VOICE_ROW(*(int *)(vars + 8));
+        if (fast_dec_word_timer(&vars->unk_04)) {
+            vars->unk_00 = math_random_int_range(200, 250);
+            if (vars->voice_index != -1) {
+                VoicePoolRow *sound = VOICE_ROW(vars->voice_index);
                 if ((char *)sound->voice.moby == moby && sound->voice.state) {
-                    snd_stop_voice(*(int *)(vars + 8));
+                    snd_stop_voice(vars->voice_index);
                 }
             }
-            *(int *)(vars + 8) = -1;
+            vars->voice_index = -1;
             moby->state = 2;
             moby_set_byte_on_group(moby->group, 0);
         }
@@ -684,10 +668,10 @@ void particle_l06_emitter_update(Moby *moby)
     case 2:
         if (fast_dec_word_timer(vars) && moby->unk_BC == 0) {
             VoicePoolRow *sound;
-            *(int *)(vars + 4) = math_random_int_range(200, 250);
-            sound = VOICE_ROW(*(int *)(vars + 8));
+            vars->unk_04 = math_random_int_range(200, 250);
+            sound = VOICE_ROW(vars->voice_index);
             if ((char *)sound->voice.moby != moby || !sound->voice.state) {
-                *(int *)(vars + 8) = func_003A0948(0, 4, moby);
+                vars->voice_index = func_003A0948(0, 4, moby);
             }
             moby->state = 1;
             moby_set_byte_on_group(moby->group, 1);
@@ -733,7 +717,7 @@ void linked_trigger_update(Moby *moby)
         if (*(unsigned char *)(second_moby + 0x20) == 0xFD) {
             break;
         }
-        cam_lock_entry(*(int *)vars);
+        cam_lock_entry(vars->unk_00);
         moby->state = first_state;
         break;
     }
@@ -752,7 +736,6 @@ void linked_trigger_update(Moby *moby)
 /* func_L06_004649F0 is defined in L06_004649F0-g8.c. */
 
 /* func_L06_00464F40 is defined in L06_00464F40-g8.c. */
-
 
 /* Stores two values in the settings block of the object of kind 5, finding that object first if needed. */
 void object_set_kind_five_settings(float value_a, float value_b)

@@ -1,34 +1,8 @@
 #include "common.h"
+#include "pvars/path_follower_ai.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdatePathFollowerAIVars {
-    /* 0x00 */ u8 pad_00[0xE4];
-    /* 0xE4 */ u32 unk_E4;
-    /* 0xE8 */ u8 pad_E8[0x8];
-    /* 0xF0 */ f32 unk_F0[4];
-    /* 0x100 */ u8 pad_100[0x1C];
-    /* 0x11C */ f32 unk_11C;
-    /* 0x120 */ u8 pad_120[0x20];
-    /* 0x140 */ f32 unk_140[4];
-    /* 0x150 */ f32 unk_150[4];
-    /* 0x160 */ u8 pad_160[0x18];
-    /* 0x178 */ f32 unk_178;
-    /* 0x17C */ u8 pad_17C[0x214];
-    /* 0x390 */ s32 unk_390;
-    /* 0x394 */ s32 extent;
-    /* 0x398 */ s32 cuboid_index;
-    /* 0x39C */ u8 pad_39C[0x14];
-    /* 0x3B0 */ f32 phase;
-    /* 0x3B4 */ s16 unk_3B4;
-    /* 0x3B6 */ s16 unk_3B6;
-    /* 0x3B8 */ u8 pad_3B8[0x8];
-    /* 0x3C0 */ s32 unk_3C0;
-    /* 0x3C4 */ s32 unk_3C4;
-} UpdatePathFollowerAIVars;
-
 
 extern Vec4 g_camera_l02_position;
 extern struct { Vec4 point, normal; } g_surface_hit;
@@ -57,7 +31,7 @@ typedef struct {
 } L02_PathState;
 /* Per-frame update of the path-following enemy (moby class 2492). */
 void UpdatePathFollowerAI(Moby *self) {
-    UpdatePathFollowerAIVars *state = self->pvars;
+    PathFollowerAiVars *state = self->pvars;
     char *path;
     Vec4 point;
     int step, pathCount;
@@ -74,12 +48,12 @@ void UpdatePathFollowerAI(Moby *self) {
     switch (((u8 *)self)[0x20]) {
     case 0:
         self->scale = self->pclass->scale * g_controller_scale;
-        *(u16 *)((char *)state + 0x24) = 1;
-        *(float *)((char *)state + 0x20) = 1; *(float *)((char *)state + 0x30) = 1.5f; *(float *)((char *)state + 0x84) = 0.05f;
-        *(float *)((char *)state + 0x54) = 0.2f; *(float *)((char *)state + 0x50) = 0.825f; *(float *)((char *)state + 0x5C) = *(float *)((char *)state + 0x58) = 0.4f;
-        *(float *)((char *)state + 0x60) = 1.5707964897155762f; *(float *)((char *)state + 0x80) = 0.523598849773407f;
-        *(int *)((char *)state + 0x88) |= 1; *(int *)((char *)state + 0x8C) = state->extent; *(char * *)((char *)state + 0x9C) = (char *)state + 0x190;
-        *(float *)((char *)state + 0x174) = 4; state->unk_178 = 12;
+        state->info.max_health = 1;
+        state->info.health = 1; state->info.aim_height = 1.5f; state->move.arrive_distance = 0.05f;
+        state->move.clearance = 0.2f; state->move.radius = 0.825f; state->move.max_step_down = state->move.max_step_up = 0.4f;
+        state->move.max_slope = 1.5707964897155762f; state->move.walk_angle = 0.523598849773407f;
+        state->move.flags |= 1; state->move.area_path = state->extent; state->move.body_turns[1] = (char *)state + 0x190;
+        state->unk_174 = 4; state->unk_178 = 12;
         state->unk_3B6 = path_build_route_nodes(self, state->unk_390, (char *)state + 0x290, 8);
         ((u8 *)self)[0x20] = 1; ((u8 *)self)[0x30] = 0x80; self->flags |= MOBY_IS_TARGET;
         break;
@@ -93,24 +67,24 @@ void UpdatePathFollowerAI(Moby *self) {
             moby_set_controller_speed_limits((u8 *)self, 0.002222222276031971f, g_controller_speed_limit_b * 0.016666668f, 0.0034906589426100254f, 0.20943954586982727f);
         }
         enemy_follow_path_toward_point(self, (int)((Vec4 *)&g_hero.motion));
-        if (state->unk_11C < 6) moby_set_state((u8 *)self, 1, -1);
+        if (state->move.target_distance < 6) moby_set_state((u8 *)self, 1, -1);
         break;
     case 2:
         if (flag_set_first_pending((u8 *)self)) {
             if (((u8 *)self)[0x43] != 4) anim_start_blended(self, 4, 0, 20);
             moby_set_controller_speed_limits((u8 *)self, 0.0011111111380159855f, g_controller_speed_limit_a * 0.016666668f, 0.0008726647356525064f, 0.10471977293491364f);
-            path_enemy_pick_patrol_point(self, (char *)state + 0x3A0);
+            path_enemy_pick_patrol_point(self, &state->unk_3A0);
         }
-        enemy_follow_path_toward_point(self, (int)((char *)state + 0x3A0));
-        if ((state->unk_E4 & 0x80) || self->state_time >= 300) moby_set_state((u8 *)self, 1, -1);
+        enemy_follow_path_toward_point(self, (int)&state->unk_3A0);
+        if (((u32)state->move.result & 0x80) || self->state_time >= 300) moby_set_state((u8 *)self, 1, -1);
         break;
     case 3:
         if (flag_set_first_pending((u8 *)self)) {
             if (((u8 *)self)[0x43] != 5) anim_start_blended(self, 5, 0, 20);
             moby_set_controller_speed_limits((u8 *)self, 0.003888888983055949f, g_controller_speed_limit_b * 0.016666668f, 0.0034906589426100254f, 0.41887909173965454f);
-            path_enemy_pick_patrol_point(self, (char *)state + 0x3A0);
+            path_enemy_pick_patrol_point(self, &state->unk_3A0);
         }
-        enemy_follow_path_toward_point(self, (int)((char *)state + 0x3A0));
+        enemy_follow_path_toward_point(self, (int)&state->unk_3A0);
         if (self->state_time >= 420) moby_set_state((u8 *)self, 1, -1);
         break;
     case 5:
@@ -137,24 +111,24 @@ void UpdatePathFollowerAI(Moby *self) {
         path_enemy_refresh_timer(self);
         break;
     case 7:
-        FastVecAdd(self->position, self->position, state->unk_F0);
-        state->unk_F0[2] -= g_controller_rotate_rate * 0.00027777778f;
+        FastVecAdd(self->position, self->position, state->move.velocity);
+        state->move.velocity[2] -= g_controller_rotate_rate * 0.00027777778f;
         path_enemy_refresh_timer(self);
         if (IsPointInCuboid(self->position, state->cuboid_index)) {
-            length = vec_length_xy(state->unk_F0); if (length > 0.016666668f) length = 0.016666668f;
-            vec_set_length_xy(state->unk_F0, state->unk_F0, length);
+            length = vec_length_xy(state->move.velocity); if (length > 0.016666668f) length = 0.016666668f;
+            vec_set_length_xy(state->move.velocity, state->move.velocity, length);
         }
         qcopy(&point,self->position); point.f[2] += 0.5f;
         if (coll_test_point(&point, 0, 0.5f, self)) {
             qcopy(self->position,&g_surface_hit.point); self->position[2] -= 0.5f;
             vec_scale_to_length(&g_surface_hit.normal, &g_surface_hit.normal, 1);
-            if (FastVecDot(&g_surface_hit.normal, state->unk_F0) < 0) {
-                reflect_vector(state->unk_F0, state->unk_F0, &g_surface_hit.normal);
-                FastVecScale(state->unk_F0, state->unk_F0, 0.5f);
+            if (FastVecDot(&g_surface_hit.normal, state->move.velocity) < 0) {
+                reflect_vector(state->move.velocity, state->move.velocity, &g_surface_hit.normal);
+                FastVecScale(state->move.velocity, state->move.velocity, 0.5f);
             }
             if (g_surface_hit.normal.f[2] >= 0.95f) {
                 self->flags |= MOBY_IS_TARGET; moby_set_state((u8 *)self, 1, 0);
-                qzero(state->unk_F0); qcopy(state->unk_150,self->position);
+                qzero(state->move.velocity); qcopy(state->unk_150,self->position);
                 vec_clear_128((VecQuad *)state->unk_140);
             }
         }

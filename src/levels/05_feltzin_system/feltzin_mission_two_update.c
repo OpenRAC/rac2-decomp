@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionTwoVars {
-    /* 0x00 */ u8 pad_00[0x44];
-    /* 0x44 */ s32 timer;
-} MissionTwoVars;
 
 extern s32 fast_dec_word_timer(u8 *a0);
 extern void music_Unpause(void);
@@ -30,7 +25,7 @@ extern u8 *g_feltzin_enemy_table;
    timer is done or reports a failure when the time runs out. */
 void feltzin_mission_two_update(Moby *moby)
 {
-    MissionTwoVars *vars = moby->pvars;
+    FeltzinChallengeVars *vars = moby->pvars;
     u8 **objects;
     u32 count;
     s32 index;
@@ -40,7 +35,7 @@ void feltzin_mission_two_update(Moby *moby)
     if (g_feltzin_challenge_active == 0) {
         ((FeltzinState *)g_feltzin_challenge_state)->reset = 0;
         *(s32 *)g_feltzin_timer = 0x1C20;
-        vars->timer = 0x1C20;
+        vars->timer_44 = 0x1C20;
         g_feltzin_challenge_active = 1;
         music_Unpause();
         entry_init_all_registered();
@@ -70,6 +65,6 @@ void feltzin_mission_two_update(Moby *moby)
         UpdateFeltzinMissionReward(moby, 1);
         return;
     }
-    if (fast_dec_word_timer((u8 *)vars + 0x44) != 0)
+    if (fast_dec_word_timer(&vars->timer_44) != 0)
         feltzin_mission_handle_failure(moby, 1);
 }

@@ -1,51 +1,52 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
+
 extern float g_list_menu_input_child_x_offset __attribute__((sda));
 extern float g_list_menu_input_child_y_offset;
 extern float g_list_menu_child_setting_first __attribute__((sda));
 extern float g_list_menu_child_setting_second __attribute__((sda));
-extern void menu_set_position(void *, float, float);
-extern void menu_set_settings(void *, int, int);
-extern void *UpdateMenuListSelection(void *, int);
-extern int menu_get_selected_index(void *);
+extern void option_list_set_position(void *, float, float);
+extern void option_list_set_row_places(void *, int, int);
+extern void *option_list_update(void *, int);
+extern int option_list_get_selected(void *);
 
 /* Moves the list menu's child list next to the menu, runs its selection input and stores the selected index. */
-void list_menu_update_from_input_pal(char *self, int arg)
+void list_menu_update_from_input_pal(UiListMenu *self, int arg)
 {
-    char *child = self + 0x188;
-    float *position = *(float **)(self + 0x180);
-    menu_set_position(child, position[0] + g_list_menu_input_child_x_offset, position[1] + g_list_menu_input_child_y_offset);
-    menu_set_settings(child, (int)g_list_menu_child_setting_first, (int)g_list_menu_child_setting_second);
-    UpdateMenuListSelection(child, arg);
-    *(int *)(self + 0x16C) = menu_get_selected_index(child);
+    UiOptionList *child = &self->list;
+    float *position = self->position;
+    option_list_set_position(child, position[0] + g_list_menu_input_child_x_offset, position[1] + g_list_menu_input_child_y_offset);
+    option_list_set_row_places(child, (int)g_list_menu_child_setting_first, (int)g_list_menu_child_setting_second);
+    option_list_update(child, arg);
+    self->selected = option_list_get_selected(child);
 }
 
-extern void object_set_first_float4(void *, float, float, float, float);
+extern void widget_set_position(void *, float, float, float, float);
 extern float g_list_menu_label_x_offset __attribute__((sda));
 extern float g_list_menu_label_y_offset;
 extern float g_list_menu_item_x_offset __attribute__((sda));
 extern float g_list_menu_item_y_offset;
 extern float g_list_menu_scales[2] __attribute__((sda));
-extern int menu_get_entry_count(void *);
-extern void object_set_value_float(void *, float);
+extern int option_list_get_count(void *);
+extern void sprite_set_frame(void *, float);
 extern void list_menu_noop_hook(void *);
 
 /* Positions and scales the list menu's parts from its entry count, handles input and returns the selected index. */
-int list_menu_update_pal(char *self, int arg)
+int list_menu_update_pal(UiListMenu *self, int arg)
 {
-    char *child = self + 0x4C;
-    float *position = *(float **)(self + 0x180);
+    UiSprite *child = &self->frame;
+    float *position = self->position;
     float *scale;
     unsigned int index;
-    object_set_first_float4(self, g_list_menu_label_x_offset + position[0], g_list_menu_label_y_offset + position[1], 0.0f, 0.0f);
-    position = *(float **)(self + 0x180);
-    object_set_first_float4(child, g_list_menu_item_x_offset + position[0], g_list_menu_item_y_offset + position[1], 0.0f, 0.0f);
-    index = menu_get_entry_count(self + 0x188) - 1;
+    widget_set_position(&self->back, g_list_menu_label_x_offset + position[0], g_list_menu_label_y_offset + position[1], 0.0f, 0.0f);
+    position = self->position;
+    widget_set_position(child, g_list_menu_item_x_offset + position[0], g_list_menu_item_y_offset + position[1], 0.0f, 0.0f);
+    index = option_list_get_count(&self->list) - 1;
     scale = (float *)((char *)g_list_menu_scales + (index << 2));
-    object_set_value_float(self, *scale);
-    object_set_value_float(child, *scale);
+    sprite_set_frame(&self->back, *scale);
+    sprite_set_frame(child, *scale);
     list_menu_update_from_input(self, arg);
     list_menu_position_cursor(self);
     list_menu_noop_hook(self);
-    return *(int *)(self + 0x16C);
+    return self->selected;
 }

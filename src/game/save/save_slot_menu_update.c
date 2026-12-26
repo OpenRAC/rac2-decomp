@@ -1,20 +1,21 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
 #include "structs/memcard.h"
 
 /* func_002DCB58 in its own unit, a sibling of func_002DCFE8: retail reads its small scalars
    absolute and through $gp, so the file is compiled at -G32 (config/cflags.txt). The word at
    D_0025E9E0 gets its own %hi, not one derived from D_0025E870's, so it is its own global. */
-typedef struct { char p00[0x14]; char *owner; int value; char p1c[0xC4]; char *screen; int fe4; char pe8[0x4C]; int fallback; int busy; int delay; char p140[0x24]; int ready; } MenuRoot;
 typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
 typedef struct { char p00[0x12C]; int f12c; char p130[0x40]; int f170; } SaveScreen;
 
-extern MenuRoot g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
 extern MemoryCardState g_memcard_state;
-extern SaveScreen g_save_screen;
+extern SaveScreen g_page_save_question;
 extern int g_save_menu_cursor[];
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern int g_map_state_flag;
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
@@ -25,8 +26,8 @@ extern int g_frame_counter_2;
 extern unsigned char g_extras_unlocked_flag;
 extern SaveClock g_cd_clock_buffer;
 extern int g_save_slot_cursor;
-extern char g_save_slot_screen_alt[];
-extern char g_save_slot_screen[];
+extern char g_page_title_save[];
+extern char g_page_save[];
 extern void popup_set_row(char *, int);
 extern void save_start_to_slot(int, int);
 extern void menu_set_confirm_pending(void);
@@ -42,35 +43,35 @@ int save_slot_menu_update(SaveMenu *menu)
     int oldCursor;
     int buttons;
 
-    if (*(SaveMenu **)(g_pause_menu_state.owner + 0xE8) != menu)
+    if (g_menu_system.current->focus != menu)
         return 0;
-    if (g_resident_data_base != 0)
-        popup_set_row(g_resident_data_base + 0x3CAA8, menu->cursor);
-    if (menu->stage == 0 && g_pause_menu_state.screen == (char *)&g_save_screen && g_save_screen.f12c != 0)
+    if (g_ui != 0)
+        popup_set_row(&g_ui->popup, menu->cursor);
+    if (menu->stage == 0 && (char *)g_menu_system.previous == (char *)&g_page_save_question && g_page_save_question.f12c != 0)
         menu->stage = 1;
     if (menu->stage == 1) {
         save_start_to_slot(menu->f48, menu->cursor);
-        g_pause_menu_state.busy = 1;
-        g_pause_menu_state.delay = 0x2DFC;
+        g_menu_system.card_op_pending = 1;
+        g_menu_system.card_op_text = 0x2DFC;
         g_map_state_flag = 0;
     }
     menu->stage = 2;
     oldCursor = menu->cursor;
-    if (g_pause_menu_state.busy != 0) {
+    if (g_menu_system.card_op_pending != 0) {
         if (g_memcard_state.state >= CARD_FORMAT)
             return 0;
         if (g_memcard_state.job >= 0)
             return 0;
-        if (g_pause_menu_state.ready < 11)
+        if (g_menu_system.card_idle_frames < 11)
             return 0;
-        g_pause_menu_state.busy = 0;
+        g_menu_system.card_op_pending = 0;
         if (g_memcard_state.error != 0 || g_memcard_state.card[0].result != 0 || g_map_state_flag != 0) {
             g_save_menu_flags |= 0x80;
             if (g_memcard_state.save_requests != 0) {
                 g_memcard_state.save_requests = 0;
                 menu_set_confirm_pending();
             }
-            if (request_begin_slot(4, 1, 1, (int)g_pause_menu_state.owner, 0) == 0)
+            if (request_begin_slot(4, 1, 1, (int)g_menu_system.current, 0) == 0)
                 return 0;
         } else {
             g_memcard_state.save_requests = 1;
@@ -84,32 +85,22 @@ int save_slot_menu_update(SaveMenu *menu)
             g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].challenge_mode_count = g_extras_unlocked_flag;
         }
     }
-    if ((g_pad_state.flags & 0x900) && g_pause_menu_state.fallback == 0)
+    if ((g_pad_state.flags & 0x900) && g_menu_system.close_locked == 0)
         return 1;
     if (g_pad_state.flags & 0x10) {
-        int parentScreen = *(int *)(g_pause_menu_state.owner + 0xE0);
-        int result;
-        if (parentScreen != 0)
-            g_pause_menu_state.value = parentScreen;
-        else if (g_pause_menu_state.fallback == 0) {
-            result = -1;
-            goto finish;
-        }
-        result = 0;
-finish:
-        return result;
+        return menu_go_back();
     }
     if (g_save_menu_screen == 9)
-        menu_send_request(4, g_menu_panel_active ? g_save_slot_screen_alt : g_save_slot_screen);
+        menu_send_request(4, g_menu_panel_active ? g_page_title_save : g_page_save);
     else if (g_save_menu_screen != 16 && g_save_menu_screen != 1) {
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
-            request_begin_slot(4, 1, 1, (int)g_pause_menu_state.owner, 0);
+            request_begin_slot(4, 1, 1, (int)g_menu_system.current, 0);
         else {
-            int parentScreen = *(int *)(g_pause_menu_state.owner + 0xE0);
+            int parentScreen = g_menu_system.current->back;
             int result;
             if (parentScreen != 0)
-                g_pause_menu_state.value = parentScreen;
-            else if (g_pause_menu_state.fallback == 0) {
+                g_menu_system.next = parentScreen;
+            else if (g_menu_system.close_locked == 0) {
                 result = -1;
                 goto done;
             }
@@ -122,7 +113,7 @@ done:
         return 0;
     if (g_memcard_state.job >= 0)
         return 0;
-    if (g_pause_menu_state.ready < 11)
+    if (g_menu_system.card_idle_frames < 11)
         return 0;
     if (g_memcard_state.card[0].type != CARD_TYPE_PS2)
         return 0;
@@ -141,8 +132,8 @@ done:
         if (save->card[0].type == CARD_TYPE_PS2) {
             snd_play_from_global_bank(4, 0, 0);
             if (save->card[0].slots[menu->cursor].level != -1) {
-                g_pause_menu_state.fe4 = 0;
-                g_pause_menu_state.value = (int)&g_save_screen;
+                g_menu_system.question = 0;
+                g_menu_system.next = &g_page_save_question;
                 g_save_menu_cursor[0] = menu->cursor;
             } else
                 menu->stage = 1;

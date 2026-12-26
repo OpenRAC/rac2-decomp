@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/blitz_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -59,7 +60,7 @@ static inline void SetCameraPulse(CameraSystem *camera, float amount, int ticks)
 /* Per-frame update for the Blitz Gun moby: charges the blast, fires it in a fan of rays and damages what the rays hit. */
 void blitz_gun_update(Moby *moby)
 {
-    char *state = moby->pvars;
+    BlitzGunVars *state = moby->pvars;
     char damage[0x30];
     float probe[4], side[4], forward[4], up[4], bias[4];
     float frame[3][4], orientation[3][4], matrix[4][4];
@@ -70,11 +71,11 @@ void blitz_gun_update(Moby *moby)
     float step, angle;
     if (moby->state == 0) {
         moby->state = 1;
-        *(int *)(state + 0x4C) = -1;
-        *(short *)(state + 8) = 0;
-        *(short *)(state + 10) = 0;
+        state->unk_4C = -1;
+        state->delay = 0;
+        state->cooldown = 0;
     }
-    if (moby->state == 6 && FastDecTimer(state + 4)) {
+    if (moby->state == 6 && FastDecTimer(&state->unk_04)) {
         PlayMobySound(2,0,moby);
         moby->state = 1;
     }
@@ -88,7 +89,7 @@ void blitz_gun_update(Moby *moby)
     fast_dec_float_timer(state);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
-        if (*(float *)state > 0.0f && get_ammo(-1))
+        if (state->unk_00 > 0.0f && get_ammo(-1))
             color = 0x600000FF;
         else
             color = 0x600FFF0F;
@@ -105,7 +106,7 @@ void blitz_gun_update(Moby *moby)
                 ready = 0;
         } else
             g_hero.weapon_cooldown = 40;
-        if (moby->state == 1 && !g_hero.item_use_locked && *(float *)state == 0.0f &&
+        if (moby->state == 1 && !g_hero.item_use_locked && state->unk_00 == 0.0f &&
             g_hero.items[0].ready_frames >= 23 && ready) {
             if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1,1)) {
                 WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
@@ -114,71 +115,71 @@ void blitz_gun_update(Moby *moby)
                     unsigned short startup = g_blitz_startup_ticks;
                     unsigned short delay = g_blitz_delay_ticks_b;
                     unsigned short cooldown = g_blitz_cooldown_ticks_b;
-                    *(short *)(state + 6) = startup;
-                    *(short *)(state + 8) = delay;
-                    *(short *)(state + 10) = cooldown;
-                    *(int *)(state + 0x48) = 1;
+                    state->startup = startup;
+                    state->delay = delay;
+                    state->cooldown = cooldown;
+                    state->unk_48 = 1;
                 } else {
                     unsigned short delay = g_blitz_delay_ticks_a;
                     unsigned short cooldown = g_blitz_cooldown_ticks_a;
-                    *(short *)(state + 6) = 2;
-                    *(short *)(state + 8) = delay;
-                    *(short *)(state + 10) = cooldown;
-                    *(int *)(state + 0x48) = 0;
+                    state->startup = 2;
+                    state->delay = delay;
+                    state->cooldown = cooldown;
+                    state->unk_48 = 0;
                 }
                 start_equipped_item_animation();
-                *(int *)(state + 0x4C) = actuator_play_waves(g_blitz_gun_rumble_waves);
+                state->unk_4C = actuator_play_waves(g_blitz_gun_rumble_waves);
                 moby->state = 2;
-                *(float *)(state + 0xC) = math_random_angle();
+                state->unk_0C = math_random_angle();
                 anim_start_blended(moby,2,0,0);
-                *(float *)(state + 0x20) = 1.0f / IntToFloat(*(short *)(state + 8));
-                *(float *)(state + 0x24) = 1.0f / IntToFloat(*(short *)(state + 10));
-                *(float *)(state + 0x28) = math_random_angle();
+                state->unk_20 = 1.0f / IntToFloat(state->delay);
+                state->unk_24 = 1.0f / IntToFloat(state->cooldown);
+                state->unk_28 = math_random_angle();
                 {
                     float phase = math_random_angle();
                     int ticks = g_blitz_ticks;
-                    *(float *)(state + 0x2C) = phase;
-                    *(int *)(state + 0x40) = ticks;
-                    *(float *)(state + 0x44) = 1.0f / IntToFloat(ticks);
+                    state->phase = phase;
+                    state->ticks = ticks;
+                    state->unk_44 = 1.0f / IntToFloat(ticks);
                 }
             } else if (g_pad_state.pressed & g_hero.items[0].button_mask) {
                 PlayMobySound(4,0,moby);
             }
             if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
-                *(int *)(state + 0x4C) >= 0) {
-                actuator_end_looping_waves(*(int *)(state + 0x4C));
-                *(int *)(state + 0x4C) = -1;
+                state->unk_4C >= 0) {
+                actuator_end_looping_waves(state->unk_4C);
+                state->unk_4C = -1;
             }
         }
-        if (*(short *)(state + 6) == 0) {
-            FastDecTimer(state + 10);
-            FastDecTimer(state + 8);
-            fast_dec_word_timer(state + 0x40);
-            if (*(unsigned long *)(state + 8) & 0xFFFFFFFF)
+        if (state->startup == 0) {
+            FastDecTimer(&state->cooldown);
+            FastDecTimer(&state->delay);
+            fast_dec_word_timer(&state->ticks);
+            if (*(unsigned long *)&state->delay & 0xFFFFFFFF)
                 ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
         }
-        if ((unsigned int)(moby->state - 2) >= 2 || !FastDecTimer(state + 6))
+        if ((unsigned int)(moby->state - 2) >= 2 || !FastDecTimer(&state->startup))
             return;
         self = owner;
         if (g_hero.unk_BF8) {
-            vec_compute_object_to_target(g_hero.unk_BF8,state + 0x10,(g_hero.facing),1.0f);
+            vec_compute_object_to_target(g_hero.unk_BF8,state->unk_10,(g_hero.facing),1.0f);
             qcopy((g_hero.basis), (g_hero.facing));
         }
         if (moby->state == 2) {
             moby->state = 3;
-            moby_transform_joint_to_world(moby,0,state + 0x10);
-            SpawnLayeredParticleBurst(moby,state + 0x10);
-            qcopy(state + 0x30, (g_hero.facing));
+            moby_transform_joint_to_world(moby,0,state->unk_10);
+            SpawnLayeredParticleBurst(moby,state->unk_10);
+            qcopy(state->unk_30, (g_hero.facing));
             ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
             PlayMobySound(0,0,moby);
-            if (*(int *)(state + 0x48))
+            if (state->unk_48)
                 SetCameraPulse(&g_camera_l00_state, 0.12f, 30);
             else
                 SetCameraPulse(&g_camera_l00_state, 0.06f, 30);
             return;
         }
         moby->state = 6;
-        *(short *)(state + 4) = 28;
+        state->unk_04 = 28;
         {
         unsigned short id = (u16)moby->oclass;
         WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
@@ -218,7 +219,7 @@ void blitz_gun_update(Moby *moby)
             FastVecScale(bias,(g_hero.basis[2]),-0.1f);
             multiply_matrix3x3(frame,(g_hero.basis),orientation);
         }
-        qcopy(state + 0x30, forward);
+        qcopy(state->unk_30, forward);
         {
         int rayCount, rayIndex, clearIndex, restoreIndex;
         
@@ -254,7 +255,7 @@ void blitz_gun_update(Moby *moby)
         }
         {
             WeaponEntry *weapon = (WeaponEntry *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_BLITZ_GUN]].is_weapon;
-            *(float *)state = 1.0f / weapon->rate;
+            state->unk_00 = 1.0f / weapon->rate;
         }
     }
 }

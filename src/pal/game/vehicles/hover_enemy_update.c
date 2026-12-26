@@ -7,86 +7,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct HoverEnemy2Vars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ u8 pad_1C[0x2C];
-    /* 0x48 */ u8 unk_48;
-    /* 0x49 */ u8 pad_49[0x1F];
-    /* 0x68 */ u8 unk_68;
-    /* 0x69 */ u8 pad_69[0x1];
-    /* 0x6A */ u8 unk_6A;
-    /* 0x6B */ u8 pad_6B[0x25];
-    /* 0x90 */ u8 unk_90;
-    /* 0x91 */ u8 pad_91[0x4];
-    /* 0x95 */ u8 unk_95;
-    /* 0x96 */ u8 pad_96[0x6];
-    /* 0x9C */ f32 unk_9C;
-    /* 0xA0 */ f32 unk_A0;
-    /* 0xA4 */ f32 unk_A4;
-    /* 0xA8 */ f32 unk_A8;
-    /* 0xAC */ u8 pad_AC[0x4];
-    /* 0xB0 */ f32 unk_B0;
-    /* 0xB4 */ f32 unk_B4;
-    /* 0xB8 */ u8 pad_B8[0x4];
-    /* 0xBC */ f32 unk_BC;
-    /* 0xC0 */ f32 unk_C0;
-    /* 0xC4 */ u8 pad_C4[0x4];
-    /* 0xC8 */ s32 unk_C8;
-    /* 0xCC */ u8 pad_CC[0xC];
-    /* 0xD8 */ f32 unk_D8;
-    /* 0xDC */ f32 unk_DC;
-    /* 0xE0 */ u8 pad_E0[0x1C];
-    /* 0xFC */ s32 unk_FC;
-    /* 0x100 */ u8 pad_100[0x30];
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ f32 unk_138;
-    /* 0x13C */ f32 unk_13C;
-    /* 0x140 */ f32 unk_140;
-    /* 0x144 */ u8 pad_144[0x18];
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
-    /* 0x164 */ u8 pad_164[0x4];
-    /* 0x168 */ s32 unk_168;
-    /* 0x16C */ u8 pad_16C[0xB4];
-    /* 0x220 */ f32 unk_220[4];
-    /* 0x230 */ f32 unk_230;
-    /* 0x234 */ u8 pad_234[0x8];
-    /* 0x23C */ f32 unk_23C;
-    /* 0x240 */ f32 unk_240;
-    /* 0x244 */ u8 pad_244[0xC];
-    /* 0x250 */ u8 unk_250;
-    /* 0x251 */ u8 unk_251;
-    /* 0x252 */ u8 unk_252;
-    /* 0x253 */ u8 pad_253[0x1D];
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ u8 pad_274[0x18];
-    /* 0x28C */ s32 unk_28C;
-    /* 0x290 */ f32 unk_290;
-    /* 0x294 */ f32 unk_294;
-    /* 0x298 */ u8 pad_298[0x24];
-    /* 0x2BC */ f32 unk_2BC;
-    /* 0x2C0 */ s32 unk_2C0;
-    /* 0x2C4 */ s32 unk_2C4;
-    /* 0x2C8 */ s32 unk_2C8;
-    /* 0x2CC */ s32 unk_2CC;
-    /* 0x2D0 */ u8 pad_2D0[0x8];
-    /* 0x2D8 */ s32 unk_2D8;
-    /* 0x2DC */ u8 pad_2DC[0xC];
-    /* 0x2E8 */ s32 unk_2E8;
-    /* 0x2EC */ u8 pad_2EC[0x4];
-    /* 0x2F0 */ f32 unk_2F0[4];
-    /* 0x300 */ f32 unk_300[4];
-    /* 0x310 */ u8 pad_310[0x30];
-    /* 0x340 */ f32 unk_340[4];
-    /* 0x350 */ u8 pad_350[0x20];
-    /* 0x370 */ s32 unk_370;
-    /* 0x374 */ u8 pad_374[0x8];
-    /* 0x37C */ s32 unk_37C;
-} HoverEnemy2Vars;
-
 extern int g_spark_slot_pool MACRO_ADDR;
 extern int FloatToInt(float), math_random_int_range(int, int);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
@@ -151,7 +71,9 @@ void hover_enemy_update_pal(Moby *obj)
     f32 axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *pv = obj->pvars;
-    char *tgt13, *tgt10, *tgt16;
+    char *tgt13;
+    Moby *tgt10;
+    Moby *tgt16;
     f32 *pos;
     s32 *path;
     int id;
@@ -397,9 +319,9 @@ void hover_enemy_update_pal(Moby *obj)
             } else {
                 if (tgt10 == 0)
                     break;
-                qcopy(target_pos, tgt10 + 0x10);
+                qcopy(target_pos, tgt10->position);
                 pos = target_pos;
-                target_pos[2] += *(f32 *)(tgt10 + 0xC) * 0.0009765625f;
+                target_pos[2] += tgt10->bsphere[3] * 0.0009765625f;
             }
             if (moby_is_target_outside_turn_limit(obj, 10.0f) != 0) {
                 FastVecSub(to_target, pos, muzzle_pos);
@@ -483,9 +405,9 @@ void hover_enemy_update_pal(Moby *obj)
             } else {
                 if (tgt16 == 0)
                     break;
-                qcopy(target_pos, tgt16 + 0x10);
+                qcopy(target_pos, tgt16->position);
                 pos = target_pos;
-                target_pos[2] += *(f32 *)(tgt16 + 0xC) * 0.0009765625f;
+                target_pos[2] += tgt16->bsphere[3] * 0.0009765625f;
             }
             FastVecSub(aim_dir, pos, muzzle_pos);
             vec_scale_to_length(aim_dir, aim_dir, 0.40000004f);
@@ -528,64 +450,64 @@ void hover_enemy_update_pal(Moby *obj)
 /* Sets up the hovering enemy the first time it runs: speeds, sizes, start position and first animation (PAL: 50 Hz timings). */
 void hover_enemy_init_pal(Moby *self)
 {
-    HoverEnemy2Vars *data = self->pvars;
-    data->unk_68 = FloatToInt(15.0f);
-    data->unk_6A = FloatToInt(12.0f);
+    HoverEnemyVars *data = self->pvars;
+    data->info.look_range = FloatToInt(15.0f);
+    data->info.look_height = FloatToInt(12.0f);
     self->scale *= 1.1f;
     self->flags |= MOBY_OWN_MATRIX | MOBY_MIRRORED;
-    data->unk_18 = &data->unk_130;
-    data->unk_48=3;
-    data->unk_90=17;
-    data->unk_C8=4;
-    data->unk_FC=data->unk_270;
-    data->unk_95=13;
-    data->unk_DC=0.30000001192092896f;
-    data->unk_D8=0.05000000074505806f;
-    data->unk_A0=0.080000006f;
-    data->unk_A4=0.006f;
-    data->unk_A8=0.012f;
-    data->unk_B0=0.5f;
-    data->unk_B4=0.5f;
-    data->unk_BC=0.4000000059604645f;
-    data->unk_9C=0.120000005f;
-    if ((float)data->unk_2E8>0.0f) data->unk_C0=(float)data->unk_2E8;
-    data->unk_15C=0.0f;
-    data->unk_140=12.56637191772461f;
-    data->unk_130=0.800000011920929f;
-    data->unk_134=0.5f;
-    data->unk_138=0.4f;
-    data->unk_13C=0.4000000059604645f;
-    data->unk_160=0.523598849773407f;
-    data->unk_168|=5;
+    data->blocks.move = &data->move.radius;
+    data->info.weight=3;
+    data->reaction.state=17;
+    data->reaction.behavior=4;
+    data->reaction.area_path=*(s32 *)&data->unk_220[80];
+    data->reaction.air_anim=13;
+    data->reaction.big_hit=0.30000001192092896f;
+    data->reaction.small_hit=0.05000000074505806f;
+    data->reaction.rise_speed=0.080000006f;
+    data->reaction.gravity=0.006f;
+    data->reaction.fall_gravity=0.012f;
+    data->reaction.radius=0.5f;
+    data->reaction.height=0.5f;
+    data->reaction.bounce=0.4000000059604645f;
+    data->reaction.speed=0.120000005f;
+    if ((float)*(s32 *)&data->unk_2E4[4]>0.0f) data->reaction.min_height=(float)*(s32 *)&data->unk_2E4[4];
+    data->move.gravity=0.0f;
+    data->move.max_slope=12.56637191772461f;
+    data->move.radius=0.800000011920929f;
+    data->move.clearance=0.5f;
+    data->move.max_step_up=0.4f;
+    data->move.max_step_down=0.4000000059604645f;
+    data->move.walk_angle=0.523598849773407f;
+    data->move.flags|=5;
     moby_set_controller_speed_limits(self,0.0048f,0.120000005f,0.0016755164f,0.12566373f);
     qcopy(data->unk_220,self->position);
-    data->unk_230=1.0f;
-    data->unk_23C=3.0f;
-    data->unk_240=10.0f;
-    data->unk_2D8=math_random_int_range(100,583);
-    data->unk_294*=0.01745329424738884f;
-    data->unk_250=176;
-    data->unk_251=128;
-    data->unk_252=64;
-    data->unk_2C4=1;
-    data->unk_2BC=0.0f;
-    data->unk_2C0=0;
+    *(f32 *)&data->unk_220[16]=1.0f;
+    *(f32 *)&data->unk_220[28]=3.0f;
+    *(f32 *)&data->unk_220[32]=10.0f;
+    *(s32 *)&data->unk_2D4[4]=math_random_int_range(100,583);
+    *(f32 *)data->unk_294*=0.01745329424738884f;
+    data->unk_220[48]=176;
+    data->unk_220[49]=128;
+    data->unk_220[50]=64;
+    data->hover_sound=1;
+    *(f32 *)&data->unk_2B0[12]=0.0f;
+    data->air_frames=0;
     qcopy(data->unk_340,self->position);
-    data->unk_290=0.0f;
-    data->unk_2C8=0;
-    data->unk_2CC=0;
-    data->unk_37C=0;
-    moby_transform_joint_to_world(self,0,data->unk_2F0);
-    qcopy(data->unk_300,data->unk_2F0);
-    data->unk_2F0[2]+=20.0f;
-    if (CollLine(data->unk_300,data->unk_2F0,0,self,0))
-        data->unk_2F0[2]=g_coll_ground_height;
-    data->unk_168|=4;
+    data->height_velocity=0.0f;
+    data->claw_hits=0;
+    *(s32 *)data->unk_2CC=0;
+    data->launched=0;
+    moby_transform_joint_to_world(self,0,&data->unk_2E4[12]);
+    qcopy(data->joint_0,&data->unk_2E4[12]);
+    *(f32 *)&data->unk_2E4[20]+=20.0f;
+    if (CollLine(data->joint_0,&data->unk_2E4[12],0,self,0))
+        *(f32 *)&data->unk_2E4[20]=g_coll_ground_height;
+    data->move.flags|=4;
     self->flags|=MOBY_OWN_MATRIX;
-    data->unk_140=12.56637191772461f;
-    data->unk_168|=1;
-    if (data->unk_28C==0) {
-        if (data->unk_370!=-1) {
+    data->move.max_slope=12.56637191772461f;
+    data->move.flags|=1;
+    if (data->keeps_aiming==0) {
+        if (data->launch_path!=-1) {
             moby_set_state(self,HOVER_ENEMY_FLIES_IN,HOVER_ENEMY_FIGHTS);
             if (self->next_seq!=7) anim_start_blended_pal(self,7,0,0);
         } else {

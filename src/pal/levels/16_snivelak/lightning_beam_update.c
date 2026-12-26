@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/snivelak_lightning_beam.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -22,19 +23,19 @@ extern void streak_effect_update(void *);
 extern void gfx_draw_electric_beam(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
-static __inline__ void clear_link(char *state)
+static __inline__ void clear_link(SnivelakLightningBeamVars *state)
 {
-    int owner = **(int **)(state + 1640);
+    int owner = *(int *)state->unk_668;
     int index;
     VoicePoolRow *record;
     if (owner != 0) {
-        index = **(int **)(state + 1636);
+        index = *(int *)state->unk_664;
         if (index != -1) {
             record = VOICE_ROW(index);
             if ((int)record->voice.moby == owner && record->voice.state)
                 snd_stop_voice(index);
         }
-        **(int **)(state + 1636) = -1;
+        *(int *)state->unk_664 = -1;
     }
 }
 
@@ -42,21 +43,21 @@ static __inline__ void clear_link(char *state)
 /* Advances the object's timed activation states and maintains its linked effect. */
 void lightning_l16_beam_update_pal(Moby *object)
 {
-    char *state = object->pvars;
+    SnivelakLightningBeamVars *state = object->pvars;
     char *target;
     int index;
     VoicePoolRow *record;
     if (object->state != 0) {
         if (object->state == 1) {
-            target = g_moby_instance_table + *(int *)(state + 1576) * 256;
+            target = g_moby_instance_table + state->unk_628 * 256;
             if (target == 0 || *(unsigned char *)(target + 32) == 254 || *(unsigned char *)(target + 32) == 253) {
-                if (IsPointInCuboid((&g_hero.motion), *(int *)(state + 1632))) {
+                if (IsPointInCuboid((&g_hero.motion), state->cuboid_index)) {
                     clear_link(state);
                     object->state = 2;
                     goto active;
                 }
             }
-        } else if (moby_count_group_not_in_state(*(int *)(state + 1580), -1)) {
+        } else if (moby_count_group_not_in_state(state->unk_62C, -1)) {
             goto active;
         }
         clear_link(state);
@@ -68,42 +69,42 @@ active:
     switch (object->state) {
     case 0:
         start_vendor_beam_pulse_pal(object);
-        *(short *)(state + 16) = (*(int *)(state + 12) * 5 + 2) / 6;
+        state->timer = (*(int *)&state->unk_00C * 5 + 2) / 6;
         object->state = 1;
-        *(float *)(state + 1572) = 2.5f;
-        *(short *)(state + 8) = 1;
-        *(short *)(state + 10) = 1;
-        **(int **)(state + 1636) = -1;
+        state->unk_624 = 2.5f;
+        state->unk_008 = 1;
+        state->unk_00A = 1;
+        *(int *)state->unk_664 = -1;
         break;
     case 1:
         break;
     case 2:
-        if (FastDecTimer(state + 16)) {
+        if (FastDecTimer(&state->timer)) {
             object->state = 3;
-            *(short *)(state + 16) = 100;
+            state->timer = 100;
         }
         break;
     case 3:
-        if (**(int **)(state + 1640) == 0 ||
-            (index = **(int **)(state + 1636), record = VOICE_ROW(index),
-             (int)record->voice.moby != **(int **)(state + 1640)) ||
+        if (*(int *)state->unk_668 == 0 ||
+            (index = *(int *)state->unk_664, record = VOICE_ROW(index),
+             (int)record->voice.moby != *(int *)state->unk_668) ||
             record->voice.state == VOICE_FREE) {
-            **(int **)(state + 1636) = snd_play_from_class_bank(0, 4, object, 4347);
-            **(char ***)(state + 1640) = object;
+            *(int *)state->unk_664 = snd_play_from_class_bank(0, 4, object, 4347);
+            *(char **)state->unk_668 = object;
         }
-        if (FastDecTimer(state + 16)) {
-            if (*(short *)(state + 6))
+        if (FastDecTimer(&state->timer)) {
+            if (state->unk_006)
                 object->state = 2;
-            *(short *)(state + 16) = 0;
-        } else if (*(short *)(state + 18) == 0) {
+            state->timer = 0;
+        } else if (state->unk_012 == 0) {
             start_vendor_beam_pulse_pal(object);
         }
         break;
     }
-    if (*(short *)(state + 18)) {
+    if (state->unk_012) {
         if (g_beam_done_flag == 0)
             streak_effect_update(object);
-        if (g_beam_age_limit < *(short *)(state + 18) && g_beam_blocked_flag == 0)
+        if (g_beam_age_limit < state->unk_012 && g_beam_blocked_flag == 0)
             gfx_add_draw_callback_third(gfx_draw_electric_beam, object);
     }
 }

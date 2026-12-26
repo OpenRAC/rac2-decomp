@@ -1,22 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/hrugis_cloud_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HrugisChildOnVars {
-    /* 0x00 */ u8 pad_00[0x260];
-    /* 0x260 */ f32 unk_260[4];
-    /* 0x270 */ f32 unk_270[4];
-    /* 0x280 */ f32 point_280[4];
-    /* 0x290 */ f32 point_290[4];
-    /* 0x2A0 */ u8 pad_2A0[0x28];
-    /* 0x2C8 */ void *childpos;
-    /* 0x2CC */ u8 pad_2CC[0x8];
-    /* 0x2D4 */ s32 unk_2D4;
-    /* 0x2D8 */ f32 unk_2D8;
-} HrugisChildOnVars;
 
 extern u8 *SpawnFreeLevelObjectById_pal(s32, s32);
 extern f32 fast_vec_dist(void *, void *);
@@ -39,7 +26,7 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     f32 scaled[4] __attribute__((aligned(16)));
     f32 closest[4] __attribute__((aligned(16)));
     f32 correction[4] __attribute__((aligned(16)));
-    HrugisChildOnVars *vars = obj->pvars;
+    HrugisCloudBossVars *vars = obj->pvars;
     u8 *best, *p, *target, *child_pos;
     s32 *index;
     f32 distance, d, scale;
@@ -77,22 +64,22 @@ void hrugis_launch_child_on_curve_pal(Moby *obj) {
     d = fast_vec_dist(vars->unk_260, vars->unk_270);
     scale = math_ease_out_quad(d * 0.001953129889f) * 160.0f;
     vec_scale_to_length(scaled, delta, scale);
-    FastVecAdd(vars->point_280, scaled, vars->unk_260);
-    math_closest_point_on_segment(closest, vars->unk_260, vars->unk_270, vars->point_280);
-    FastVecSub(correction, vars->point_280, closest);
+    FastVecAdd(vars->previous, scaled, vars->unk_260);
+    math_closest_point_on_segment(closest, vars->unk_260, vars->unk_270, vars->previous);
+    FastVecSub(correction, vars->previous, closest);
     FastVecScale(correction, correction, -1.0f);
-    FastVecAdd(vars->point_280, closest, correction);
+    FastVecAdd(vars->previous, closest, correction);
     FastVecSub(delta, target + 0x30, vars->unk_270);
     vec_scale_to_length(scaled, delta, scale);
-    FastVecAdd(vars->point_290, scaled, vars->unk_270);
-    math_closest_point_on_segment(closest, vars->unk_260, vars->unk_270, vars->point_290);
-    FastVecSub(correction, vars->point_290, closest);
+    FastVecAdd(vars->point, scaled, vars->unk_270);
+    math_closest_point_on_segment(closest, vars->unk_260, vars->unk_270, vars->point);
+    FastVecSub(correction, vars->point, closest);
     FastVecScale(correction, correction, -1.0f);
-    FastVecAdd(vars->point_290, closest, correction);
+    FastVecAdd(vars->point, closest, correction);
     FastVecSub(delta, vars->unk_260, vars->unk_270);
     vec_scale_to_length(scaled, delta, 8.0f);
     FastVecAdd(vars->unk_270, scaled, vars->unk_270);
-    vars->unk_2D4 = 0;
+    *(s32 *)&vars->unk_2D4 = 0;
     vars->unk_2D8 = 0.013962637f;
     g_boss_flag_a = 1;
 }

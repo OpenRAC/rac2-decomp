@@ -1,47 +1,36 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
 
 /* func_002D16C8 needs 20-byte menu table in small data (-G32) and quadword copy (-frac2-qcopy). */
 
-typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
-extern SelectionCallback g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern void select_moby_context(int);
-extern char *CreateMoby(int);
 extern int g_extras_menu_cursor __attribute__((sda));
 extern int g_extras_menu_enabled_flags[5] __attribute__((sda));
 extern short g_sequence_active_flag[];
-extern int g_extras_list_value_a[], g_extras_list_value_b[], g_extras_list_value_c[];
+extern int g_page_clanks_day[], g_page_paintings[], g_page_endorsements[];
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 extern MenuFields g_extras_list_fields;
 extern FlagTarget *g_extras_list_flag_targets[];
 
 /* Handles input on the five-entry Extras page: opens a sub-page or spawns a special object for the chosen entry. */
-int extras_menu_handle_input(void)
+int random_stuff_page_update(void)
 {
     int flags = (int)g_pad_state.pressed_unmasked;
     int oldCursor = g_extras_menu_cursor;
     int result = 0;
 
-    if (flags & 0x10) {
-        int value;
-        int returnCode;
+    if (flags & PAD_TRIANGLE) {
         g_extras_menu_cursor = 0;
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            returnCode = -1;
-            goto finish;
-        }
-        returnCode = 0;
-finish:
-        return returnCode;
+        return menu_go_back();
     }
     if (flags & 0x900) {
         g_extras_menu_cursor = 0;
@@ -62,14 +51,14 @@ finish:
                 switch (g_extras_menu_cursor) {
                 case 1:
                 case 2: {
-                    char *obj;
+                    Moby *obj;
                     select_moby_context(0);
                     obj = CreateMoby(g_extras_menu_cursor == 2 ? 0x88D /* moby class 2189 */ : 0x1335 /* moby class 4917 */);
                     select_moby_context(1);
                     if (obj != 0) {
-                        *(unsigned char *)(obj + 0x30) = 0xFF;
+                        obj->update_dist = 0xFF;
                         {
-                            VecQuad *dst = (VecQuad *)(obj + 0x10);
+                            VecQuad *dst = (VecQuad *)obj->position;
                             VecQuad *src = (VecQuad *)&g_hero.motion;
                             *dst = *src;
                         }
@@ -78,13 +67,13 @@ finish:
                     break;
                 }
                 case 0:
-                    g_pause_menu_state.value = (int)g_extras_list_value_a;
+                    g_menu_system.next = g_page_clanks_day;
                     break;
                 case 3:
-                    g_pause_menu_state.value = (int)g_extras_list_value_b;
+                    g_menu_system.next = g_page_paintings;
                     break;
                 case 4:
-                    g_pause_menu_state.value = (int)g_extras_list_value_c;
+                    g_menu_system.next = g_page_endorsements;
                     break;
                 default:
                     break;

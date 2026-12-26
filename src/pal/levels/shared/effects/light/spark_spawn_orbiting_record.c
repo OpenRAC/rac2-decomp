@@ -1,13 +1,8 @@
 #include "names.h"
 /* func_PAL_L00_003BF548, the PAL copy of func_L00_003BB8B8: the same C. */
 #include "common.h"
+#include "pvars/moving_effect.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkSpawn2Vars {
-    /* 0x00 */ u8 pad_00[0x54];
-    /* 0x54 */ s32 unk_54;
-} SparkSpawn2Vars;
 
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -57,7 +52,7 @@ void spark_spawn_orbiting_record_pal(Moby *self, char *target, int count)
     char *pool = (char *)g_spark_slot_records;
     char *position = self->position;
     char *target_position = target + 0x10;
-    SparkSpawn2Vars *data = self->pvars;
+    MovingEffectVars *data = self->pvars;
     char *record;
     char *info;
     float v[4];

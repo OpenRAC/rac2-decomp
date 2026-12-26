@@ -1,17 +1,8 @@
 #include "common.h"
+#include "pvars/glow_marker.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GlowMarkerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 child;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 sound;
-} GlowMarkerVars;
 
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -22,7 +13,6 @@ extern void moby_set_state(void *, int, int);
 extern void snd_stop_voice(int);
 extern void moby_set_flag_bit(void *, int);
 extern void moby_mark_table_entry_flagged(int);
-
 
 extern SoundVoices g_sound_state;
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
@@ -71,8 +61,8 @@ void glow_marker_update(Moby *object)
             PlayMobySound(0, 0, object);
             PlayMobySound(2, 0, object);
             g_glow_marker_flag = 1;
-            if (*(int *)state != -1) {
-                moby_set_flag_bit(g_moby_l14_pool + (*(int *)state << 8), 1);
+            if (state->unk_00 != -1) {
+                moby_set_flag_bit(g_moby_l14_pool + (state->unk_00 << 8), 1);
                 {
                     int child = state->child;
                     unsigned char *base = D_L14_001B259C_1[0];

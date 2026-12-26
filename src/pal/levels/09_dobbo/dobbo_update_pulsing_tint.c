@@ -1,16 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/wandering.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PulsingTintVars {
-    /* 0x00 */ u8 pad_00[0x348];
-    /* 0x348 */ f32 angle;
-    /* 0x34C */ f32 wave;
-    /* 0x350 */ s32 unk_350;
-} PulsingTintVars;
 
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
@@ -51,7 +44,7 @@ extern u8 g_collection_progress_flags[] __attribute__((sda));
    0xFE or 0xFD gets its point refreshed (func_0029FC20, selector 0) into its vector at +0x240
    and the same stamp; then func_L09_00405490 is registered as the object's callback. */
 void dobbo_update_pulsing_tint_pal(Moby *moby) {
-    PulsingTintVars *state = moby->pvars;
+    WanderingVars *state = moby->pvars;
     ColorPair color = g_dobbo_tint_colors[0];
     u16 *track_ids;
     Moby *other;

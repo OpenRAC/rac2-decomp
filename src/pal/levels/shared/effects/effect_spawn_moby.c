@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/moving_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -14,7 +15,7 @@ extern unsigned int g_effect_moby_count __attribute__((sda));
 void *effect_spawn_moby_pal(Moby *owner, char *param, char *position, char *vector)
 {
     Moby *new_moby;
-    char *vars;
+    MovingEffectVars *vars;
     char *position_ptr;
     unsigned short flags;
 
@@ -27,21 +28,21 @@ void *effect_spawn_moby_pal(Moby *owner, char *param, char *position, char *vect
 
         vars = new_moby->pvars;
         position_ptr = new_moby->position;
-        *(int *)(vars + 0x44) = owner->oclass;
-        *(int *)(vars + 0x34) = 0x64;
-        *(float *)(vars + 0x4C) = 0.01f;
-        *(int *)(vars + 0x40) = (int)param;
+        vars->unk_44 = owner->oclass;
+        vars->unk_34 = 0x64;
+        vars->unk_4C = 0.01f;
+        vars->unk_40 = (int)param;
 
         *(VecQuad *)position_ptr = *(VecQuad *)position;
-        *(VecQuad *)vars = *(VecQuad *)vector;
-        *(VecQuad *)(vars + 0x20) = *(VecQuad *)vector;
+        *(VecQuad *)vars->unk_00 = *(VecQuad *)vector;
+        *(VecQuad *)vars->unk_20 = *(VecQuad *)vector;
 
-        *(int *)(vars + 0x50) = part_alloc_effect_slot(new_moby, 0, 1.0f, 1.0f, 1.0f);
-        *(int *)(vars + 0x54) = 0;
-        *(int *)(vars + 0x58) = 0;
+        vars->unk_50 = part_alloc_effect_slot(new_moby, 0, 1.0f, 1.0f, 1.0f);
+        vars->unk_54 = 0;
+        vars->unk_58 = 0;
         new_moby->state = 0;
         g_effect_moby_count = g_effect_moby_count + 1;
-        *(int *)(vars + 0x5C) = part_l00_alloc_effect_slot_2(position_ptr, 0.0f, 0.0f, 0.25f, 0.14f, 1.0f);
+        vars->light_index = part_l00_alloc_effect_slot_2(position_ptr, 0.0f, 0.0f, 0.25f, 0.14f, 1.0f);
         new_moby->rot[0] = math_random_angle();
         new_moby->rot[1] = math_random_angle();
         new_moby->rot[2] = math_random_angle();

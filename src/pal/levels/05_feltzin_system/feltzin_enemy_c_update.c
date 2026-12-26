@@ -1,18 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinEnemyCVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0xDC];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ s32 unk_268;
-} FeltzinEnemyCVars;
 
 extern void vec_clear_128(char *block);
 extern float math_random_float_range(float a, float b);

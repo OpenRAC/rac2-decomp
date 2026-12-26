@@ -1,17 +1,17 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern void list_menu_set_enabled(char *, int);
 extern void list_menu_set_record_table(char *, char *);
-extern char g_list_menu_record_table_second[];
+extern char g_title_options_rows[];
 
 /* Sets up the text of another menu page when the menu data is loaded. */
-int menu_page_text_init_second_us2(void)
+int title_options_page_enter_us2(void)
 {
-    if (g_resident_data_base[0] != 0) {
-        list_menu_set_enabled(g_resident_data_base[0] + 0x3E760, 1);
-        list_menu_set_record_table(g_resident_data_base[0] + 0x3E760, g_list_menu_record_table_second);
+    if (g_ui[0] != 0) {
+        list_menu_set_enabled(&g_ui[0]->list_menu, 1);
+        list_menu_set_record_table(&g_ui[0]->list_menu, g_title_options_rows);
     }
     return 0;
 }

@@ -1,8 +1,10 @@
-#include "names.h"
-extern float item_grid_layout(char *object, int type, int *columns, int *rows, float *spacing, int *xOffset, int *yOffset, int *flag, float *extra);
+#include "common.h"
+#include "structs/ui.h"
+
+extern float meter_get_layout(char *object, int type, int *columns, int *rows, float *spacing, int *xOffset, int *yOffset, int *flag, float *extra);
 
 /* Works out where one tile of a grid goes: its x and y position, its size and which corner variant it uses. */
-void menu_grid_compute_tile_placement(char *object, int type, int value, float *x, float *y, float *size, int *mode)
+void meter_place_tile(UiMeter *object, int type, int value, float *x, float *y, float *size, int *mode)
 {
     int quadrant = value % 4;
     int row = value >> 2;
@@ -14,7 +16,7 @@ void menu_grid_compute_tile_placement(char *object, int type, int value, float *
     int yOffset = 0;
     int flag = 0;
     float extra = 0.0f;
-    *size = item_grid_layout(object, type, &columns, &rows, &spacing, &xOffset, &yOffset, &flag, &extra);
+    *size = meter_get_layout(object, type, &columns, &rows, &spacing, &xOffset, &yOffset, &flag, &extra);
     *x = row % columns;
     if (row >= columns)
         vertical = 1.0f;

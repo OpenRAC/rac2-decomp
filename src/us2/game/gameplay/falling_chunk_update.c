@@ -1,25 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/falling_chunk.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FallingChunkVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x8];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x18];
-    /* 0x34 */ s32 timer;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u8 pad_3C[0x4];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
-} FallingChunkVars;
 
 typedef struct { char pad[0x10]; VecQuad position; } EffectObject;
 extern MusicStreamState g_music_state;
@@ -62,8 +47,8 @@ void falling_chunk_update_us2(Moby *moby)
         moby->state=1;
         moby->flags|=8;
         state->unk_40=0;
-        state->unk_38=0;
-        state->unk_48=0;
+        state->lock_mode=0;
+        *(s32 *)&state->player=0;
         if (!(int)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
             *(char **)&g_music_state.queued_volume=moby;
             g_music_state.queued_secondary_track=0xDB8;
@@ -71,7 +56,7 @@ void falling_chunk_update_us2(Moby *moby)
     case 1:
         qcopy(old, moby->position);
         FastVecAdd(moby->position, moby->position, state);
-        state->unk_08-=0.003055555745959282f;
+        state->unk_00[2]-=0.003055555745959282f;
         moby->rot[1]=FastAddRotations(moby->rot[1], state->unk_14);
         moby->rot[2]=FastAddRotations(moby->rot[2], state->unk_18);
         coll_get_ground_height_at_position(moby->position, hit);
@@ -86,9 +71,9 @@ void falling_chunk_update_us2(Moby *moby)
         fast_vec_dist(old, moby->position);
         if (moby_place_at_collision_point_mirror(moby, old)) {
             hero_check_under_falling_object_us2(moby);
-            if (state->unk_38==2) moby->state=2;
+            if (state->lock_mode==2) moby->state=2;
             else {
-                if (state->unk_38) {
+                if (state->lock_mode) {
                     moby->position[2]+=1;
                     *(VecQuad *)velocity = ((EffectObject *)moby)->position;
                     part_spawn_ground_impact_effect(velocity);
@@ -104,11 +89,11 @@ void falling_chunk_update_us2(Moby *moby)
     case 2:
         qcopy(old, moby->position);
         FastVecAdd(moby->position, moby->position, state);
-        state->unk_08-=0.003055555745959282f;
+        state->unk_00[2]-=0.003055555745959282f;
         moby->rot[1]=FastAddRotations(moby->rot[1], state->unk_14);
         moby->rot[2]=FastAddRotations(moby->rot[2], state->unk_18);
         hero_check_under_falling_object_us2(moby);
-        if (state->unk_38==1) {
+        if (state->lock_mode==1) {
             PlayMobySound(0, 0, moby);
             moby->state=3;
             state->timer=80;
@@ -125,7 +110,7 @@ void falling_chunk_update_us2(Moby *moby)
         qcopy(old, moby->position);
         FastVecAdd(moby->position, moby->position, state);
         FastVecScale(state, state, 0.8f);
-        state->unk_08-=0.002444444689899683f;
+        state->unk_00[2]-=0.002444444689899683f;
         moby->rot[1]=FastAddRotations(moby->rot[1], state->unk_14);
         moby->rot[2]=FastAddRotations(moby->rot[2], state->unk_18);
         fast_vec_dist(old, moby->position);

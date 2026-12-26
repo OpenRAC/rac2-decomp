@@ -1,13 +1,8 @@
 #include "common.h"
+#include "pvars/lift_arm.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LiftArmTiltDownUpdateVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-} LiftArmTiltDownUpdateVars;
 
 extern f32 func_2F9748(f32, f32);
 extern s32 func_32A4D0(u8 *, s32);
@@ -43,10 +38,10 @@ extern u8 g_str_rising_platform_sound[];
 
 /* Lift arm that tilts down: turns toward -45 degrees when the hero is near, or -90 when the hero stands on it, then pushes itself away and back. */
 void lift_arm_tilt_down_update_pal(Moby *moby) {
-    LiftArmTiltDownUpdateVars *vars = moby->pvars;
+    LiftArmVars *vars = moby->pvars;
     f32 vec[4];
 
-    if (*(s32 *)vars != 0) {
+    if (vars->unk_00 != 0) {
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f) {
             if (moby->state == 0) {
                 moby->state = 1;
@@ -100,6 +95,4 @@ void lift_arm_tilt_down_update_pal(Moby *moby) {
         }
     }
 }
-
-
 

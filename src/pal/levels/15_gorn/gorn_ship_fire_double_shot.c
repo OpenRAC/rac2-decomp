@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L15_0043BF88, the PAL copy of func_L15_00436298: the same C, where scale func_002A7820(0x14, 0x3C). */
 #include "common.h"
+#include "pvars/gorn_ship.h"
 #include "structs/moby.h"
 
 /* Measured prefixes with integer/float views of the same game records. */
@@ -58,7 +59,7 @@ extern void SpawnSpaceProjectile(void *, int, int, float, int, float, float, flo
    shots take the slots after the counter, and the counter wraps at three. */
 void gorn_ship_fire_double_shot_pal(char *object) {
     Moby *moby = object;
-    char *vars;
+    GornShipVars *vars;
     char *motion;
     int burst_index;
 
@@ -70,19 +71,19 @@ void gorn_ship_fire_double_shot_pal(char *object) {
     if (*(int *)(motion + 0x120) == 0) {
         return;
     }
-    if (*(int *)(vars + 0x450) != 0) {
+    if (vars->unk_450 != 0) {
         return;
     }
     PlayMobySound(2, 0, moby);
     SpawnSpaceProjectile(moby, 0x600000CF, 1, 1.0f, 0, 2.0f, 1.5f, 1.5f, 0x1E,
-                     *(int *)(vars + 0x454) * 2 + 4, 0);
+                     vars->shot_index * 2 + 4, 0);
     SpawnSpaceProjectile(moby, 0x600000CF, 1, 1.0f, 0, 2.0f, 1.5f, 1.5f, 0x1E,
-                     *(int *)(vars + 0x454) * 2 + 5, 0);
-    *(int *)(vars + 0x450) = (((int)(math_random_int_range(0x14, 0x3C)) * 5 + 2) / 6);
-    burst_index = *(int *)(vars + 0x454) + 1;
-    *(int *)(vars + 0x454) = burst_index;
+                     vars->shot_index * 2 + 5, 0);
+    vars->unk_450 = (((int)(math_random_int_range(0x14, 0x3C)) * 5 + 2) / 6);
+    burst_index = vars->shot_index + 1;
+    vars->shot_index = burst_index;
     if (burst_index >= 3) {
-        *(int *)(vars + 0x454) = 0;
+        vars->shot_index = 0;
     }
 }
 

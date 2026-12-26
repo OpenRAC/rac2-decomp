@@ -1,23 +1,8 @@
 #include "common.h"
+#include "pvars/flying_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlyingBossVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u16 unk_24;
-    /* 0x26 */ u8 pad_26[0x3E];
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ s32 timer;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ s32 sound;
-} FlyingBossVars;
 
 extern void timed_explosion_debris_update(void *);
 extern void part_spawn_masked_debris(void *,s32,void *,f32,f32,f32,f32,s32);
@@ -70,8 +55,8 @@ void flying_boss_update(Moby *self) {
     s32 others_alive;
     switch (self->state) {
     case 0:
-        pvars->unk_24=100;
-        pvars->unk_20=100.0f;
+        pvars->info.max_health=100;
+        pvars->info.health=100.0f;
         pvars->unk_70=self->position[2]+50.0f;
         pvars->unk_7C=coll_probe_ground_height_below(self->position,0,0.5f);
         pvars->sound=-1;
@@ -82,13 +67,13 @@ void flying_boss_update(Moby *self) {
         s32 i;
         damage=moby_update_aim_target_strength(self,moby_get_hit(self,0x230000,0));
         if (damage>0.0f) {
-            ((u8 *)pvars)[0x57]=255; ((u8 *)pvars)[0x58]=128; ((u8 *)pvars)[0x59]=128;
+            pvars->unk_57=255; pvars->unk_58=128; pvars->unk_59=128;
             gfx_start_color_fade(self,(u8 *)pvars+0x50);
-            pvars->unk_20-=damage;
+            pvars->info.health-=damage;
         }
         /* Out of health. The way it goes down depends on how many of these have been destroyed
            before it. */
-        if (pvars->unk_20<0.0f) {
+        if (pvars->info.health<0.0f) {
             u8 *other_moby;
             others_alive=0;
             for (other_moby=g_moby_list_start;other_moby<g_moby_l12_list_end;other_moby+=0x100)
@@ -144,7 +129,7 @@ void flying_boss_update(Moby *self) {
             L12Sound *slot=(L12Sound *)(g_sound_state+pvars->sound*0x70);
             if (slot->owner!=self || !slot->active) pvars->sound=PlayMobySound(3,4,self);
         }
-        if (!fast_dec_word_timer((u8 *)pvars+0x68) && pvars->timer<220) part_spawn_three_sparks(self);
+        if (!fast_dec_word_timer(&pvars->timer) && pvars->timer<220) part_spawn_three_sparks(self);
         self->position[2]+=pvars->unk_6C; pvars->unk_6C+=0.00022222222469281405f;
         if (self->position[2]>pvars->unk_70 && !self->in_view) {
             if (pvars->sound!=-1) {
@@ -169,7 +154,7 @@ void flying_boss_update(Moby *self) {
                 if (slot->owner!=self || !slot->active) pvars->sound=PlayMobySound(3,4,self);
             }
             part_l12_spawn_spark_spray(self,0);
-            if (!fast_dec_word_timer((u8 *)pvars+0x68) && pvars->timer<140) part_spawn_three_sparks(self);
+            if (!fast_dec_word_timer(&pvars->timer) && pvars->timer<140) part_spawn_three_sparks(self);
             self->position[2]+=pvars->unk_6C; pvars->unk_6C+=0.00022222222469281405f;
         } else {
             if (pvars->sound!=-1) {
@@ -251,18 +236,18 @@ void flying_boss_update(Moby *self) {
         return;
     /* Splits into three falling pieces (classes 0x12E2 down to 0x12E0) and removes itself. */
     case 8: {
-        s32 i; u8 *other_moby;
+        s32 i; Moby *other_moby;
         for (i=0;i<3;i++) {
             other_moby=CreateMoby(0x12e2-i);
             if (other_moby) {
-                FastVecScale(other_moby+0x10,self->rot_rows[2],g_flying_boss_vec_scales[i]);
-                FastVecAdd(other_moby+0x10,other_moby+0x10,self->position);
-                qcopy_nc(other_moby+0xf0,self->rot);
-                euler_rotation_basis(other_moby+0xc0,self->rot);
-                *(f32 *)((u8 *)other_moby + 0x2c)=*(f32 *)((u8 *)*(u8 **)((u8 *)other_moby + 0x24) + 0x24)*(self->scale/ self->pclass->scale);
+                FastVecScale(other_moby->position,self->rot_rows[2],g_flying_boss_vec_scales[i]);
+                FastVecAdd(other_moby->position,other_moby->position,self->position);
+                qcopy_nc(other_moby->rot,self->rot);
+                euler_rotation_basis(other_moby->rot_rows,self->rot);
+                other_moby->scale=*(f32 *)((u8 *)(u8 *)other_moby->pclass + 0x24)*(self->scale/ self->pclass->scale);
                 posv.q=0; pos[2]=0.13333334028720856f;
                 part_spawn_masked_debris(other_moby,g_flying_boss_debris_ids[i],pos,6.0f,12.0f,6.0f,12.0f,255);
-                SpawnExplosion(other_moby+0x10,0,25,20,20,20,45,1,1.0f,20.0f,1,1,0,0);
+                SpawnExplosion(other_moby->position,0,25,20,20,20,45,1,1.0f,20.0f,1,1,0,0);
                 DeleteMoby(other_moby);
             }
         }

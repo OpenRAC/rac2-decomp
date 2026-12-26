@@ -1,28 +1,29 @@
-#include "include_asm.h"
-#include "names.h"
-extern char *g_resident_data_base;
-extern int simple_page_update(void *, int);
+#include "common.h"
+#include "structs/ui_us2.h"
+
+extern UiState *g_ui;
+extern int help_log_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int simple_page_panel_update_us2(int value) {
-    if (g_resident_data_base != 0)
-        return simple_page_update(g_resident_data_base + 0x3C7E8, value);
+    if (g_ui != 0)
+        return help_log_screen_update(&g_ui->help_log_screen, value);
     return 0;
 }
 
-extern void two_toggle_b_draw(void *);
+extern void controls_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void two_toggle_b_panel_draw_us2(void) {
-    if (g_resident_data_base != 0)
-        two_toggle_b_draw(g_resident_data_base + 0x3D1D8);
+void controls_screen_panel_draw_us2(void) {
+    if (g_ui != 0)
+        controls_screen_draw(&g_ui->controls_screen);
 }
 
-extern int two_toggle_b_update(void *, int);
+extern int controls_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int two_toggle_b_panel_update_us2(int value) {
-    if (g_resident_data_base != 0)
-        return two_toggle_b_update(g_resident_data_base + 0x3D1D8, value);
+int controls_screen_panel_update_us2(int value) {
+    if (g_ui != 0)
+        return controls_screen_update(&g_ui->controls_screen, value);
     return 0;
 }

@@ -1,14 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/endako_object_group.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ObjectGroupPulseColorsVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-} ObjectGroupPulseColorsVars;
 
 extern s32 g_object_group_count[] __attribute__((sda));
 extern u8 *g_moby_record_base[] __attribute__((sda));
@@ -18,7 +12,6 @@ extern float FastNormalizeAngle(float);
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
 extern s32 FastTweenColor(s32, s32, float);
-#define GROUP (*(s32 *)state)
 
 /* State 0 checks the group word of the state block (a group that is out of range, empty or -1
    removes the object); otherwise it sets the step to -3 degrees, turns the +8 word from degrees
@@ -32,22 +25,22 @@ extern s32 FastTweenColor(s32, s32, float);
 /* Fades a group of objects between two colours in a pulsing wave (PAL). */
 void object_group_pulse_colors_pal(Moby *moby)
 {
-    ObjectGroupPulseColorsVars *state = moby->pvars;
+    EndakoObjectGroupVars *state = moby->pvars;
     u16 *cursor;
     Moby *member;
     u8 *member_vars;
 
     switch (moby->state) {
     case 0:
-        if (GROUP >= g_object_group_count[0] || g_entity_id_lists[GROUP] == 0 || GROUP == -1) {
+        if ((*(s32 *)((u8 *)state + 0x0)) >= g_object_group_count[0] || g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))] == 0 || (*(s32 *)((u8 *)state + 0x0)) == -1) {
             DeleteMoby(moby);
         } else {
             state->unk_04 = -0.062831864f;
             state->unk_08 = state->unk_08 * 0.017453294f;
             moby->update_dist = 0xFF;
-            for (cursor = g_entity_id_lists[GROUP];
-                 (GROUP & 0xFF) != 0xFF && GROUP <= g_object_group_count[0] && cursor != 0 &&
-                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_entity_id_lists[GROUP]);
+            for (cursor = g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))];
+                 ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_object_group_count[0] && cursor != 0 &&
+                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))]);
                  cursor++) {
                 member = g_moby_record_base[0] + ((*cursor & 0x7FFF) << 8);
                 if (member == 0)
@@ -64,9 +57,9 @@ void object_group_pulse_colors_pal(Moby *moby)
         }
         break;
     case 1:
-        for (cursor = g_entity_id_lists[GROUP];
-             (GROUP & 0xFF) != 0xFF && GROUP <= g_object_group_count[0] && cursor != 0 &&
-             ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_entity_id_lists[GROUP]);
+        for (cursor = g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))];
+             ((*(s32 *)((u8 *)state + 0x0)) & 0xFF) != 0xFF && (*(s32 *)((u8 *)state + 0x0)) <= g_object_group_count[0] && cursor != 0 &&
+             ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == g_entity_id_lists[(*(s32 *)((u8 *)state + 0x0))]);
              cursor++) {
             member = g_moby_record_base[0] + ((*cursor & 0x7FFF) << 8);
             if (member == 0)

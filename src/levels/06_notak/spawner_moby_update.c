@@ -1,27 +1,8 @@
 #include "common.h"
+#include "pvars/spawner1885.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpawnerMobyUpdateVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ f32 radius;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s16 unk_7C;
-    /* 0x7E */ s16 timer;
-    /* 0x80 */ u8 unk_80;
-    /* 0x81 */ u8 unk_81;
-    /* 0x82 */ u8 unk_82;
-    /* 0x83 */ u8 unk_83;
-    /* 0x84 */ s32 group;
-    /* 0x88 */ u8 pad_88[0x68];
-    /* 0xF0 */ f32 unk_F0[4];
-    /* 0x100 */ u8 pad_100[0x30];
-    /* 0x130 */ void *target;
-    /* 0x134 */ s32 unk_134;
-} SpawnerMobyUpdateVars;
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void spawner_update_damage_timer(char *, char *);
@@ -75,10 +56,10 @@ void SpawnerMobyUpdate(Moby *moby)
     char *path_points;
     int path_count;
     char *path;
-    char *target;
+    Moby *target;
     int slot;
     int first;
-    SpawnerMobyUpdateVars *state = moby->pvars;
+    Spawner1885Vars *state = moby->pvars;
 
     spawner_update_damage_timer(moby, state);
     switch (moby->state) {
@@ -101,23 +82,23 @@ void SpawnerMobyUpdate(Moby *moby)
             hasAnchor = 0;
             path_points = 0;
             path_count = 0;
-            if (state->unk_74 != -1) {
-                anchor = &state->unk_74;
+            if (state->unk_074 != -1) {
+                anchor = &state->unk_074;
                 hasAnchor = 1;
             }
-            if (state->unk_78 != -1) {
-                path = g_path_list[state->unk_78];
+            if (state->unk_078 != -1) {
+                path = g_path_list[state->unk_078];
                 path_points = path + 0x10;
                 path_count = *(int *)path;
             }
-            FindHeroOrMobyTarget(moby, state->unk_F0, anchor, hasAnchor,
+            FindHeroOrMobyTarget(moby, state->unk_0F0, anchor, hasAnchor,
                              path_points, path_count,
                              state->radius);
         } else {
-            target = state->target;
-            if (target && *(unsigned char *)(target + 0x20) != 0xFE &&
-                *(unsigned char *)(target + 0x20) != 0xFD) {
-                qcopy(state->unk_F0, (target + 0x10));
+            target = (void *)state->target;
+            if (target && target->state != 0xFE &&
+                target->state != 0xFD) {
+                qcopy(state->unk_0F0, (((char *)target->position)));
             } else {
                 *(int *)&state->target = 0;
                 state->unk_134 = 2;
@@ -126,10 +107,10 @@ void SpawnerMobyUpdate(Moby *moby)
         if (state->unk_134 == 2)
             break;
         slot = flock_count_members_find_free(moby, state);
-        if (state->unk_81 >= state->unk_80 || slot == -1)
+        if (state->unk_081 >= state->unk_080 || slot == -1)
             break;
         region = 0;
-        if (state->unk_82) {
+        if (state->unk_082) {
             int i;
             float nearest = 100000.0f;
             for (i = 0; i < 4; i++) {
@@ -144,7 +125,7 @@ void SpawnerMobyUpdate(Moby *moby)
                 }
             }
             if (!region) {
-                FastVecSub(point, state->unk_F0, moby->position);
+                FastVecSub(point, state->unk_0F0, moby->position);
                 FastVecScale(point, point, 0.5f);
                 if (state->radius > 3.0f)
                     clamp_vector_length(point, point, 3.0f);
@@ -199,10 +180,10 @@ void SpawnerMobyUpdate(Moby *moby)
             delta[2] = weapon_compute_shot_launch_speed(origin, point, 0, distance, -0.002722222358f);
         }
         ((SpawnerSlots *)state)->children[slot] = flock_create_member(moby, origin, delta,
-                                           state->unk_83, (unsigned char)slot);
+                                           state->unk_083, (unsigned char)slot);
         PlayMobySound(0, 0, moby);
-        state->timer = state->unk_7C;
-        (state->unk_81)++;
+        state->timer = state->unk_07C;
+        (state->unk_081)++;
         break;
     }
     case 2:

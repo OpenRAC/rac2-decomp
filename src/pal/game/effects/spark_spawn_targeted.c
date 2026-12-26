@@ -1,25 +1,12 @@
 #include "include_asm.h"
 
-
-
 #include "common.h"
+#include "pvars/thrown_shot.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkSpawnVars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ s32 unk_1C;
-} SparkSpawnVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkVars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ s32 unk_1C;
-} SparkVars;
 
 extern int g_spark_slot_pool MACRO_ADDR;
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
@@ -35,14 +22,13 @@ extern u8 *g_moby_pool_start MACRO_ADDR;
 
 /* func_0031D588 is in 0031D588-g8.c. */
 
-
 /* Starts a new spark on a free slot, flying toward the target with random spin and speed. */
 void spark_spawn_targeted_pal(Moby *self, char *target, int count)
 {
     int pool = g_spark_slot_pool;
     char *position = self->position;
     char *target_position = target + 0x10;
-    SparkSpawnVars *data = self->pvars;
+    ThrownShotVars *data = self->pvars;
     char *slot;
     char *info;
     float offset[4];
@@ -90,7 +76,6 @@ void spark_spawn_targeted_pal(Moby *self, char *target, int count)
         }
     }
 }
-
 
 extern int fast_dec_word_timer(void *);
 extern void FastVecSub(void *, void *, void *);
@@ -155,7 +140,7 @@ void spark_update_targeted_pal(Moby *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    SparkVars *data = owner->pvars;
+    ThrownShotVars *data = owner->pvars;
     Slot *slot;
     char *other;
     float ratio;
@@ -223,5 +208,4 @@ void spark_update_targeted_pal(Moby *owner)
         }
     }
 }
-
 

@@ -19,7 +19,7 @@ void level_l00_call_module_handler_5_us2(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        single_toggle_c_draw(value + 0x3EB50);
+        vibration_screen_draw(value + 0x3EB50);
 }
 
 extern int list_menu_update(int, int);
@@ -42,7 +42,7 @@ void level_l00_call_module_handler_6_us2(void)
         menu_draw_if_active(value + 0x3E760);
 }
 
-extern int list_menu_set_selection(int, int);
+extern int small_list_menu_set_selected(int, int);
 
 /* Same bound-global dispatch as its neighbours, with its own base offset and handler. */
 int level_l00_call_module_handler_with_arg_6_us2(int argument)
@@ -50,7 +50,7 @@ int level_l00_call_module_handler_with_arg_6_us2(int argument)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        return list_menu_set_selection(value + 0x3E9C8, argument);
+        return small_list_menu_set_selected(value + 0x3E9C8, argument);
     return 0;
 }
 

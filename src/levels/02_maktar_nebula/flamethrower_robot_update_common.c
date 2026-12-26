@@ -1,26 +1,12 @@
 #include "common.h"
+#include "pvars/maktar_beam_emitter.h"
+#include "pvars/message_sequence.h"
+#include "pvars/spark_pod.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/blade_ball.h"
 #include "pvars/flamethrower_robot.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MessageSequenceVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s32 cuboid_index;
-} MessageSequenceVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarBeamEmitterVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ s32 sound;
-} MaktarBeamEmitterVars;
 
 extern void object_reset_type_and_free(void);
 extern void moby_set_state();
@@ -65,8 +51,6 @@ extern void IncrementMaktarTypeCounter(void *, int);
 extern int arena_take_enemy_quota(void *, int);
 extern int weapon_select_aim_target(void *, u32, float, float, int, int);
 
-
-
 extern int FloatToInt(float);
 extern int math_random_int_below(int);
 extern float fast_vec_dist(void *, void *);
@@ -101,30 +85,30 @@ void flamethrower_robot_update_common(Moby *moby) {
     short hitClass;
 
     if (moby->state == 0) {
-        vars->unk_18 = &vars->unk_100;
-        ((u8 *)vars)[0x48] = FloatToInt(15.0f);
-        ((u8 *)vars)[0x4A] = FloatToInt(12.0f);
+        vars->blocks.move = &vars->move.radius;
+        vars->info.look_range = FloatToInt(15.0f);
+        vars->info.look_height = FloatToInt(12.0f);
         turnRate = math_random_float_range(15.0f, 40.0f) * 0.01745329424738884f;
         if (math_random_int_below(2) != 0)
             turnRate = -turnRate;
         vars->unk_2D8 = turnRate;
         if (math_random_int_below(2) == 1)
             moby->flags = moby->flags | 0x8000;
-        ((u8 *)vars)[0x60] = 8;
-        vars->unk_80 = 0.5f;
-        vars->unk_84 = 0.5f;
-        vars->unk_8C = 0.4f;
-        vars->unk_98 = 4;
-        vars->unk_100 = 0.8f;
-        vars->unk_104 = 0.5f;
-        vars->unk_108 = 0.4f;
-        vars->unk_10C = 0.4f;
-        vars->unk_110 = 1.5707965f;
-        vars->unk_130 = 0.52359885f;
-        vars->unk_12C = 0.0055555557f;
+        vars->reaction.state = 8;
+        vars->reaction.radius = 0.5f;
+        vars->reaction.height = 0.5f;
+        vars->reaction.bounce = 0.4f;
+        vars->reaction.behavior = 4;
+        vars->move.radius = 0.8f;
+        vars->move.clearance = 0.5f;
+        vars->move.max_step_up = 0.4f;
+        vars->move.max_step_down = 0.4f;
+        vars->move.max_slope = 1.5707965f;
+        vars->move.walk_angle = 0.52359885f;
+        vars->move.gravity = 0.0055555557f;
         func_002B60B0_1(moby, 0.004444444552063942f, 0.13333334028720856f,
                         0.0011635529808700085f, 0.10471977293491364f);
-        ((u8 *)vars)[0x28] = 3;
+        vars->info.weight = 3;
         flamethrower_robot_knock_out(moby);
     }
     if (moby->in_view != 0) {
@@ -152,25 +136,25 @@ void flamethrower_robot_update_common(Moby *moby) {
                     *(int *)(hitRecord + 0x2C) = 0;
             }
         }
-        if (moby_apply_damage_to_object(moby, &vars->unk_50, 0) == 5) {
-            vars->unk_E0 = 0;
-            vars->unk_E4 = 0.8377582f;
+        if (moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0) == 5) {
+            *(s32 *)vars->reaction.spin = 0;
+            vars->reaction.spin[1] = 0.8377582f;
         }
-        if (moby->state >= 2 && vars->unk_2E == 2)
+        if (moby->state >= 2 && vars->info.morph == 2)
             flamethrower_robot_knock_out(moby);
         vars->unk_2E0 = weapon_select_aim_target(moby, vars->unk_2DC, 100.0f, 100.0f, 0, 0);
-        *(int *)&vars->unk_2D4 = vars->unk_200;
+        *(int *)&vars->unk_2D4 = (s32)vars->aim.moby;
     }
 }
 
 /* arms one actor: raises its counter, then two setup calls */
 /* Counts up the robot's frame timer and updates its damage and hit effects. */
 void flamethrower_robot_update_hit_effects(Moby *moby) {
-    u8 *vars = moby->pvars;
+    FlamethrowerRobotVars *vars = moby->pvars;
 
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
-    value_set_and_smooth(moby, vars + 0x210, 5, 1, 2.5f);
+    value_set_and_smooth(moby, (u8 *)vars + 0x210, 5, 1, 2.5f);
     coll_sweep_from_object(moby, moby->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
 
@@ -193,7 +177,7 @@ void flamethrower_robot_wake(Moby *moby, int alertDelay) {
     int one = 1;
     u32 flags;
 
-    vars->unk_20 = (float)vars->unk_24;
+    vars->info.health = (float)vars->info.max_health;
     vars->unk_2E2 = one;
     moby_set_controller_speed_limits(moby, 0.004444444552063942f, 0.13333334028720856f,
                   0.0011635529808700085f, 0.10471977293491364f);
@@ -201,18 +185,18 @@ void flamethrower_robot_wake(Moby *moby, int alertDelay) {
     if (moby->next_seq != 2)
         anim_start_blended(moby, 2, 0, 0);
     moby->collision = *(u32 *)((u32)((u8 *)moby->pclass) + 0x10);
-    vars->unk_6A = 0;
-    vars->unk_2E = one;
+    vars->reaction.phase = 0;
+    vars->info.morph = one;
     moby->in_view = one;
     flags = moby->flags;
     moby->unk_7F = 0;
     moby->flags = (flags | 0x1000) & 0xFFB8;
     vars->alert_delay = alertDelay;
-    vars->unk_88 = 0;
-    if (vars->unk_50 != 0) {
-        vars->unk_50 = 0;
-        set_moby_color(moby, vars->unk_54, vars->unk_55, vars->unk_56);
-        vars->unk_52 = one;
+    vars->reaction.flags = 0;
+    if (vars->reaction.fade.timer != 0) {
+        vars->reaction.fade.timer = 0;
+        set_moby_color(moby, vars->reaction.fade.normal[0], vars->reaction.fade.normal[1], vars->reaction.fade.normal[2]);
+        vars->reaction.fade.goes_back = one;
     }
 }
 
@@ -229,7 +213,7 @@ void flamethrower_robot_knock_out(Moby *moby) {
                       1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
         vec_random_direction(burstVelocity, 0.083333335816860199f, 0.11666667461395264f);
-        FastVecAdd(burstVelocity, burstVelocity, vars->unk_D0);
+        FastVecAdd(burstVelocity, burstVelocity, vars->reaction.velocity);
         part_spawn_masked_debris(moby, 0xFF, burstVelocity, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     anim_start_blended(moby, 0, 0, 3);
@@ -262,8 +246,8 @@ void flamethrower_robot_save_state_turn(Moby *moby) {
 void blade_ball_update_hit_reaction(Moby *moby) {
     BladeBallVars *vars = moby->pvars;
 
-    gfx_update_color_fade(moby, &vars->unk_50);
-    if (vars->unk_50 == 0) {
+    gfx_update_color_fade(moby, &vars->unk_050);
+    if (vars->unk_050 == 0) {
         if (vars->unk_1AC == 0) {
             set_moby_color(moby, vars->unk_1A0, vars->unk_1A4,
                           vars->unk_1A8);
@@ -290,12 +274,12 @@ void blade_ball_update_targeting(Moby *moby) {
     } else {
         if ((s16)vars->unk_1B8 == 1) {
             vars->unk_1B6 = weapon_select_aim_target(moby, vars->unk_1B0, 100.0f, 100.0f, 0, 0);
-            *(s32 *)&vars->unk_184 = vars->unk_160;
+            *(s32 *)&vars->unk_184 = (s32)vars->aim.moby;
         } else {
             if (moby->in_view != 0 && arena_take_enemy_quota(moby->parent, moby->oclass) != 0) {
                 vars->unk_1B8 = 1;
                 vars->unk_1B6 = weapon_select_aim_target(moby, vars->unk_1B0, 100.0f, 100.0f, 0, 0);
-                *(s32 *)&vars->unk_184 = vars->unk_160;
+                *(s32 *)&vars->unk_184 = (s32)vars->aim.moby;
             } else {
                 vars->unk_1B8 = 0;
                 if (moby->state == 0xB || moby->state == 8) {
@@ -315,24 +299,24 @@ void blade_ball_wake(Moby *moby, int alertDelay) {
     BladeBallVars *vars = moby->pvars;
 
     vars->unk_1B8 = 0;
-    vars->unk_20 = (float)vars->unk_24;
+    vars->info.health = (float)vars->info.max_health;
     moby_set_state(moby, 3, 1);
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 10);
     moby->collision = *(u32 *)((u32)((u8 *)moby->pclass) + 0x10);
-    vars->unk_2E = 1;
+    vars->info.morph = 1;
     moby->unk_7F = 0;
     moby->in_view = 1;
     moby->flags = (moby->flags | 0x1000) & 0xFFB8;
-    vars->unk_18C = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
+    *(f32 *)((u8 *)vars + 0x18C) = math_random_float_range(0.0f, 90.0f) * 0.01745329424738884f;
     vars->alert_delay = alertDelay;
-    vars->unk_3C = 0;
-    vars->unk_38 = 0;
-    if (vars->unk_50 != 0) {
-        vars->unk_50 = 0;
+    vars->info.attack_time = 0;
+    *(u32 *)&vars->info.attacker = 0;
+    if (vars->unk_050 != 0) {
+        vars->unk_050 = 0;
         set_moby_color(moby, vars->unk_1A0, vars->unk_1A4,
                       vars->unk_1A8);
-        vars->unk_52 = 1;
+        *(u16 *)((u8 *)vars + 0x52) = 1;
     }
 }
 
@@ -573,7 +557,6 @@ void part_throw_front_sparks(u8 *moby) {
 
 /* func_L02_004129D0 is defined in L02_004129D0.c. */
 
-
 /* func_L02_00413730 is defined in L02_00413730-g8.c. */
 
 /* func_L02_004216F0 is matched in L02_004216F0-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier -g). */
@@ -650,7 +633,7 @@ extern void part_throw_spark_fan(u8 *, float, float);
 
 /* A small object that waits to be hit. When it is hit it bursts with a flash and sparks, and then goes away. */
 void spark_pod_update(Moby *moby) {
-    u8 *state = moby->pvars;
+    SparkPodVars *state = moby->pvars;
     Pair sizesA = g_spark_pod_sizes_a;
     Pair sizesB = g_spark_pod_sizes_b;
     VecQuad colors[2];
@@ -666,12 +649,12 @@ void spark_pod_update(Moby *moby) {
         localOffset[2] = 4.0f;
         part_spawn_object_following_effect(localOffset, moby, 0x28208080, -1, 0, -1, 0, 0x60, 409500.0f, 0.0f);
         part_spawn_object_following_effect(localOffset, moby, 0x20208080, -1, 1, -1, 0, 0x60, 367500.0f, 0.75f);
-        if (*(s32 *)state != 0)
+        if (state->unk_00 != 0)
             g_hovering_object_count = g_hovering_object_count - 1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *(s32 *)state == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && state->unk_00 == 0) {
             g_hovering_object_count = g_hovering_object_count - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -704,7 +687,6 @@ void spark_pod_update(Moby *moby) {
 /* func_L02_0042E680 is matched in L02_0042E680.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 /* func_L02_0042E988 is defined in L02_0042E988-flags-g8.c. */
-
 
 /* restarts the shared effect object the level keeps at 0x1BE200 */
 /* Resets and re-arms the level's shared effect object so its effect starts again. */
@@ -823,7 +805,6 @@ void stage_controller_update(Moby *moby) {
 }
 
 /* func_L02_00439CD8 is in L02_0040A4A8-f7-g8.c. */
-
 
 typedef struct { u8 pad[0x464]; u8 spent[1]; } L02_CellFlags;
 extern L02_CellFlags g_cell_flags;

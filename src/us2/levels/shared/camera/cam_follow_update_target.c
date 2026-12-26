@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/visibomb_missile172.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -28,7 +29,7 @@ int cam_follow_update_target_us2(char *camera_moby, Moby *target)
     Vec4 offset, pos;
     char *camera = *(char **)(camera_moby + 0x70);
     float *orbit = (float *)(camera + 0x64);
-    char *follow_info;
+    VisibombMissile172Vars *follow_info;
     float angle;
     float distance;
 
@@ -40,16 +41,16 @@ int cam_follow_update_target_us2(char *camera_moby, Moby *target)
         follow_info = target->pvars;
         matrix_mul_vec3(&offset, &offset, target->rot_rows);
         FastVecAdd(&pos, target->position, &offset);
-        if (*(int *)(follow_info + 0x10) == -1) {
+        if (follow_info->unk_10 == -1) {
             vec_copy5_blend_first(orbit, camera_moby + 0x50, 0.0f);
             orbit[2] = 6.0f;
             orbit[1] = orbit[3];
             orbit[3] = 0.0f;
             cam_set_target_and_weight(camera_moby, orbit, 0.0f, &pos);
         }
-        if (*(int *)(follow_info + 0x10) <= 0) {
-            *(float *)(camera + 0xAC) = FastAddRotations(*(float *)(camera + 0xAC), *(float *)(follow_info + 0x18));
-            *(float *)(follow_info + 0x18) *= 0.97f;
+        if (follow_info->unk_10 <= 0) {
+            *(float *)(camera + 0xAC) = FastAddRotations(*(float *)(camera + 0xAC), follow_info->unk_18);
+            follow_info->unk_18 *= 0.97f;
             angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos.f[0] - g_hero.motion.pos[0],
                                                 g_camera_l00_state.pos.f[1] - g_hero.motion.pos[1]),
                                   g_camera_l00_state.yaw);
@@ -57,13 +58,13 @@ int cam_follow_update_target_us2(char *camera_moby, Moby *target)
             if (distance < 0.77f) {
                 if (angle < 1.5707965f) {
                     *(float *)(camera + 0x1C) -= 0.7f - distance;
-                    *(int *)(follow_info + 4) = 0;
+                    *(int *)&follow_info->unk_04 = 0;
                 } else {
                     *(float *)(camera + 0x1C) += 0.7f - distance;
                 }
             } else {
-                *(float *)(camera + 0x1C) += *(float *)(follow_info + 4);
-                *(float *)(follow_info + 4) *= 0.97f;
+                *(float *)(camera + 0x1C) += follow_info->unk_04;
+                follow_info->unk_04 *= 0.97f;
             }
             qcopy(camera + 0x80, &pos);
             vec_transform_or_copy(camera + 0x80, camera + 0x80);

@@ -1,31 +1,9 @@
 #include "common.h"
+#include "pvars/camera_point_actor.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarNebulaArenaActivateVars {
-    /* 0x00 */ u8 pad_00[0xD8];
-    /* 0xD8 */ s32 unk_D8;
-} MaktarNebulaArenaActivateVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarNebulaArenaCancelVars {
-    /* 0x00 */ u8 pad_00[0x40];
-    /* 0x40 */ u32 unk_40;
-    /* 0x44 */ u8 pad_44[0x30];
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ u8 pad_7C[0x44];
-    /* 0xC0 */ void *unk_C0;
-    /* 0xC4 */ u8 pad_C4[0xC];
-    /* 0xD0 */ u32 boss;
-    /* 0xD4 */ u8 pad_D4[0x150];
-    /* 0x224 */ s32 request_key;
-    /* 0x228 */ u8 pad_228[0x4];
-    /* 0x22C */ s32 request;
-} MaktarNebulaArenaCancelVars;
-
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MaktarNebulaArenaTakeVars {
@@ -35,51 +13,6 @@ typedef struct MaktarNebulaArenaTakeVars {
     /* 0x58 */ s32 unk_58;
     /* 0x5C */ s32 unk_5C;
 } MaktarNebulaArenaTakeVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarNebulaMaktarNebulaArenaVars {
-    /* 0x00 */ u8 pad_00[0x40];
-    /* 0x40 */ u32 unk_40;
-    /* 0x44 */ u8 pad_44[0xC];
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ u8 pad_58[0x24];
-    /* 0x7C */ s32 unk_7C;
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ s32 unk_84;
-    /* 0x88 */ u32 unk_88;
-    /* 0x8C */ u8 pad_8C[0x4];
-    /* 0x90 */ s32 unk_90;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ s32 unk_9C;
-    /* 0xA0 */ s32 unk_A0;
-    /* 0xA4 */ s32 unk_A4;
-    /* 0xA8 */ u8 pad_A8[0x18];
-    /* 0xC0 */ u32 unk_C0;
-    /* 0xC4 */ u8 pad_C4[0xC];
-    /* 0xD0 */ u32 unk_D0;
-    /* 0xD4 */ u8 pad_D4[0x4];
-    /* 0xD8 */ s32 unk_D8;
-    /* 0xDC */ u8 pad_DC[0x3C];
-    /* 0x118 */ u16 unk_118;
-    /* 0x11A */ u8 pad_11A[0x6];
-    /* 0x120 */ s16 unk_120;
-    /* 0x122 */ s16 unk_122;
-} MaktarNebulaMaktarNebulaArenaVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwayVars {
-    /* 0x00 */ u8 pad_00[0x80];
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ u32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ f32 unk_8C;
-    /* 0x90 */ s32 timer;
-} SwayVars;
-
-
-
 
 extern char *g_actor_entry_table __attribute__((sda));
 
@@ -131,7 +64,6 @@ extern char g_camera_l02_state[];
 
 extern char *g_matrix_l02_record_table __attribute__((sda));
 
-
 extern float vec_distance_xy(char *, char *);
 
 extern char g_hero_position[];
@@ -144,19 +76,18 @@ extern int D_0017A80;
 
 /* Checks each entity in the object's list and records, as bits in a mask, which ones passed the check. */
 void sway_update_piece_mask(Moby *actor) {
-    SwayVars *state = actor->pvars;
+    CameraPointActorVars *state = actor->pvars;
     s32 i;
     s16 *idCursor;
-    state->unk_84 = 0;
-    for (i = 0; i < state->unk_80; i++) {
+    state->unk_084 = 0;
+    for (i = 0; i < state->unk_080; i++) {
         char *entity;
         idCursor = (s16 *)((char *)state + 0x40 + i * 2);
         entity = g_actor_entry_table + *idCursor * 32;
         if (func_002F3220(entity, *(float *)(entity + 0x10)) != -1)
-            state->unk_84 |= 1 << i;
+            state->unk_084 |= 1 << i;
     }
 }
-
 
 extern int g_frame_l02_counter __attribute__((sda));
 extern float g_sway_angle_range[2] __attribute__((sda));
@@ -176,7 +107,7 @@ extern void mat_multiply_rotation(char *, char *, float *);
    for each bit set in the mask at +0x84. */
 /* Makes a group of pieces sway back and forth by a small random angle each time a timer runs out. */
 void sway_update_pieces(Moby *actor) {
-    SwayVars *state = actor->pvars;
+    CameraPointActorVars *state = actor->pvars;
     float matrix[12];
     float rotation[4];
     float angles[4];
@@ -185,31 +116,31 @@ void sway_update_pieces(Moby *actor) {
 
     if (g_frame_l02_counter & 1)
         sway_update_piece_mask(actor);
-    if (fast_dec_word_timer((char *)state + 0x90) != 0) {
-        ApproachValue(&state->unk_88, state->unk_8C, 8.726647356525064e-4f);
-        if ((state->unk_88 >= state->unk_8C && state->unk_8C >= 0.0f) ||
-            (state->unk_88 <= state->unk_8C && state->unk_8C <= 0.0f)) {
+    if (fast_dec_word_timer(&state->timer) != 0) {
+        ApproachValue(&state->unk_088, state->unk_08C, 8.726647356525064e-4f);
+        if ((state->unk_088 >= state->unk_08C && state->unk_08C >= 0.0f) ||
+            (state->unk_088 <= state->unk_08C && state->unk_08C <= 0.0f)) {
             state->timer = math_random_int_range(0x1E, 0x5A);
-            if (0.0f < state->unk_8C)
-                state->unk_8C =
+            if (0.0f < state->unk_08C)
+                state->unk_08C =
                     -(math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 2.908882452175021e-4f);
             else
-                state->unk_8C =
+                state->unk_08C =
                     math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 2.908882452175021e-4f;
         }
     } else {
-        ApproachValue(&state->unk_88, 0.0f, 8.726647356525064e-4f);
+        ApproachValue(&state->unk_088, 0.0f, 8.726647356525064e-4f);
     }
     *(VecQuad *)angles = 0;
-    angles[2] = state->unk_88;
+    angles[2] = state->unk_088;
     *(VecQuad *)rotation = *(VecQuad *)angles;
     euler_rotation_basis(matrix, rotation);
-    for (i = 0; i < state->unk_80; i++) {
+    for (i = 0; i < state->unk_080; i++) {
         char *piece;
         s32 skip;
 
         idCursor = (s16 *)((char *)state + 0x40 + i * 2);
-        skip = ((*(s32 *)((char *)state + 0x84) >> i) & 1) == 0;
+        skip = (((s32)state->unk_084 >> i) & 1) == 0;
         if (skip)
             continue;
         piece = g_sway_piece_table + *idCursor * 64;
@@ -299,12 +230,12 @@ dflt:
 /* Counts the arena controller's timer up by one each frame and runs the usual per-frame upkeep. */
 void arena_tick_controller(char *actor) {
     Moby *actorAlias = actor;
-    char *state = actorAlias->pvars;
+    MaktarNebulaArenaVars *state = actorAlias->pvars;
     u16 timer = actorAlias->state_time;
 
     if (timer <= 0xFFFE)
         actorAlias->state_time = timer + 1;
-    fast_dec_word_timer(state + 0xE4);
+    fast_dec_word_timer(&state->unk_0E4);
     if (actorAlias->state > 1)
         gfx_add_draw_callback_third(g_stage_draw_callback, actorAlias);
     module_l00_call_handler_2();
@@ -312,7 +243,7 @@ void arena_tick_controller(char *actor) {
 
 /* Sets the arena controller back to its starting values and puts it in the waiting state. */
 void arena_reset_controller(Moby *actor) {
-    MaktarNebulaMaktarNebulaArenaVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     u32 *cursor;
     s32 i;
     state->unk_120 = -1;
@@ -323,10 +254,10 @@ void arena_reset_controller(Moby *actor) {
         *cursor = 0;
         cursor--;
     }
-    state->unk_D8 = 0;
-    state->unk_D0 = 0;
+    state->unk_0D8 = 0;
+    state->boss = 0;
     moby_set_state(actor, 1, -1);
-    state->unk_C0 = 0;
+    *(u32 *)&state->unk_0C0 = 0;
 }
 
 /* func_L02_003FB000 is defined in L02_003FB000-g8.c. */
@@ -340,8 +271,8 @@ extern s32 arena_register_spawned_enemy(Moby *, Moby *);
    The walk is func_L02_003FB5A0's `do { ... } while ((s16)*p++ >= 0);`: a `for (;;)` with the
    test and the increment in the body makes this cc1 annul the loop-bottom slot (`bgezl`). */
 s32 arena_claim_enemy(Moby *actor, s32 classId, char *unused) {
-    MaktarNebulaMaktarNebulaArenaVars *state = actor->pvars;
-    u32 index = state->unk_40;
+    MaktarNebulaArenaVars *state = actor->pvars;
+    u32 index = (u32)state->unk_040;
     u32 listAddr;
     u16 *idCursor;
     Moby *entity;
@@ -372,8 +303,8 @@ extern void ReinitializeActorAndChild(char *, s32);
    is 1; for the kinds 0x9F8 and 0xA44 it records A0 as that entity's owner, runs the kind's start
    function, counts it in the state and returns it. */
 char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
-    MaktarNebulaMaktarNebulaArenaVars *state = actor->pvars;
-    u32 index = state->unk_40;
+    MaktarNebulaArenaVars *state = actor->pvars;
+    u32 index = (u32)state->unk_040;
     u32 listAddr;
     u16 *idCursor;
     Moby *entity;
@@ -392,11 +323,11 @@ char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
             switch (classId) {
             case MOBY_CLASS_CHAINBLADE:
                 chainblade_reset_to_start(entity, state->unk_120 == 0xC);
-                state->unk_A0 += 1;
+                state->unk_0A0 += 1;
                 return entity;
             case MOBY_CLASS_B2_BRAWLER_LEGS:
                 ReinitializeActorAndChild(entity, variant);
-                state->unk_A4 += 1;
+                state->unk_0A4 += 1;
                 return entity;
             }
         }
@@ -408,31 +339,31 @@ char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
    by class and sets the float at +0x20 of its pvars (probably its health) to 1. Returns 1 if it
    was attached, 0 otherwise. */
 s32 arena_register_spawned_enemy(Moby *actor, Moby *enemy) {
-    MaktarNebulaMaktarNebulaArenaVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     char **slotList = (char **)((char *)state + 0xA8);
-    char **slotPtr = slotList + state->unk_D8;
+    char **slotPtr = slotList + state->unk_0D8;
     char *slotEntry = *slotPtr;
 
     if (slotEntry != 0) {
         if (moby_has_free_child_slot_state2(slotEntry) != 0) {
-            char **curSlot = slotList + state->unk_D8;
+            char **curSlot = slotList + state->unk_0D8;
 
             moby_attach_child_first_free_slot(*curSlot, enemy);
             switch (enemy->oclass) {
             case 0x9CA /* moby class 2506 */:
-                state->unk_90 += 1;
+                state->unk_090 += 1;
                 *(float *)(enemy->pvars + 0x20) = 1.0f;
                 break;
             case 0xB22 /* moby class 2850 */:
-                state->unk_94 += 1;
+                state->unk_094 += 1;
                 *(float *)(enemy->pvars + 0x20) = 1.0f;
                 break;
             case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:
-                state->unk_98 += 1;
+                state->unk_098 += 1;
                 *(float *)(enemy->pvars + 0x20) = 1.0f;
                 break;
             case MOBY_CLASS_PX6_BLADEBALL:
-                state->unk_9C += 1;
+                state->unk_09C += 1;
                 *(float *)(enemy->pvars + 0x20) = 1.0f;
                 break;
             default:
@@ -449,9 +380,9 @@ s32 arena_register_spawned_enemy(Moby *actor, Moby *enemy) {
 /* Goes through the arena's spawn slots and starts every enemy that is ready. */
 void arena_activate_spawn_slots(Moby *actor) {
     char **slotPtr;
-    MaktarNebulaArenaActivateVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     s32 i;
-    for (i = 0; i <= state->unk_D8; i++) {
+    for (i = 0; i <= state->unk_0D8; i++) {
         slotPtr = (char **)((char *)state + 0xA8 + i * 4);
         if (*slotPtr != 0) {
             if (func_003D77F8(*slotPtr) != 0)
@@ -463,13 +394,13 @@ void arena_activate_spawn_slots(Moby *actor) {
 /* Empties the spawn slot list and resets the current slot to 0, but only once every occupied
    slot's object is in state 2 with no children left. */
 void arena_clear_spawn_slots(Moby *actor) {
-    MaktarNebulaMaktarNebulaArenaVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     char **slotPtr = (char **)((char *)state + 0xA8);
     s32 i;
     s32 j;
     s32 all_done = 1;
 
-    for (i = 0; i <= state->unk_D8; i++) {
+    for (i = 0; i <= state->unk_0D8; i++) {
         if (*slotPtr != 0) {
             if (moby_is_state_two_no_children(*slotPtr) == 0) {
                 all_done = 0;
@@ -479,9 +410,9 @@ void arena_clear_spawn_slots(Moby *actor) {
         slotPtr++;
     }
     if (all_done) {
-        for (j = 0; j <= state->unk_D8; j++)
+        for (j = 0; j <= state->unk_0D8; j++)
             *(s32 *)((char *)state + 0xA8 + j * 4) = 0;
-        state->unk_D8 = 0;
+        state->unk_0D8 = 0;
     }
 }
 
@@ -497,8 +428,8 @@ extern void blade_ball_explode(char *);
 /* Walks the 16-bit stream the object's table entry points at and calls the handler of the
    entity type each word names; a negative word ends the stream. */
 void arena_reset_group_enemies(Moby *actor) {
-    MaktarNebulaArenaCancelVars *state = actor->pvars;
-    u32 index = state->unk_40;
+    MaktarNebulaArenaVars *state = actor->pvars;
+    u32 index = (u32)state->unk_040;
     u32 listAddr;
     short *idCursor;
     Moby *entity;
@@ -541,9 +472,6 @@ extern void IncrementMaktarTypeCounter(Moby *, s32);
 
 /* The test of the entity walks below: the group word at +0x40 is read again for every condition,
    as the handlers may change it. */
-#define GROUP_LEFT(p) \
-    ((*(s32 *)(state + 0x40) & 0xFF) != 0xFF && *(s32 *)(state + 0x40) <= D_L02_001B35B8[0] && \
-     p != 0 && ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[*(s32 *)(state + 0x40)]))
 
 /* Clears the flag (+0x2F6 of a 0x9CA entity's block, +0x4EA of a 0xB22 one) of every entity of
    the group that has it set and passes the entity's kind to func_L02_003FC1B0; then, twice, picks
@@ -551,7 +479,7 @@ extern void IncrementMaktarTypeCounter(Moby *, s32);
    of 4 or more and the flag not set, the one nearest to D_00189EA0, sets its flag and takes one
    off its kind's count (+0x50, +0x54). */
 void arena_pick_nearest_attackers(Moby *actor) {
-    char *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     u16 *idCursor;
     Moby *entity;
     Moby *best;
@@ -561,7 +489,7 @@ void arena_pick_nearest_attackers(Moby *actor) {
     u16 kind;
     s16 flag;
 
-    for (idCursor = (u16 *)g_entity_group_lists[*(s32 *)(state + 0x40)]; GROUP_LEFT(idCursor); idCursor++) {
+    for (idCursor = (u16 *)g_entity_group_lists[state->unk_040]; ((state->unk_040 & 0xFF) != 0xFF && state->unk_040 <= g_group_max_index[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_entity_group_lists[state->unk_040])); idCursor++) {
         entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
         if (entity == 0)
             break;
@@ -589,7 +517,7 @@ void arena_pick_nearest_attackers(Moby *actor) {
     for (i = 0; i < 2; i++) {
         best = 0;
         bestDistance = 10000.0f;
-        for (idCursor = (u16 *)g_entity_group_lists[*(s32 *)(state + 0x40)]; GROUP_LEFT(idCursor); idCursor++) {
+        for (idCursor = (u16 *)g_entity_group_lists[state->unk_040]; ((state->unk_040 & 0xFF) != 0xFF && state->unk_040 <= g_group_max_index[0] && idCursor != 0 && ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_entity_group_lists[state->unk_040])); idCursor++) {
             entity = g_moby_l02_pool + ((*idCursor & 0x7FFF) << 8);
             if (entity == 0)
                 break;
@@ -622,11 +550,11 @@ void arena_pick_nearest_attackers(Moby *actor) {
             switch (best->oclass) {
             case 0x9CA /* moby class 2506 */:
                 *(s16 *)(best->pvars + 0x2F6) = 1;
-                *(s32 *)(state + 0x50) -= 1;
+                state->unk_050 -= 1;
                 break;
             case 0xB22 /* moby class 2850 */:
                 *(s16 *)(best->pvars + 0x4EA) = 1;
-                *(s32 *)(state + 0x54) -= 1;
+                state->unk_054 -= 1;
                 break;
             }
         }
@@ -635,10 +563,10 @@ void arena_pick_nearest_attackers(Moby *actor) {
 
 /* Makes the given boss the arena's current boss and plays its announcer line. */
 void arena_set_current_boss(Moby *actor, char *boss) {
-    MaktarNebulaArenaCancelVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     char *shared = g_camera_l02_state;
     s16 classId;
-    if (*(u32 *)(shared + 0x284) == state->boss)
+    if (*(u32 *)(shared + 0x284) == (u32)state->boss)
         *(u32 *)(shared + 0x284) = 0;
     if (*(u32 *)(shared + 0x284) == 0) {
         *(u32 *)(shared + 0x284) = (u32)boss;
@@ -654,14 +582,14 @@ void arena_set_current_boss(Moby *actor, char *boss) {
 
 /* Returns the position of the arena's current camera point. */
 char *arena_get_camera_point(Moby *actor) {
-    MaktarNebulaMaktarNebulaArenaVars *state = actor->pvars;
-    return g_matrix_l02_record_table + state->unk_88 * 128 + 0x30;
+    MaktarNebulaArenaVars *state = actor->pvars;
+    return g_matrix_l02_record_table + state->unk_088 * 128 + 0x30;
 }
 
 /* Returns one stored number from the arena controller's data. */
 s32 arena_get_state_word(Moby *actor) {
-    MaktarNebulaMaktarNebulaArenaVars *state = actor->pvars;
-    return state->unk_84;
+    MaktarNebulaArenaVars *state = actor->pvars;
+    return *(s32 *)((u8 *)state + 0x84);
 }
 
 /* Takes one off the stored count for this enemy class (+0x50 to +0x5C of the arena's pvars).
@@ -705,7 +633,7 @@ s32 arena_take_enemy_quota(Moby *actor, s32 classId) {
 
 /* Adds one back to the stored enemy count for this enemy type. */
 void IncrementMaktarTypeCounter(Moby *actor, s32 classId) {
-    s32 *counts = actor->pvars;
+    MaktarNebulaArenaVars *counts = actor->pvars;
     s32 result = MOBY_CLASS_B2_BRAWLER_LEGS;
     if (classId == result)
         goto low_return;
@@ -732,16 +660,16 @@ highest:
         goto inc5c;
     return;
 inc50:
-    ++counts[0x14];
+    ++counts->unk_050;
     return;
 inc54:
-    ++counts[0x15];
+    ++counts->unk_054;
     return;
 inc58:
-    ++counts[0x16];
+    ++counts->unk_058;
     return;
 inc5c:
-    ++counts[0x17];
+    ++counts->unk_05C;
     return;
 }
 
@@ -761,7 +689,7 @@ extern void moby_clear_vars_counter(char *);
 /* Counts the entities of the object's group (state word 0x48) for which func_L02_004024A0 holds, then
    sets (func_L02_004024B0) or clears (func_L02_004024C0) entities until the count equals A1. */
 void arena_match_active_count_a(Moby *actor, s32 wantedCount) {
-    MaktarNebulaArenaCancelVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     u16 *idCursor;
     char *entity;
     s32 count = 0;
@@ -807,7 +735,7 @@ extern void moby_clear_busy_flag(char *);
 /* Counts the entities of the object's group (state word 0x4C) for which func_L02_003D7300 holds, then
    sets (func_L02_003D7310) or clears (func_L02_003D7320) entities until the count equals A1. */
 void arena_match_active_count_b(Moby *actor, s32 wantedCount) {
-    MaktarNebulaArenaCancelVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     u16 *idCursor;
     char *entity;
     s32 count = 0;
@@ -857,7 +785,7 @@ extern void hero_record_play_counters(void);
    called unless the resident record passes the screen. */
 /* Updates each enemy of the arena group that is near enough to the hero. */
 void arena_update_group_enemies(Moby *actor) {
-    MaktarNebulaMaktarNebulaArenaVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     u16 *idCursor;
     Moby *entity;
     u8 entityState;
@@ -875,8 +803,8 @@ void arena_update_group_enemies(Moby *actor) {
             continue;
         if (entity->flags & 2)
             continue;
-        if (coll_point_inside_record_volume(entity->position, state->unk_80) == 0 &&
-            coll_point_inside_record_volume(entity->position, state->unk_7C) != 0)
+        if (coll_point_inside_record_volume(entity->position, state->unk_080) == 0 &&
+            coll_point_inside_record_volume(entity->position, state->unk_07C) != 0)
             continue;
         switch (entity->oclass) {
         case 0x9CA /* moby class 2506 */:
@@ -896,7 +824,7 @@ void arena_update_group_enemies(Moby *actor) {
             break;
         }
     }
-    if (coll_point_inside_record_volume(g_hero_position, state->unk_7C) == 0)
+    if (coll_point_inside_record_volume(g_hero_position, state->unk_07C) == 0)
         hero_record_play_counters();
 }
 
@@ -921,24 +849,24 @@ extern int g_arena_challenge_index __attribute__((sda));
    D_L02_001AA1B0 to -1. */
 /* Cancels the challenge menu: puts the hero back at the arena entrance and returns to the waiting state. */
 void arena_cancel_challenge_menu(Moby *actor) {
-    MaktarNebulaArenaCancelVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     float heroPos[4];
 
     arena_start_announcer_message(actor, math_random_int_below(2) + 0x25);
     moby_set_state(actor, 1, -1);
-    if (state->unk_C0 != 0) {
-        cam_end_override(state->unk_C0);
-        *(s32 *)&state->unk_C0 = 0;
+    if (state->unk_0C0 != 0) {
+        cam_end_override(state->unk_0C0);
+        *(s32 *)&state->unk_0C0 = 0;
     }
     if (g_arena_l02_active_flag != 0)
         load_scene_chunk(0, state->request_key);
     vec_clear_128(heroPos);
     if (g_game_flag_table[arena_get_challenge_save_index(0)] != 0) {
         heroPos[2] = -1.59f;
-        hero_reset_position_and_direction(g_hero_position_records + state->unk_74 * 128 + 0x30, heroPos, 0, 1);
+        hero_reset_position_and_direction(g_hero_position_records + state->unk_074 * 128 + 0x30, heroPos, 0, 1);
     } else {
         heroPos[2] = 2.16f;
-        hero_reset_position_and_direction(g_matrix_l02_record_table + state->unk_78 * 128 + 0x30, heroPos, 0, 1);
+        hero_reset_position_and_direction(g_matrix_l02_record_table + state->unk_078 * 128 + 0x30, heroPos, 0, 1);
     }
     level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
     arena_reset_group_enemies(actor);
@@ -1007,7 +935,6 @@ void arena_run_scenery_setup(Moby *actor) {
 
 /* func_L02_003FD7C8 is defined in L02_003F5430-g8.c ($gp accesses). */
 
-
 /* func_L02_003FDDE8 is in L02_003FDDE8-g8.c. */
 
 /* Maps a value below 14 to an id (0x2F48 to 0x2F51, 0x2F6E and 0x3240 to 0x3242, in no regular
@@ -1057,7 +984,6 @@ dflt:
 
 /* func_L02_003FE8B8 is in L02_003FE8B8-g8.c. */
 
-
 /* func_L02_003FF9A0 is defined in L02_003F5430-g8.c ($gp accesses). */
 
 /* func_L02_003FFDB0 is defined in L02_003FFDB0-g8.c ($gp accesses). */
@@ -1068,7 +994,7 @@ dflt:
 
 /* Timer for one of the thirty-nine messages, refused while one is running. */
 s32 arena_start_announcer_message(Moby *actor, s32 messageId) {
-    MaktarNebulaArenaCancelVars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     s32 messageTime;
 
     if ((u32)messageId >= 0x27)
@@ -1181,8 +1107,6 @@ s32 arena_is_challenge_running(Moby *moby) {
         result = (moby->state ^ 8) ? 0 : D_0017A80;
     return result;
 }
-
-
 
 /* func_L02_00401BF8 is matched in L02_00401BF8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 

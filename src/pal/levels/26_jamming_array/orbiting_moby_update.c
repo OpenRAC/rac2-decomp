@@ -6,21 +6,9 @@
  * macro load that stays out of delay slots, so the upper bound loads before the lower.
  */
 #include "common.h"
+#include "pvars/orbiting_moby.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OrbitingMobyUpdateVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50[4];
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ u8 pad_80[0x100];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ f32 unk_184;
-    /* 0x188 */ f32 unk_188;
-    /* 0x18C */ s32 timer;
-} OrbitingMobyUpdateVars;
 
 extern int g_hero_tether_enabled;
 extern Vec4 g_trail_ribbon_template[6];
@@ -58,7 +46,7 @@ void orbiting_moby_update_pal(Moby *object) {
         struct { Vec4 tangent; Vec4 rotation; Vec4 rotation_seed; } motion;
     } workspace;
     float matrix[12];
-    OrbitingMobyUpdateVars *private;
+    OrbitingMobyVars *private;
     float radius;
     float angle;
     unsigned int selection;
@@ -86,13 +74,13 @@ void orbiting_moby_update_pal(Moby *object) {
         object->update_dist = 0xFF;
         object->draw_dist = 0x200;
         object->flags |= MOBY_GLOWS | MOBY_OWN_MATRIX;
-        FastVecSub(private->unk_50, object->position, &g_orbit_center_offset);
-        radius = FastVecLength(private->unk_50);
-        vec_scale_to_length(private->unk_60, object->rot_rows, radius);
-        FastVecCross(private->unk_70, private->unk_60, private->unk_50);
-        vec_scale_to_length(private->unk_70, private->unk_70, radius);
-        FastVecCross(private->unk_60, private->unk_50, private->unk_70);
-        vec_scale_to_length(private->unk_60, private->unk_60, radius);
+        FastVecSub(private->unk_050, object->position, &g_orbit_center_offset);
+        radius = FastVecLength(private->unk_050);
+        vec_scale_to_length(private->unk_060, object->rot_rows, radius);
+        FastVecCross(private->unk_070, private->unk_060, private->unk_050);
+        vec_scale_to_length(private->unk_070, private->unk_070, radius);
+        FastVecCross(private->unk_060, private->unk_050, private->unk_070);
+        vec_scale_to_length(private->unk_060, private->unk_060, radius);
         private->unk_188 = math_random_signed_float_range(g_orbit_tilt_min[0], g_orbit_tilt_min[1]) * 0.0003490659f;
         private->unk_180 = math_random_float_range(g_orbit_spin_min[0], g_orbit_spin_min[1]) * 0.0003490659f;
         private->unk_184 = math_random_angle();
@@ -103,13 +91,13 @@ void orbiting_moby_update_pal(Moby *object) {
         position.f[0] = FastCos(private->unk_184);
         position.f[1] = FastSin(private->unk_184);
         position.f[2] = 0.0f;
-        matrix_mul_vec3(object->position, &position, private->unk_50);
+        matrix_mul_vec3(object->position, &position, private->unk_050);
         FastVecAdd(object->position, object->position, &g_orbit_center_offset);
         angle = FastAddRotations(private->unk_184, 1.5707965f);
         workspace.motion.tangent.f[0] = FastCos(angle);
         workspace.motion.tangent.f[1] = FastSin(angle);
         workspace.motion.tangent.f[2] = 0.0f;
-        matrix_mul_vec3(&workspace.motion.tangent, &workspace.motion.tangent, private->unk_50);
+        matrix_mul_vec3(&workspace.motion.tangent, &workspace.motion.tangent, private->unk_050);
         mat_align_to_dir(object->rot_rows, &workspace.motion.tangent, 0);
         workspace.motion.rotation_seed.q = 0;
         workspace.motion.rotation_seed.f[2] = private->unk_188;

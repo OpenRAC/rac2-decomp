@@ -1,7 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
 
-extern int hud_draw_widget_text(void *);
+extern int label_get_width(void *);
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void FontPrintScaled_pal(float x, float y, unsigned long color, char *text, int characterLimit,
         float scale, unsigned long texture, char *metrics);
@@ -11,7 +11,7 @@ extern float text_calc_fit_scale(char *text, int length, int maxWidth, float min
    fit its maximum width by func_PAL_00280358 and moved by what the scale gave up. */
 /* Draws a text label left, centre or right aligned, shrinking the text to fit its maximum width
  * (PAL version). */
-void text_label_draw_pal(char *widget)
+void label_draw_pal(UiLabel *widget)
 {
     float y_offset = 0.0f;
     float x;
@@ -22,19 +22,19 @@ void text_label_draw_pal(char *widget)
     char *position;
     char *scale;
 
-    if (*(int *)(widget + 0x48) != 0) {
-        **(float **)(widget + 4) = text_calc_fit_scale(*(char **)(widget + 0x40), -1, *(int *)(widget + 0x4C), *(float *)(widget + 0x50));
-        y_offset = 3.0f - (**(float **)(widget + 4) - *(float *)(widget + 0x50)) * 10.0f;
+    if (widget->fits != 0) {
+        *widget->base.scale = text_calc_fit_scale(widget->text, -1, widget->max_width, widget->full_scale);
+        y_offset = 3.0f - (*widget->base.scale - widget->full_scale) * 10.0f;
     }
-    if (*(float *)(*(char **)(widget + 16)) == 0.0f) {
+    if (*(float *)widget->base.visible == 0.0f) {
         return;
     }
-    if (*(int *)(widget + 64) == 0) {
+    if ((int)widget->text == 0) {
         return;
     }
-    width = hud_draw_widget_text(widget);
-    x = *(float *)(*(char **)(widget));
-    switch (*(int *)(widget + 68)) {
+    width = label_get_width(widget);
+    x = *(float *)widget->base.position;
+    switch (widget->alignment) {
     case 0:
         break;
     case 1:
@@ -44,11 +44,11 @@ void text_label_draw_pal(char *widget)
         x = x - (float)width;
         break;
     }
-    position = *(char **)(widget);
-    scale = *(char **)(widget + 4);
-    color = *(int *)(*(char **)(widget + 12));
+    position = (char *)widget->base.position;
+    scale = (char *)widget->base.scale;
+    color = *(int *)widget->base.colors;
     y = *(float *)(position + 4) + y_offset;
-    texture = GetEffectTextureDescriptor(*(int *)(widget + 56));
-    FontPrintScaled_pal(x, y, color, *(char **)(widget + 64), width, *(float *)(scale), texture,
-            *(char **)(widget + 52));
+    texture = GetEffectTextureDescriptor(*(int *)&widget->style);
+    FontPrintScaled_pal(x, y, color, widget->text, width, *(float *)(scale), texture,
+            widget->font);
 }

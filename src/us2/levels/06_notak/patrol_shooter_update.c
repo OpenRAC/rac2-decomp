@@ -1,47 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PatrolShooterVars {
-    /* 0x00 */ u8 pad_00[0x35];
-    /* 0x35 */ u8 unk_35;
-    /* 0x36 */ u8 pad_36[0x1CA];
-    /* 0x200 */ f32 goal_200[4];
-    /* 0x210 */ u8 pad_210[0x10];
-    /* 0x220 */ s32 unk_220;
-    /* 0x224 */ s32 unk_224;
-    /* 0x228 */ s32 unk_228;
-    /* 0x22C */ s32 unk_22C;
-    /* 0x230 */ u8 pad_230[0x4];
-    /* 0x234 */ s32 unk_234;
-    /* 0x238 */ s32 unk_238;
-    /* 0x23C */ s32 unk_23C;
-    /* 0x240 */ u8 pad_240[0xA];
-    /* 0x24A */ s16 unk_24A;
-    /* 0x24C */ s16 timer;
-    /* 0x24E */ u8 pad_24E[0xA];
-    /* 0x258 */ s32 unk_258;
-    /* 0x25C */ u8 pad_25C[0x204];
-    /* 0x460 */ f32 unk_460[4];
-    /* 0x470 */ u8 pad_470[0x8];
-    /* 0x478 */ s32 unk_478;
-    /* 0x47C */ f32 unk_47C;
-    /* 0x480 */ u8 pad_480[0x12];
-    /* 0x492 */ s16 unk_492;
-    /* 0x494 */ f32 unk_494;
-    /* 0x498 */ s32 unk_498;
-    /* 0x49C */ u8 pad_49C[0x104];
-    /* 0x5A0 */ s32 unk_5A0;
-    /* 0x5A4 */ f32 goal_yaw;
-    /* 0x5A8 */ u8 pad_5A8[0x4];
-    /* 0x5AC */ f32 distance;
-    /* 0x5B0 */ f32 goal_5B0[4];
-    /* 0x5C0 */ s32 unk_5C0;
-    /* 0x5C4 */ s32 unk_5C4;
-    /* 0x5C8 */ s32 unk_5C8;
-} PatrolShooterVars;
 
 extern int PlayMobySound(int, int, char *);
 extern void moby_set_state(char *, int, int);
@@ -126,7 +87,7 @@ void patrol_shooter_update_us2(Moby *obj)
         }
         break;
     case 3:
-        hit = moby_dispatch_action_by_kind(obj, (char *)st + 0x60);
+        hit = moby_dispatch_action_by_kind(obj, &st->reaction.fade.timer);
         if (hit & 1) {
             SetDeathBits_us2(obj, 0, 3);
             part_queue_moby_for_glow(obj, 0, 0);
@@ -135,57 +96,57 @@ void patrol_shooter_update_us2(Moby *obj)
         if (hit & 2) {
             if (st->unk_228 == 1 || st->unk_22C == 1) {
                 if (FastDiffRots(obj->rot[2],
-                        fast_arc_tan(st->goal_200[0] - obj->position[0],
-                                    st->goal_200[1] - obj->position[1])) < 0.4363323450088501f) {
+                        fast_arc_tan(st->aim.position[0] - obj->position[0],
+                                    st->aim.position[1] - obj->position[1])) < 0.4363323450088501f) {
                     moby_set_state(obj, 11, 2);
                     if (obj->next_seq != 9)
                         anim_start_blended(obj, 9, 0, 2);
-                    ((char *)st)[0x48] = FloatToInt(20.0f);
-                    ((char *)st)[0x4A] = FloatToInt(8.0f);
+                    st->info.look_range = FloatToInt(20.0f);
+                    st->info.look_height = FloatToInt(8.0f);
                 } else {
                     moby_set_state(obj, 9, 2);
                     if (obj->next_seq != 18)
                         anim_start_blended(obj, 18, 0, 10);
-                    ((char *)st)[0x48] = FloatToInt(20.0f);
-                    ((char *)st)[0x4A] = FloatToInt(24.0f);
+                    st->info.look_range = FloatToInt(20.0f);
+                    st->info.look_height = FloatToInt(24.0f);
                 }
             } else {
                 st->unk_24A = math_random_int_range(580, 600);
                 moby_set_state(obj, 5, 1);
                 if (obj->next_seq != 18)
                     anim_start_blended(obj, 18, 0, 20);
-                ((char *)st)[0x48] = FloatToInt(20.0f);
-                ((char *)st)[0x4A] = FloatToInt(24.0f);
+                st->info.look_range = FloatToInt(20.0f);
+                st->info.look_height = FloatToInt(24.0f);
             }
         }
         break;
     case 4:
         if (st->unk_494 <= 0.0f) {
             st->goal_yaw = math_random_angle();
-            qcopy(st->goal_5B0, st->unk_460);
+            qcopy(st->goal, st->unk_460);
             st->timer = 270;
             moby_set_state(obj, 4, -1);
             if (obj->next_seq != 6)
                 anim_start_blended(obj, 6, 0, 10);
-            ((char *)st)[0x48] = FloatToInt(20.0f);
-            ((char *)st)[0x4A] = FloatToInt(24.0f);
+            st->info.look_range = FloatToInt(20.0f);
+            st->info.look_height = FloatToInt(24.0f);
             moby_set_state(obj, 5, 1);
         }
         break;
     }
     switch (obj->state) {
     case 1:
-        if (FastDecTimer((char *)st + 0x24C) && st->unk_492 == 0) {
+        if (FastDecTimer(&st->timer) && st->unk_492 == 0) {
             if (obj->next_seq != 2)
                 anim_start_blended(obj, 2, 0, 20);
             st->timer = math_random_int_range(900, 1200);
-            ((char *)st)[0x48] = FloatToInt(20.0f);
-            ((char *)st)[0x4A] = FloatToInt(24.0f);
+            st->info.look_range = FloatToInt(20.0f);
+            st->info.look_height = FloatToInt(24.0f);
         } else if (((s8)obj->anim_flags & MOBY_ANIM_ENDED) && st->unk_492 == 0) {
             if (obj->next_seq != 1)
                 anim_start_blended(obj, 1, 0, 5);
-            ((char *)st)[0x48] = FloatToInt(20.0f);
-            ((char *)st)[0x4A] = FloatToInt(8.0f);
+            st->info.look_range = FloatToInt(20.0f);
+            st->info.look_height = FloatToInt(8.0f);
         }
         break;
     case 2:
@@ -199,19 +160,19 @@ void patrol_shooter_update_us2(Moby *obj)
             moby_set_state(obj, 4, -1);
             if (obj->next_seq != 6)
                 anim_start_blended(obj, 6, 0, 10);
-            ((char *)st)[0x48] = FloatToInt(20.0f);
-            ((char *)st)[0x4A] = FloatToInt(24.0f);
+            st->info.look_range = FloatToInt(20.0f);
+            st->info.look_height = FloatToInt(24.0f);
         }
         break;
     case 4:
-        if (actor_steer_toward_goal(obj, st->goal_5B0, st->goal_yaw, 4.0f,
+        if (actor_steer_toward_goal(obj, st->goal, st->goal_yaw, 4.0f,
                               0.25f, st->unk_47C) ||
             FastDecTimer(&st->timer)) {
             moby_set_state(obj, 5, -1);
             if (obj->next_seq != 7)
                 anim_start_blended(obj, 7, 0, 10);
-            ((char *)st)[0x48] = FloatToInt(20.0f);
-            ((char *)st)[0x4A] = FloatToInt(8.0f);
+            st->info.look_range = FloatToInt(20.0f);
+            st->info.look_height = FloatToInt(8.0f);
         }
         break;
     case 7:
@@ -219,8 +180,8 @@ void patrol_shooter_update_us2(Moby *obj)
             obj->state = 9;
             if (obj->next_seq != 18)
                 anim_start_blended(obj, 18, 0, 20);
-            ((char *)st)[0x48] = FloatToInt(20.0f);
-            ((char *)st)[0x4A] = FloatToInt(24.0f);
+            st->info.look_range = FloatToInt(20.0f);
+            st->info.look_height = FloatToInt(24.0f);
             st->unk_5A0 = 0;
         } else if (st->unk_5C4) {
             frame = moby_get_anim_value(obj);
@@ -272,16 +233,16 @@ void patrol_shooter_update_us2(Moby *obj)
             moby_set_state(obj, 9, 2);
             if (obj->next_seq != 18)
                 anim_start_blended(obj, 18, 0, 20);
-            ((char *)st)[0x48] = FloatToInt(20.0f);
-            ((char *)st)[0x4A] = FloatToInt(24.0f);
+            st->info.look_range = FloatToInt(20.0f);
+            st->info.look_height = FloatToInt(24.0f);
         }
         break;
     case 8:
         if (st->unk_23C != -1) {
             char *waypoint = (char *)(sequence + 4) + st->unk_478 * 16;
             actor_steer_toward_goal(obj, waypoint,
-                fast_arc_tan(st->goal_200[0] - obj->position[0],
-                            st->goal_200[1] - obj->position[1]),
+                fast_arc_tan(st->aim.position[0] - obj->position[0],
+                            st->aim.position[1] - obj->position[1]),
                 8.0f, 0.25f, 0.0f);
             if (vec_distance_xy(obj->position, (char *)(sequence + 4) + st->unk_478 * 16) < 1.5f)
                 ++st->unk_478;
@@ -291,14 +252,14 @@ void patrol_shooter_update_us2(Moby *obj)
                     st->unk_5A0 = 0;
                     st->unk_478 = count - 1;
                     if (FastDiffRots(obj->rot[2],
-                        fast_arc_tan(st->goal_200[0] - obj->position[0],
-                                    st->goal_200[1] - obj->position[1])) < 0.4363323450088501f) {
+                        fast_arc_tan(st->aim.position[0] - obj->position[0],
+                                    st->aim.position[1] - obj->position[1])) < 0.4363323450088501f) {
                         qcopy(st->unk_460, obj->position);
                         moby_set_state(obj, 10, -1);
                         if (obj->next_seq != 21)
                             anim_start_blended(obj, 21, 0, 16);
-                        ((char *)st)[0x48] = FloatToInt(20.0f);
-                        ((char *)st)[0x4A] = FloatToInt(8.0f);
+                        st->info.look_range = FloatToInt(20.0f);
+                        st->info.look_height = FloatToInt(8.0f);
                     }
                 }
             }
@@ -309,39 +270,39 @@ void patrol_shooter_update_us2(Moby *obj)
     case 9:
         if (obj->state_time < 2)
             st->unk_47C = math_random_signed_float_range(10.0f, 25.0f) * 0.01745329424738884f;
-        if (actor_steer_toward_goal(obj, st->goal_200,
-            fast_arc_tan(st->goal_200[0] - obj->position[0],
-                        st->goal_200[1] - obj->position[1]),
+        if (actor_steer_toward_goal(obj, st->aim.position,
+            fast_arc_tan(st->aim.position[0] - obj->position[0],
+                        st->aim.position[1] - obj->position[1]),
             8.0f, 16.0f, st->unk_47C)) {
             if (FastDiffRots(obj->rot[2],
-                fast_arc_tan(st->goal_200[0] - obj->position[0],
-                            st->goal_200[1] - obj->position[1])) < 0.4363323450088501f) {
+                fast_arc_tan(st->aim.position[0] - obj->position[0],
+                            st->aim.position[1] - obj->position[1])) < 0.4363323450088501f) {
                 moby_set_state(obj, 10, -1);
                 if (obj->next_seq != 21)
                     anim_start_blended(obj, 21, 0, 16);
-                ((char *)st)[0x48] = FloatToInt(20.0f);
-                ((char *)st)[0x4A] = FloatToInt(8.0f);
+                st->info.look_range = FloatToInt(20.0f);
+                st->info.look_height = FloatToInt(8.0f);
             }
         }
         break;
     case 10:
         actor_steer_toward_goal(obj, obj->position,
-            fast_arc_tan(st->goal_200[0] - obj->position[0],
-                        st->goal_200[1] - obj->position[1]),
+            fast_arc_tan(st->aim.position[0] - obj->position[0],
+                        st->aim.position[1] - obj->position[1]),
             6.0f, 6.0f, 0.0f);
         if ((s8)obj->anim_flags & MOBY_ANIM_ENDED) {
-            if (vec_distance_xy(obj->position, st->goal_200) < 3.0f) {
+            if (vec_distance_xy(obj->position, st->aim.position) < 3.0f) {
                 moby_set_state(obj, 12, -1);
                 if (obj->next_seq != 13)
                     anim_start_blended(obj, 13, 10, 20);
-                ((char *)st)[0x48] = FloatToInt(20.0f);
-                ((char *)st)[0x4A] = FloatToInt(24.0f);
+                st->info.look_range = FloatToInt(20.0f);
+                st->info.look_height = FloatToInt(24.0f);
             } else {
                 moby_set_state(obj, 11, -1);
                 if (obj->next_seq != 9)
                     anim_start_blended(obj, 9, 0, 2);
-                ((char *)st)[0x48] = FloatToInt(20.0f);
-                ((char *)st)[0x4A] = FloatToInt(8.0f);
+                st->info.look_range = FloatToInt(20.0f);
+                st->info.look_height = FloatToInt(8.0f);
             }
         }
         break;
@@ -350,11 +311,11 @@ void patrol_shooter_update_us2(Moby *obj)
             moby_set_state(obj, 13, -1);
             if (obj->next_seq != 10)
                 anim_start_blended(obj, 10, 0, math_random_int_range(10, 30));
-            ((char *)st)[0x48] = FloatToInt(20.0f);
-            ((char *)st)[0x4A] = FloatToInt(8.0f);
+            st->info.look_range = FloatToInt(20.0f);
+            st->info.look_height = FloatToInt(8.0f);
         } else if (math_is_value_within_step_us2(obj, 2.0f)) {
             moby_transform_joint_to_world(obj, 0, pos);
-            qcopy(target, st->goal_200);
+            qcopy(target, st->aim.position);
             FastVecSub((char *)direction, (char *)target, (char *)pos);
             vec_scale_to_length((char *)direction, (char *)direction, 0.1666666716337204f);
             st->unk_498 = -1;
@@ -367,16 +328,16 @@ void patrol_shooter_update_us2(Moby *obj)
             if (st->unk_498 != -1) {
                 part_spawn_colored_burst(pos, 10);
                 moby_spawn_child_in_slot(obj, direction, pos, st->unk_498,
-                                  (float)st->unk_35);
+                                  (float)st->info.unk_15[0]);
                 st->unk_498 = -1;
             }
-            ((char *)st)[0xD7] = 0;
+            st->reaction.ignores_small = 0;
         }
         break;
     case 12:
         frame = moby_get_anim_value(obj);
         if ((unsigned char)(s8)obj->seq == (unsigned char)(s8)obj->next_seq && frame >= 17.0f && frame <= 25.0f) {
-            ((char *)st)[0xD7] = 0;
+            st->reaction.ignores_small = 0;
             moby_transform_joint_to_world(obj, 0, pos);
             qcopy(target, obj->position);
             target[2] += 2.0f;
@@ -387,8 +348,8 @@ void patrol_shooter_update_us2(Moby *obj)
             moby_set_state(obj, 13, -1);
             if (obj->next_seq != 11)
                 anim_start_blended(obj, 11, 0, math_random_int_range(10, 30));
-            ((char *)st)[0x48] = FloatToInt(20.0f);
-            ((char *)st)[0x4A] = FloatToInt(24.0f);
+            st->info.look_range = FloatToInt(20.0f);
+            st->info.look_height = FloatToInt(24.0f);
         }
         break;
     case 13:
@@ -400,18 +361,18 @@ void patrol_shooter_update_us2(Moby *obj)
                 moby_set_state(obj, 9, -1);
                 if (obj->next_seq != 18)
                     anim_start_blended(obj, 18, 0, 10);
-                ((char *)st)[0x48] = FloatToInt(20.0f);
-                ((char *)st)[0x4A] = FloatToInt(24.0f);
+                st->info.look_range = FloatToInt(20.0f);
+                st->info.look_height = FloatToInt(24.0f);
             }
-            if (vec_distance_xy(obj->position, st->goal_200) < 16.0f) {
+            if (vec_distance_xy(obj->position, st->aim.position) < 16.0f) {
                 if (FastDiffRots(obj->rot[2],
-                    fast_arc_tan(st->goal_200[0] - obj->position[0],
-                                st->goal_200[1] - obj->position[1])) < 0.4363323450088501f) {
+                    fast_arc_tan(st->aim.position[0] - obj->position[0],
+                                st->aim.position[1] - obj->position[1])) < 0.4363323450088501f) {
                     moby_set_state(obj, 10, -1);
                     if (obj->next_seq != 21)
                         anim_start_blended(obj, 21, 0, 16);
-                    ((char *)st)[0x48] = FloatToInt(20.0f);
-                    ((char *)st)[0x4A] = FloatToInt(8.0f);
+                    st->info.look_range = FloatToInt(20.0f);
+                    st->info.look_height = FloatToInt(8.0f);
                 }
             }
         }
@@ -420,8 +381,8 @@ void patrol_shooter_update_us2(Moby *obj)
         moby_set_state(obj, 10, -1);
         if (obj->next_seq != 21)
             anim_start_blended(obj, 21, 0, 16);
-        ((char *)st)[0x48] = FloatToInt(20.0f);
-        ((char *)st)[0x4A] = FloatToInt(8.0f);
+        st->info.look_range = FloatToInt(20.0f);
+        st->info.look_height = FloatToInt(8.0f);
         break;
     }
     actor_aim_body_at_target(obj);

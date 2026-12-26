@@ -129,7 +129,7 @@ void smasher_robot_deactivate_pal(Moby *object) {
                      0.5f, 0.0f, 1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, object, 0xDF7);
         vec_random_direction(direction, 0.040000003f, 0.10000001f);
-        FastVecAdd(direction, direction, state->unk_D0);
+        FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris_pal(object, 0x7F0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     slot = (char **)((char *)state + 0x4A0);

@@ -1,19 +1,9 @@
 #include "common.h"
+#include "pvars/yeedil_projectile.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilProjectileVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ s32 timer;
-} YeedilProjectileVars;
 
 /* func_L20_00449CE0: integrates a projectile, handles collision response, gravity and spin.
  * Its own unit: -frac2-zero-ti-por (the rotation clear is a por-materialised zero stored
@@ -28,8 +18,6 @@ typedef struct YeedilProjectileVars {
  * offset form has length 2 for this cc1, so it never fills a slot: the branch takes the
  * else path's load (beql) and the call's slot takes the $gp load, as in retail.  Two names
  * for the one block: the sda scalar and the absolute macro form (D_L20_001B2400_4). */
-
-
 
 extern int g_hero_vehicle_mode;
 extern CollisionHit g_collision_contact;
@@ -110,5 +98,5 @@ void yeedil_projectile_update(Moby *moby)
         multiply_matrix3x3(moby->rot_rows, spin, moby->rot_rows);
     }
     fast_dec_word_timer((int *)&state->timer);
-    if (fast_dec_word_timer((int *)((u8 *)state + 0x18))) projectile_explode((char *)moby, 0);
+    if (fast_dec_word_timer((int *)&state->lifetime)) projectile_explode((char *)moby, 0);
 }

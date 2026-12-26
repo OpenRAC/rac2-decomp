@@ -2,10 +2,10 @@
 
 
 #include "common.h"
+#include "pvars/cloud_body.h"
 #include "structs/moby.h"
 extern f32 FastAddRotations(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
-#define L10_PARTNER(state) (*(u8 **)((state) + 4))
 
 /* Two-state update of a cloud body with a kind-0x11CD partner. State 0 sets the body up
    (size 512, alpha 0xFF/0x1FF, scale from its class), spawns the partner the same way and
@@ -14,7 +14,7 @@ extern f32 fast_subtract_rotations(f32, f32);
    the partner. */
 void cloud_body_update_pal(Moby *object)
 {
-    u8 *state = object->pvars;
+    CloudBodyVars *state = object->pvars;
 
     switch (object->state) {
     case 0:
@@ -26,25 +26,25 @@ void cloud_body_update_pal(Moby *object)
         object->position[2] = 512.0f;
         *(s32 *)&object->position[3] = 0;
         object->scale = *(f32 *)((u8 *)object->pclass + 0x24) * 4.0f;
-        L10_PARTNER(state) = CreateMoby(0x11CD);
-        L10_PARTNER(state)[0x30] = 0xFF;
-        *(u16 *)(L10_PARTNER(state) + 0x32) = 0x1FF;
-        *(f32 *)(L10_PARTNER(state) + 0x2C) =
-            *(f32 *)(*(u8 **)(L10_PARTNER(state) + 0x24) + 0x24) * 4.0f;
-        if (*(s32 *)state != 0) {
+        (*(u8 **)((u8 *)state + 0x4)) = CreateMoby(0x11CD);
+        (*(u8 **)((u8 *)state + 0x4))[0x30] = 0xFF;
+        *(u16 *)((*(u8 **)((u8 *)state + 0x4)) + 0x32) = 0x1FF;
+        *(f32 *)((*(u8 **)((u8 *)state + 0x4)) + 0x2C) =
+            *(f32 *)(*(u8 **)((*(u8 **)((u8 *)state + 0x4)) + 0x24) + 0x24) * 4.0f;
+        if (state->unk_00 != 0) {
             object->position[2] += 6.0f;
             object->rot[0] = 3.1415927f;
         } else {
             object->position[2] -= 6.0f;
         }
     case 1:
-        if (*(s32 *)state != 0)
+        if (state->unk_00 != 0)
             object->rot[2] = FastAddRotations(object->rot[2], 0.005890487f);
         else
             object->rot[2] = fast_subtract_rotations(object->rot[2], 0.005890487f);
-        *(f32 *)(L10_PARTNER(state) + 0xF0) = object->rot[0];
-        *(f32 *)(L10_PARTNER(state) + 0xF8) = object->rot[2];
-        qcopy(L10_PARTNER(state) + 0x10, object->position);
+        *(f32 *)((*(u8 **)((u8 *)state + 0x4)) + 0xF0) = object->rot[0];
+        *(f32 *)((*(u8 **)((u8 *)state + 0x4)) + 0xF8) = object->rot[2];
+        qcopy((*(u8 **)((u8 *)state + 0x4)) + 0x10, object->position);
         break;
     }
 }

@@ -1,6 +1,7 @@
 /* func_PAL_L15_0043ABF0, the PAL copy of func_L15_00434F90: the same C with 50 Hz speeds and lifetimes. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/moby.h"
 
 typedef struct HrugisEffectCamera {
     char pad00[0x140];
@@ -8,7 +9,6 @@ typedef struct HrugisEffectCamera {
 } HrugisEffectCamera;
 
 extern HrugisEffectCamera g_hero_l15_state_floats;
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
@@ -21,7 +21,7 @@ extern int FloatToInt(float);
 extern float IntToFloat(int);
 
 /* Spawns a spinning spark particle at a joint of the Gorn ship, thrown away from the hero. (PAL: 50 Hz speeds and lifetimes) */
-void gorn_part_spawn_puff_pal(char *object, int joint, int spread_mode, float radius) {
+void gorn_part_spawn_puff_pal(Moby *object, int joint, int spread_mode, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     unsigned char *particle;
@@ -29,8 +29,8 @@ void gorn_part_spawn_puff_pal(char *object, int joint, int spread_mode, float ra
     int one = 1;
 
     moby_transform_joint_to_world(object, joint, initial);
-    heading = fast_arc_tan(g_hero_l15_state_floats.position[0] - *(float *)(object + 0x10),
-                            g_hero_l15_state_floats.position[1] - *(float *)(object + 0x14));
+    heading = fast_arc_tan(g_hero_l15_state_floats.position[0] - object->position[0],
+                            g_hero_l15_state_floats.position[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

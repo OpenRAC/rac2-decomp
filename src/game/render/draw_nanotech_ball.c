@@ -165,7 +165,7 @@ void draw_nanotech_ball(Moby *moby) {
         draw_world_quad(&quad, basis, 0);
     }
     if (moby_is_state_one(moby)) {
-        unsigned char *surface_owner;
+        Moby *surface_owner;
         quad.texture[1] = GetEffectTextureDescriptor(g_nanotech_ball_texture_id_alt);
         quad.colors[3] = 0x107f7f7f;
         quad.colors[2] = 0x107f7f7f;
@@ -174,14 +174,14 @@ void draw_nanotech_ball(Moby *moby) {
         quad.texture[3] = 0x8000000044ULL;
         {
             surface_owner = moby->parent;
-            qcopy(basis, surface_owner + 0xC0);
-            qcopy(&side, surface_owner + 0xD0);
-            qcopy(&up, surface_owner + 0xE0);
+            qcopy(basis, surface_owner->rot_rows);
+            qcopy(&side, surface_owner->rot_rows[1]);
+            qcopy(&up, surface_owner->rot_rows[2]);
         }
         center[2] = moby->position[2];
 
         rows = (short *)g_nanotech_ball_rows;
-        if (*(short *)(surface_owner + 0xAA) == MOBY_CLASS_NANOTECH_CRATE)
+        if (surface_owner->oclass == MOBY_CLASS_NANOTECH_CRATE)
             env_corners = g_nanotech_env_corners_b;
         else
             env_corners = g_nanotech_env_corners_a;

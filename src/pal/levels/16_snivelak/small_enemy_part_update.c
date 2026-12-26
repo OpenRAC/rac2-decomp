@@ -1,41 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmallEnemyVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2A];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 pad_64[0x18];
-    /* 0x7C */ s32 unk_7C;
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ u8 pad_84[0x4];
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0xE4];
-    /* 0x170 */ f32 unk_170;
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ u8 pad_178[0x4];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ u8 pad_180[0x8];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ u8 pad_18C[0xA4];
-    /* 0x230 */ s32 unk_230;
-    /* 0x234 */ f32 unk_234;
-    /* 0x238 */ u8 pad_238[0x8];
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ u8 pad_244[0x10C];
-    /* 0x350 */ s32 unk_350;
-    /* 0x354 */ s32 unk_354;
-    /* 0x358 */ f32 unk_358;
-} SmallEnemyVars;
 
 extern s32 func_313EA0(s32);
 extern void moby_set_state(void *, s32, s32);
@@ -63,40 +30,40 @@ extern s32 coll_test_point(void *, s32, void *, float);
    runs func_002B3BA8 on the state's two slots, keeping the object's +0x18 across them. */
 void small_enemy_part_update_pal(Moby *moby)
 {
-    SmallEnemyVars *state;
+    SnivelakActivationVars *state;
 
     state = moby->pvars;
     if (moby->state == 0) {
-        state->unk_54 = 0;
-        state->unk_7C = 0;
-        ((u8 *)state)[0x150] = 5;
-        state->unk_188 = 3;
-        state->unk_17C = 0.15f;
-        state->unk_50 = 1.868f;
-        state->unk_170 = 0.5f;
-        state->unk_174 = 0.5f;
-        state->unk_58 = 0.5f;
-        state->unk_5C = 0.5f;
-        state->unk_60 = 3.141593f;
-        state->unk_80 = 0.52359885f;
+        *(s32 *)&state->move.clearance = 0;
+        *(s32 *)&state->move.gravity = 0;
+        state->reaction.state = 5;
+        state->reaction.behavior = 3;
+        state->reaction.bounce = 0.15f;
+        state->move.radius = 1.868f;
+        state->reaction.radius = 0.5f;
+        state->reaction.height = 0.5f;
+        state->move.max_step_up = 0.5f;
+        state->move.max_step_down = 0.5f;
+        state->move.max_slope = 3.141593f;
+        state->move.walk_angle = 0.52359885f;
         moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.00062831864f, 0.04188791f);
-        state->unk_88 |= 2;
-        if (state->unk_24 == 0) {
-            state->unk_24 = 1;
-            state->unk_20 = 1.0f;
+        state->move.flags |= 2;
+        if (state->info.max_health == 0) {
+            state->info.max_health = 1;
+            state->info.health = 1.0f;
         }
         moby_set_state(moby, 1, 0);
         if (moby->next_seq)
             anim_start_blended_pal(moby, 0, 0, 0);
-        ((u8 *)state)[0x48] = FloatToInt(18.0f);
-        ((u8 *)state)[0x4A] = FloatToInt(16.0f);
+        state->info.look_range = FloatToInt(18.0f);
+        state->info.look_height = FloatToInt(16.0f);
         state->unk_358 = moby->position[2];
     }
     if (moby->in_view && fast_vec_dist(moby->position, g_camera_l16_position) < 32.0f) {
         moby_update_ground_check(moby);
         moby->shadow_range = 30;
     }
-    if (moby_apply_damage_to_object_pal(moby, (u8 *)state + 0x140, 0))
+    if (moby_apply_damage_to_object_pal(moby, &state->reaction.fade.timer, 0))
         group_wake_members(moby);
     state->unk_240 = weapon_select_aim_target(moby, state->unk_230, state->unk_234, 0.0f, 0, 0);
     state->unk_354 = weapon_select_aim_target(moby, state->unk_350, 0.0f, 0.0f, 0, 0);

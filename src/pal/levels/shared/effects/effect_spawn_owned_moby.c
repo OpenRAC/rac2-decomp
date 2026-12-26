@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/homing_projectile1497.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 extern void gravity_get_up_direction(void *,void *,int);
@@ -20,7 +21,7 @@ char *effect_spawn_owned_moby_pal(void *position,void *velocity,void *unused,voi
  float axis[4];
  int red,green,blue;
  Moby *moby=CreateMoby(0xD01);
- char *vars;
+ HomingProjectile1497Vars *vars;
  float duration, inverse, denominator;
  int ticks;
  if(moby) {
@@ -30,12 +31,12 @@ char *effect_spawn_owned_moby_pal(void *position,void *velocity,void *unused,voi
  duration=40.0f/denominator;
  ticks=FloatToInt(duration);
  inverse=1.0f/duration;
- *(int *)((u8 *)vars + 0x74)=(int)owner; *(int *)((u8 *)vars + 0x14)=0;*(int *)((u8 *)vars + 0x30)=0; *(int *)((u8 *)vars + 0x24)=0;*(int *)((u8 *)vars + 0x28)=0;*(int *)((u8 *)vars + 0x2C)=0;
- *(int *)((u8 *)vars + 0x78)=4; *(float *)((u8 *)vars + 0x20)=3.141592741f;*(short *)((u8 *)vars + 0x18)=ticks;*(float *)((u8 *)vars + 0x34)=inverse;
- *(short *)((u8 *)vars + 0x1A)=math_random_int_below(255);
- *(int *)((u8 *)vars + 0x3C)=0;*(int *)((u8 *)vars + 0x1C)=0;*(int *)((u8 *)vars + 0x7C)=0;*(int *)((u8 *)vars + 0x58)=0;*(float *)((u8 *)vars + 0x50)=0.5f;*(int *)((u8 *)vars + 0x5C)=-1;
+ *(int *)&vars->preset_target=(int)owner; *(int *)&vars->target=0;vars->unk_30=0; *(int *)&vars->unk_24=0;vars->unk_28=0;vars->unk_2C=0;
+ vars->mode=4; vars->unk_20=3.141592741f;vars->lifetime_ticks=ticks;vars->unk_34=inverse;
+ vars->unk_1A=math_random_int_below(255);
+ vars->unk_3C=0;vars->unk_1C=0;*(int *)&vars->unk_7C=0;vars->unk_58=0;vars->unk_50=0.5f;vars->sound=-1;
  get_moby_color(moby,&red,&green,&blue);
- *(int *)((u8 *)vars + 0x38)=(blue<<16)|(green<<8)|red;
+ vars->unk_38=(blue<<16)|(green<<8)|red;
  moby->scale*=1.5f;
  qcopy(moby->position,position);
  qcopy(vars,velocity);
@@ -46,7 +47,7 @@ char *effect_spawn_owned_moby_pal(void *position,void *velocity,void *unused,voi
  vec_scale_to_length(moby->rot_rows[1],moby->rot_rows[1],1.0f);
  FastVecCross(moby->rot_rows[2],moby->rot_rows[1],moby->rot_rows);
  anim_start_immediate(moby,2,0);
- *(int *)((u8 *)vars + 0x70)=part_alloc_effect_slot(moby,1.0f,1.0f,1.0f,0);
+ vars->unk_70=part_alloc_effect_slot(moby,1.0f,1.0f,1.0f,0);
  }
  return moby;
 }

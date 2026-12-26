@@ -1,34 +1,8 @@
 #include "common.h"
+#include "pvars/rise_slam.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera_view.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RiseSlamVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 acceleration;
-    /* 0x1C */ s32 timer;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u32 unk_34;
-    /* 0x38 */ u32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ u32 unk_4C;
-    /* 0x50 */ u32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 unk_5C;
-} RiseSlamVars;
 
 /* func_PAL_L19_00427570, the PAL copy of func_L19_00421E80: the same behaviour, where the first
    countdown becomes ((x + 60) * 5 + 2) / 6 and its 60 becomes 50. The division's trap check keeps
@@ -73,7 +47,7 @@ void rise_slam_object_update_pal(Moby *moby)
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if (IsPointInCuboid((&g_hero.motion),*(int *)vars)) moby_set_state(moby,2,-1);
+        if (IsPointInCuboid((&g_hero.motion),vars->cuboid_index)) moby_set_state(moby,2,-1);
         break;
     case 2:
         if (flag_set_first_pending(moby)) PlayMobySound(0,0,(char *)moby);

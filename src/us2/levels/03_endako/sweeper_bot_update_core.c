@@ -5,9 +5,9 @@
    -Wa,--r5900-unsigned32-mask=sn (config/cflags.txt). The initialization stores are written
    in the order sched1 needs: stores whose value is reused later in the block come first. */
 #include "common.h"
+#include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/sweeper_bot.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
 extern void moby_set_state(void *,int,int);
@@ -43,37 +43,37 @@ extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 
 /* Sets up the sweeper bot on its first frame and handles its death when it is hit. */
 void sweeper_bot_update_core_us2(Moby *moby) {
-    SweeperBotVars *vars=moby->pvars;
+    EndakoRespawningEnemyVars *vars=moby->pvars;
     float scale;
     Vec4 position,push_dir;
     if(moby->state==0) {
         if(vars->unk_29C) {
             scale=g_sweeper_bot_speed_fast;
-            vars->unk_20=1;
-            vars->unk_24=1;
+            vars->info.health=1;
+            vars->info.max_health=1;
         } else scale=g_sweeper_bot_speed_slow;
         moby->scale=moby->pclass->scale*scale;
-        ((u8 *)vars)[0x48]=FloatToInt(20);
-        ((u8 *)vars)[0x4a]=FloatToInt(6);
-        if(vars->unk_290==-1) {
+        vars->info.look_range=FloatToInt(20);
+        vars->info.look_height=FloatToInt(6);
+        if(vars->path==-1) {
             DeleteMoby(moby);
             return;
         }
         { s32 initialMode = 3;
-        vars->unk_2AC=0; vars->mode=initialMode;
-        vars->unk_174=vars->unk_170=0.5f;
-        vars->unk_17C=0.4f; vars->turn_acceleration_64=0.20943955f; vars->unk_58=0.4f;
-        ((u8 *)vars)[0x150]=7; ((u8 *)vars)[0x28]=initialMode;
-        vars->turn_acceleration_68=0.20943955f;
-        vars->unk_84=scale*0.05f;
-        vars->unk_54=scale*0.25f;
-        vars->unk_50=scale*0.5f;
-        vars->unk_5C=0.4f;
-        vars->unk_60=0.78539824f;
-        vars->unk_80=0.52359885f;
-        vars->unk_8C=vars->unk_290;
+        vars->unk_2AC=0; vars->reaction.behavior=initialMode;
+        vars->reaction.height=vars->reaction.radius=0.5f;
+        vars->reaction.bounce=0.4f; vars->move.turn_accel=0.20943955f; vars->move.max_step_up=0.4f;
+        vars->reaction.state=7; vars->info.weight=initialMode;
+        vars->move.turn_braking=0.20943955f;
+        vars->move.arrive_distance=scale*0.05f;
+        vars->move.clearance=scale*0.25f;
+        vars->move.radius=scale*0.5f;
+        vars->move.max_step_down=0.4f;
+        vars->move.max_slope=0.78539824f;
+        vars->move.walk_angle=0.52359885f;
+        vars->move.area_path=vars->path;
         qcopy(vars->unk_2B0,moby->position); }
-        if(vars->unk_2A0!=0xffffffffULL) {
+        if(*(u64 *)&vars->unk_2A0!=0xffffffffULL) {
             moby_set_state(moby,8,4);
             moby->collision=0;
             moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
@@ -88,15 +88,15 @@ void sweeper_bot_update_core_us2(Moby *moby) {
             float v3 = g_sweeper_bot_rate_b*v1;
             float v4 = g_sweeper_bot_slow_rate*0.000004848137343f;
             float v5 = g_sweeper_bot_fast_rate*0.00029088825f;
-            vars->acceleration_70=v2;
-            vars->acceleration_74=v2;
-            vars->max_speed=v3;
-            vars->turn_acceleration_64=v4;
-            vars->max_turn_speed=v5;
-            vars->turn_acceleration_68=v4;
+            vars->move.accel=v2;
+            vars->move.braking=v2;
+            vars->move.max_speed=v3;
+            vars->move.turn_accel=v4;
+            vars->move.max_turn_speed=v5;
+            vars->move.turn_braking=v4;
         }
     }
-    if(moby_apply_damage_to_object(moby,(u8 *)vars+0x140,0) && vars->unk_20<=0) {
+    if(moby_apply_damage_to_object(moby,&vars->reaction.fade.timer,0) && vars->info.health<=0) {
         matrix_mul_vec3(&position,g_sweeper_bot_local_offset,moby->rot_rows);
         FastVecAdd(&position,&position,moby->position);
         PlayMobySound(2,0,moby);

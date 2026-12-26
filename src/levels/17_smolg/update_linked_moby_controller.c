@@ -1,22 +1,6 @@
 #include "common.h"
+#include "pvars/linked.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateLinkedMobyControllerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 height;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u16 unk_14;
-    /* 0x16 */ s8 unk_16;
-    /* 0x17 */ s8 unk_17;
-    /* 0x18 */ u8 pad_18[0x28];
-    /* 0x40 */ s32 timer;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ u8 pad_48[0xC];
-    /* 0x54 */ s32 unk_54;
-} UpdateLinkedMobyControllerVars;
 
 /* func_L17_0041F478 has a unit of its own: retail's max.s needs -ffast-math, and its jump table
    is this unit's only .rodata. */
@@ -37,7 +21,7 @@ extern void STUB_printf(char *,...);
    target's timed state. */
 void UpdateLinkedMobyController(Moby *moby)
 {
-    UpdateLinkedMobyControllerVars *vars=moby->pvars;
+    LinkedVars *vars=moby->pvars;
     Moby *target;
     Link *row=(Link *)((unsigned char *)vars+0x18),*link;
     int active,id,bits,half;
@@ -104,7 +88,7 @@ next_row:;
         }
         }
         { float factor=moby->pclass->scale;
-        float width=*(float *)vars,height=vars->height;
+        float width=vars->width,height=vars->height;
         moby->state=1;
         moby->scale=(height>width?height:width)*factor; }
         break;

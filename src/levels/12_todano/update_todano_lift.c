@@ -1,19 +1,9 @@
 #include "common.h"
+#include "pvars/todano_lift.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateTodanoLiftVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ s32 cuboid_index;
-    /* 0x64 */ u8 pad_64[0x4];
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ s32 sound;
-} UpdateTodanoLiftVars;
 
 /* Position snapshots, height interpolation and the attached movement sound. */
 extern u8 *g_path_waypoint_table MACRO_ADDR;
@@ -36,7 +26,7 @@ void UpdateTodanoLift(Moby *object)
 {
     VecQuad oldPosition;
     VecQuad displacement;
-    UpdateTodanoLiftVars *data = object->pvars;
+    TodanoLiftVars *data = object->pvars;
 
     float target;
     float rate;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/chickenbot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -45,7 +46,7 @@ extern int coll_sweep_from_object(void *, float, float *, int, float, float, int
 /* Per-frame update of a creature with a state machine. It picks animations, wanders, turns toward the hero and runs, then checks its own state to move or attack (USA v2.00). */
 void chickenbot_state_machine_update_us2(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ChickenbotVars *vars = moby->pvars;
     float angle, speed;
     int anim_index;
     VecQuad path_pos;
@@ -56,13 +57,13 @@ void chickenbot_state_machine_update_us2(Moby *moby)
         if (flag_set_second_pending(moby)) {
             moby_set_controller_speed_limits(moby, 0.005f, 0.06666667f, 0.006981317885220051f,
                          0.41887909173965454f);
-            *(float *)(vars + 0x1D0) = 0.06666667f;
-            *(float *)(vars + 0x124) = 0.006666666828095913f;
-            *(float *)(vars + 0x134) = 0.5f;
-            *(short *)(vars + 0x33A) = math_random_int_range(0, 30);
+            vars->move.anim_base_speed = 0.06666667f;
+            vars->move.braking = 0.006666666828095913f;
+            vars->move.arrive_distance = 0.5f;
+            vars->timer = math_random_int_range(0, 30);
         }
-        if (*(short *)(vars + 0x314) == 1) {
-            if (FastDecTimer(vars + 0x33A)) {
+        if (vars->unk_314 == 1) {
+            if (FastDecTimer(&vars->timer)) {
                 if (math_random_int_below(3))
                     moby_set_state(moby, 9, 2);
                 else
@@ -70,53 +71,53 @@ void chickenbot_state_machine_update_us2(Moby *moby)
                 break;
             }
         }
-        if (*(short *)(vars + 0x316)) {
+        if (vars->unk_316) {
             if (math_random_int_below(2))
                 moby_set_state(moby, 7, 1);
             else
                 moby_set_state(moby, 6, 1);
-            *(short *)(vars + 0x316) = 0;
-            if (*(short *)(vars + 0x310) < 300)
-                *(short *)(vars + 0x310) = math_random_int_range(480, 600);
+            vars->unk_316 = 0;
+            if (vars->unk_310 < 300)
+                vars->unk_310 = math_random_int_range(480, 600);
         }
         break;
     case 1:
         if (flag_set_second_pending(moby)) {
             moby_set_controller_speed_limits(moby, 0.005f, 0.06666667f, 0.01745329424738884f,
                          1.047197699546814f);
-            *(float *)(vars + 0x1D0) = 0.06666667f;
-            *(float *)(vars + 0x134) = 0.05f;
+            vars->move.anim_base_speed = 0.06666667f;
+            vars->move.arrive_distance = 0.05f;
         }
-        if (*(short *)(vars + 0x314) == 1) {
+        if (vars->unk_314 == 1) {
             moby_set_state(moby, 9, 2);
-        } else if (*(short *)(vars + 0x310) == 0)
+        } else if (vars->unk_310 == 0)
             moby_set_state(moby, 1, 0);
         break;
     case 2:
         if (flag_set_second_pending(moby)) {
             moby_set_controller_speed_limits(moby, 0.005f, 0.06666667f, 0.01745329424738884f,
                          1.047197699546814f);
-            *(float *)(vars + 0x1D0) = 0.06666667f;
-            *(float *)(vars + 0x124) = 0.006666666828095913f;
-            *(float *)(vars + 0x134) = 0.05f;
-            *(short *)(vars + 0x33A) = math_random_int_range(0, 30);
+            vars->move.anim_base_speed = 0.06666667f;
+            vars->move.braking = 0.006666666828095913f;
+            vars->move.arrive_distance = 0.05f;
+            vars->timer = math_random_int_range(0, 30);
         }
-        if (*(short *)(vars + 0x314) != 1 && FastDecTimer(vars + 0x33A)) {
+        if (vars->unk_314 != 1 && FastDecTimer(&vars->timer)) {
             moby_set_state(moby, 3, 1);
-            *(short *)(vars + 0x310) = math_random_int_range(580, 600);
+            vars->unk_310 = math_random_int_range(580, 600);
         }
         break;
     case 3: {
         unsigned int flags;
-        flags = moby_dispatch_action_by_kind(moby, vars + 0x50);
+        flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
         if (flags & 1)
             moby_l02_explode_and_remove(moby);
         else if (flags & 2) {
-            if (*(short *)(vars + 0x314) == 1)
+            if (vars->unk_314 == 1)
                 moby_set_state(moby, 9, 2);
             else {
                 moby_set_state(moby, 3, 1);
-                *(short *)(vars + 0x310) = math_random_int_range(580, 600);
+                vars->unk_310 = math_random_int_range(580, 600);
             }
         }
         break;
@@ -129,13 +130,13 @@ void chickenbot_state_machine_update_us2(Moby *moby)
                 anim_index = !math_random_int_below(4);
                 if (moby->next_seq != anim_index)
                     anim_start_blended(moby, anim_index, 0, 10);
-                *(short *)(vars + 0x312) = math_random_int_range(60, 120);
+                vars->unk_312 = math_random_int_range(60, 120);
             }
             if (moby->next_seq == 1) {
                 if (moby->anim_flags & 2)
                     anim_start_blended(moby, 0, 0, 20);
-            } else if (!*(short *)(vars + 0x312) &&
-                       (!*(short *)(vars + 0x338) || FastVecDot(vars + 0x300, g_hero.gravity_dir) > 0.8f))
+            } else if (!vars->unk_312 &&
+                       (!vars->unk_338 || FastVecDot(vars->unk_300, g_hero.gravity_dir) > 0.8f))
                 moby_set_state(moby, 2, -1);
         }
         break;
@@ -145,17 +146,17 @@ void chickenbot_state_machine_update_us2(Moby *moby)
                 anim_start_blended(moby, 6, 0, 20);
             angle = math_random_angle();
             speed = math_random_float_range(2, 5);
-            *(float *)(vars + 0x2F0) = FastCos(angle) * speed;
-            *(float *)(vars + 0x2F4) = FastSin(angle) * speed;
-            *(float *)(vars + 0x2F8) = 0;
-            FastVecAdd(vars + 0x2F0, vars + 0x2F0, vars + 0x2E0);
-            if (*(int *)(vars + 0x218) != -1) {
-                path_pos = *(VecQuad *)(vars + 0x2E0);
-                path_clamp_move_to_area(&path_pos, vars + 0x2F0, vars + 0x2F0, *(int *)(vars + 0x218), 1.5f);
+            vars->target[0] = FastCos(angle) * speed;
+            vars->target[1] = FastSin(angle) * speed;
+            vars->target[2] = 0;
+            FastVecAdd(vars->target, vars->target, vars->path_pos);
+            if (*(int *)((char *)vars + 0x218) != -1) {
+                path_pos = *(VecQuad *)vars->path_pos;
+                path_clamp_move_to_area(&path_pos, vars->target, vars->target, *(int *)((char *)vars + 0x218), 1.5f);
             }
         }
-        moby_run_entry_hook_by_mode(moby, vars + 0x2F0, 0);
-        if (moby->state_time > 30 && (*(float *)(vars + 0x1CC) <= 0.5f || moby->state_time > 180))
+        moby_run_entry_hook_by_mode(moby, vars->target, 0);
+        if (moby->state_time > 30 && (vars->move.target_distance <= 0.5f || moby->state_time > 180))
             moby_set_state(moby, 1, -1);
         break;
     case 3:
@@ -180,14 +181,14 @@ void chickenbot_state_machine_update_us2(Moby *moby)
     case 6:
         if (flag_set_first_pending(moby) && moby->next_seq != math_random_int_below(2) + 2)
             anim_start_blended(moby, math_random_int_below(2) + 2, 0, 10);
-        moby_check_target_point_from_offset(moby, vars + 0x1F0);
+        moby_check_target_point_from_offset(moby, vars->aim.position);
         if (moby->anim_flags & 2)
             moby_set_state(moby, 3, -1);
         break;
     case 7:
         if (flag_set_first_pending(moby) && moby->next_seq != 12)
             anim_start_blended(moby, 12, 0, 10);
-        moby_check_target_point_from_offset(moby, vars + 0x1F0);
+        moby_check_target_point_from_offset(moby, vars->aim.position);
         if (moby->anim_flags & 2)
             moby_set_state(moby, 3, -1);
         break;
@@ -197,11 +198,11 @@ void chickenbot_state_machine_update_us2(Moby *moby)
                 anim_start_blended(moby, 6, 0, 10);
             {
                 float upper = g_chickenbot_wait_max;
-                *(float *)(vars + 0x334) = math_random_float_range(g_chickenbot_wait_min, upper) + 0.5f;
+                vars->unk_334 = math_random_float_range(g_chickenbot_wait_min, upper) + 0.5f;
             }
         }
-        if ((moby_run_entry_hook_by_mode(moby, vars + 0x2E0, 0) & 0x80) ||
-            vec_distance_xy(moby->position, g_hero.motion.pos) > *(float *)(vars + 0x334)) {
+        if ((moby_run_entry_hook_by_mode(moby, vars->path_pos, 0) & 0x80) ||
+            vec_distance_xy(moby->position, g_hero.motion.pos) > vars->unk_334) {
             if (math_random_int_below(2))
                 moby_set_state(moby, 6, -1);
             else
@@ -214,17 +215,17 @@ void chickenbot_state_machine_update_us2(Moby *moby)
                 anim_start_blended(moby, 6, 0, 20);
             angle = math_random_angle();
             speed = math_random_float_range(2, 5);
-            *(float *)(vars + 0x2F0) = FastCos(angle) * speed;
-            *(float *)(vars + 0x2F4) = FastSin(angle) * speed;
-            *(float *)(vars + 0x2F8) = 0;
-            FastVecAdd(vars + 0x2F0, vars + 0x2F0, vars + 0x2E0);
-            if (*(int *)(vars + 0x218) != -1) {
-                path_pos = *(VecQuad *)(vars + 0x2E0);
-                path_clamp_move_to_area(&path_pos, vars + 0x2F0, vars + 0x2F0, *(int *)(vars + 0x218), 1.5f);
+            vars->target[0] = FastCos(angle) * speed;
+            vars->target[1] = FastSin(angle) * speed;
+            vars->target[2] = 0;
+            FastVecAdd(vars->target, vars->target, vars->path_pos);
+            if (vars->path != -1) {
+                path_pos = *(VecQuad *)vars->path_pos;
+                path_clamp_move_to_area(&path_pos, vars->target, vars->target, vars->path, 1.5f);
             }
         }
-        moby_run_entry_hook_by_mode(moby, vars + 0x2F0, 0);
-        if (moby->state_time > 30 && (*(float *)(vars + 0x1CC) <= 0.5f || moby->state_time > 180))
+        moby_run_entry_hook_by_mode(moby, vars->target, 0);
+        if (moby->state_time > 30 && (vars->move.target_distance <= 0.5f || moby->state_time > 180))
             moby_set_state(moby, 3, -1);
         break;
     case 8:
@@ -237,22 +238,22 @@ void chickenbot_state_machine_update_us2(Moby *moby)
         if (flag_set_first_pending(moby) && moby->next_seq != 6)
             anim_start_blended(moby, 6, 0, 5);
         if (!(moby->state_time & 3))
-            *(float *)(vars + 0x31C) = moby_count_group_side_from_object(moby, (int)g_hero.moby, -1) * 0.087266475f;
-        moby_run_entry_hook_by_mode(moby, vars + 0x1F0, 1);
+            vars->unk_31C = moby_count_group_side_from_object(moby, (int)g_hero.moby, -1) * 0.087266475f;
+        moby_run_entry_hook_by_mode(moby, vars->aim.position, 1);
         turret_clamp_aim_yaw_pitch(moby);
-        if (*(float *)(vars + 0x1CC) <= 1.25f)
+        if (vars->move.target_distance <= 1.25f)
             moby_set_state(moby, 10, -1);
         break;
     case 10:
         if (flag_set_first_pending(moby)) {
-            *(float *)(vars + 0x320) = fast_arc_tan(*(float *)(vars + 0x1F0) - moby->position[0],
-                                       *(float *)(vars + 0x1F4) - moby->position[1]);
+            vars->unk_320 = fast_arc_tan(vars->aim.position[0] - moby->position[0],
+                                       vars->aim.position[1] - moby->position[1]);
             if (moby->next_seq != 8)
                 anim_start_blended(moby, 8, 2, 10);
         }
-        moby_start_effect_from_entry(moby, *(float *)(vars + 0x320));
+        moby_start_effect_from_entry(moby, vars->unk_320);
         if (math_is_value_within_step_us2(moby, 13))
-            coll_test_hit_at_bone(moby, 1, 0x4000001, 0, 1, 0, 0.75f, *(unsigned char *)(vars + 0x34), 1);
+            coll_test_hit_at_bone(moby, 1, 0x4000001, 0, 1, 0, 0.75f, vars->info.damage, 1);
         if (moby->anim_flags & 2)
             moby_set_state(moby, 9, -1);
         break;
@@ -260,18 +261,18 @@ void chickenbot_state_machine_update_us2(Moby *moby)
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 10)
                 anim_start_blended(moby, 10, 0, 5);
-            *(int *)(vars + 0x1BC) = g_frame_l02_counter;
+            vars->move.last_frame = g_frame_l02_counter;
         }
-        vec_scale_to_length(&path_pos, vars + 0x1A0, 1);
+        vec_scale_to_length(&path_pos, vars->move.velocity, 1);
         moby_run_entry_hook_by_mode(moby, &path_pos, 0);
         part_spawn_two_puffs(moby);
         coll_sweep_from_object(moby, 0.6f, (float *)moby->position, 0x4000000, 1, 1, 0, 1, 0);
-        if (*(float *)(vars + 0x190) >= moby->position[2]) {
-            if (*(short *)(vars + 0x314) == 1)
+        if (vars->move.ground_height >= moby->position[2]) {
+            if (vars->unk_314 == 1)
                 moby_set_state(moby, 8, 2);
             else
                 moby_set_state(moby, 2, 0);
-            *(int *)(vars + 0x138) &= -18;
+            vars->move.flags &= -18;
         }
         break;
     case 12:

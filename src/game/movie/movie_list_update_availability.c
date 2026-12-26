@@ -1,12 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
 /* func_002D0F00: a -G8 unit, so a word load of a global gives the base and the value one
  * register as retail does. The loop pointers are set up in the order whose schedule puts
  * the constant 1 before the destination, as retail has it. The clear address is an
  * integer sum so its operands come out in retail's order. */
 
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 
 extern int g_menu_unlock_flags[];
 
@@ -17,7 +17,7 @@ extern unsigned int g_request_flag_table[];
 extern unsigned char g_extras_unlocked_flag;
 
 /* Marks each movie in the list as available if the player has seen it, or all of them when everything is unlocked. */
-int movie_list_update_availability(void)
+int cinematics_page_enter(void)
 {
     unsigned int *seen_mask;
     unsigned char all_unlocked;
@@ -29,7 +29,7 @@ int movie_list_update_availability(void)
     int clear_offset;
     int one;
 
-    if (g_resident_data_base == 0)
+    if (g_ui == 0)
         goto done;
     g_menu_unlock_flags[0] = 1;
     entry_table = (char *)g_movie_availability_table;

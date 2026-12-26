@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_0031D2E8, the PAL copy of func_0031BCC8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50. */
 #include "common.h"
+#include "pvars/three_part_turret.h"
 #include "structs/moby.h"
 
 /* -G8 unit for func_PAL_0031D2E8, which reads D_001B1B5C absolutely
@@ -46,7 +47,7 @@ extern int hero_check_distance_zones(void *, int *, int, int, void *, float, flo
 void three_part_turret_init_update_pal(Moby *self)
 {
     char local[0x40] __attribute__((aligned(16)));
-    char *data = self->pvars;
+    ThreePartTurretVars *data = self->pvars;
     char *position;
     char *old_position;
     int *route;
@@ -56,58 +57,58 @@ void three_part_turret_init_update_pal(Moby *self)
     Moby *other;
     char *other_data;
     if ((unsigned char)self->state == 0) {
-        *(char **)(data + 0x18) = data + 0x110;
-        *(int *)(data + 0x290) = 1;
-        *(int *)(data + 0x27C) = 0;
-        *(int *)(data + 0x28C) = 0;
-        *(float *)(data + 0x254) *= 0.01745329424738884f;
+        data->unk_018 = ((char *)&data->unk_110);
+        data->sound = 1;
+        *(int *)&data->angle = 0;
+        data->unk_28C = 0;
+        data->unk_254 *= 0.01745329424738884f;
         {
-            char *spawn = data + 0x5A0;
+            char *spawn = (char *)data + 0x5A0;
             position = ((unsigned char *)self->position);
             qcopy(spawn, position);
         }
-        *(int *)(data + 0x294) = 0;
-        *(int *)(data + 0x298) = 0;
-        *(float *)(data + 0x90) = 0.5f;
-        *(float *)(data + 0x94) = 0.5f;
-        *(float *)(data + 0x114) = 0.5f;
-        *(float *)(data + 0x84) = 0.006f;
-        *(float *)(data + 0x9C) = 0.4000000059604645f;
-        *(char *)(data + 0xCC) = -1;
-        *(char *)(data + 0xCD) = -1;
-        *(char *)(data + 0xCE) = -1;
-        *(char *)(data + 0xCF) = -1;
-        *(char *)(data + 0xD2) = -1;
-        *(float *)(data + 0x118) = 0.4000000059604645f;
-        *(char *)(data + 0x70) = 15;
-        *(int *)(data + 0xA8) = 5;
-        *(char *)(data + 0x71) = 19;
-        *(char *)(data + 0x72) = 21;
-        *(char *)(data + 0x76) = 23;
-        *(char *)(data + 0x77) = 24;
-        *(float *)(data + 0x7C) = 0.120000005f;
-        *(float *)(data + 0x80) = 0.080000006f;
-        *(float *)(data + 0x88) = 0.012f;
-        *(float *)(data + 0x8C) = 0.006f;
-        *(char *)(data + 0xD3) = -1;
-        *(float *)(data + 0x110) = 0.800000011920929f;
-        *(float *)(data + 0x11C) = 0.4000000059604645f;
-        *(float *)(data + 0x120) = 1.134464144706726f;
-        *(float *)(data + 0x140) = 0.523598849773407f;
-        *(float *)(data + 0x13C) = 0.008f;
+        data->unk_294 = 0;
+        data->unk_298 = 0;
+        data->unk_090 = 0.5f;
+        data->unk_094 = 0.5f;
+        data->unk_114 = 0.5f;
+        data->unk_084 = 0.006f;
+        data->unk_09C = 0.4000000059604645f;
+        data->unk_0CC = -1;
+        data->unk_0CD = -1;
+        data->unk_0CE = -1;
+        data->unk_0CF = -1;
+        data->unk_0D2 = -1;
+        data->unk_118 = 0.4000000059604645f;
+        data->unk_070 = 15;
+        data->unk_0A8 = 5;
+        data->unk_071 = 19;
+        data->unk_072 = 21;
+        data->unk_076 = 23;
+        data->unk_077 = 24;
+        data->unk_07C = 0.120000005f;
+        data->unk_080 = 0.080000006f;
+        data->unk_088 = 0.012f;
+        data->unk_08C = 0.006f;
+        data->unk_0D3 = -1;
+        data->unk_110 = 0.800000011920929f;
+        data->unk_11C = 0.4000000059604645f;
+        data->unk_120 = 1.134464144706726f;
+        data->unk_140 = 0.523598849773407f;
+        data->unk_13C = 0.008f;
         moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
-        qcopy(data + 0x200, position);
-        *(int *)(data + 0x250) = 0;
-        *(float *)(data + 0x210) = 1.0f;
-        *(float *)(data + 0x21C) = 5.0f;
-        *(float *)(data + 0x220) = 10.0f;
-        data[0x28] = 3;
-        moby_transform_joint_to_world(self, 3, data + 0x350);
-        *(float *)(data + 0x358) += 20.0f;
-        moby_transform_joint_to_world(self, 3, data + 0x360);
-        if (CollLine(data + 0x360, data + 0x350, 0, self, 0))
-            qcopy(data + 0x350, g_coll_hit_position);
-        if (*(int *)(data + 0x24C) == 0 && *(int *)(data + 0x258) == -1) {
+        qcopy(data->unk_200, position);
+        data->unk_250 = 0;
+        data->unk_210 = 1.0f;
+        data->unk_21C = 5.0f;
+        data->unk_220 = 10.0f;
+        data->unk_028 = 3;
+        moby_transform_joint_to_world(self, 3, data->unk_350);
+        data->unk_350[2] += 20.0f;
+        moby_transform_joint_to_world(self, 3, data->unk_360);
+        if (CollLine(data->unk_360, data->unk_350, 0, self, 0))
+            qcopy(data->unk_350, g_coll_hit_position);
+        if (data->unk_24C == 0 && data->unk_258 == -1) {
             self->position[2] = coll_probe_ground_height_below(position, 0, 0.5f);
             moby_set_state(self, 1, 0);
             if ((unsigned char)self->next_seq != 0) anim_start_blended_pal(self, 0, 0, 0);
@@ -115,56 +116,56 @@ void three_part_turret_init_update_pal(Moby *self)
             moby_set_state(self, 3, 2);
             if ((unsigned char)self->next_seq != 12) anim_start_blended_pal(self, 12, 0, 0);
         }
-        if (*(int *)(data + 0x258) != -1) {
+        if (data->unk_258 != -1) {
             moby_set_state(self, 2, 0);
-            qcopy(data + 0x350, g_vec_record_table + (*(int *)(data + 0x258) << 7) + 0x30);
+            qcopy(data->unk_350, g_vec_record_table + (data->unk_258 << 7) + 0x30);
             self->update_dist = 0x80;
         }
-        *(char **)(data + 0x270) = CreateMoby(0xAA2);
-        (*(char **)(data + 0x270))[0x30] = self->update_dist;
-        *(short *)(*(char **)(data + 0x270) + 0x32) = self->draw_dist;
-        (*(char **)(data + 0x270))[0x31] = 1;
-        ((long long *)*(char **)(data + 0x270))[7] = (long long)self->light;
-        *(float *)(*(char **)(data + 0x270) + 0x2C) *= g_turret_part_scale;
-        func_002A0F48(*(char **)(data + 0x270));
-        moby_copy_joint_transform_to_object(self, *(char **)(data + 0x270), 0, 0);
-        *(char **)(data + 0x274) = CreateMoby(0xAA2);
-        (*(char **)(data + 0x274))[0x30] = self->update_dist;
-        *(short *)(*(char **)(data + 0x274) + 0x32) = self->draw_dist;
-        (*(char **)(data + 0x274))[0x31] = 1;
-        ((long long *)*(char **)(data + 0x274))[7] = (long long)self->light;
-        *(float *)(*(char **)(data + 0x274) + 0x2C) *= g_turret_part_scale;
-        func_002A0F48(*(char **)(data + 0x274));
-        moby_copy_joint_transform_to_object(self, *(char **)(data + 0x274), 1, 0);
-        *(char **)(data + 0x278) = CreateMoby(0xAA2);
-        (*(char **)(data + 0x278))[0x30] = self->update_dist;
-        *(short *)(*(char **)(data + 0x278) + 0x32) = self->draw_dist;
-        (*(char **)(data + 0x278))[0x31] = 1;
-        ((long long *)*(char **)(data + 0x278))[7] = (long long)self->light;
-        *(float *)(*(char **)(data + 0x278) + 0x2C) *= g_turret_part_scale;
-        func_002A0F48(*(char **)(data + 0x278));
-        moby_copy_joint_transform_to_object(self, *(char **)(data + 0x278), 2, 0);
+        data->target_270 = CreateMoby(0xAA2);
+        ((char *)data->target_270)[0x30] = self->update_dist;
+        *(short *)((char *)data->target_270 + 0x32) = self->draw_dist;
+        ((char *)data->target_270)[0x31] = 1;
+        ((long long *)(char *)data->target_270)[7] = (long long)self->light;
+        *(float *)((char *)data->target_270 + 0x2C) *= g_turret_part_scale;
+        func_002A0F48((char *)data->target_270);
+        moby_copy_joint_transform_to_object(self, (char *)data->target_270, 0, 0);
+        data->target_274 = CreateMoby(0xAA2);
+        ((char *)data->target_274)[0x30] = self->update_dist;
+        *(short *)((char *)data->target_274 + 0x32) = self->draw_dist;
+        ((char *)data->target_274)[0x31] = 1;
+        ((long long *)(char *)data->target_274)[7] = (long long)self->light;
+        *(float *)((char *)data->target_274 + 0x2C) *= g_turret_part_scale;
+        func_002A0F48((char *)data->target_274);
+        moby_copy_joint_transform_to_object(self, (char *)data->target_274, 1, 0);
+        data->target_278 = CreateMoby(0xAA2);
+        ((char *)data->target_278)[0x30] = self->update_dist;
+        *(short *)((char *)data->target_278 + 0x32) = self->draw_dist;
+        ((char *)data->target_278)[0x31] = 1;
+        ((long long *)(char *)data->target_278)[7] = (long long)self->light;
+        *(float *)((char *)data->target_278 + 0x2C) *= g_turret_part_scale;
+        func_002A0F48((char *)data->target_278);
+        moby_copy_joint_transform_to_object(self, (char *)data->target_278, 2, 0);
     }
-    old_position = data + 0x5A0;
+    old_position = (char *)data + 0x5A0;
     origin = ((unsigned char *)self->position);
-    route = (int *)(data + 0x248);
-    moby_transform_joint_to_world(self, 3, data + 0x360);
-    moby_transform_joint_to_world(self, 4, data + 0x370);
-    moby_transform_joint_to_world(self, 5, data + 0x380);
+    route = (int *)((char *)data + 0x248);
+    moby_transform_joint_to_world(self, 3, data->unk_360);
+    moby_transform_joint_to_world(self, 4, (char *)data + 0x370);
+    moby_transform_joint_to_world(self, 5, (char *)data + 0x380);
     moby_transform_joint_point(self, 6, local);
-    vec_clear_128(data + 0x390);
-    *(int *)(data + 0x398) = 0;
-    *(float *)(data + 0x390) = 0.25f;
-    transform_vector(data + 0x390, data + 0x390, local);
-    FastVecAdd(data + 0x390, data + 0x390, local + 0x30);
-    moby_copy_joint_transform_to_object(self, *(char **)(data + 0x270), 0, 0);
-    moby_copy_joint_transform_to_object(self, *(char **)(data + 0x274), 1, 0);
-    moby_copy_joint_transform_to_object(self, *(char **)(data + 0x278), 2, 0);
-    state = moby_apply_damage_to_object_pal(self, data + 0x60, 0);
+    vec_clear_128(&data->unk_390);
+    data->unk_398 = 0;
+    data->unk_390 = 0.25f;
+    transform_vector(&data->unk_390, &data->unk_390, local);
+    FastVecAdd(&data->unk_390, &data->unk_390, local + 0x30);
+    moby_copy_joint_transform_to_object(self, (char *)data->target_270, 0, 0);
+    moby_copy_joint_transform_to_object(self, (char *)data->target_274, 1, 0);
+    moby_copy_joint_transform_to_object(self, (char *)data->target_278, 2, 0);
+    state = moby_apply_damage_to_object_pal(self, (char *)data + 0x60, 0);
     if (state) {
         if (state == 5) {
-            *(int *)(data + 0xF0) = 0;
-            *(float *)(data + 0xF4) = 1.0053098f;
+            data->unk_0F0 = 0;
+            data->unk_0F4 = 1.0053098f;
         }
         three_part_turret_alert_group(self);
         if ((unsigned)(state - 4) < 2 && g_moby_group_count >= (unsigned char)self->group && moby_count_group_not_in_state((unsigned char)self->group, -1) >= 2) {
@@ -189,8 +190,8 @@ void three_part_turret_init_update_pal(Moby *self)
         group_done_0:;
         }
     }
-    if (self->position[2] - coll_probe_ground_height_below(origin, 0, 0.5f) > 20.0f && g_moby_group_count >= (unsigned char)self->group && !*(int *)(data + 0x298)) {
-        *(int *)(data + 0x298) = 1;
+    if (self->position[2] - coll_probe_ground_height_below(origin, 0, 0.5f) > 20.0f && g_moby_group_count >= (unsigned char)self->group && !data->unk_298) {
+        data->unk_298 = 1;
         if (moby_count_group_not_in_state((unsigned char)self->group, -1) >= 2) {
             member = g_moby_group_lists[(unsigned char)self->group];
             for (;;) {
@@ -213,5 +214,5 @@ void three_part_turret_init_update_pal(Moby *self)
         group_done_1:;
         }
     }
-    *(short *)(data + 0x244) = hero_check_distance_zones(self, route, *(int *)(data + 0x230), *(int *)(data + 0x234), old_position, *(float *)(data + 0x238), *(float *)(data + 0x23C));
+    data->unk_244 = hero_check_distance_zones(self, route, data->unk_230, data->unk_234, old_position, data->near_distance, data->far_distance);
 }

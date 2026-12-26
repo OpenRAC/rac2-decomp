@@ -23,23 +23,24 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/tetrabomb_gun.h"
 #include "structs/moby.h"
 
 extern s32 g_tetrabomb_bomb_slot_count __attribute__((sda));
 
 /* First-frame setup: clears the object's private data and moves it to the running state. */
 void moby_init_private_data(Moby *object) {
-    s8 *vars ;
+    TetrabombGunVars *vars ;
     s32 count ;
     s8 *slot;
 
     vars = (object->pvars);
     if ((object->state) == 0) {
         count = g_tetrabomb_bomb_slot_count;
-        (*(s32 *)((s8 *)(vars) + (0))) = 0;
-        (*(s16 *)((s8 *)(vars) + (6))) = 0;
+        (vars->unk_00) = 0;
+        (vars->unk_06) = 0;
         if (count > 0) {
-            slot = vars + 0x10;
+            slot = (s8 *)vars + 0x10;
             do {
                 *(s32 *)slot = 0;
                 count -= 1;

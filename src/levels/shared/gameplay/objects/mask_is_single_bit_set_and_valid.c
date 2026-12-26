@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/fading_scaled.h"
+#include "pvars/spark_lane.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -8,12 +10,6 @@ typedef struct AnimStartVars {
     /* 0x4E4 */ s32 unk_4E4;
     /* 0x4E8 */ s32 slot;
 } AnimStartVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkLaneVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-} SparkLaneVars;
 
 /* func_L22_003C9880: the level's pulse settings, read as {low, high} pairs.  A pair's
  * first word is a plain small-data symbol (one instruction, so it can take a call's
@@ -193,21 +189,21 @@ extern int coll_sweep_from_object(void *, void *, int, f32, f32, f32, int, int, 
 void fading_scaled_moby_update(u8 *moby) {
     Moby *obj = moby;
     u8 *sub = obj->pclass;
-    u8 *ctl = obj->pvars;
+    FadingScaledVars *ctl = obj->pvars;
     u8 *resident;
     f32 v;
     int n;
 
     v = obj->scale / *(f32 *)(sub + 0x24) * 0.5f;
-    v += *(f32 *)(ctl + 0x0);
+    v += ctl->unk_00;
     obj->scale = v + v;
     obj->scale = obj->scale * *(f32 *)(sub + 0x24);
-    n = *(int *)(ctl + 0x8);
+    n = ctl->timer;
     if (n < 0x28) obj->alpha = n * 127 / 40;
     resident = g_hero;
     coll_sweep_from_object(*(void **)(resident + 0x2290), obj->position, 0x30000, v,
-                  (f32)FloatToInt(*(f32 *)(ctl + 0xC)), 1.0f, 0, 1, 0);
-    if (fast_dec_word_timer(ctl + 0x8))
+                  (f32)FloatToInt(ctl->unk_0C), 1.0f, 0, 1, 0);
+    if (fast_dec_word_timer(&ctl->timer))
         DeleteMoby(obj);
 }
 
@@ -246,7 +242,7 @@ void spark_lane_update(Moby *obj)
         SubtitleHistory *history;
 
         if (fast_vec_dist(g_hero + 0x80, obj->position) < 3.0f)
-            g_hero_action_float_param[0] = *(float *)ctl;
+            g_hero_action_float_param[0] = ctl->unk_00;
         player = g_hero;
         if (*(int *)(player + 0x2294) == 0x81 && *(int *)(player + 0x1B8) == state)
             PlayMobySound(0, 0, (char *)obj);
@@ -382,7 +378,6 @@ void moby_trigger_explosion(Moby *moby) {
 /* func_L22_003FC338 is defined in L22_003A5018-g8.c. */
 
 /* func_L22_003FC780 is defined in L22_003FC780-helper-g8.c. */
-
 
 /* func_L22_003FCF08 is defined in L22_003FCF08-g8.c. */
 

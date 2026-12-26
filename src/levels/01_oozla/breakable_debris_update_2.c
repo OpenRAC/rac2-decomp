@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/breakable_debris3890.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BreakableDebrisVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 timer;
-} BreakableDebrisVars;
-
 
 extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern s32 D_L01_001AEC38_1 __asm__("D_L01_001AEC38");
@@ -43,7 +37,7 @@ extern void part_l01_spawn_spark_burst(float, float, float, void *, void *, s32,
 void breakable_l01_debris_update_2(Moby *obj)
 {
     Vec4 velocity, jitter, position;
-    BreakableDebrisVars *vars = obj->pvars;
+    BreakableDebris3890Vars *vars = obj->pvars;
 
     switch (obj->state) {
     case 0:
@@ -51,7 +45,7 @@ void breakable_l01_debris_update_2(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(obj, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
+        if (moby_get_hit(obj, 0x04010000, 0) != 0 && vars->unk_00 == 0) {
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(obj, 2, -1);
         }
@@ -94,7 +88,7 @@ void breakable_l01_debris_update_2(Moby *obj)
             vars->timer = 0x78;
             D_L01_001B3468_1 = count + 1;
         }
-        if (fast_dec_word_timer((char *)vars + 8) != 0) {
+        if (fast_dec_word_timer(&vars->timer) != 0) {
             g_breakable_count = g_breakable_count - 1;
             DeleteMoby(obj);
         }

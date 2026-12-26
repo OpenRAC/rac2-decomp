@@ -1,84 +1,82 @@
-typedef signed int s32;
-typedef float f32;
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
 
 extern void *pool_alloc_cell (s32, s32);
-extern void *ui_return_second_arg (s32, s32);
+extern void *ui_use_cell (s32, s32);
 extern void prompt_bar_init_pal (s32, s32, const void *);
 extern char *GetLocalizedString (s32);
 extern void prompt_bar_set_texts_pal (s32, s32, s32, s32);
 extern void prompt_bar_set_text_offsets_pal (s32, f32, f32, f32, f32, f32, f32);
 extern void prompt_bar_set_spacing_pal (s32, f32);
-extern int screen_adjust_menu_update_pal (s32, s32);
-extern s32 g_screen_adjust_prompt_data __attribute__ ((sda));
+extern int progressive_scan_screen_update_pal (s32, s32);
+extern s32 g_progressive_scan_screen_prompt_data __attribute__ ((sda));
 
 /* Sets up the screen adjust menu: prompt bar and its texts, then the first update (PAL). */
-void screen_adjust_menu_init_pal (s32 menu, s32 owner)
+void progressive_scan_screen_init_pal (UiToggleScreen *menu, UiPool *owner)
 {
-  s32 prompt_bar;
+  UiPromptBar *prompt_bar;
   s32 alloc;
   s32 text, second;
-  *(s32 *) menu = owner;
+  *(s32 *)&menu->pool = owner;
   if (owner != 0)
     {
-      alloc = ui_return_second_arg (16, pool_alloc_cell (owner, owner));
-      *(s32 *) (menu + 732) = alloc;
+      alloc = ui_use_cell (16, pool_alloc_cell (owner, owner));
+      *(s32 *)&menu->position = alloc;
       ((s32 *) alloc)[1] = 0;
       ((s32 *) alloc)[2] = 0;
       ((s32 *) alloc)[3] = 0;
       ((s32 *) alloc)[0] = 0;
     }
-  prompt_bar = menu + 8;
-  ((f32 *) *(s32 *) (menu + 732))[0] = 255.0f;
-  ((f32 *) *(s32 *) (menu + 732))[1] = 195.0f;
-  prompt_bar_init_pal (prompt_bar, owner, &g_screen_adjust_prompt_data);
+  prompt_bar = &menu->prompts;
+  ((f32 *) (s32)menu->position)[0] = 255.0f;
+  ((f32 *) (s32)menu->position)[1] = 195.0f;
+  prompt_bar_init_pal (prompt_bar, owner, &g_progressive_scan_screen_prompt_data);
   text = GetLocalizedString (7027);
   second = GetLocalizedString (2911);
   prompt_bar_set_texts_pal (prompt_bar, text, second, GetLocalizedString (2912));
   prompt_bar_set_text_offsets_pal (prompt_bar, 0.0f, -143.0f, 0.0f, 114.0f, 0.0f, 125.0f);
   prompt_bar_set_spacing_pal (prompt_bar, 0.65f);
-  *(s32 *) (menu + 728) = 0;
-  *(s32 *) (prompt_bar + 716) = 0;
-  screen_adjust_menu_update_pal (menu, 0);
+  menu->selected = 0;
+  prompt_bar->unk_29C = 0;
+  progressive_scan_screen_update_pal (menu, 0);
 }
 
 extern void prompt_bar_update_pal(void *);
-extern void menu_set_anchor_pos(void *, float, float);
-extern void object_set_first_float4(void *, float, float, float, float);
+extern void prompt_bar_set_position(void *, float, float);
+extern void widget_set_position(void *, float, float, float, float);
 extern int snd_play_from_global_bank(int, int, void *);
 extern void snd_SetPlaybackMode(int);
-extern void meter_set_value(void *, int);
+extern void bar_set_value(void *, int);
 extern void snd_set_default_group_volumes(void);
 extern unsigned char g_subtitles_option[] __attribute__((sda));
 extern struct { int w0, w1, w2; } g_pad_menu_flags;
-extern float g_audio_menu_offset_a __attribute__((sda));
-extern float g_audio_menu_offset_c __attribute__((sda));
-extern float g_audio_menu_offset_b, g_audio_menu_offset_d;
+extern float g_sound_screen_offset_a __attribute__((sda));
+extern float g_sound_screen_offset_c __attribute__((sda));
+extern float g_sound_screen_offset_b, g_sound_screen_offset_d;
 
 /* Updates the audio menu: moves the selection, changes the music and sound volumes, toggles subtitles on X (PAL). */
-int audio_menu_update_pal(char *menu, int pad_flags)
+int sound_screen_update_pal(UiSoundScreen *menu, int pad_flags)
 {
-    char *prompt_bar = menu + 8;
+    UiPromptBar *prompt_bar = &menu->prompts;
     float *vec;
 
     prompt_bar_update_pal(prompt_bar);
-    vec = *(float **)(menu + 0x36C);
-    menu_set_anchor_pos(prompt_bar, vec[0], vec[1]);
-    vec = *(float **)(menu + 0x36C);
-    object_set_first_float4(menu + 0x2DC, vec[0] + g_audio_menu_offset_a,
-                 vec[1] + g_audio_menu_offset_b, 0.0f, 0.0f);
-    vec = *(float **)(menu + 0x36C);
-    object_set_first_float4(menu + 0x324, vec[0] + g_audio_menu_offset_c,
-                 vec[1] + g_audio_menu_offset_d, 0.0f, 0.0f);
+    vec = menu->position;
+    prompt_bar_set_position(prompt_bar, vec[0], vec[1]);
+    vec = menu->position;
+    widget_set_position(&menu->first_bar, vec[0] + g_sound_screen_offset_a,
+                 vec[1] + g_sound_screen_offset_b, 0.0f, 0.0f);
+    vec = menu->position;
+    widget_set_position(&menu->second_bar, vec[0] + g_sound_screen_offset_c,
+                 vec[1] + g_sound_screen_offset_d, 0.0f, 0.0f);
     if (pad_flags & 0x1000) {
         snd_play_from_global_bank(3, 0, 0);
-        *(int *)(menu + 0x2D8) = (*(int *)(menu + 0x2D8) + 2) % 3;
+        menu->selected = (menu->selected + 2) % 3;
     } else if (pad_flags & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
-        *(int *)(menu + 0x2D8) = (*(int *)(menu + 0x2D8) + 1) % 3;
+        menu->selected = (menu->selected + 1) % 3;
     } else if (g_pad_menu_flags.w0 & 0x8000) {
-        switch (*(int *)(menu + 0x2D8)) {
+        switch (menu->selected) {
         case 0: {
             int value = *(int *)(g_subtitles_option + 12) - 3;
             *(int *)(g_subtitles_option + 12) = value < 0 ? 0 : value;
@@ -91,7 +89,7 @@ int audio_menu_update_pal(char *menu, int pad_flags)
         }
         }
     } else if (g_pad_menu_flags.w0 & 0x2000) {
-        switch (*(int *)(menu + 0x2D8)) {
+        switch (menu->selected) {
         case 0: {
             int value = *(int *)(g_subtitles_option + 12) + 3;
             *(int *)(g_subtitles_option + 12) = value > 1024 ? 1024 : value;
@@ -104,7 +102,7 @@ int audio_menu_update_pal(char *menu, int pad_flags)
         }
         }
     } else if (pad_flags & 0x40) {
-        if (*(int *)(menu + 0x2D8) == 2) {
+        if (menu->selected == 2) {
             int value;
             snd_play_from_global_bank(4, 0, 0);
             value = *(int *)(g_subtitles_option + 4) == 0;
@@ -114,8 +112,8 @@ int audio_menu_update_pal(char *menu, int pad_flags)
             snd_play_from_global_bank(5, 0, 0);
         }
     }
-    meter_set_value(menu + 0x324, *(int *)(g_subtitles_option + 8));
-    meter_set_value(menu + 0x2DC, *(int *)(g_subtitles_option + 12));
+    bar_set_value(&menu->second_bar, *(int *)(g_subtitles_option + 8));
+    bar_set_value(&menu->first_bar, *(int *)(g_subtitles_option + 12));
     snd_set_default_group_volumes();
     return (pad_flags >> 6) & 1;
 }

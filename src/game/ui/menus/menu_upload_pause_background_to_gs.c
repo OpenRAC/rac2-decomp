@@ -6,17 +6,12 @@
    clears the mode. */
 
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/vector.h"
 
 
-typedef struct {
-    u8 pad0[0x20];
-    s32 src;
-    u8 pad24[0xD0 - 0x24];
-    s32 mode;
-} UploadRequest;
 
-extern UploadRequest g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern s32 g_frame_counter_3 MACRO_ADDR;
 extern s32 g_screen_height MACRO_ADDR;
 extern s32 g_vram_frame_base __attribute__((sda));
@@ -39,9 +34,9 @@ void menu_upload_pause_background_to_gs(void) {
     sceGsSyncV(0);
     g_frame_counter_3++;
     size = g_screen_height * 1536;
-    src = g_pause_menu_state.src;
+    src = g_menu_system.background;
     dst = g_vram_frame_base;
-    if (g_pause_menu_state.mode >= 2) {
+    if (g_menu_system.restored_from >= 2) {
         dst = 0x3FB000 - size;
     }
     for (; size >= 0; size -= 16384) {
@@ -52,5 +47,5 @@ void menu_upload_pause_background_to_gs(void) {
         src += 16384;
         gfx_wait_paths_idle(0, 0);
     }
-    g_pause_menu_state.mode = 0;
+    g_menu_system.restored_from = 0;
 }

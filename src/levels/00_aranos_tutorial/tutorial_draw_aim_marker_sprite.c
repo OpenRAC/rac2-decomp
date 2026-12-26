@@ -1,5 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/aranos.h"
+#include "pvars/particle_burst_emitter.h"
+#include "pvars/tutorial_prompt_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -104,7 +107,7 @@ extern void settings_store_four(int,int,int,int), menu_set_size_limits(int,int);
 extern int request_begin_slot(int,int,int,int,int);
 /* Shows tutorial help prompts when the hero reaches the matching trigger area, and locks interaction while a prompt is up. */
 void tutorial_prompt_trigger_update(Moby *object) {
-    int *zones=object->pvars;
+    TutorialPromptTriggerVars *zones=object->pvars;
     unsigned char *nearby;
     switch(object->state) {
     case 0:
@@ -118,17 +121,17 @@ void tutorial_prompt_trigger_update(Moby *object) {
                 }
             }
         }
-        if(IsPointInCuboid(&g_hero.motion,zones[0]) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x18/2]) subtitle_request_voice_line(0x9ab,2);
-        if(IsPointInCuboid(&g_hero.motion,zones[1]) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x24/2] && !g_subtitle_history[0x30/2]) {
+        if(IsPointInCuboid(&g_hero.motion,zones->cuboid_index_00) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x18/2]) subtitle_request_voice_line(0x9ab,2);
+        if(IsPointInCuboid(&g_hero.motion,zones->cuboid_index_04) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x24/2] && !g_subtitle_history[0x30/2]) {
             if(g_menu_choice_table==30) subtitle_request_voice_line(0x9ac,3);
             else if(g_menu_choice_table==42) subtitle_request_voice_line(0x9ad,4);
         }
-        if(IsPointInCuboid(&g_hero.motion,zones[3]) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x54/2] && !g_subtitle_history[0x60/2] && !g_subtitle_history[0x6c/2] && moby_count_group_not_in_state(zones[5],-1)) {
+        if(IsPointInCuboid(&g_hero.motion,zones->cuboid_index_0C) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x54/2] && !g_subtitle_history[0x60/2] && !g_subtitle_history[0x6c/2] && moby_count_group_not_in_state(zones->unk_14,-1)) {
             if(g_menu_choice_table==42) subtitle_request_voice_line(0x9b0,7);
             else if(g_tutorial_flag_third[0]) subtitle_request_voice_line(0x9b1,8);
             else subtitle_request_voice_line(0x9b2,9);
         }
-        if(IsPointInCuboid(&g_hero.motion,zones[2]) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1) {
+        if(IsPointInCuboid(&g_hero.motion,zones->cuboid_index_08) && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1) {
             if(flag_is_byte_set() && !g_subtitle_history[0x5a0/2]) {
                 int first,second;
                 g_subtitle_history[0x5a0/2]=1;
@@ -136,12 +139,12 @@ void tutorial_prompt_trigger_update(Moby *object) {
                 settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);request_begin_slot(4,1,10,0,0);
             } else if(!flag_is_byte_set() && !g_subtitle_history[0x3c/2] && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
         }
-        if(IsPointInCuboid(&g_hero.motion,zones[4]) && !g_tutorial_flag_second[0] && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x78/2]) subtitle_request_voice_line(0x9b3,10);
+        if(IsPointInCuboid(&g_hero.motion,zones->cuboid_index_10) && !g_tutorial_flag_second[0] && !g_tutorial_prompt_state.active && g_tutorial_prompt_state.id==-1 && !g_subtitle_history[0x78/2]) subtitle_request_voice_line(0x9b3,10);
         break;
     }
     g_hero.moby->unk_7E|=1;
     { unsigned char *scan_moby; for(scan_moby=g_moby_l00_list_head;scan_moby;scan_moby=*(unsigned char **)(scan_moby+0x28)) if(*(short *)(scan_moby+0xaa)==0xac1) scan_moby[0x7e]|=1; }
-    if(IsPointInCuboid(&g_hero.motion,zones[6]) || IsPointInCuboid(&g_hero.motion,zones[7])) g_hero.vent_updraft=1;
+    if(IsPointInCuboid(&g_hero.motion,zones->cuboid_index_18) || IsPointInCuboid(&g_hero.motion,zones->cuboid_index_1C)) g_hero.vent_updraft=1;
     else g_hero.vent_updraft=0;
 }
 
@@ -149,25 +152,25 @@ void tutorial_prompt_trigger_update(Moby *object) {
 void particle_burst_emitter_update(Moby *moby) {
     float velocity[4], pos[4];
     float first_size, secondRadius, z;
-    int *vars = moby->pvars;
+    ParticleBurstEmitterVars *vars = moby->pvars;
     unsigned char *origin;
 
     if (moby->state == 0) {
         moby->update_dist = 0x80;
         moby->state = 1;
-        vars[1] = 20;
-        vars[0] = 0;
+        vars->unk_04 = 20;
+        vars->unk_00 = 0;
     }
     if (moby->state == 1) {
         if (fast_dec_word_timer(vars)) {
             moby->state = 2;
-            vars[0] = math_random_int_range(50, 120);
+            vars->unk_00 = math_random_int_range(50, 120);
         }
     }
     if (moby->state == 2) {
-        if (fast_dec_word_timer(vars + 1)) {
+        if (fast_dec_word_timer((int *)&vars->unk_04)) {
             moby->state = 1;
-            vars[1] = math_random_int_range(10, 25);
+            vars->unk_04 = math_random_int_range(10, 25);
         } else {
             velocity[0] = FastCos(moby->rot[2] - 1.570796489715576171875f)
                    * 0.416666686534881591797f;
@@ -281,15 +284,15 @@ extern void STUB_printf(void *);
 /* Updates the Aranos controller object, which runs the two scripted camera and object sequences. */
 void aranos_controller_update(Moby *object)
 {
-    int *vars = object->pvars;
+    AranosVars *vars = object->pvars;
     unsigned char *counter;
 
     switch (object->state) {
     case 0:
-        vars[9] = 0;
-        vars[10] = 0;
-        vars[12] = 0;
-        vars[13] = 0;
+        vars->unk_24 = 0;
+        vars->unk_28 = 0;
+        vars->unk_30 = 0;
+        vars->unk_34 = 0;
         object->update_dist = 255;
         object->state = 1;
         if (!g_controller_level_state.collected[(short)(u16)object->uid]) {
@@ -299,29 +302,29 @@ void aranos_controller_update(Moby *object)
                 return;
             }
         }
-        if (vars[17] != -1) {
-            DeleteMoby(g_moby_array_base + (vars[17] << 8));
+        if (vars->unk_44 != -1) {
+            DeleteMoby(g_moby_array_base + (vars->unk_44 << 8));
         }
-        if (vars[16] != -1) {
-            DeleteMoby(g_moby_array_base + (vars[16] << 8));
+        if (vars->unk_40 != -1) {
+            DeleteMoby(g_moby_array_base + (vars->unk_40 << 8));
         }
         break;
     case 1:
-        if (g_game_l00_mode != 2 && vars[8] != -1) {
-            Moby *other = (Moby *)(g_moby_array_base + (vars[8] << 8));
+        if (g_game_l00_mode != 2 && vars->unk_20 != -1) {
+            Moby *other = (Moby *)(g_moby_array_base + (vars->unk_20 << 8));
             other->flags = (other->flags & 0xffbe) | 0x1000;
             other->collision = *(int *)(((char *)other->pclass) + 0x10);
         }
         if (g_tutorial_probe_context.phase == 1 && g_game_l00_mode == 2) {
             if (g_tutorial_probe_context.frame == 0) {
-                Moby *other = (Moby *)(g_moby_array_base + (vars[8] << 8));
+                Moby *other = (Moby *)(g_moby_array_base + (vars->unk_20 << 8));
                 other->collision = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
-                if (vars[17] != -1) {
-                    DeleteMoby(g_moby_array_base + (vars[17] << 8));
+                if (vars->unk_44 != -1) {
+                    DeleteMoby(g_moby_array_base + (vars->unk_44 << 8));
                 }
-                if (vars[16] != -1) {
-                    DeleteMoby(g_moby_array_base + (vars[16] << 8));
+                if (vars->unk_40 != -1) {
+                    DeleteMoby(g_moby_array_base + (vars->unk_40 << 8));
                 }
                 if ((u16)object->uid & 1) {
                     counter = g_moby_nibble_table + (((short)(u16)object->uid >> 1) + (g_current_map_index << 10));
@@ -334,20 +337,20 @@ void aranos_controller_update(Moby *object)
                         ++*counter;
                     }
                 }
-                enemy_spawn_child_parts(g_tutorial_probe_context.first, vars + 9, 0, 2);
+                enemy_spawn_child_parts(g_tutorial_probe_context.first, (int *)&vars->unk_24, 0, 2);
             } else {
                 int first = g_tutorial_probe_context.first;
                 if (g_tutorial_probe_context.frame >= 1976) {
-                    *(float *)(vars + 11) = FastAddRotations(*(float *)(vars + 11), 0.436332345f);
-                    enemy_attach_turn_child_parts(first, *(float *)(vars + 11), vars + 9, 1, g_default_vector);
+                    vars->unk_2C = FastAddRotations(vars->unk_2C, 0.436332345f);
+                    enemy_attach_turn_child_parts(first, vars->unk_2C, (int *)&vars->unk_24, 1, g_default_vector);
                 } else {
-                    enemy_attach_turn_child_parts(first, *(float *)(vars + 11), vars + 9, 0, g_default_vector);
+                    enemy_attach_turn_child_parts(first, vars->unk_2C, (int *)&vars->unk_24, 0, g_default_vector);
                 }
             }
             if (g_tutorial_probe_context.frame == 223) {
                 int i;
                 for (i = 0; i < 2; i++) {
-                    Moby *other = (Moby *)(g_moby_array_base + (vars[i] << 8));
+                    Moby *other = (Moby *)(g_moby_array_base + (((int *)vars)[i] << 8));
                     if (other && other->state != 254 && other->state != 253) {
                         PlayMobySound(0, 0, other);
                         other->state = 1;
@@ -359,46 +362,46 @@ void aranos_controller_update(Moby *object)
             }
         }
         if (g_game_l00_mode != 2) {
-            if (vars[9]) {
-                DeleteMoby((void *)vars[9]);
-                DeleteMoby((void *)vars[10]);
-                vars[9] = 0;
-                vars[10] = 0;
+            if (vars->unk_24) {
+                DeleteMoby((void *)vars->unk_24);
+                DeleteMoby((void *)vars->unk_28);
+                vars->unk_24 = 0;
+                vars->unk_28 = 0;
             }
-            if (vars[12]) {
-                DeleteMoby((void *)vars[12]);
-                DeleteMoby((void *)vars[13]);
-                vars[12] = 0;
-                vars[13] = 0;
+            if (vars->unk_30) {
+                DeleteMoby((void *)vars->unk_30);
+                DeleteMoby((void *)vars->unk_34);
+                vars->unk_30 = 0;
+                vars->unk_34 = 0;
             }
         }
         if (g_tutorial_probe_context.phase == 2 && g_game_l00_mode == 2) {
             if (g_tutorial_probe_context.frame == 0) {
-                Moby *other = (Moby *)(g_moby_array_base + (vars[4] << 8));
+                Moby *other = (Moby *)(g_moby_array_base + (vars->unk_10 << 8));
                 other->collision = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
                 {
                     int i;
                     for (i = 0; i < 3; i++) {
-                        Moby *other = (Moby *)(g_moby_array_base + (vars[5 + i] << 8));
+                        Moby *other = (Moby *)(g_moby_array_base + (((int *)vars)[5 + i] << 8));
                         other->collision = 0;
                         other->flags = (other->flags | 0x41) & 0xefff;
                     }
                 }
-                enemy_spawn_child_parts(g_tutorial_probe_context.first, vars + 9, 0, 2);
-                enemy_spawn_child_parts(g_tutorial_probe_context.second, vars + 12, 0, 2);
+                enemy_spawn_child_parts(g_tutorial_probe_context.first, (int *)&vars->unk_24, 0, 2);
+                enemy_spawn_child_parts(g_tutorial_probe_context.second, (int *)&vars->unk_30, 0, 2);
             } else {
                 int first = g_tutorial_probe_context.first, second = g_tutorial_probe_context.second;
                 if (g_tutorial_probe_context.frame < 780) {
-                    *(float *)(vars + 11) = FastAddRotations(*(float *)(vars + 11), 0.261799425f);
-                    *(float *)(vars + 14) = FastAddRotations(*(float *)(vars + 14), 0.261799425f);
-                    enemy_attach_turn_child_parts(first, *(float *)(vars + 11), vars + 9, 1, g_default_vector);
-                    enemy_attach_turn_child_parts(second, *(float *)(vars + 14), vars + 12, 1, g_default_vector);
+                    vars->unk_2C = FastAddRotations(vars->unk_2C, 0.261799425f);
+                    vars->unk_38 = FastAddRotations(vars->unk_38, 0.261799425f);
+                    enemy_attach_turn_child_parts(first, vars->unk_2C, (int *)&vars->unk_24, 1, g_default_vector);
+                    enemy_attach_turn_child_parts(second, vars->unk_38, (int *)&vars->unk_30, 1, g_default_vector);
                 } else {
-                    *(float *)(vars + 11) = FastAddRotations(*(float *)(vars + 11), 0.087266475f);
-                    *(float *)(vars + 14) = FastAddRotations(*(float *)(vars + 14), 0.087266475f);
-                    enemy_attach_turn_child_parts(first, *(float *)(vars + 11), vars + 9, 0, g_default_vector);
-                    enemy_attach_turn_child_parts(second, *(float *)(vars + 14), vars + 12, 0, g_default_vector);
+                    vars->unk_2C = FastAddRotations(vars->unk_2C, 0.087266475f);
+                    vars->unk_38 = FastAddRotations(vars->unk_38, 0.087266475f);
+                    enemy_attach_turn_child_parts(first, vars->unk_2C, (int *)&vars->unk_24, 0, g_default_vector);
+                    enemy_attach_turn_child_parts(second, vars->unk_38, (int *)&vars->unk_30, 0, g_default_vector);
                 }
             }
         }

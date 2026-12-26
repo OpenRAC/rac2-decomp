@@ -1,19 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/flashing_ring.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlashingRingUpdateVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ s32 timer_0C;
-    /* 0x10 */ s32 timer_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x38];
-    /* 0x50 */ s32 unk_50;
-} FlashingRingUpdateVars;
 
 extern void moby_release_and_reset_impact_slot(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -26,7 +15,7 @@ extern int fast_dec_word_timer(char *);
 /* brings the ring out of the ground, then lets it spin and hand itself over */
 void flashing_ring_update_pal(Moby *moby)
 {
-    FlashingRingUpdateVars *vars;
+    FlashingRingVars *vars;
 
     vars = moby->pvars;
     moby_release_and_reset_impact_slot(moby);
@@ -62,14 +51,14 @@ void flashing_ring_update_pal(Moby *moby)
         break;
     case 2:
         if (vars->unk_00 != 0) {
-            if (fast_dec_word_timer((char *)vars + 0x10) != 0) {
+            if (fast_dec_word_timer(&vars->timer_10) != 0) {
                 if (moby->glow_color == g_flashing_ring_color_a)
                     moby->glow_color = g_flashing_ring_color_b;
                 else
                     moby->glow_color = g_flashing_ring_color_a;
                 vars->timer_10 = 8;
             }
-            if (fast_dec_word_timer((char *)vars + 0xC) != 0)
+            if (fast_dec_word_timer(&vars->timer_0C) != 0)
                 moby->unk_BC = 0;
         }
         if ((moby->anim_flags & MOBY_ANIM_ENDED) != 0) {

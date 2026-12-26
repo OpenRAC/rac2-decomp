@@ -1,16 +1,8 @@
 #include "common.h"
+#include "pvars/blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateBlastProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0xC];
-    /* 0x24 */ s32 unk_24;
-} UpdateBlastProjectileVars;
 
 /* func_L12_00407DE8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt). */
@@ -34,28 +26,28 @@ typedef struct { u8 pad[24]; u8 mode; u8 active; u16 owner; u8 rest[20]; } Query
  * branches are written out in full; cross-jumping merges their common tails, as in retail. */
 /* Updates a flying blast shot: it moves, hits things, damages them and disappears after a short time. */
 void UpdateBlastProjectile(Moby *obj) {
-    UpdateBlastProjectileVars *state=obj->pvars;
+    BlastProjectileVars *state=obj->pvars;
     float next[4];
     Query hit;
     float impact[4];
     Query hit2;
     if (++state->unk_24>240) {
-        coll_sweep_from_object(obj,0.6f,obj->position,0x10001,state->unk_14,0.0f,0,1,0);
+        coll_sweep_from_object(obj,0.6f,obj->position,0x10001,state->speed,0.0f,0,1,0);
         func_L12_0031E1D0(obj,1,-1);
     }
     switch(obj->state) {
     case 0:
         FastVecAdd(next,obj->position,state);
-        make_hit_descriptor(&hit,obj,1,state,state->unk_14);
+        make_hit_descriptor(&hit,obj,1,state,state->speed);
         hit.owner=(u16)obj->oclass;
         if (CollLine(obj->position,next,0,obj,&hit)) {
             if (*(void **)g_hit_l12_result) {
-                if (*(void **)g_hit_l12_result!=state->unk_10) {
-                    *(VecQuad *)impact=*(VecQuad *)state;
+                if (*(void **)g_hit_l12_result!=(void *)state->owner) {
+                    *(VecQuad *)impact=*(VecQuad *)state->unk_00;
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
                     impact[3]=HIT_PUSH_MARK;
-                    make_hit_descriptor(&hit2,obj,0x10001,impact,state->unk_14);
+                    make_hit_descriptor(&hit2,obj,0x10001,impact,state->speed);
                     hit2.active=1;
                     hit2.owner=(u16)obj->oclass;
                     hit2.mode=0;
@@ -64,11 +56,11 @@ void UpdateBlastProjectile(Moby *obj) {
                     return;
                 }
             } else {
-                *(VecQuad *)impact=*(VecQuad *)state;
+                *(VecQuad *)impact=*(VecQuad *)state->unk_00;
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
                 impact[3]=HIT_PUSH_MARK;
-                make_hit_descriptor(&hit2,obj,0x10001,impact,state->unk_14);
+                make_hit_descriptor(&hit2,obj,0x10001,impact,state->speed);
                 hit2.active=1;
                 hit2.owner=(u16)obj->oclass;
                 hit2.mode=0;

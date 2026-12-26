@@ -1,26 +1,7 @@
 #include "common.h"
+#include "pvars/swamp_monster_arm.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateOozlaLinkedGroupDamageVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x2];
-    /* 0x26 */ s16 unk_26;
-    /* 0x28 */ u8 pad_28[0x10];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u16 unk_3C;
-    /* 0x3E */ u8 pad_3E[0x6A];
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ u8 pad_AC[0x4];
-    /* 0xB0 */ s32 unk_B0;
-    /* 0xB4 */ u8 pad_B4[0x8];
-    /* 0xBC */ s32 unk_BC;
-    /* 0xC0 */ s32 unk_C0;
-    /* 0xC4 */ u8 pad_C4[0x2C];
-    /* 0xF0 */ s32 unk_F0;
-} UpdateOozlaLinkedGroupDamageVars;
 
 extern void swamp_monster_release_attack_slot(u8 *);
 extern s32 FloatToInt(f32);
@@ -57,7 +38,7 @@ extern void moby_update_ground_check(void *);
 void UpdateOozlaLinkedGroupDamage(Moby *moby)
 {
     u8 pos[16] __attribute__((aligned(16)));
-    UpdateOozlaLinkedGroupDamageVars *state = moby->pvars;
+    SwampMonsterArmVars *state = moby->pvars;
     u8 *attacker, *group_member, *hit_record, *linked;
     u16 *member_list;
     f32 damage, push_strength;
@@ -65,14 +46,14 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
     s32 particle_color;
     u16 class_id;
 
-    if (moby->behavior == 1 || ((moby->behavior >= 5 && moby->behavior <= 6) && 0.0f < state->unk_20)) {
+    if (moby->behavior == 1 || ((moby->behavior >= 5 && moby->behavior <= 6) && 0.0f < state->info.health)) {
         attacker = moby_get_hit(moby, 0x10000, 0);
-        if (state->unk_26 >= 1)
+        if (state->info.hit_timer >= 1)
             attacker = 0;
         damage = moby_update_aim_target_strength(moby, attacker);
         if (attacker && 0.0f < damage && moby->behavior >= 5) {
-            if (state->unk_B0 != -1) {
-                state->unk_C0 = 240;
+            if (state->unk_0B0 != -1) {
+                state->unk_0C0 = 240;
                 if (moby->group != MOBY_NO_GROUP) {
                     class_id = *(u16 *)(*(u8 **)(attacker + 0x20) + 0xAA);
                     hit_duration = (class_id == 0xCE4 /* moby class 3300 */ || class_id == 0xCE5 /* moby class 3301 */) ? 60 : 0;
@@ -86,34 +67,34 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
                         if (hit_record) {
                             *(u16 *)(hit_record + 6) = hit_duration;
                             *(f32 *)hit_record -= damage;
-                            hit_record[0x17] = ((u8 *)state)[0x37];
-                            *(s32 *)(hit_record + 0x18) = state->unk_38;
-                            *(u16 *)(hit_record + 0x1C) = state->unk_3C;
+                            hit_record[0x17] = state->info.hit_kind;
+                            *(s32 *)(hit_record + 0x18) = (s32)state->info.attacker;
+                            *(u16 *)(hit_record + 0x1C) = *(u16 *)&state->info.attack_time;
                         }
                         group_member[0xA8] = 0xFF;
                     }
                 }
             } else {
-                state->unk_20 -= damage;
+                state->info.health -= damage;
             }
         }
         moby->hit_slot = MOBY_NO_HIT;
 
         if (0.0f < damage) {
-            ((u8 *)state)[0x57] = FloatToInt(damage * 20.0f) + 100;
+            state->unk_057 = FloatToInt(damage * 20.0f) + 100;
             gfx_start_color_fade(moby, (u8 *)state + 0x50);
         }
         if (moby->behavior == 1 && attacker) {
-            state->unk_BC = 0;
+            state->unk_0BC = 0;
             if (moby->state == 0)
                 moby_set_state(moby, 1, -1);
         } else {
-            if (state->unk_20 < 0.0f ||
-                (state->unk_B0 != -1 && (!(linked = D_L01_001B255C_base[0] + (state->unk_B0 << 8)) || (other_state = linked[0x20]) == 0xFE || other_state == 0xFD))) {
+            if (state->info.health < 0.0f ||
+                (state->unk_0B0 != -1 && (!(linked = D_L01_001B255C_base[0] + (state->unk_0B0 << 8)) || (other_state = linked[0x20]) == 0xFE || other_state == 0xFD))) {
                 swamp_monster_release_attack_slot(moby);
                 if (moby->next_seq != 4)
                     anim_start_blended(moby, 4, 0, 10);
-                state->unk_20 = 0;
+                state->info.health = 0;
                 moby->flags &= ~MOBY_IS_TARGET;
                 moby_set_state(moby, 0, 7);
             } else {
@@ -141,7 +122,7 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
                         if (0.20000002f < push_strength)
                             push_strength = 0.20000002f;
                         vec_scale_to_length((u8 *)state + 0xA0, (u8 *)state + 0xA0, push_strength);
-                        state->unk_A8 = 0;
+                        state->unk_0A8 = 0;
                     }
                 }
             }
@@ -158,7 +139,7 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
         particle_color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
         part_spawn_ripple(&pos, g_water_l01_height, particle_color, damage, 12000.0f);
     }
-    weapon_select_aim_target(moby, state->unk_F0, 0, moby->behavior < 5, 0.0f, 0.0f);
+    weapon_select_aim_target(moby, state->unk_0F0, 0, moby->behavior < 5, 0.0f, 0.0f);
     other_state = moby->in_view;
     if (other_state && fast_vec_dist(moby->position, g_camera_l01_position) < 48.0f) {
         moby_update_ground_check(moby);

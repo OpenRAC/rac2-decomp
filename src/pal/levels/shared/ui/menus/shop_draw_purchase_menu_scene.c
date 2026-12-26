@@ -108,7 +108,7 @@ extern void VU1_addGSregister(int, unsigned long long);
 extern void gfx_set_scissor_clamped();
 extern void gfx_upload_image_to_gs_packets();
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
-extern void *table_find_by_id();
+extern void *image_table_find();
 
 /* Initialize the selected menu view, draw its layered background, then render its models. */
 void shop_draw_purchase_menu_scene_pal(void)
@@ -220,15 +220,15 @@ void shop_draw_purchase_menu_scene_pal(void)
             ids[1] = 0x7a;
             ids[2] = 0x7b;
         }
-        c = table_find_by_id(g_bolt_counter_base + 0x8710, ids[0]);
+        c = image_table_find(g_bolt_counter_base + 0x8710, ids[0]);
         gfx_draw_scaled_object_two_axes(c, (r << 24) | 0x442d00, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
-        c = table_find_by_id(g_bolt_counter_base + 0x8710, ids[1]);
+        c = image_table_find(g_bolt_counter_base + 0x8710, ids[1]);
         gfx_draw_scaled_object_two_axes(c, (g << 24) | 0x241700, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
-        c = table_find_by_id(g_bolt_counter_base + 0x8710, ids[2]);
+        c = image_table_find(g_bolt_counter_base + 0x8710, ids[2]);
         color = (b << 24) | 0xf0c070;
         gfx_draw_scaled_object_two_axes(c, color, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
         if (menu->mode != 1) {
-            c = table_find_by_id(g_bolt_counter_base + 0x8710, ids[3]);
+            c = image_table_find(g_bolt_counter_base + 0x8710, ids[3]);
             gfx_draw_scaled_object_two_axes(c, color, (float)(g_screen_width[0] >> 1), (float)(g_screen_height[0] >> 1), scale, scale, 0.0f);
         }
         hud_update_record_handlers_pal();

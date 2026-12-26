@@ -2,22 +2,8 @@
  * become 1/50, frame counts pass through the 50 Hz scale ((x) * 5 + 2) / 6, and the two fixed-count
  * loops count up. */
 #include "common.h"
+#include "pvars/parented_explosion.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartSpawnExplosionBurstWithDriftVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-} PartSpawnExplosionBurstWithDriftVars;
 
 typedef int Quad __attribute__((mode(TI)));
 typedef float Vec4[4] __attribute__((aligned(16)));
@@ -59,7 +45,7 @@ void part_spawn_explosion_burst_with_drift_pal(Moby *object, void *unused, float
     Vec4 position;
     Vec4 velocity;
     Vec4 rotation;
-    PartSpawnExplosionBurstWithDriftVars *state = object->pvars;
+    ParentedExplosionVars *state = object->pvars;
     float inner, outer, angle, speed;
     u8 *effect;
     int core_idx, glow_idx, bright_idx, large_idx, small_idx, debris_idx, smoke_idx, sign;

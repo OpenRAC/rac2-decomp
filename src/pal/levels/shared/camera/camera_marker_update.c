@@ -4,7 +4,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
@@ -16,13 +15,13 @@ typedef struct { unsigned char prefix[0x158];float heading;unsigned char gap15C[
 extern CameraTargetView g_camera_target_view;
 
 /* Updates a marker object that follows the camera's target, and pushes it far away when the player is moving past it (PAL). */
-void camera_marker_update_pal(char *object)
+void camera_marker_update_pal(Moby *object)
 {
     Vec4 difference, projected;
     float amount;
     if (g_camera_target_view.target) {
-        FIELD(VecQuad,object,0x10)=FIELD(VecQuad,g_camera_target_view.target,0x30);
-        FastVecSub(&difference,object+0x10,(Vec4 *)g_hero.motion.pos);
+        (*(VecQuad *)object->position)=(*(VecQuad *)((char *)(g_camera_target_view.target)+0x30));
+        FastVecSub(&difference,object->position,(Vec4 *)g_hero.motion.pos);
         amount=FastVecDot(&difference,g_hero.moby->rot_rows[2]);
         FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
         FastVecSub(&difference,&difference,&projected);
@@ -30,18 +29,18 @@ void camera_marker_update_pal(char *object)
             if (FastVecLength(&difference)<0.1f ||
                 FastDiffRots(g_hero.motion.rot[2],g_camera_target_view.heading)<2.3561947f ||
                 g_hero.motion.flat_speed<0.002f) {
-                FIELD(float,object,0x10)=FIELD(float,object,0x14)=FIELD(float,object,0x18)=15;
+                (object->position[0])=(object->position[1])=(object->position[2])=15;
             }
             else {
-                amount=FastVecDot(object+0x10,g_hero.moby->rot_rows[2]);
+                amount=FastVecDot(object->position,g_hero.moby->rot_rows[2]);
                 FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
-                FastVecSub(&difference,object+0x10,&projected);
+                FastVecSub(&difference,object->position,&projected);
                 amount=FastVecDot((Vec4 *)g_hero.motion.pos,g_hero.moby->rot_rows[2]);
                 FastVecScale(&projected,g_hero.moby->rot_rows[2],amount);
-                FastVecAdd(object+0x10,&difference,&projected);
+                FastVecAdd(object->position,&difference,&projected);
             }
         }
     } else {
-        FIELD(float,object,0x10)=FIELD(float,object,0x14)=FIELD(float,object,0x18)=5;
+        (object->position[0])=(object->position[1])=(object->position[2])=5;
     }
 }

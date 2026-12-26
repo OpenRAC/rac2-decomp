@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/breakable_debris4486.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void moby_set_state(void *, int, int);
@@ -30,7 +31,7 @@ void breakable_l18_debris_update_pal(Moby *moby) {
     case 0: moby_set_state(moby,1,-1); break;
     case 1:
         hit=moby_get_hit(moby,0x4010000,0);
-        if(hit && !*(int *)vars) {
+        if(hit && !((BreakableDebris4486Vars *)vars)->unk_00) {
             *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;

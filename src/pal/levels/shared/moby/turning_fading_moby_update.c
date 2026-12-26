@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/aranos_projectile_falling.h"
 #include "structs/moby.h"
 
 
@@ -16,12 +17,12 @@ void turning_fading_moby_update_pal(char *object)
 {
     Moby *moby = object;
     unsigned char mode = moby->state;
-    char *vars = moby->pvars;
+    AranosProjectileFallingVars *vars = moby->pvars;
     float result;
 
     switch (mode) {
     case 0:
-        if (*(int *)(vars + 20) != 0) {
+        if (vars->unk_14 != 0) {
             projectile_l00_bouncing_update_pal(moby);
         } else {
             projectile_l00_falling_update_pal(moby);

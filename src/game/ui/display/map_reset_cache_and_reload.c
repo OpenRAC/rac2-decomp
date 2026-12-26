@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/menu.h"
+
 /* Map cache reset: calls the boot-only stub func_00298170, which is defined
  * in 00294BC8.c, so this level-placed body lives in a unit of its own. */
 extern unsigned char g_map_overlay_flag __attribute__((section(".sdata")));
@@ -6,7 +8,7 @@ extern int g_current_map_index_small __attribute__((sda));
 extern int g_map_overlay_state[];
 
 extern void map_empty_stub(void);
-extern int g_pause_menu_state[];
+extern MenuSystem g_menu_system;
 extern void map_layout_markers(int, int);
 extern int load_read_disc_with_pause(void *, int, int);
 extern short snd_pump_music_and_disc_read(int);
@@ -31,23 +33,21 @@ extern MapToc g_copy_setup_data;
    Turns the map display off when no buffer slot was allocated, and plays a sound. */
 void map_reset_cache_and_reload(void)
 {
-    int *pause_state;
     int first_block, second_block, picture_buffer;
     int record_count;
     int *map_state;
 
     map_empty_stub();
     map_layout_markers(g_map_overlay_state[0x230 / 4], 1);
-    pause_state = g_pause_menu_state;
-    first_block = pause_state[0x10C / 4];
-    second_block = pause_state[0x110 / 4];
+    first_block = g_menu_system.free_memory;
+    second_block = g_menu_system.free_memory_2;
     g_map_overlay_state[0x248 / 4] = first_block;
     picture_buffer = first_block + 0x9A800;
     g_map_overlay_state[0x288 / 4] = 0;
     g_map_overlay_state[0x28C / 4] = picture_buffer;
-    pause_state[0x10C / 4] = picture_buffer + 0x48000;
+    g_menu_system.free_memory = picture_buffer + 0x48000;
     g_map_overlay_state[0x290 / 4] = second_block;
-    pause_state[0x110 / 4] = second_block + 0x48000;
+    g_menu_system.free_memory_2 = second_block + 0x48000;
     g_map_overlay_state[0x294 / 4] = 0;
     g_map_overlay_state[0x298 / 4] = 0;
     g_map_overlay_state[0x29C / 4] = -1;

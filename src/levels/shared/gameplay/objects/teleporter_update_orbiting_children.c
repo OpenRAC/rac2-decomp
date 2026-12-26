@@ -14,7 +14,7 @@ void teleporter_update_orbiting_children(Moby *object)
 {
     VecQuad displacement;
     TeleporterVars *state=object->pvars;
-    u8 **slot=(u8 **)&state->unk_10[1];
+    u8 **slot=(u8 **)&state->unk_14;
     int left=2;
     do {
         float distance;

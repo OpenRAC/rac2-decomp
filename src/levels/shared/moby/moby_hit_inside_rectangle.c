@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/link_watcher.h"
 
 extern void euler_rotation_basis(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -12,7 +13,7 @@ extern void moby_queue_hit_default_push(void *, void *, int, void *, float);
 extern char *g_candidate_list[];
 
 /* Hits the nearby objects that touch a flat rectangle around this object. */
-void moby_hit_inside_rectangle(char *object, char *params) {
+void moby_hit_inside_rectangle(char *object, LinkWatcherVars *params) {
     float matrix[12] __attribute__((aligned(16)));
     float center[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
@@ -24,10 +25,10 @@ void moby_hit_inside_rectangle(char *object, char *params) {
     int count, i, n;
 
     char *candidate;
-    if (*(int *)(params + 8) & 0x100)
+    if (params->unk_08 & 0x100)
         return;
     euler_rotation_basis(matrix, object + 0xF0);
-    radius = *(float *)params > *(float *)(params + 4) ? *(float *)params : *(float *)(params + 4);
+    radius = params->unk_00 > params->unk_04 ? params->unk_00 : params->unk_04;
     radius *= 0.5f;
     /* Center is initialized here before it escapes to the vector callees. */
     qzero_nc(center);
@@ -50,23 +51,23 @@ void moby_hit_inside_rectangle(char *object, char *params) {
             matrix_from_basis_rows(inverse, matrix);
             transform_vector(local, delta, inverse);
             qcopy(point, local);
-            if (point[0] < -(*(float *)params * 0.5f + *(float *)(params + 0x48)))
-                point[0] = -*(float *)params * 0.5f;
-            else if (point[0] > *(float *)params * 0.5f + *(float *)(params + 0x48))
-                point[0] = *(float *)params * 0.5f;
-            if (point[2] < -(*(float *)(params + 4) * 0.5f + *(float *)(params + 0x4C)))
-                point[2] = -*(float *)(params + 4) * 0.5f;
-            else if (point[2] > *(float *)(params + 4) * 0.5f + *(float *)(params + 0x4C))
-                point[2] = *(float *)(params + 4) * 0.5f;
+            if (point[0] < -(params->unk_00 * 0.5f + params->unk_48))
+                point[0] = -params->unk_00 * 0.5f;
+            else if (point[0] > params->unk_00 * 0.5f + params->unk_48)
+                point[0] = params->unk_00 * 0.5f;
+            if (point[2] < -(params->unk_04 * 0.5f + params->unk_4C))
+                point[2] = -params->unk_04 * 0.5f;
+            else if (point[2] > params->unk_04 * 0.5f + params->unk_4C)
+                point[2] = params->unk_04 * 0.5f;
             point[1] = 0;
             matrix_mul_vec3(point, point, matrix);
             FastVecAdd(point, point, object + 0x10);
-            n = coll_process_hit(point, 0x10, object, 0, *(float *)(params + 0x48));
+            n = coll_process_hit(point, 0x10, object, 0, params->unk_48);
             {
                 int j;
                 for (j = 0; j < n; j++) {
                     if (g_candidate_list[j] == candidate)
-                        moby_queue_hit_default_push(candidate, object, 0x10001, point, *(float *)(params + 0x50));
+                        moby_queue_hit_default_push(candidate, object, 0x10001, point, params->damage);
                 }
             }
         }

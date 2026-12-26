@@ -1,11 +1,12 @@
 #include "common.h"
+#include "pvars/teleporter.h"
 #include "structs/moby.h"
 
 extern int TryClaimNotice(int, int, int);
 
 /* Shows the hud message that matches the object's state value. */
 void hud_show_message_for_state_pal(Moby *moby) {
-    int state_kind = *(int *)(moby->pvars + 0x10);
+    int state_kind = ((TeleporterVars *)moby->pvars)->selector;
     int msg;
 
     switch (state_kind) {

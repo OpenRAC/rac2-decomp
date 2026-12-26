@@ -1,22 +1,7 @@
 #include "common.h"
+#include "pvars/armed_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarEnemyReleaseVars {
-    /* 0x00 */ u8 pad_00[0x291];
-    /* 0x291 */ u8 unk_291;
-    /* 0x292 */ u8 unk_292;
-    /* 0x293 */ u8 pad_293[0x1D];
-    /* 0x2B0 */ f32 unk_2B0;
-    /* 0x2B4 */ f32 unk_2B4;
-    /* 0x2B8 */ f32 unk_2B8;
-    /* 0x2BC */ u8 pad_2BC[0x24];
-    /* 0x2E0 */ s32 unk_2E0;
-    /* 0x2E4 */ void *unk_2E4;
-    /* 0x2E8 */ u8 pad_2E8[0xE];
-    /* 0x2F6 */ s16 unk_2F6;
-} MaktarEnemyReleaseVars;
 
 /* A unit of its own so that the call to func_L02_003D1ED0 goes through its symbol: PAL has has
    that function as assembly at an address of its own, and a call within one object can only
@@ -33,17 +18,17 @@ extern void func_316220(char *);
 
 /* Rebuilds the actor's shared effect record after the sub-object has gone. */
 void enemy_release_effect_record(Moby *self) {
-    MaktarEnemyReleaseVars *state = self->pvars;
+    ArmedEnemyVars *state = self->pvars;
 
-    if (state->unk_2E4 != 0) {
-        VecQuad pos = *(VecQuad *)(((char *)state->unk_2E4) + 0x10);
+    if ((void *)state->child != 0) {
+        VecQuad pos = *(VecQuad *)(((char *)(void *)state->child) + 0x10);
 
         armed_enemy_release_held_object(self, &pos);
     }
     if (state->unk_2F6 == 1)
         func_3FC1B0(self->parent, 0x9CA);
     state->unk_2F6 = 0;
-    state->unk_2E0 = 0;
+    *(s32 *)&state->partner = 0;
     if (state->unk_291 != 0) {
         state->unk_292 = 0;
         state->unk_2B0 = state->unk_2B4 = state->unk_2B8 = 1.0f;

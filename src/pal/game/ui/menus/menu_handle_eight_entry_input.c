@@ -1,13 +1,13 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 #include "include_asm.h"
 
-typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 
 extern PadState g_pad_state;
-extern SelectionCallback g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern int g_eight_entry_cursor __attribute__((sda));
 extern unsigned char g_special_item_collected_flags[8] __attribute__((sda));
 extern int g_arena_state_flag __attribute__((sda));
@@ -23,27 +23,16 @@ extern void data_set_small_value_and_refresh(int, int);
 
 /* func_PAL_002D1EB0, the PAL copy of func_002D0FA0: the same C, where the last case also
  * sets D_001A7904 and keeps D_PAL_001A7A78 in D_PAL_001A7988 unless it is already 21. */
-int menu_handle_eight_entry_input_pal(void)
+int short_cuts_page_update_pal(void)
 {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
     int flags = (int)g_pad_state.pressed_unmasked;
     int old = g_eight_entry_cursor;
     int result = 0;
 
-    if (flags & 0x10) {
-        int value;
-        int status;
+    if (flags & PAD_TRIANGLE) {
         g_eight_entry_cursor = 0;
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            status = -1;
-            goto finish;
-        }
-        status = 0;
-finish:
-        return status;
+        return menu_go_back();
     }
     if (flags & 0x900) {
         g_eight_entry_cursor = 0;

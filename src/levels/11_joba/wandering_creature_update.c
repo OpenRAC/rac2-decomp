@@ -1,36 +1,8 @@
 #include "common.h"
+#include "pvars/joba_wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaWanderingCreatureVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x18];
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ u8 pad_58[0x48];
-    /* 0xA0 */ s32 unk_A0;
-    /* 0xA4 */ u8 pad_A4[0x6C];
-    /* 0x110 */ f32 unk_110[4];
-    /* 0x120 */ f32 target[4];
-    /* 0x130 */ s32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ f32 radius;
-    /* 0x13C */ u8 pad_13C[0x4];
-    /* 0x140 */ s32 unk_140;
-    /* 0x144 */ s32 unk_144;
-    /* 0x148 */ u8 pad_148[0x8];
-    /* 0x150 */ s32 unk_150;
-} JobaWanderingCreatureVars;
 
 extern int g_enemy_freeze_flag[];
 extern unsigned int g_pad_held_flags __attribute__((nosda));
@@ -75,14 +47,14 @@ void wandering_l11_creature_update(Moby *object) {
     vars = object->pvars;
     switch (object->state) {
     case 0:
-        vars->unk_18 = &vars->unk_20;
+        vars->blocks.move = &vars->move.radius;
         object->scale *= 1.5f;
         qcopy(vars->unk_110, object->position);
-        vars->unk_24 = vars->unk_20 = 0.4f;
-        vars->unk_54 = 0.25f;
-        vars->unk_2C = vars->unk_28 = 0.6f;
-        vars->unk_50 = vars->unk_30 = 1.48353004f;
-        vars->unk_4C = 0.00138888892f;
+        vars->move.clearance = vars->move.radius = 0.4f;
+        vars->move.arrive_distance = 0.25f;
+        vars->move.max_step_down = vars->move.max_step_up = 0.6f;
+        vars->move.walk_angle = vars->move.max_slope = 1.48353004f;
+        vars->move.gravity = 0.00138888892f;
         moby_set_controller_speed_limits(object, 0.000555555569f, 0.0166666675f, 0.00116355298f, 0.104719773f);
         math_random_planar_offset(vars->target, 4.0f);
         FastVecAdd(vars->target, vars->target, vars->unk_110);
@@ -172,9 +144,9 @@ void wandering_l11_creature_update(Moby *object) {
     case 8:
         if (object->next_seq != 2) anim_start_blended(object, 2, 0, 10);
         if (vec_distance_xy(object->position, vars->target) < 0.5f ||
-            vars->unk_A0 || object->state_time >= 240) {
+            vars->move.blocked_frames || object->state_time >= 240) {
             object->state_time = 0;
-            vars->unk_A0 = 0;
+            vars->move.blocked_frames = 0;
             math_random_planar_offset(vars->target, 4.0f);
             FastVecAdd(vars->target, vars->target, vars->unk_110);
             if (math_random_int_below(4) == 1) {
@@ -207,10 +179,10 @@ void wandering_l11_creature_update(Moby *object) {
     if (moby_get_hit(object, 0x10000, 0)) {
         int i;
         for (i = 0; i < 14; i++) {
-            u8 *particle;
+            Moby *particle;
             vec_random_direction(motion, 0.06666667f, 0.100000009f);
             particle = debris_l11_spawn_piece(object, object->position, motion);
-            particle[0x30] = *(u16 *)(particle + 0x32) = 255;
+            particle->update_dist = particle->draw_dist = 255;
         }
         ++g_creature_burst_count;
         DeleteMoby(object);

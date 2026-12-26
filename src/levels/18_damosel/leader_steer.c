@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/leader.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LeaderVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ f32 target[4];
-} LeaderVars;
 
 extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
 extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
@@ -39,7 +34,6 @@ extern u8 g_leader_exhaust_offset_left[16] __attribute__((sda));
 extern u8 g_leader_exhaust_offset_right[] __attribute__((sda));
 extern u8 g_leader_steer_offsets[];
 
-
 /* Turns and tilts the leader toward its target spot, moves it there, places its
    attached pieces, and sprays exhaust particles. */
 void leader_steer(Moby *moby, int turn, int tilt)
@@ -68,15 +62,15 @@ void leader_steer(Moby *moby, int turn, int tilt)
         ApproachValue(moby->rot, 0.0f, 0.052359886f);
         ApproachValue(&moby->rot[1], 0.0f, 0.052359886f);
     }
-    math_step_value_toward_target(moby->position, (u8 *)vars + 0x80, vars->target[0],
+    math_step_value_toward_target(moby->position, vars->unk_80, vars->target[0],
                   g_leader_spin_rate_x * 0.00027777778f,
                   g_leader_spin_rate_y * 0.00027777778f,
                   g_leader_exhaust_speed * 0.0166666675f);
-    math_step_value_toward_target(&moby->position[1], (u8 *)vars + 0x84, vars->target[1],
+    math_step_value_toward_target(&moby->position[1], &vars->unk_80[1], vars->target[1],
                   g_leader_spin_rate_x * 0.00027777778f,
                   g_leader_spin_rate_y * 0.00027777778f,
                   g_leader_exhaust_speed * 0.0166666675f);
-    math_step_value_toward_target(&moby->position[2], (u8 *)vars + 0x88, vars->target[2],
+    math_step_value_toward_target(&moby->position[2], &vars->unk_80[2], vars->target[2],
                   g_leader_spin_rate_x * 0.00027777778f,
                   g_leader_spin_rate_y * 0.00027777778f,
                   g_leader_exhaust_speed * 0.0166666675f);

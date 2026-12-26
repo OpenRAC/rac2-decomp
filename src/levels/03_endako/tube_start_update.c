@@ -1,24 +1,7 @@
 #include "common.h"
+#include "pvars/tube.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TubeVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 pad_04[0x4];
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0xC];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-} TubeVars;
 
 extern void get_moby_color(void *, int *, int *, int *);
 extern void moby_set_state(void *, int, int);
@@ -70,7 +53,6 @@ extern int g_tube_start_tint_color __attribute__((sda));
 extern float g_tube_start_rate __attribute__((sda));
 extern float g_tube_start_step __attribute__((sda));
 extern float g_tube_start_scale_threshold __attribute__((sda));
-
 
 /* Per-frame update of moby class 2437 (Tube Start): lets the player step in, shoots them along the tube and lights up its glow while it is active. */
 void tube_start_update(Moby *actor)

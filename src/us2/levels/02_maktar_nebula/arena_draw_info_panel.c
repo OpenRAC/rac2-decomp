@@ -80,7 +80,7 @@ void arena_draw_info_panel_us2(Moby *moby) {
     } else {
         text = (char *)GetLocalizedString(0x2DF8);
         msg = (char *)GetLocalizedString(0x2DF4);
-        sprintf(buf2, g_str_text_format, text, state->unk_110, msg);
+        sprintf(buf2, g_str_text_format, text, state->score, msg);
         text_draw_window_large(buf1, g_text_l02_window_large_param_2, buf2, func_001157AC(buf2));
     }
     text = (char *)GetLocalizedString(0x2DDD);

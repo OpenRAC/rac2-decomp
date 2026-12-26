@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/space_explosion.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpaceExplosionVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-} SpaceExplosionVars;
 
 extern void part_reset_emitter_slot_effect(char *);
 extern float func_003067D8(void *,void *);
@@ -37,14 +31,14 @@ void space_explosion_draw_slot(Moby *moby)
  float scale,angle_a,angle_b;
  if (moby->state==0) {
   part_reset_emitter_slot_effect(moby);moby->state=1;
-  timers[*(int *)pvars]=5;
+  timers[pvars->unk_00]=5;
   if(func_003067D8(moby->position,g_camera_l05_position)>200.0f) pvars->unk_04=4;
   else if(func_003067D8(moby->position,g_camera_l05_position)>100.0f) pvars->unk_04=2;
   else if(func_003067D8(moby->position,g_camera_l05_position)>25.0f) pvars->unk_04=1;
   else if(func_003067D8(moby->position,g_camera_l05_position)>0.0f) pvars->unk_04=0.5f;
   func_003719A8(10,0,moby,0xFBF);
  }
- if(!func_003062A0(&g_effect_timers[*(int *)pvars]) && !pvars->unk_08) {
+ if(!func_003062A0(&g_effect_timers[pvars->unk_00]) && !pvars->unk_08) {
   int i;
   void *small_ptr=&small,*position_ptr=&particle_position;
   for(i=0;i<4;i++) {
@@ -52,7 +46,7 @@ void space_explosion_draw_slot(Moby *moby)
    char *particle,*particle_data;
    float lim;
    scale=g_effect_scale_base*8.0f;
-   qcopy(&point,g_emitter_group_positions+*(int *)pvars*64+i*16);
+   qcopy(&point,g_emitter_group_positions+pvars->unk_00*64+i*16);
    point.f[0]+=0.1f;
    func_003068F8(small_ptr,g_unit_dir_vec,0.20000002f);
    func_003068F8(&offset,g_unit_dir_vec,0.5f);

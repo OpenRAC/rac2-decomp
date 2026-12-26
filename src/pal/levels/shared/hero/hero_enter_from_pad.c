@@ -1,16 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/platinum_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HeroEnterFromPadVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x4C];
-    /* 0x6C */ s32 unk_6C;
-} HeroEnterFromPadVars;
 
 extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
@@ -25,7 +18,7 @@ extern int g_camera_lock_flag;
 /* Puts the hero beside the pad, facing away from it, with a fixed camera pose and the arrival animation, then moves the pad moby to its next state (PAL). */
 void hero_enter_from_pad_pal(Moby *moby) {
     float spawn_pos[4], spawn_rot[4], camera_pos[4], camera_rot[4];
-    HeroEnterFromPadVars *vars = moby->pvars;
+    PlatinumBoltVars *vars = moby->pvars;
     spawn_pos[0] = FastCos(vars->unk_10[3])*2.5f;
     spawn_pos[1] = FastSin(vars->unk_10[3])*2.5f;
     spawn_pos[2] = 0;

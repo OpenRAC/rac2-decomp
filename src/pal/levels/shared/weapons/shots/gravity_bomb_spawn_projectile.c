@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/gravity_bomb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float math_random_float_range(float,float);
@@ -11,7 +12,7 @@ extern void func_002A0F48(char *);
 char *gravity_bomb_spawn_projectile_pal(int owner, char *position, char *direction)
 {
     Moby *object = CreateMoby(0xCE4);
-    char *state;
+    GravityBombVars *state;
     float first,second;
     unsigned char stamp;
     if (object != 0) {
@@ -21,15 +22,15 @@ char *gravity_bomb_spawn_projectile_pal(int owner, char *position, char *directi
         object->update_dist = stamp;
         object->state = 0;
         *(VecQuad *)object->position = *(VecQuad *)position;
-        *(VecQuad *)state = *(VecQuad *)direction;
+        *(VecQuad *)state->unk_00 = *(VecQuad *)direction;
         object->scale = 0.01f;
         first = math_random_float_range(0.062831864f,0.12566373f);
-        *(float *)(state + 0x10) = first;
+        state->unk_10 = first;
         second = math_random_float_range(0.062831864f,0.12566373f);
-        *(int *)(state + 0x30) = owner;
-        *(int *)(state + 0x18) = 0;
-        *(float *)(state + 0x14) = second;
-        *(int *)(state + 0x34) = part_alloc_effect_slot(object,0,1.0f,1.0f,1.0f);
+        state->owner = owner;
+        state->unk_18 = 0;
+        state->unk_14 = second;
+        state->unk_34 = part_alloc_effect_slot(object,0,1.0f,1.0f,1.0f);
         func_002A0F48(object);
     }
     return object;

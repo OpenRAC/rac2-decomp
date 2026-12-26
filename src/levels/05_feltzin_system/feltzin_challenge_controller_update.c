@@ -66,8 +66,6 @@ extern int g_feltzin_init_flag_a __attribute__((sda));
 extern int g_feltzin_init_flag_b __attribute__((sda));
 extern int g_feltzin_mission_index __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define F(p,o) (*(float *)((char *)(p)+(o)))
 /* Per-frame update. The first frame resets the control record, the timers in the moby's state and
    the saved mode record, picks the first usable D_L05_002A1800 entry and sets flags on the hero's
    moby; later frames run func_L05_00379B60 and, after five settled frames, put the hero in action
@@ -77,7 +75,7 @@ void feltzin_challenge_controller_update(Moby *object)
     State05 *sub = object->pvars;
     int one;
     Hero *hero;
-    char  *p;
+    Moby *p;
     switch ((unsigned char)(s8)object->state) {
     case 0:
         object->draw_dist = 0x1FF;
@@ -115,7 +113,7 @@ void feltzin_challenge_controller_update(Moby *object)
         g_feltzin_challenge_state.object = object;
         hero_set_state_value_a(1);
         hero_set_state_value_b(0);
-        while (!I(g_spawn_entry_table + slot_find_active_in_chain(g_feltzin_active_slot_index)*40,0) ||
+        while (!*(int *)((u8 *)(g_spawn_entry_table + slot_find_active_in_chain(g_feltzin_active_slot_index)*40) + 0) ||
                !*(short *)(g_spawn_entry_table + slot_find_active_in_chain(g_feltzin_active_slot_index)*40 + 0x1E))
             g_feltzin_active_slot_index++;
         g_feltzin_reset_callback[0] = (int)feltzin_challenge_reset_free_records;
@@ -142,7 +140,7 @@ void feltzin_challenge_controller_update(Moby *object)
         g_feltzin_challenge_state.settings[3] = sub->a10;
         p = hero->moby;
         if (p)
-            *(short *)(p+0x34) |= 0x41;
+            *(short *)&p->flags |= 0x41;
         /* fall through */
     case 1:
         one = 1;

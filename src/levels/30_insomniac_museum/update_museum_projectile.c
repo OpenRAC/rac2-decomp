@@ -1,16 +1,8 @@
 #include "common.h"
+#include "pvars/museum_projectile4586.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateMuseumProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0xC];
-    /* 0x24 */ s32 unk_24;
-} UpdateMuseumProjectileVars;
 
 extern float g_beam_l30_spin_degrees __attribute__((sda));
 extern char *g_hit_l30_result NOT_SDA;
@@ -34,7 +26,7 @@ void UpdateMuseumProjectile(Moby *moby) {
     struct Packet { Vec4 v; void *owner; int mode; unsigned char kind, active; unsigned short id; float distance; int enabled; } packet;
     Vec4 velocity;
     struct Packet query;
-    UpdateMuseumProjectileVars *vars = moby->pvars;
+    MuseumProjectile4586Vars *vars = moby->pvars;
     if (!moby->unk_BC) {
         if (++vars->unk_24 > 240) {
             if (!moby->unk_BC) {
@@ -51,7 +43,7 @@ void UpdateMuseumProjectile(Moby *moby) {
                 /* Two full copies of the response: cross-jumping merges their tails after reload,
                    and each copy's velocity pointer stays local to its block, in $s0. */
                 if (g_hit_l30_result) {
-                    if (g_hit_l30_result == vars->unk_10) goto move; /* An owner hit continues normal movement. */
+                    if (g_hit_l30_result == (void *)vars->owner) goto move; /* An owner hit continues normal movement. */
                     qcopy(&velocity, vars);
                     FastVecScale(&velocity, &velocity, 1.5f);
                     velocity.f[2] = 1.0f;

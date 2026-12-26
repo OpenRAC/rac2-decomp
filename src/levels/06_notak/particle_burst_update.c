@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/particle_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -13,14 +14,14 @@ extern void DeleteMoby(void *);
 /* Updates an effect object (moby class 4808): it waits to be hit, then throws out a burst of particles and disappears. */
 void particle_burst_update(Moby *object)
 {
-    int *state = object->pvars;
+    ParticleBurstVars *state = object->pvars;
     Vec4 velocity;
     switch (object->state) {
     case 0:
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(object, 0x4010000, 0) != 0 && state[0] == 0)
+        if (moby_get_hit(object, 0x4010000, 0) != 0 && state->unk_00 == 0)
             moby_set_state(object, 2, -1);
         object->hit_slot = MOBY_NO_HIT;
         break;

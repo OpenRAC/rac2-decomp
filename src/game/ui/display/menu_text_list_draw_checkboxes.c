@@ -21,7 +21,7 @@ extern void gfx_draw_screen_line(int, int, int, int, int, int);
 /* Draws a menu's text list, one row per entry plus an optional second line, highlighting and
    scrolling to the selected row and drawing check boxes when the menu flags ask for them.
    Returns 1 once after flag 0x8000 (which it then clears), otherwise 2. */
-int menu_text_list_draw_checkboxes(char *menu)
+int menu_list_draw(char *menu)
 {
     MenuTextRectangle rectangle, initial;
     short *row;

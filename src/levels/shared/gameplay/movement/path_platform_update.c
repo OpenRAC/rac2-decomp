@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/path_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PathPlatformVars {
-    /* 0x00 */ u8 pad_00[0x88];
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ u8 pad_8C[0x50];
-    /* 0xDC */ s32 unk_DC;
-    /* 0xE0 */ s32 path;
-    /* 0xE4 */ f32 unk_E4;
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ f32 unk_EC;
-} PathPlatformVars;
 
 extern void pushable_moby_update(void *, void *, int, float, float, float);
 extern float IntToFloat(int);

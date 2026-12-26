@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui_us2.h"
 #include "structs/memcard.h"
 
 /* func_US2_002DD888, the USA v2.00 copy of func_002DCB58, at -G32 like v1.01's unit. The same C, where the
@@ -9,12 +11,11 @@ typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } Pad
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; int f44; int f48; int stage; } SaveMenu;
 typedef struct { char p00[0x12C]; int f12c; char p130[0x40]; int f170; } SaveScreen;
 
-extern MenuRoot g_pause_menu_state;
 extern PadState g_pad_state;
 extern MemoryCardState g_memcard_state;
-extern SaveScreen g_save_screen;
+extern SaveScreen g_page_save_question;
 extern int g_save_menu_cursor[];
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern int g_menu_panel_flag;
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
@@ -25,8 +26,8 @@ extern int g_frame_counter_2;
 extern unsigned char g_extras_unlocked_flag;
 extern SaveClock g_cd_clock_buffer;
 extern int g_save_slot_cursor;
-extern char g_save_slot_screen_alt[];
-extern char g_save_slot_screen[];
+extern char g_page_title_save[];
+extern char g_page_save[];
 extern void popup_set_row_us2(char *, int);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
@@ -44,35 +45,35 @@ int save_slot_menu_update_us2(SaveMenu *menu)
     int old_cursor;
     int buttons;
 
-    if (*(SaveMenu **)(g_pause_menu_state.owner + 0xE8) != menu)
+    if (*(SaveMenu **)((s32)g_menu_system.current + 0xE8) != menu)
         return 0;
-    if (g_resident_data_base != 0)
-        popup_set_row_us2(g_resident_data_base + 0x3CEA0, menu->cursor);
-    if (menu->stage == 0 && g_pause_menu_state.screen == (char *)&g_save_screen && g_save_screen.f12c != 0)
+    if (g_ui != 0)
+        popup_set_row_us2(&g_ui->popup, menu->cursor);
+    if (menu->stage == 0 && g_menu_system.previous == (char *)&g_page_save_question && g_page_save_question.f12c != 0)
         menu->stage = 1;
     if (menu->stage == 1) {
         save_start_to_slot(menu->f48, menu->cursor);
-        g_pause_menu_state.busy = 1;
+        g_menu_system.card_op_pending = 1;
         pending_request_take_us2();
-        g_pause_menu_state.delay = 0x2C92;
+        g_menu_system.card_op_text = 0x2C92;
     }
     menu->stage = 2;
     old_cursor = menu->cursor;
-    if (g_pause_menu_state.busy != 0) {
+    if (g_menu_system.card_op_pending != 0) {
         if (g_memcard_state.state >= CARD_FORMAT)
             return 0;
         if (g_memcard_state.job >= 0)
             return 0;
-        if (g_pause_menu_state.ready < 11)
+        if (g_menu_system.card_idle_frames < 11)
             return 0;
-        g_pause_menu_state.busy = 0;
+        g_menu_system.card_op_pending = 0;
         if (g_memcard_state.error != 0 || g_memcard_state.card[0].result != 0 || pending_request_get_us2() != 0) {
             g_save_menu_flags |= 0x80;
             if (g_memcard_state.save_requests != 0) {
                 g_memcard_state.save_requests = 0;
                 menu_set_confirm_pending();
             }
-            if (request_begin_slot(4, 1, 1, (int)g_pause_menu_state.owner, 0) == 0)
+            if (request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0) == 0)
                 return 0;
         } else {
             g_memcard_state.save_requests = 1;
@@ -86,32 +87,22 @@ int save_slot_menu_update_us2(SaveMenu *menu)
             g_memcard_state.card[0].slots[g_memcard_state.card[0].save_index].challenge_mode_count = g_extras_unlocked_flag;
         }
     }
-    if ((g_pad_state.flags & 0x900) && g_pause_menu_state.fallback == 0 && g_menu_panel_flag == 0)
+    if ((g_pad_state.flags & 0x900) && g_menu_system.close_locked == 0 && g_menu_panel_flag == 0)
         return 1;
     if (g_pad_state.flags & 0x10) {
-        int value = *(int *)(g_pause_menu_state.owner + 0xE0);
-        int status;
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            status = -1;
-            goto finish;
-        }
-        status = 0;
-finish:
-        return status;
+        return menu_go_back();
     }
     if (g_save_menu_screen == 9)
-        menu_send_request(4, g_menu_panel_active ? g_save_slot_screen_alt : g_save_slot_screen);
+        menu_send_request(4, g_menu_panel_active ? g_page_title_save : g_page_save);
     else if (g_save_menu_screen != 16 && g_save_menu_screen != 1) {
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
-            request_begin_slot(4, 1, 1, (int)g_pause_menu_state.owner, 0);
+            request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0);
         else {
-            int value = *(int *)(g_pause_menu_state.owner + 0xE0);
+            int value = *(int *)((s32)g_menu_system.current + 0xE0);
             int status;
             if (value != 0)
-                g_pause_menu_state.value = value;
-            else if (g_pause_menu_state.fallback == 0) {
+                g_menu_system.next = value;
+            else if (g_menu_system.close_locked == 0) {
                 status = -1;
                 goto done;
             }
@@ -124,7 +115,7 @@ done:
         return 0;
     if (g_memcard_state.job >= 0)
         return 0;
-    if (g_pause_menu_state.ready < 11)
+    if (g_menu_system.card_idle_frames < 11)
         return 0;
     if (g_memcard_state.card[0].type != CARD_TYPE_PS2)
         return 0;
@@ -143,8 +134,8 @@ done:
         if (save->card[0].type == CARD_TYPE_PS2) {
             snd_play_from_global_bank(4, 0, 0);
             if (save->card[0].slots[menu->cursor].level != -1) {
-                g_pause_menu_state.fe4 = 0;
-                g_pause_menu_state.value = (int)&g_save_screen;
+                g_menu_system.question = 0;
+                g_menu_system.next = (int)&g_page_save_question;
                 g_save_menu_cursor[0] = menu->cursor;
             } else
                 menu->stage = 1;

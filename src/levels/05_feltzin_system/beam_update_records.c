@@ -1,13 +1,8 @@
 /* Updates the active interpolation records owned by this object. */
 #include "common.h"
+#include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinBeamFireVars {
-    /* 0x00 */ u8 pad_00[0x268];
-    /* 0x268 */ s32 unk_268;
-} FeltzinBeamFireVars;
 
 typedef struct { VecQuad position, next, offset, origin; char *owner; int mode; float progress; int hit; } Entry05;
 typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
@@ -102,7 +97,7 @@ void beam_fire_burst(Moby *object)
     char end[16] __attribute__((aligned(16)));
     char origin[16] __attribute__((aligned(16)));
     char colors[8];
-    FeltzinBeamFireVars *state = object->pvars;
+    FeltzinEnemyCVars *state = object->pvars;
     char *target_info = moby_get_motion_data(object);
     int i;
     char *position;

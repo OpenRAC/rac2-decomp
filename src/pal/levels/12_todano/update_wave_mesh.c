@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L12_00425F20, the PAL copy of func_L12_00420B78: the same C, where wrap data[5] (({e}) * 8.0f); lit 8.0f becomes 9.6f. */
 #include "common.h"
+#include "pvars/wave_mesh.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -34,21 +35,21 @@ void DrawScrollingTwoPassQuadMesh(u8 *object);
 /* Makes the mesh ripple in waves while the hero is close enough to see it (PAL: 50 Hz timings). */
 void UpdateWaveMesh_pal(Moby *object)
 {
-    float *data = object->pvars;
+    WaveMeshVars *data = object->pvars;
     int i;
     float angle;
     float wave0, wave1, wave2, wave3, wave4, wave5, wave6, wave7;
 
     switch (object->state) {
     case 0:
-        data[0] = 0.0f;
-        data[1] = 0.25f;
-        data[2] = 0.5f;
-        data[3] = 0.75f;
-        data[8] = 1.0f;
-        data[9] = 1.25f;
-        data[10] = 1.5f;
-        data[11] = 1.75f;
+        data->unk_00 = 0.0f;
+        data->unk_04 = 0.25f;
+        data->unk_08 = 0.5f;
+        data->unk_0C = 0.75f;
+        data->unk_20 = 1.0f;
+        data->unk_24 = 1.25f;
+        data->unk_28 = 1.5f;
+        data->unk_2C = 1.75f;
         object->state = 1;
         object->update_dist = 255;
         if (g_barrier_vertex_table[0][0] > 1000.0f) {
@@ -60,7 +61,7 @@ void UpdateWaveMesh_pal(Moby *object)
         }
         break;
     case 1:
-        if (coll_point_inside_region(&g_hero.motion, *(int *)(data + 6)))
+        if (coll_point_inside_region(&g_hero.motion, data->unk_18))
             return;
         gfx_add_draw_callback_first(DrawScrollingTwoPassQuadMesh, object);
         g_water_wave_state_id = 1;
@@ -69,17 +70,17 @@ void UpdateWaveMesh_pal(Moby *object)
         g_hero.dive_lockout = 5;
         angle = (float)(g_frame_l12_counter[0] % 360) * 0.017444444820284843f - 3.140000104904175f;
         g_water_wave_position[2] = FastSin(angle) * 0.25f + 59.5f;
-        data[4] += ((data[5]) * 1.2f);
-        if (data[4] >= 8.0f)
-            data[4] -= 8.0f;
-        wave0 = FastSin(data[0] * 3.141590118408203f) * 0.001f;
-        wave1 = FastSin(data[1] * 3.141590118408203f) * 0.001f;
-        wave2 = FastSin(data[2] * 3.141590118408203f) * 0.001f;
-        wave3 = FastSin(data[3] * 3.141590118408203f) * 0.001f;
-        wave4 = FastSin(data[0] * 3.141590118408203f) * 0.001f;
-        wave5 = FastSin(data[1] * 3.141590118408203f) * 0.001f;
-        wave6 = FastSin(data[2] * 3.141590118408203f) * 0.001f;
-        wave7 = FastSin(data[3] * 3.141590118408203f) * 0.001f;
+        data->unk_10 += ((data->unk_14) * 1.2f);
+        if (data->unk_10 >= 8.0f)
+            data->unk_10 -= 8.0f;
+        wave0 = FastSin(data->unk_00 * 3.141590118408203f) * 0.001f;
+        wave1 = FastSin(data->unk_04 * 3.141590118408203f) * 0.001f;
+        wave2 = FastSin(data->unk_08 * 3.141590118408203f) * 0.001f;
+        wave3 = FastSin(data->unk_0C * 3.141590118408203f) * 0.001f;
+        wave4 = FastSin(data->unk_00 * 3.141590118408203f) * 0.001f;
+        wave5 = FastSin(data->unk_04 * 3.141590118408203f) * 0.001f;
+        wave6 = FastSin(data->unk_08 * 3.141590118408203f) * 0.001f;
+        wave7 = FastSin(data->unk_0C * 3.141590118408203f) * 0.001f;
         for (i = 0; i < 21; i++) {
             float *vertex = g_barrier_vertex_table[i];
 
@@ -120,19 +121,19 @@ void UpdateWaveMesh_pal(Moby *object)
 
             vertex[2] += wave7;
         }
-        data[0] += 0.01f;
-        data[1] += 0.01f;
-        data[2] += 0.01f;
-        data[3] += 0.01f;
-        data[8] += 0.01f;
-        data[9] += 0.01f;
-        data[10] += 0.01f;
-        data[11] += 0.01f;
-        if (data[0] > 2.0f) data[0] = 0;
-        if (data[1] > 2.0f) data[1] = 0;
-        if (data[2] > 2.0f) data[2] = 0;
-        if (data[3] > 2.0f) data[3] = 0;
-        data[5] = math_random_float_range(g_quad_random_min, g_quad_random_max);
+        data->unk_00 += 0.01f;
+        data->unk_04 += 0.01f;
+        data->unk_08 += 0.01f;
+        data->unk_0C += 0.01f;
+        data->unk_20 += 0.01f;
+        data->unk_24 += 0.01f;
+        data->unk_28 += 0.01f;
+        data->unk_2C += 0.01f;
+        if (data->unk_00 > 2.0f) data->unk_00 = 0;
+        if (data->unk_04 > 2.0f) data->unk_04 = 0;
+        if (data->unk_08 > 2.0f) data->unk_08 = 0;
+        if (data->unk_0C > 2.0f) data->unk_0C = 0;
+        data->unk_14 = math_random_float_range(g_quad_random_min, g_quad_random_max);
         break;
     case 2:
         if (vec_distance_xy(object->position, g_hero.motion.pos) < 64.0f)

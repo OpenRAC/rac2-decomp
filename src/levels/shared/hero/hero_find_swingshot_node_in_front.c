@@ -15,7 +15,7 @@ extern int CollLine(void *, void *, int, void *, int);
 void hero_find_swingshot_node_in_front(void)
 {
     Moby *node = g_moby_l00_list_head;
-    unsigned char *best = 0;
+    Moby *best = 0;
     float closest = 100000000.0f;
     float first[4], second[4];
     int blocked[4];
@@ -48,7 +48,7 @@ void hero_find_swingshot_node_in_front(void)
     if (best) {
         *(VecQuad *)first = *(VecQuad *)&g_hero.motion;
         first[2] += 0.5f;
-        *(VecQuad *)second = *(VecQuad *)(best + 0x10);
+        *(VecQuad *)second = *(VecQuad *)best->position;
         if (!CollLine(first, second, 2, 0, 0)) {
             g_hero.swing_target_in_sight = 1;
             g_hero.swing_target_dist = closest;

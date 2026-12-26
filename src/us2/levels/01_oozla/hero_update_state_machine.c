@@ -499,7 +499,7 @@ void hero_l01_update_state_machine_us2(void) {
     void* ptr_val_s2;
     void* ptr_val_s2_2;
     void* ptr_val_s2_3;
-    void* ptr_val_s2_4;
+    Moby *ptr_val_s2_4;
     void* ptr_val_s2_5;
     void* ptr_val_s4;
     void* ptr_val_s4_2;
@@ -996,7 +996,7 @@ void hero_l01_update_state_machine_us2(void) {
                     vec_0[3] = 5627.925f;
                     (*(u8*)((u8*)vec_10+8)) = 0;
                     float_val_22_2 = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)vec_10+10)) = (*(u16*)((s8 *)(ptr_val_s2_4) + 0xAA));
+                    (*(u16*)((u8*)vec_10+10)) = ((u16)ptr_val_s2_4->oclass);
                     vec_40[0] = FastCos(float_val_22_2) * 0.8f;
                     float_val_0_15 = FastSin(float_val_22_2) * 0.8f;
                     vec_40[2] = 0.55f;

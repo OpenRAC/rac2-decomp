@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/nanotech_upgrade.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -9,8 +10,8 @@ extern int math_random_int_below(int x);
    then the fade table at +0x20 scaled to 50 Hz, which turns its loop into a count-up one. */
 void moby_init_random_colors_pal(Moby *moby)
 {
-    float *vars = moby->pvars;
-    float *randoms = vars + 4;
+    NanotechUpgradeVars *vars = moby->pvars;
+    float *randoms = (float *)vars + 4;
     int *fade_table;
     int i;
     int j;
@@ -21,21 +22,21 @@ void moby_init_random_colors_pal(Moby *moby)
         randoms++;
     }
 
-    vars[8] = -1.0f;
-    vars[9] = -2.25f;
-    vars[10] = 1.25f;
-    vars[11] = 2.5f;
+    vars->unk_20 = -1.0f;
+    vars->unk_24 = -2.25f;
+    vars->unk_28 = 1.25f;
+    vars->unk_2C = 2.5f;
 
-    fade_table = (int *)(vars + 12);
+    fade_table = (int *)((float *)vars + 12);
     for (j = 0; j < 4; j++)
     {
         fade_table[j] = ((s32)(j * 64 + 63) * 5 + 2) / 6;
     }
 
-    vars[16] = 2.0f;
-    vars[17] = 2.46f;
-    vars[19] = 2.0f;
-    vars[18] = 2.46f;
+    vars->unk_40 = 2.0f;
+    vars->unk_44 = 2.46f;
+    vars->unk_4C = 2.0f;
+    vars->unk_48 = 2.46f;
 }
 
 extern unsigned char ref_L03_00425108_00[];

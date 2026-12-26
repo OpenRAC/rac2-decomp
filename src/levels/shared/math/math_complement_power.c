@@ -463,13 +463,13 @@ u8 *part_start_effect_in_front_of_hero(void *direction, int allow_special, f32 c
 
 
 /* Turns a local offset into a world position for an object. */
-void vec_local_offset_to_world(char *object, char *out, float x, float y, float z) {
+void vec_local_offset_to_world(Moby *object, char *out, float x, float y, float z) {
     *(float *)(out + 0) = x;
     *(float *)(out + 4) = y;
     *(float *)(out + 8) = z;
-    matrix_mul_vec3(out, out, object + 0xC0);
-    FastVecScale(out, out, *(float *)(object + 0x2C));
-    FastVecAdd(out, out, object + 0x10);
+    matrix_mul_vec3(out, out, object->rot_rows);
+    FastVecScale(out, out, object->scale);
+    FastVecAdd(out, out, object->position);
 }
 
 /* Passes an object's position area on to an engine routine. */
@@ -514,8 +514,8 @@ int math_update_angle_and_blend(f32 *angle, s32 argA, s32 argB, f32 delta) {
 }
 
 /* Updates an angle and stores the result in an object. */
-void math_store_angle_update_result(char *object, f32 *angle, s32 argA, s32 argB, f32 delta) {
-    *(int *)(object + 0x78) = math_update_angle_and_blend(angle, argA, argB, delta);
+void math_store_angle_update_result(Moby *object, f32 *angle, s32 argA, s32 argB, f32 delta) {
+    object->glow_color = math_update_angle_and_blend(angle, argA, argB, delta);
 }
 
 
@@ -547,11 +547,11 @@ int level_try_spend_counter(int amount) {
 /* One fixed ordinary scalar source hypothesis. Byte offset and mask are
    measured; no original object/class/field name or allocation claim. The
    observed callers pass scalar one and ignore the result. */
-void moby_set_flag_bit(unsigned char *object, int enable) {
+void moby_set_flag_bit(Moby *object, int enable) {
     if (enable)
-        object[0xBE] |= 4;
+        object->pending_flags |= 4;
     else
-        object[0xBE] &= 0xFB;
+        object->pending_flags &= 0xFB;
 }
 
 /* func_L00_00329520 is in L00_00329520.c. */

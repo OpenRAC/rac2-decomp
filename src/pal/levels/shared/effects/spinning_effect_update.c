@@ -3,15 +3,9 @@
  * 0.022222223f becomes 0.027027028f, 0.018907737f becomes 0.022689285f, 0.00029088825f becomes 0.0003490659f,
  * and the switch's second distance is scaled by 1.2f. Its own unit, so that func_PAL_L22_004001E8 stays external. */
 #include "common.h"
+#include "pvars/spinning_effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinningEffectUpdateVars {
-    /* 0x00 */ u8 pad_00[0x2A];
-    /* 0x2A */ s16 unk_2A;
-    /* 0x2C */ f32 dist;
-} SpinningEffectUpdateVars;
 
 extern f32 fast_vec_dist(void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
@@ -45,7 +39,7 @@ extern void part_update_effect_particles_pal(void *);
 /* Per-frame update for moby class 3642: a spinning, shrinking effect that follows the camera view, throws sparks, kills its particles and removes itself when done. (PAL: 50 Hz timings) */
 void spinning_effect_update_pal(Moby *obj) {
     f32 axis[4] __attribute__((aligned(16)));
-    SpinningEffectUpdateVars *vars = obj->pvars;
+    SpinningEffectVars *vars = obj->pvars;
     f32 dist;
     int i;
     f32 rot[4] __attribute__((aligned(16)));
@@ -138,7 +132,7 @@ void spinning_effect_update_pal(Moby *obj) {
     }
     if (obj->state_time < 65535) (obj->state_time)++;
     else obj->state_time = 0;
-    if (vars->unk_2A != 0 && (obj->state_time & 31) == 0) {
+    if (vars->staggered != 0 && (obj->state_time & 31) == 0) {
         FastVecScale(rot, axis, 6.0f);
         FastVecScale(scratch.collision.mat, axis, -3.0f);
         FastVecAdd(rot, rot, obj->position);
@@ -155,7 +149,7 @@ void spinning_effect_update_pal(Moby *obj) {
             FastVecAdd(scratch.collision.start, scratch.collision.start, obj->position);
             FastVecAdd(scratch.collision.end, scratch.collision.end, obj->position);
             if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, g_spinning_effect_fallback_position);
-            vars->unk_2A = 0;
+            vars->staggered = 0;
         }
     }
 }

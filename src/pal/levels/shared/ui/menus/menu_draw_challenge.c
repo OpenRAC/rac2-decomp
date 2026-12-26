@@ -6,7 +6,7 @@
    text ids. Both header labels are drawn at x 254 with func_0027FAA8 and move up one pixel when
    the display mode is 1; in that mode the bottom label moves down two pixels. */
 
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern void VU1_addGSregister(int, unsigned long);
 extern char *GetLocalizedString(int);
@@ -55,17 +55,17 @@ void menu_draw_challenge_pal(char *obj) {
     k = 203.0f;
     half = 0.5f;
     on = 1;
-    id = table_find_by_id(g_arena_menu_base + entry, 0x70);
+    id = image_table_find(g_arena_menu_base + entry, 0x70);
     y = menu_coord(g_hud_label_scale, k, half, on);
     one = 1.0f;
     zero = 0.0f;
     s = (float)y;
     gfx_draw_scaled_object_two_axes(id, 0x60442D00, 258.0f, s, one, one, zero);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_arena_menu_base + entry, 0x6F), 0x60442D00, 258.0f,
+    gfx_draw_scaled_object_two_axes(image_table_find(g_arena_menu_base + entry, 0x6F), 0x60442D00, 258.0f,
                   (float)menu_coord(g_hud_label_scale, k, half, on), one, one, zero);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_arena_menu_base + entry, 0x71), 0x55F0C070, 258.0f,
+    gfx_draw_scaled_object_two_axes(image_table_find(g_arena_menu_base + entry, 0x71), 0x55F0C070, 258.0f,
                   (float)menu_coord(g_hud_label_scale, k, half, on), one, one, zero);
-    id = table_find_by_id(g_arena_menu_base + entry, 0x72);
+    id = image_table_find(g_arena_menu_base + entry, 0x72);
     y = menu_coord(g_hud_label_scale, k, half, on);
     s = one;
     gfx_draw_scaled_object_two_axes(id, 0x55F0C070, 258.0f, (float)y, s, s, zero);

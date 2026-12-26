@@ -1,19 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/yeedil_enemy.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilObjectLifeVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 left;
-    /* 0x24 */ u16 unk_24;
-    /* 0x26 */ u8 pad_26[0x3A];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ u8 pad_64[0x1C];
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ u8 pad_84[0x10C];
-    /* 0x190 */ s32 unk_190;
-} YeedilObjectLifeVars;
 
 extern void moby_change_class_from_tables(void *, int);
 extern void moby_set_state(void *, int, int);
@@ -28,15 +16,15 @@ extern int g_pHeroMoby[];
    and changes state at the end of the count or on a long step. */
 void object_life_timer_update(Moby *obj)
 {
-    YeedilObjectLifeVars *state = obj->pvars;
+    YeedilEnemyVars *state = obj->pvars;
     float zero;
     float step;
     float left;
 
     if (obj->state == 0) {
-        if (state->left == 0.0f) {
-            state->unk_24 = 0x1E;
-            state->left = 30.0f;
+        if (state->info.health == 0.0f) {
+            state->info.max_health = 0x1E;
+            state->info.health = 30.0f;
         }
         moby_change_class_from_tables(obj, 0xCBC);
         obj->draw_dist = 0xFF;
@@ -48,12 +36,12 @@ void object_life_timer_update(Moby *obj)
         moby_set_state(obj, 1, -1);
     }
     zero = 0.0f;
-    weapon_select_aim_target(obj, state->unk_80, 0, zero, zero, 0);
-    if (state->unk_60 == 0)
-        state->unk_60 = g_pHeroMoby[0];
+    weapon_select_aim_target(obj, state->unk_080, 0, zero, zero, 0);
+    if ((s32)state->aim.moby == 0)
+        *(s32 *)&state->aim.moby = g_pHeroMoby[0];
     step = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x10000, 0));
-    left = state->left - step;
-    state->left = left;
+    left = state->info.health - step;
+    state->info.health = left;
     if (left <= zero)
         moby_set_state(obj, 5, -1);
     if (5.0f <= step)

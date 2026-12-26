@@ -6,9 +6,9 @@
    func_PAL_002AD288; 0.10000001f becomes 0.120000005f; func_002B0A68 becomes func_PAL_002B15D8;
    func_002B0A18 becomes func_PAL_002B1588; func_002A6C58 becomes func_PAL_002A7650. */
 #include "common.h"
+#include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/sweeper_bot.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
 extern void moby_set_state(void *,int,int);
@@ -44,37 +44,37 @@ extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 
 /* Sweeper bot core update: sets the bot up on its first frame, then explodes it when hit (sparks, hit counter, skill point after ten hits) (PAL). */
 void sweeper_bot_update_core_pal(Moby *moby) {
-    SweeperBotVars *state=moby->pvars;
+    EndakoRespawningEnemyVars *state=moby->pvars;
     float scale;
     Vec4 vec_a,vec_b;
     if(moby->state==0) {
         if(state->unk_29C) {
             scale=g_sweeper_bot_speed_fast;
-            state->unk_20=1;
-            state->unk_24=1;
+            state->info.health=1;
+            state->info.max_health=1;
         } else scale=g_sweeper_bot_speed_slow;
         moby->scale=moby->pclass->scale*scale;
-        ((u8 *)state)[0x48]=FloatToInt(20);
-        ((u8 *)state)[0x4a]=FloatToInt(6);
-        if(state->unk_290==-1) {
+        state->info.look_range=FloatToInt(20);
+        state->info.look_height=FloatToInt(6);
+        if(state->path==-1) {
             DeleteMoby(moby);
             return;
         }
         { s32 initial_mode = 3;
-        state->unk_2AC=0; state->mode=initial_mode;
-        state->unk_174=state->unk_170=0.5f;
-        state->unk_17C=0.4f; state->turn_acceleration_64=0.25132746f; state->unk_58=0.4f;
-        ((u8 *)state)[0x150]=7; ((u8 *)state)[0x28]=initial_mode;
-        state->turn_acceleration_68=0.25132746f;
-        state->unk_84=scale*0.05f;
-        state->unk_54=scale*0.25f;
-        state->unk_50=scale*0.5f;
-        state->unk_5C=0.4f;
-        state->unk_60=0.78539824f;
-        state->unk_80=0.52359885f;
-        state->unk_8C=state->unk_290;
+        state->unk_2AC=0; state->reaction.behavior=initial_mode;
+        state->reaction.height=state->reaction.radius=0.5f;
+        state->reaction.bounce=0.4f; state->move.turn_accel=0.25132746f; state->move.max_step_up=0.4f;
+        state->reaction.state=7; state->info.weight=initial_mode;
+        state->move.turn_braking=0.25132746f;
+        state->move.arrive_distance=scale*0.05f;
+        state->move.clearance=scale*0.25f;
+        state->move.radius=scale*0.5f;
+        state->move.max_step_down=0.4f;
+        state->move.max_slope=0.78539824f;
+        state->move.walk_angle=0.52359885f;
+        state->move.area_path=state->path;
         qcopy(state->unk_2B0,moby->position); }
-        if(state->unk_2A0!=0xffffffffULL) {
+        if(*(u64 *)&state->unk_2A0!=0xffffffffULL) {
             moby_set_state(moby,8,4);
             moby->collision=0;
             moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
@@ -89,15 +89,15 @@ void sweeper_bot_update_core_pal(Moby *moby) {
             float rate_b = g_sweeper_bot_rate_b*base_rate_large;
             float slow_turn = g_sweeper_bot_slow_rate*6.981318e-06f;
             float fast_turn = g_sweeper_bot_fast_rate*0.0003490659f;
-            state->acceleration_70=rate_a;
-            state->acceleration_74=rate_a;
-            state->max_speed=rate_b;
-            state->turn_acceleration_64=slow_turn;
-            state->max_turn_speed=fast_turn;
-            state->turn_acceleration_68=slow_turn;
+            state->move.accel=rate_a;
+            state->move.braking=rate_a;
+            state->move.max_speed=rate_b;
+            state->move.turn_accel=slow_turn;
+            state->move.max_turn_speed=fast_turn;
+            state->move.turn_braking=slow_turn;
         }
     }
-    if(moby_apply_damage_to_object_pal(moby,(u8 *)state+0x140,0) && state->unk_20<=0) {
+    if(moby_apply_damage_to_object_pal(moby,&state->reaction.fade.timer,0) && state->info.health<=0) {
         matrix_mul_vec3(&vec_a,g_sweeper_bot_local_offset,moby->rot_rows);
         FastVecAdd(&vec_a,&vec_a,moby->position);
         PlayMobySound(2,0,moby);

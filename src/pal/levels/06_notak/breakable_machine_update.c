@@ -1,21 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/breakable_machine.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BreakableMachineVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x42];
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ s32 unk_80;
-} BreakableMachineVars;
 
 extern void moby_set_state(char *, int, int);
 extern float math_random_float_range(float,float);
@@ -50,7 +39,7 @@ void breakable_machine_update_pal(Moby *moby) {
  int i;
  switch(moby->state) {
  case 0:
- vars->unk_24=6; vars->unk_20=6; vars->unk_80=0;
+ vars->info.max_health=6; vars->info.health=6; vars->unk_80=0;
  *(VecQuad *)vec=0; vec[0]=0.080000006f; vec[2]=math_random_float_range(6,9)*0.020000001f;
  *(VecQuad *)pos=*(VecQuad *)vec;
  func_002A0F48(moby);
@@ -59,11 +48,11 @@ void breakable_machine_update_pal(Moby *moby) {
  case 1:
  damage=moby_update_aim_target_strength_pal(moby,moby_get_hit(moby,0x230000,0));
  if(damage>0) {
- ((unsigned char *)vars)[0x57]=255; ((unsigned char *)vars)[0x58]=128; ((unsigned char *)vars)[0x59]=128;
+ vars->unk_57=255; vars->unk_58=128; vars->unk_59=128;
  gfx_start_color_fade_pal(moby,(char *)vars+0x50);
- vars->unk_20-=damage;
+ vars->info.health-=damage;
  }
- if(vars->unk_20<0) moby_set_state(moby,2,-1);
+ if(vars->info.health<0) moby_set_state(moby,2,-1);
  gfx_update_color_fade_pal(moby,(char *)vars+0x50); ((unsigned char *)moby)[0xA8]=255; break;
  case 2:
  if(flag_set_first_pending(moby)) {

@@ -74,7 +74,7 @@ extern s32 hrugis_take_boss_flag_a(void), hrugis_take_boss_flag_b(void);
 extern int level_l00_call_module_handler_with_arg_9(char *, s32);
 extern s32 fast_dec_word_timer(s32 *);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
-extern void *table_find_by_id(void *, s32);
+extern void *image_table_find(void *, s32);
 extern f32 IntToFloat(s32);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
@@ -89,7 +89,7 @@ extern void level_set_counter_plus_one(s32);
 extern s32 level_lookup_step_table(void);
 extern void module_l00_call_handler_2(void), hud_draw_object_markers(void);
 
-/* The shape of scaled_screen_coord in src/game/ui/menus/menu_page_draw_9.c, with this level's display scale. */
+/* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
     f32 scaled = value * g_screen_l10_scale + 0.5f;
@@ -207,12 +207,12 @@ s32 DrawHrugisMissionHud(void) {
     }
 
     if (g_hud_sprite_table_base) {
-        g_hud_label_sprite_first = table_find_by_id(g_hud_sprite_table_base + 0x8710, 128);
-        g_hud_label_sprite_second = table_find_by_id(g_hud_sprite_table_base + 0x8710, 129);
-        g_hud_label_sprite_third = table_find_by_id(g_hud_sprite_table_base + 0x8710, 130);
-        g_hud_blink_sprite_first = table_find_by_id(g_hud_sprite_table_base + 0x8710, 131);
-        g_hud_blink_sprite_second = table_find_by_id(g_hud_sprite_table_base + 0x8710, 132);
-        g_hud_blink_sprite_third = table_find_by_id(g_hud_sprite_table_base + 0x8710, 133);
+        g_hud_label_sprite_first = image_table_find(g_hud_sprite_table_base + 0x8710, 128);
+        g_hud_label_sprite_second = image_table_find(g_hud_sprite_table_base + 0x8710, 129);
+        g_hud_label_sprite_third = image_table_find(g_hud_sprite_table_base + 0x8710, 130);
+        g_hud_blink_sprite_first = image_table_find(g_hud_sprite_table_base + 0x8710, 131);
+        g_hud_blink_sprite_second = image_table_find(g_hud_sprite_table_base + 0x8710, 132);
+        g_hud_blink_sprite_third = image_table_find(g_hud_sprite_table_base + 0x8710, 133);
         x = IntToFloat(g_screen_width) * 0.5f;
         y = screen_coord(g_screen_layout_mode, 200.0f, 4.0f);
         gfx_draw_scaled_object(g_hud_label_sprite_first, x, y, 0x60442d00, 1.0f, 0.0f);
@@ -312,10 +312,10 @@ s32 DrawHrugisMissionHud(void) {
     }
 
     module_l00_call_handler_2();
-    sprite0 = table_find_by_id(g_hud_sprite_table_base + 0x8710, 186);
+    sprite0 = image_table_find(g_hud_sprite_table_base + 0x8710, 186);
     /* data, done with, holds the second sprite. */
-    data = table_find_by_id(g_hud_sprite_table_base + 0x8710, 187);
-    sprite2 = table_find_by_id(g_hud_sprite_table_base + 0x8710, 188);
+    data = image_table_find(g_hud_sprite_table_base + 0x8710, 187);
+    sprite2 = image_table_find(g_hud_sprite_table_base + 0x8710, 188);
     gfx_draw_scaled_object(sprite0, g_hud_label_offset_x + 4.0f, label_y(sprite0, g_hud_label_offset_y + 4.0f, g_screen_l10_scale, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
     gfx_draw_scaled_object(data, g_hud_label_offset_x + 4.0f, label_y(data, g_hud_label_offset_y + 4.0f, g_screen_l10_scale, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
     gfx_draw_scaled_object(sprite2, g_hud_label_offset_x + 4.0f, label_y(sprite2, g_hud_label_offset_y + 4.0f, g_screen_l10_scale, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);

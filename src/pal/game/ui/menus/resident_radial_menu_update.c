@@ -1,11 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
-extern char *g_resident_data_base;
+#include "common.h"
+#include "structs/ui_pal.h"
+
+extern UiState *g_ui;
 extern int radial_menu_update_pal(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_radial_menu_update(int value) {
-    if (g_resident_data_base != 0)
-        return radial_menu_update_pal(g_resident_data_base + 0x3A570, value);
+    if (g_ui != 0)
+        return radial_menu_update_pal(&g_ui->quick_select_screen, value);
     return 0;
 }

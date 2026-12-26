@@ -3,14 +3,20 @@
 
 #include "common.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
+/*
+ * Class 3168 (MOBY_CLASS_TELEPORTER_2).
+ * Its update: teleporter_l02_update.
+ */
 typedef struct TeleporterVars {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
+    /* 0x10 */ s32 selector;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ u8 pad_18[0x8];
     /* 0x20 */ f32 distance;
     /* 0x24 */ f32 unk_24;
-    /* 0x28 */ u8 pad_28[0x44];
-    /* 0x6C */ s32 unk_6C;
+    /* 0x28 */ u8 pad_28[0x28];
 } TeleporterVars;
+
+typedef char TeleporterVarsSizeCheck[(sizeof(TeleporterVars) == 0x50) ? 1 : -1];
 
 #endif /* PVARS_TELEPORTER_H */

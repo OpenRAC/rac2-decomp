@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
 extern void Fe524d931_FUN_0033AE28(char *p);
 
@@ -14,17 +14,17 @@ extern short Fe524d931_D_001A6480[];
 extern int Ffb202470_FUN_0033AB50(char *p);
 
 /* Updates the screen-adjust menu: moves the screen offset with the d-pad (within limits) and plays a sound when it changes. */
-int screen_adjust_menu_update(char *object, int mask)
+int progressive_scan_screen_update(UiToggleScreen *object, int mask)
 {
-    char *prompt = object + 8;
+    UiPromptBar *prompt = &object->prompts;
     short oldX;
     short oldY;
     int *anchor;
 
     Fe524d931_FUN_0033AE28(prompt);
-    anchor = *(int **)(object + 684);
+    anchor = (int *)object->position;
     Fe524d931_FUN_0033B018(prompt, *(float *)anchor, *(float *)(anchor + 1));
-    if ((mask & 0x40) != 0 && *(int *)(object + 680) == 0)
+    if ((mask & 0x40) != 0 && object->selected == 0)
         Fe524d931_FUN_002E5E58(4, 0, 0);
     if ((mask & 0xf000) != 0) {
         short *offsets = Fe524d931_D_001A6480;
@@ -63,12 +63,12 @@ int screen_adjust_menu_update(char *object, int mask)
     return (mask >> 6) & 1;
 }
 
-/* func_0033C028 is matched in its own unit, src/game/ui/menus/onoff_menu_draw_with_help.c (-frac2-qcopy -frac2-qcopy-barrier). */
+/* func_0033C028 is matched in its own unit, src/game/ui/menus/progressive_scan_screen_draw.c (-frac2-qcopy -frac2-qcopy-barrier). */
 
 /* Cleans up the button prompt bar inside the screen-adjust menu and gives the menu back. */
-char *screen_adjust_menu_destroy(char *object)
+char *widescreen_screen_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(object + 8);
+    Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
 
@@ -84,14 +84,14 @@ extern int sprintf(char *, const char *, ...);
 extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the on/off option menu: its prompt bar and one line of text showing the current setting. */
-void onoff_menu_draw(char *object)
+void widescreen_screen_draw(UiToggleScreen *object)
 {
     char buffer[128];
     SolTextPair pair;
     char *first;
     char *second;
     char *format;
-    prompt_bar_draw(object + 8);
+    prompt_bar_draw(&object->prompts);
     pair = g_toggle_menu_text_pair;
     format = g_str_toggle_menu_format;
     first = GetLocalizedString(0x31E4);
@@ -101,9 +101,9 @@ void onoff_menu_draw(char *object)
 }
 
 /* Cleans up the button prompt bar inside the on/off option menu and gives the menu back. */
-char *onoff_menu_destroy(char *object)
+char *camera_screen_construct(UiToggleScreen *object)
 {
-    Ffb202470_FUN_0033AB50(object + 8);
+    Ffb202470_FUN_0033AB50(&object->prompts);
     return object;
 }
 

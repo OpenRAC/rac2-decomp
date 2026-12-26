@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/swinging_arm.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwingingArmVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ void *unk_10;
-} SwingingArmVars;
-
 
 extern char *g_group_l20_member_table __attribute__((sda));
 extern void moby_set_state(char *, int, int);
@@ -36,14 +27,14 @@ void swinging_l20_arm_update(Moby *moby) {
     Vec4 up_offset, side_offset;
     unsigned int arm_state;
     SwingingArmVars *state = moby->pvars;
-    char *linked = g_group_l20_member_table + (*(int *)state << 8);
+    char *linked = g_group_l20_member_table + (state->unk_00 << 8);
 
     arm_state = moby->state;
     if (arm_state >= 8) goto c7;
     goto *jtbl_002B5940[arm_state];
     c0:
-        if (state->unk_08>=0) state->unk_10=(char *)(g_group_l20_member_table+(state->unk_08<<8));
-        else state->unk_10=0;
+        if (state->unk_08>=0) state->tank=(char *)(g_group_l20_member_table+(state->unk_08<<8));
+        else state->tank=0;
         moby_set_state(moby, 1, -1); goto c7;
     c1:
         if (flag_is_third_pending_set(linked)) {
@@ -58,7 +49,7 @@ void swinging_l20_arm_update(Moby *moby) {
     c2:
         math_step_value_toward_target(moby->rot, &state->unk_04, -1.57079649f, 0.000533295097f, 174.532944f, 290.888275f);
         if (moby->rot[0]<=-0.785398245f) {
-            char *tank=state->unk_10;
+            char *tank=state->tank;
             if (tank && *(short *)(tank + 0xAA)==MOBY_CLASS_MEGACORP_HOVER_TANK && (unsigned char)tank[0x20]!=0xFE && (unsigned char)tank[0x20]!=0xFD)
                 moby_destroy_with_explosion(tank);
         }

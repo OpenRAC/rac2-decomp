@@ -18,7 +18,7 @@ extern s32 g_timer_bar_half_gap __attribute__((sda)), g_timer_bar_y __attribute_
 extern s32 g_timer_bar_width __attribute__((sda)), g_timer_bar_height __attribute__((sda));
 extern s32 g_timer_text_y __attribute__((sda)), g_timer_bar_y_offset __attribute__((sda));
 extern char g_str_l18_timer_format[];
-extern void *table_find_by_id(u8 *, s32);
+extern void *image_table_find(u8 *, s32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, float, float, float, float, float);
 extern float IntToFloat(s32);
 extern s32 FastTweenColor(s32, s32, float);
@@ -44,10 +44,10 @@ s32 hud_l18_draw_timer_bar_pal(void)
     }
     result = 0;
     if (g_hud_l18_resource_base[0]) {
-        handle = table_find_by_id(g_hud_l18_resource_base[0] + 0x8710, 0xDB);
+        handle = image_table_find(g_hud_l18_resource_base[0] + 0x8710, 0xDB);
         gfx_draw_scaled_object_two_axes((char *)handle, 0x60442D00, (float)(g_screen_width[0] / 2),
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
-        handle = table_find_by_id(g_hud_l18_resource_base[0] + 0x8710, 0xDC);
+        handle = image_table_find(g_hud_l18_resource_base[0] + 0x8710, 0xDC);
         gfx_draw_scaled_object_two_axes((char *)handle, 0x55F0C070, (float)(g_screen_width[0] / 2),
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
         state = hero->moby->pvars;

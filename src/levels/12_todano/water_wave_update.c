@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/water_wave.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -105,20 +106,20 @@ extern float g_scene_tuning_float_extra;
    drawing ripples, and drops the drawing when the hero gets close. */
 void water_wave_update(Moby *object)
 {
-    float *state = object->pvars;
+    WaterWaveVars *state = object->pvars;
     float wave_a, wave_b, wave_c, wave_d;
     int rows_left, state_id = object->state;
     float *corner;
     switch (state_id) {
     case 0:
-        state[0] = 0.0f;
-        state[1] = 0.25f;
-        state[2] = 0.5f;
-        state[3] = 0.75f;
-        state[8] = 1.0f;
-        state[9] = 1.25f;
-        state[10] = 1.5f;
-        state[11] = 1.75f;
+        state->unk_00 = 0.0f;
+        state->unk_04 = 0.25f;
+        state->unk_08 = 0.5f;
+        state->unk_0C = 0.75f;
+        state->unk_20 = 1.0f;
+        state->unk_24 = 1.25f;
+        state->unk_28 = 1.5f;
+        state->unk_2C = 1.75f;
         object->state = 1;
         object->update_dist = 255;
         if (matrixGP.rows[0][0] > 1000.0f) {
@@ -142,25 +143,25 @@ void water_wave_update(Moby *object)
         g_hero.dive_lockout = 5;
         g_water_wave_position[3] = 48.0f;
         g_water_wave_position[2] = FastSin((float)(g_frame_l12_counter[0] % 360) * 0.01744444482028484344482421875f - 3.14f) * 0.25f + 59.5f;
-        state[4] += state[5];
-        if (state[4] >= 8.0f) state[4] -= 8.0f;
-        wave_a = FastSin(state[0] * 3.141590118408203125f) * 0.01f;
-        wave_b = FastSin(state[1] * 3.141590118408203125f) * 0.025f;
-        wave_c = FastSin(state[2] * 3.141590118408203125f) * 0.01f;
-        wave_d = FastSin(state[3] * 3.141590118408203125f) * 0.025f;
+        state->unk_10 += state->unk_14;
+        if (state->unk_10 >= 8.0f) state->unk_10 -= 8.0f;
+        wave_a = FastSin(state->unk_00 * 3.141590118408203125f) * 0.01f;
+        wave_b = FastSin(state->unk_04 * 3.141590118408203125f) * 0.025f;
+        wave_c = FastSin(state->unk_08 * 3.141590118408203125f) * 0.01f;
+        wave_d = FastSin(state->unk_0C * 3.141590118408203125f) * 0.025f;
         g_water_wave_matrix.rows[0][2] += wave_a;
         g_water_wave_matrix.rows[1][2] += wave_b;
         g_water_wave_matrix.rows[2][2] += wave_c;
         g_water_wave_matrix.rows[3][2] += wave_d;
-        state[0] += 0.01f;
-        state[1] += 0.01f;
-        state[2] += 0.01f;
-        state[3] += 0.01f;
-        if (state[0] > 2.0f) state[0] = 0.0f;
-        if (state[1] > 2.0f) state[1] = 0.0f;
-        if (state[2] > 2.0f) state[2] = 0.0f;
-        if (state[3] > 2.0f) state[3] = 0.0f;
-        state[5] = math_random_float_range(g_water_wave_speed_min, g_water_wave_speed_max);
+        state->unk_00 += 0.01f;
+        state->unk_04 += 0.01f;
+        state->unk_08 += 0.01f;
+        state->unk_0C += 0.01f;
+        if (state->unk_00 > 2.0f) state->unk_00 = 0.0f;
+        if (state->unk_04 > 2.0f) state->unk_04 = 0.0f;
+        if (state->unk_08 > 2.0f) state->unk_08 = 0.0f;
+        if (state->unk_0C > 2.0f) state->unk_0C = 0.0f;
+        state->unk_14 = math_random_float_range(g_water_wave_speed_min, g_water_wave_speed_max);
         break;
     case 2:
         if (vec_distance_xy(object->position, g_hero.motion.pos) < 64.0f)

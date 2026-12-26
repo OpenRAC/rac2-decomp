@@ -1,19 +1,7 @@
 #include "common.h"
+#include "pvars/emit_explosion_particles.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EmitExplosionParticlesVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-} EmitExplosionParticlesVars;
 
 extern float g_explosion_angle_scale __attribute__((sda));
 extern float g_explosion_size_scale __attribute__((sda));
@@ -46,7 +34,6 @@ extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, in
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, float, int, void *, int, int);
-
 
 typedef struct {
     int unused, mode;

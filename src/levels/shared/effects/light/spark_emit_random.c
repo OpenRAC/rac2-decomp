@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spark_lane.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -35,7 +36,7 @@ extern void *part_spawn_hero_relative(void *, void *, s32, float, u8, u8, s32);
 void spark_emit_random(Moby *obj)
 {
     Vec4 aim, spark;
-    SparkTimers *timers = (SparkTimers *)(obj->pvars + 0x10);
+    SparkTimers *timers = (SparkTimers *)((u8 *)((SparkLaneVars *)obj->pvars) + 0x10);
     int i = 0;
     s32 count = 3;
     float step, life;

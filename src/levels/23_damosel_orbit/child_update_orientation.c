@@ -9,26 +9,10 @@
  * func_0031B1A8. func_002AAA00 is float (out, f12, f13, f14, f15, in, int).
  */
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselChildVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 rate_a;
-    /* 0x68 */ f32 rate_b;
-    /* 0x6C */ f32 rate_c;
-    /* 0x70 */ u8 pad_70[0x210];
-    /* 0x280 */ f32 unk_280[4];
-    /* 0x290 */ u8 pad_290[0x10];
-    /* 0x2A0 */ void *unk_2A0;
-    /* 0x2A4 */ u8 pad_2A4[0x2];
-    /* 0x2A6 */ s16 timer;
-    /* 0x2A8 */ u8 pad_2A8[0x4];
-    /* 0x2AC */ s32 brake;
-} DamoselChildVars;
-
 
 extern int g_child_orientation_timer __attribute__((sda));
 
@@ -50,24 +34,24 @@ extern void FastVecSub(void *, void *, void *);
 void child_update_orientation(Moby *moby) {
     VecQuad base_vec[1], matrix[3], twist_vec[1], scratch_vec[1], matrix2[3], push_vec[1];
     float unused_out0, unused_out1;
-    DamoselChildVars *vars = moby->pvars;
+    DamoselEnemy2Vars *vars = moby->pvars;
     float angle;
     float rate_a;
     float rate_b;
     float rate_c;
 
-    if (moby->behavior == 2 || vars->timer != 0)
+    if (moby->behavior == 2 || vars->timer_2A6 != 0)
         moby_transform_joint_to_world(moby, 1, ((char *)vars->unk_2A0) + 0x10);
     else
         moby_copy_joint_transform_to_object(moby, vars->unk_2A0, 1, 0);
     if (moby->behavior == 2) {
-        if (vars->timer == 0)
+        if (vars->timer_2A6 == 0)
             vars->brake = 0;
         FastVecSub(base_vec, g_hero.motion.pos, ((char *)vars->unk_2A0) + 0x10);
         angle = vec_get_heading_angle(vars->unk_2A0, base_vec, 0);
-        rate_b = vars->rate_b + vars->rate_b;
-        rate_a = vars->rate_a;
-        rate_c = vars->rate_c;
+        rate_b = vars->move.turn_braking + vars->move.turn_braking;
+        rate_a = vars->move.turn_accel;
+        rate_c = vars->move.max_turn_speed;
         unused_out0 = 0;
         math_approach_target_with_direction_mode(&unused_out0, angle, rate_a, rate_b, rate_c, &vars->brake, 0);
         qzero_nc(twist_vec);
@@ -79,11 +63,11 @@ void child_update_orientation(Moby *moby) {
         func_002A0F48(vars->unk_2A0);
         FastVecScale(scratch_vec, vars->unk_280, -1.0f);
         mat_align_to_dir(((char *)vars->unk_2A0) + 0xC0, scratch_vec, 0);
-        vars->timer = g_child_orientation_timer;
+        vars->timer_2A6 = g_child_orientation_timer;
         return;
     }
     {
-        short timer = vars->timer;
+        short timer = vars->timer_2A6;
 
         if (timer != 0) {
             if (timer == g_child_orientation_timer)
@@ -95,9 +79,9 @@ void child_update_orientation(Moby *moby) {
             qzero_nc(twist_vec);
             matrix_mul_vec3(base_vec, base_vec, matrix);
             angle = vec_get_heading_angle(vars->unk_2A0, base_vec, 0);
-            rate_a = vars->rate_a + vars->rate_a;
-            rate_c = vars->rate_c;
-            rate_b = vars->rate_b * 4.0f;
+            rate_a = vars->move.turn_accel + vars->move.turn_accel;
+            rate_c = vars->move.max_turn_speed;
+            rate_b = vars->move.turn_braking * 4.0f;
             unused_out1 = 0;
             math_approach_target_with_direction_mode(&unused_out1, angle, rate_a, rate_b, rate_c, &vars->brake, 0);
             qzero_nc(scratch_vec);
@@ -109,7 +93,7 @@ void child_update_orientation(Moby *moby) {
             func_002A0F48(vars->unk_2A0);
             FastVecScale(push_vec, vars->unk_280, -1.0f);
             mat_align_to_dir(((char *)vars->unk_2A0) + 0xC0, push_vec, 0);
-            FastDecTimer((short *)&vars->timer);
+            FastDecTimer((short *)&vars->timer_2A6);
         }
     }
 }

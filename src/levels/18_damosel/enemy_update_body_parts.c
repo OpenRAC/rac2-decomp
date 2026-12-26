@@ -302,7 +302,7 @@ s32 extermibot_is_position_short(u8 *moby) {
 /* Returns the length of the object's position vector, less 30 or less 10 depending on a flag. */
 float extermibot_get_position_length_offset(Moby *moby) {
     float length = vec_distance_xy(moby->position);
-    if (*(s16 *)(moby->pvars + 0x7FC) != 0) return length - 30.0f;
+    if (((ExtermibotVars *)moby->pvars)->unk_7FC != 0) return length - 30.0f;
     return length - 10.0f;
 }
 
@@ -320,12 +320,12 @@ float extermibot_get_turn_angle_to_point(Moby *moby, float *point)
     float angle;
 
     if (vars->unk_7FC != 0) {
-        target = vars->target_7C0;
+        target = (void *)vars->target_7C0;
         angle = func_00308FB0(point[0] - target->position[0], point[1] - target->position[1]);
         angle = func_003099E8(target->rot[2], angle);
         return angle - 1.5707964897155762f;
     }
-    target = vars->target_7C0;
+    target = (void *)vars->target_7C0;
     angle = func_00308FB0(point[0] - target->position[0], point[1] - target->position[1]);
     angle = func_003099E8(target->rot[2], angle);
     return angle - 1.5707964897155762f;
@@ -336,16 +336,16 @@ extern s32 CollLine(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 /* Returns 1 when nothing blocks the line from the linked part to the given point. */
 s32 extermibot_is_path_to_point_clear(Moby *moby, s32 point) {
     s32 partPos[4];
-    moby_transform_joint_to_world(*(s32 *)((s32)moby->pvars + 0x7C8), 0, partPos);
+    moby_transform_joint_to_world((s32)((ExtermibotVars *)moby->pvars)->child_7C8, 0, partPos);
     return CollLine(partPos, (void *)point, 0x16, 0, 0) == 0;
 }
 
 /* Returns 1 unless the flag is set and its counter is still below 0x97. */
 s32 extermibot_is_cooldown_finished(Moby *moby) {
-    u8 *vars = (u8 *)(s32)moby->pvars;
+    ExtermibotVars *vars = (u8 *)(s32)moby->pvars;
     s32 result = 0;
-    if (*(s16 *)(vars + 0x7FC) != 0) {
-        if (*(s16 *)(vars + 0x804) < 0x97) goto done;
+    if (vars->unk_7FC != 0) {
+        if (vars->unk_804 < 0x97) goto done;
     }
     result = 1;
 done:
@@ -358,10 +358,10 @@ s32 extermibot_is_facing_point(Moby *moby, float *point) {
                             point[1] - moby->position[1]);
     ExtermibotVars *vars = moby->pvars;
     if (vars->unk_7FC != 0) {
-        return func_003099E8(*(float *)(((u8 *)vars->target_7C0) + 0xF8), angle) <
+        return func_003099E8(*(float *)(((u8 *)(void *)vars->target_7C0) + 0xF8), angle) <
                0.03490658849477768f;
     }
-    return func_003099E8(*(float *)(((u8 *)vars->target_7C0) + 0xF8), angle) <
+    return func_003099E8(*(float *)(((u8 *)(void *)vars->target_7C0) + 0xF8), angle) <
            0.00872664712369442f;
 }
 
@@ -450,17 +450,17 @@ end:
     vars->voice_slot = -1;
     SpawnExplosion(moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
     PlayMobySound(6, 0, moby);
-    if ((u32)vars->target_7C0) {
-        DeleteMoby(vars->target_7C0);
+    if ((u32)(void *)vars->target_7C0) {
+        DeleteMoby((void *)vars->target_7C0);
         *(u32 *)&vars->target_7C0 = 0;
     }
-    if ((u32)vars->unk_7C4) {
-        DeleteMoby(vars->unk_7C4);
-        *(u32 *)&vars->unk_7C4 = 0;
+    if ((u32)(void *)vars->child_7C4) {
+        DeleteMoby((void *)vars->child_7C4);
+        *(u32 *)&vars->child_7C4 = 0;
     }
-    if ((u32)vars->unk_7C8) {
-        DeleteMoby(vars->unk_7C8);
-        *(u32 *)&vars->unk_7C8 = 0;
+    if ((u32)(void *)vars->child_7C8) {
+        DeleteMoby((void *)vars->child_7C8);
+        *(u32 *)&vars->child_7C8 = 0;
     }
     DeleteMoby(moby);
 }
@@ -573,14 +573,14 @@ void extermibot_set_anim_on_parts(Moby *moby, s32 animId, s32 a2, s32 a3) {
     if (moby->next_seq != animId) {
         func_00335388(moby, animId, a2, a3);
     }
-    if (vars->target_7C0 != 0) {
-        if (*(u8 *)(((u8 *)vars->target_7C0) + 0x43) != animId) {
-            func_00335388(vars->target_7C0, animId, a2, a3);
+    if ((void *)vars->target_7C0 != 0) {
+        if (*(u8 *)(((u8 *)(void *)vars->target_7C0) + 0x43) != animId) {
+            func_00335388((void *)vars->target_7C0, animId, a2, a3);
         }
     }
-    if (vars->unk_7C4 != 0) {
-        if (*(u8 *)(((u8 *)vars->unk_7C4) + 0x43) != animId) {
-            func_00335388(vars->unk_7C4, animId, a2, a3);
+    if ((void *)vars->child_7C4 != 0) {
+        if (*(u8 *)(((u8 *)(void *)vars->child_7C4) + 0x43) != animId) {
+            func_00335388((void *)vars->child_7C4, animId, a2, a3);
         }
     }
 }
@@ -593,13 +593,13 @@ extern void part_spawn_spark_second_bone(u8 *a0, s32 a1);
 /* Runs the update helpers for the object's two linked parts. */
 void extermibot_update_linked_parts(Moby *moby) {
     ExtermibotVars *vars = moby->pvars;
-    if (vars->target_7C0 != 0) {
+    if ((void *)vars->target_7C0 != 0) {
         part_spawn_spark_first_bone_alt(moby);
-        if ((*(u16 *)(((u8 *)vars->target_7C0) + 0x7C) & 2) != 0) {
+        if ((*(u16 *)(((u8 *)(void *)vars->target_7C0) + 0x7C) & 2) != 0) {
             part_spawn_spark_first_bone(moby);
         }
     }
-    if (vars->unk_7C4 == 0) return;
+    if ((void *)vars->child_7C4 == 0) return;
     gfx_draw_beam_from_bone_point(moby, 0);
     gfx_draw_beam_from_bone_point(moby, 1);
     part_spawn_spark_second_bone(moby, 2);
@@ -619,7 +619,7 @@ void extermibot_fire_shot_at_target(Moby *moby)
     if (vars->unk_7FC == 0)
         return;
     vars->unk_804 = 0;
-    moby_transform_joint_to_world((s32)vars->unk_7C8, 0, pos);
+    moby_transform_joint_to_world((s32)(void *)vars->child_7C8, 0, pos);
     colorSeed = math_random_int_below(255);
     particle = part_spawn_gravity_fade(pos, g_explosion_effect_desc, 3, 0x808080, colorSeed, 127, 16,
                             840000.0f, 840000.0f, 0.0f, 0);
@@ -640,22 +640,22 @@ void extermibot_fire_shot_at_target(Moby *moby)
     vec_scale_to_length(vel, vel, 0.25f);
     vel[2] = launchHeight;
     shot = fireball_spawn(moby, pos, vel, 30, 0.0019444444915279746f,
-                         (float)((u8 *)vars)[0x35]);
+                         (float)vars->info.unk_15[0]);
     PlayMobySound(7, 0, moby);
     *(float *)(shot + 0x2C) = 0.005f;
 }
 
 /* Starts the attack timer by clearing one counter and setting another to 1. */
 void extermibot_start_attack_timer(Moby *moby) {
-    u8 *vars = (u8 *)(s32)moby->pvars;
-    if (*(s16 *)(vars + 0x7FC) != 0) return;
-    *(u16 *)(vars + 0x804) = 0;
-    *(u16 *)(vars + 0x806) = 1;
+    ExtermibotVars *vars = (u8 *)(s32)moby->pvars;
+    if (vars->unk_7FC != 0) return;
+    vars->unk_804 = 0;
+    vars->unk_806 = 1;
 }
 
 /* Clears the attack counters. */
 void extermibot_clear_attack_counters(Moby *moby) {
-    u8 *vars = (u8 *)(s32)moby->pvars;
-    *(u16 *)(vars + 0x804) = 0;
-    *(u16 *)(vars + 0x806) = 0;
+    ExtermibotVars *vars = (u8 *)(s32)moby->pvars;
+    vars->unk_804 = 0;
+    vars->unk_806 = 0;
 }

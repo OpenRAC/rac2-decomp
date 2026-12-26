@@ -1,14 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/expanding_effect.h"
+#include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ExpandingEffectVars {
-    /* 0x00 */ u8 pad_00[0x3C];
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-} ExpandingEffectVars;
 
 /* The two small-data words below are reached through $gp in ordinary flow, not
    in a delay slot, so this unit has to be the -G8 sibling of L05_00428350.c. */
@@ -128,7 +123,7 @@ void expanding_effect_update(Moby *object)
             state->unk_40 = 0.5f;
     }
     if (!FastDecTimer(state)) {
-        FastDecTimer((char *)state + 4);
+        FastDecTimer(&state->unk_04);
         gfx_add_draw_callback_second(DrawExpandingBillboardEffect, object);
     } else {
         g_blast_slot_used[state->unk_3C] = 0;
@@ -217,7 +212,7 @@ extern void set_moby_color(char *a0, s32 a1, s32 a2, s32 a3);
 char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
 {
     Moby *moby;
-    char *vars;
+    SpinningCollectibleVars *vars;
     Moby *listed;
     u8 *collected = g_level_progress_flags;
 
@@ -233,9 +228,9 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
         moby->draw_dist = 0x40;
         moby->update_dist = 0x40;
         moby->in_view = 1;
-        *(u32 *)vars = kind;
-        qcopy(vars + 0x10, moby->position);
-        *(float *)(vars + 0x1C) = moby->rot[2];
+        vars->unk_00 = kind;
+        qcopy(vars->unk_10, moby->position);
+        vars->unk_10[3] = moby->rot[2];
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();
         moby->rot[2] = math_random_angle();
@@ -244,14 +239,14 @@ char *pickup_spawn_if_not_taken(float *position, u32 kind, s32 a2, s32 a3)
         y = g_collectible_spin_y;
         z = g_collectible_spin_z;
         moby->rot[3] = random_angle;
-        *(s32 *)(vars + 8) = a3;
-        *(s32 *)(vars + 4) = a2;
+        vars->unk_08 = a3;
+        vars->unk_04 = a2;
         x *= 0.00029088825f;
         y *= 0.00029088825f;
         z *= 0.00029088825f;
-        *(float *)(vars + 0x60) = z;
-        *(float *)(vars + 0x68) = x;
-        *(float *)(vars + 0x64) = y;
+        vars->unk_60 = z;
+        vars->unk_68 = x;
+        vars->unk_64 = y;
         moby->state = 1;
         moby_init_randomized_vars(moby);
         set_moby_color(moby, 0x82, 0x82, 0x82);

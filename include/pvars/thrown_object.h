@@ -1,0 +1,20 @@
+#ifndef PVARS_THROWN_OBJECT_H
+#define PVARS_THROWN_OBJECT_H
+
+#include "common.h"
+
+struct Moby;
+
+/*
+ * Class 3704.
+ * Its update: thrown_l08_object_update.
+ */
+typedef struct ThrownObjectVars {
+    /* 0x00 */ f32 unk_00[4];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ struct Moby *owner;
+    /* 0x1C */ void *mount;
+} ThrownObjectVars;
+
+#endif /* PVARS_THROWN_OBJECT_H */

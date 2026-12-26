@@ -173,12 +173,12 @@ void UpdateHeroAimAndTransitions(void)
             *(int *)((char *)&g_hero + 0x150C) = 0;
         }
     } else if (g_hero.state.current != HERO_STATE_LOOK && g_hero.state.current != HERO_STATE_LOOK_WITH_WEAPON) {
-        char *oldObject;
+        Moby *oldObject;
         if (!g_hero.item_mode) return;
         UpdateHeroHeldObject();
         oldObject = g_hero.items[0].moby;
-        if (oldObject && *(short *)(oldObject + 0xAA) != 0x47 /* moby class 71 */) {
-            FastVecSub((char *)&g_hero + 0x14A0, oldObject + 0x10, g_hero.motion.pos);
+        if (oldObject && oldObject->oclass != 0x47 /* moby class 71 */) {
+            FastVecSub((char *)&g_hero + 0x14A0, oldObject->position, g_hero.motion.pos);
             matrix_mul_vec3((char *)&g_hero + 0x14A0, (char *)&g_hero + 0x14A0, g_hero.inv_rot_matrix);
             *(int *)((char *)&g_hero + 0x14FC) = 0;
             g_hero.unk_14F8 = 1.0f;

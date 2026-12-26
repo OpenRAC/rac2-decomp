@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L06_00423250, the PAL copy of func_L06_0041EF08: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
 #include "common.h"
+#include "pvars/patrol_shooter.h"
 #include "structs/moby.h"
 
 extern int FloatToInt(float);
@@ -59,7 +60,7 @@ void actor_init_and_check_hits_pal(Moby *moby)
     if (moby->state == 0) {
         I(0x480) = path_build_route_nodes(moby, I(0x230), v + 0x260, 16);
         STUB_printf(g_str_actor_hit_debug, I(0x480));
-        qcopy(v + 0x460, moby->position);
+        qcopy(((PatrolShooterVars *)v)->unk_460, moby->position);
         F(0x46C) = moby->rot[2];
         B(0x70) = 15;
         I(0xA8) = 3;
@@ -92,7 +93,7 @@ void actor_init_and_check_hits_pal(Moby *moby)
         H(0x24C) = math_random_int_range(0, 0x5F);
         I(0x498) = -1;
         I(0x5A0) = H(0x490);
-        qzero_nc(v + 0x5B0);
+        qzero_nc(((PatrolShooterVars *)v)->goal);
         moby_set_state(moby, 1, 0);
         if (moby->next_seq != 1)
             anim_start_blended_pal(moby, 1, 0, 0);
@@ -109,7 +110,7 @@ void actor_init_and_check_hits_pal(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range = 0x16;
     }
-    hit = moby_apply_damage_to_object_pal(moby, v + 0x60, 0);
+    hit = moby_apply_damage_to_object_pal(moby, &((PatrolShooterVars *)v)->reaction.fade.timer, 0);
     if (hit != 0) {
         if (B(0x37) == 10)
             B(0xD7) = 1;

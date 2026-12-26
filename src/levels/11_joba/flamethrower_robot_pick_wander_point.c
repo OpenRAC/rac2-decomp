@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
-#include "pvars/joba_flamethrower_robot.h"
 #include "structs/vector.h"
 
 
@@ -12,7 +12,7 @@ extern float FastSin(float f12);
 /* Picks a spot near a point for the flamethrower robot to walk to, a little off to one side of the line between them. */
 void flamethrower_robot_pick_wander_point(Moby *object, VecQuad *point)
 {
-    JobaFlamethrowerRobotVars *state = object->pvars;
+    JobaTurretEnemyVars *state = object->pvars;
     float dx, dy;
     if (state->active != 0) {
         float angle, scale;

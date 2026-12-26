@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float coll_probe_ground_height_below(void *a0, int a1, float f12);
@@ -17,7 +18,7 @@ extern f32 g_water_l01_height[];
 /* Makes bubbles rise from the object when it is over water, and a splash when it is moving fast (PAL version). */
 void swamp_beast_spawn_bubbles_pal(Moby *moby)
 {
-    u8 *state = moby->pvars;
+    OozlaSwampBeastVars *state = moby->pvars;
     float bubble_pos[4];
     float value;
     int i;
@@ -27,7 +28,7 @@ void swamp_beast_spawn_bubbles_pal(Moby *moby)
         return;
     {
         u8 *moby_pos = moby->position;
-        u8 *state_vel = state + 0xE0;
+        u8 *state_vel = (u8 *)state->reaction.velocity;
         i = 0;
         while (i >= 0) {
             *(VecQuad *)bubble_pos = *(VecQuad *)moby_pos;
@@ -39,7 +40,7 @@ void swamp_beast_spawn_bubbles_pal(Moby *moby)
             i--;
         }
         value = 0.040000003f;
-        if (value < FastVecLength(state_vel) || value < FastVecLength(state + 0x2F0))
+        if (value < FastVecLength(state_vel) || value < FastVecLength(state->unk_2F0))
             part_spawn_water_splash_effects_pal(moby, 3, 10, 1);
     }
 }

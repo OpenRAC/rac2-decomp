@@ -1,41 +1,6 @@
 #include "common.h"
+#include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakWanderingCreatureVars {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ u8 unk_34;
-    /* 0x35 */ u8 pad_35[0xEF];
-    /* 0x124 */ f32 unk_124;
-    /* 0x128 */ u8 pad_128[0xC];
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ s32 unk_138;
-    /* 0x13C */ u8 pad_13C[0x54];
-    /* 0x190 */ f32 unk_190;
-    /* 0x194 */ u8 pad_194[0xC];
-    /* 0x1A0 */ f32 unk_1A0[4];
-    /* 0x1B0 */ u8 pad_1B0[0xC];
-    /* 0x1BC */ s32 unk_1BC;
-    /* 0x1C0 */ u8 pad_1C0[0xC];
-    /* 0x1CC */ f32 unk_1CC;
-    /* 0x1D0 */ f32 unk_1D0;
-    /* 0x1D4 */ u8 pad_1D4[0x1C];
-    /* 0x1F0 */ f32 unk_1F0;
-    /* 0x1F4 */ f32 unk_1F4;
-    /* 0x1F8 */ u8 pad_1F8[0x8];
-    /* 0x200 */ s32 unk_200;
-    /* 0x204 */ u8 pad_204[0xDC];
-    /* 0x2E0 */ f32 unk_2E0[4];
-    /* 0x2F0 */ f32 unk_2F0[4];
-    /* 0x300 */ u8 pad_300[0x10];
-    /* 0x310 */ s16 unk_310;
-    /* 0x312 */ s16 unk_312;
-    /* 0x314 */ s16 unk_314;
-    /* 0x316 */ s16 unk_316;
-    /* 0x318 */ u8 pad_318[0x4];
-    /* 0x31C */ f32 unk_31C;
-    /* 0x320 */ f32 unk_320;
-} NotakWanderingCreatureVars;
 
 extern float g_creature_wander_time_a __attribute__((sda));
 extern float g_creature_wander_time_b __attribute__((sda));
@@ -66,7 +31,6 @@ extern void vec_scale_to_length(char *, char *, float);
 extern void actor_tick_timers_effects(char *);
 extern void marker_update_pulse(char *);
 
-
 /* Updates a walking creature: it picks animations, wanders, turns toward its target and switches between its states. */
 void wandering_l06_creature_update(Moby *obj)
 {
@@ -80,10 +44,10 @@ void wandering_l06_creature_update(Moby *obj)
     case 0:
         if (flag_set_second_pending(obj)) {
             moby_set_controller_speed_limits(obj, 0.005f, 0.06666667f, 0.0034906589f, 0.41887909f);
-            vars->unk_124 = 0.006666667f;
-            vars->unk_134 = 0.5f;
+            vars->move.braking = 0.006666667f;
+            vars->move.arrive_distance = 0.5f;
         }
-        vars->unk_1D0 = g_creature_wander_time_b * 0.016666667f;
+        vars->move.anim_base_speed = g_creature_wander_time_b * 0.016666667f;
         if (vars->unk_314 == 1) {
             if (math_random_int_below(5) == 0) {
                 moby_set_state(obj,5,2);
@@ -99,19 +63,19 @@ void wandering_l06_creature_update(Moby *obj)
     case 1:
         if (flag_set_second_pending(obj)) {
             moby_set_controller_speed_limits(obj, 0.005f, 0.06666667f, 0.0034906589f, 0.41887909f);
-            vars->unk_134 = 0.05f;
+            vars->move.arrive_distance = 0.05f;
         }
-        vars->unk_1D0 = g_creature_wander_time_a * 0.016666667f;
+        vars->move.anim_base_speed = g_creature_wander_time_a * 0.016666667f;
         if (vars->unk_314 == 1) moby_set_state(obj,6,2);
         else if (!vars->unk_310) moby_set_state(obj,1,0);
         break;
     case 2:
         if (flag_set_second_pending(obj)) {
             moby_set_controller_speed_limits(obj, 0.005f, 0.06666667f, 0.0034906589f, 0.41887909f);
-            vars->unk_124 = 0.006666667f;
-            vars->unk_134 = 0.05f;
+            vars->move.braking = 0.006666667f;
+            vars->move.arrive_distance = 0.05f;
         }
-        vars->unk_1D0 = g_creature_wander_time_a * 0.016666667f;
+        vars->move.anim_base_speed = g_creature_wander_time_a * 0.016666667f;
         if (vars->unk_314 == 1) break;
         else {
             moby_set_state(obj,3,1);
@@ -119,7 +83,7 @@ void wandering_l06_creature_update(Moby *obj)
         }
         break;
     case 3:
-        flags = moby_dispatch_action_by_kind(obj,(char *)vars+0x50);
+        flags = moby_dispatch_action_by_kind(obj,&vars->reaction.fade.timer);
         if (flags & 1) moby_l06_explode_and_remove(obj);
         else if (flags & 2) {
             if (vars->unk_314 == 1) {
@@ -153,7 +117,7 @@ void wandering_l06_creature_update(Moby *obj)
             FastVecAdd(vars->unk_2F0,vars->unk_2F0,vars->unk_2E0);
         }
         actor_set_glow_effect(obj,vars->unk_2F0,0);
-        if (obj->state_time>30 && (vars->unk_1CC<=0.5f || obj->state_time>180)) moby_set_state(obj,1,-1);
+        if (obj->state_time>30 && (vars->move.target_distance<=0.5f || obj->state_time>180)) moby_set_state(obj,1,-1);
         break;
     case 3:
         if (flag_set_first_pending(obj)) {
@@ -172,30 +136,30 @@ void wandering_l06_creature_update(Moby *obj)
         break;
     case 6:
         if (flag_set_first_pending(obj) && obj->next_seq!=6) anim_start_blended(obj,6,0,5);
-        if (!(obj->state_time&3)) vars->unk_31C = (float)moby_count_group_side_from_object(obj,vars->unk_200,-1)*0.087266475f;
-        actor_set_glow_effect(obj,&vars->unk_1F0,1);
+        if (!(obj->state_time&3)) vars->unk_31C = (float)moby_count_group_side_from_object(obj,(s32)vars->aim.moby,-1)*0.087266475f;
+        actor_set_glow_effect(obj,vars->aim.position,1);
         actor_aim_head_at_hero(obj);
-        if (vars->unk_1CC<=1.25f) moby_set_state(obj,7,-1);
+        if (vars->move.target_distance<=1.25f) moby_set_state(obj,7,-1);
         break;
     case 7:
         if (flag_set_first_pending(obj)) {
-            vars->unk_320 = fast_arc_tan(vars->unk_1F0-obj->position[0],vars->unk_1F4-obj->position[1]);
+            vars->unk_320 = fast_arc_tan(vars->aim.position[0]-obj->position[0],vars->aim.position[1]-obj->position[1]);
             if (obj->next_seq!=8) anim_start_blended(obj,8,3,6);
         }
         moby_start_effect_from_entry(obj,vars->unk_320);
-        if (math_is_value_within_step(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)vars->unk_34,1.0f);
+        if (math_is_value_within_step(obj,13.0f)) coll_test_hit_at_bone(obj,1,0x4000001,0,1,0,0.75f,(float)vars->info.damage,1.0f);
         if (obj->anim_flags&MOBY_ANIM_ENDED) moby_set_state(obj,6,-1);
         break;
     case 10:
         if (flag_set_first_pending(obj)) {
             if (obj->next_seq!=10) anim_start_blended(obj,10,0,5);
-            vars->unk_1BC = g_game_l06_frame_counter;
+            vars->move.last_frame = g_game_l06_frame_counter;
         }
-        vec_scale_to_length(aim_vec,vars->unk_1A0,1.0f);
+        vec_scale_to_length(aim_vec,vars->move.velocity,1.0f);
         actor_set_glow_effect(obj,aim_vec,0);
-        if (vars->unk_190>=obj->position[2]) {
+        if (vars->move.ground_height>=obj->position[2]) {
             moby_set_state(obj,5,2);
-            vars->unk_138 &= ~0x11;
+            vars->move.flags &= ~0x11;
         }
         break;
     }

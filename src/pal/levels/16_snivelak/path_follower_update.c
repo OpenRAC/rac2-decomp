@@ -1,18 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/snivelak_path_follower.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakPathFollowerVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-} SnivelakPathFollowerVars;
 
 typedef struct { VecQuad position,angles,delta; } MovingPathWorkspace;
 extern char *g_path_l16_table[];

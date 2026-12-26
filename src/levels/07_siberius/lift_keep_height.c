@@ -1,19 +1,7 @@
 #include "common.h"
+#include "pvars/simple_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LiftKeepVars {
-    /* 0x00 */ u8 pad_00[0x54];
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ u8 pad_5C[0x8];
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x7C];
-    /* 0xE8 */ s32 unk_E8;
-    /* 0xEC */ s32 cuboid_index;
-} LiftKeepVars;
 
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 typedef struct { u8 pad[0x34]; f32 y; u8 rest[0x80 - 0x38]; } Record5B50;
@@ -30,8 +18,8 @@ extern void hero_reset_position_and_direction(void *, void *, s32, s32);
 /* Nudges the object up or down in small steps to stay level with the lift beside it. It also turns the player to face it when the player stands on the lift. */
 void lift_keep_height(Moby *moby)
 {
-    LiftKeepVars *state = moby->pvars;
-    u8 *lift = g_moby_l07_array[0] + (state->unk_E8 << 8);
+    SimplePlatformVars *state = moby->pvars;
+    u8 *lift = g_moby_l07_array[0] + (state->unk_0E8 << 8);
     f32 height_diff = moby->position[1] - g_shooter_mount_table[0][state->cuboid_index].y;
     f32 step, saved_yaw;
     f32 max_step = 1.0f/6.0f;
@@ -44,8 +32,8 @@ void lift_keep_height(Moby *moby)
             if (step > max_step) step = 1.0f/6.0f;
             else if (step < -max_step) step = -max_step;
             moby->position[1] += step;
-            state->unk_54 = 0.0f;
-            state->unk_64 += step;
+            state->unk_054 = 0.0f;
+            state->unk_064 += step;
         }
     }
     if (*(f32 *)(lift + 0x18) > 199.7f) {
@@ -56,8 +44,8 @@ void lift_keep_height(Moby *moby)
             if (step > max_step) step = 1.0f/6.0f;
             else if (step < -max_step) step = -max_step;
             moby->position[1] += step;
-            state->unk_54 = 0.0f;
-            state->unk_64 += step;
+            state->unk_054 = 0.0f;
+            state->unk_064 += step;
         }
     }
     if (*(f32 *)(lift + 0x18) > 202.0f && *(f32 *)(lift + 0x18) < 204.0f && g_lift_state.ground_moby == lift) {
@@ -72,7 +60,7 @@ void lift_keep_height(Moby *moby)
     }
     if (IsPointInCuboid(moby->position, state->cuboid_index)) {
         moby->position[2] = *(f32 *)(lift + 0x18) + g_lift_height_offset;
-        state->unk_68 = moby->position[2];
-        state->unk_58 = 0.0f;
+        state->unk_068 = moby->position[2];
+        state->unk_058 = 0.0f;
     }
 }

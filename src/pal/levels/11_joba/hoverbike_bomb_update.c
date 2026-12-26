@@ -2,14 +2,8 @@
 /* func_PAL_L11_003E0D58, the PAL copy of func_L11_003DCEB0: the same C, where 0x79 becomes 0x65;
    func_002ABBB8 becomes func_PAL_002AC718. */
 #include "common.h"
+#include "pvars/hoverbike_bomb.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HoverbikeBombVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-} HoverbikeBombVars;
 
 extern f32 g_bomb_fall_rate __attribute__((sda));
 extern f32 g_bomb_velocity_scale __attribute__((sda));

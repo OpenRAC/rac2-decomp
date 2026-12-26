@@ -1,15 +1,16 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern void func_002A0F48(char *);
 
 /* The second argument is supplied by the caller but never read: the body reloads the source. */
 /* Copies the position and rotation from the hero's mount object onto this object. */
-void hero_copy_mount_transform_to_object(char *obj, VecQuad *unused) {
+void hero_copy_mount_transform_to_object(Moby *obj, VecQuad *unused) {
     char *source = g_hero.moby;
 
-    *(VecQuad *)(obj + 0x10) = *(VecQuad *)(source + 0x10);
-    *(VecQuad *)(obj + 0xF0) = *(VecQuad *)(source + 0xF0);
+    *(VecQuad *)obj->position = *(VecQuad *)(source + 0x10);
+    *(VecQuad *)obj->rot = *(VecQuad *)(source + 0xF0);
     func_002A0F48(obj);
 }
 

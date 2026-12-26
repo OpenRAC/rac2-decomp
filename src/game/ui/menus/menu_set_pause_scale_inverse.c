@@ -12,7 +12,7 @@ extern struct {
 void menu_set_pause_scale_inverse(float value)
 {
     float inverse = 1.0f / value;
-    g_pause_menu_state.one = 1.0f;
-    g_pause_menu_state.reciprocal = inverse;
-    g_pause_menu_state.mode = 0;
+    g_menu_system.one = 1.0f;
+    g_menu_system.reciprocal = inverse;
+    g_menu_system.mode = 0;
 }

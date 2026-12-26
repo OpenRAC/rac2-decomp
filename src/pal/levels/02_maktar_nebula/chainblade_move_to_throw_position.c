@@ -40,17 +40,17 @@ int chainblade_move_to_throw_position_pal(Moby *self) {
         delta[2] = 0.0f;
         FastVecScale(delta, delta, scale);
         FastVecAdd(&position, &position, delta);
-        math_step_value_toward_target(self->position, (char *)state + 0x1B0, pos[0], 0.036000002f, 0.036000002f, 3.0000002f);
-        math_step_value_toward_target(&self->position[1], (char *)state + 0x1B4, pos[1], 0.036000002f, 0.036000002f, 3.0000002f);
+        math_step_value_toward_target(self->position, state->move.velocity, pos[0], 0.036000002f, 0.036000002f, 3.0000002f);
+        math_step_value_toward_target(&self->position[1], &state->move.velocity[1], pos[1], 0.036000002f, 0.036000002f, 3.0000002f);
         math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->unk_30C) + 0x10) - self->position[0],
-                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, (char *)state + 0x1C4, 0);
+                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, &state->move.turn_velocity, 0);
     } else {
-        math_step_value_toward_target(&self->position[2], &state->unk_1B8, pos[2], 0.036000002f, 0.036000002f, 3.0000002f);
+        math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], pos[2], 0.036000002f, 0.036000002f, 3.0000002f);
         math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->unk_30C) + 0x10) - self->position[0],
-                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, (char *)state + 0x1C4, 0);
+                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.005026549f, 0.005026549f, 0.26529008f, &state->move.turn_velocity, 0);
     }
     if (fast_vec_dist(self->position, &position) < 0.0001f) {
-        state->unk_1B8 = 0;
+        *(s32 *)&state->move.velocity[2] = 0;
         return 2;
     }
     return 1;

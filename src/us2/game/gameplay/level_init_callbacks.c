@@ -1,15 +1,16 @@
 #include "common.h"
+#include "structs/ui_us2.h"
 #include "structs/pad.h"
 
 extern char g_loader_memory[];
 extern PadState g_pad_state;
 extern int g_current_map_index __attribute__((sda));
 extern int g_is_pal_video[] __attribute__((sda));
-extern char *g_resident_data_base __attribute__((sda));
+extern UiState *g_ui __attribute__((sda));
 extern void *memset(void *, int, int);
 extern void menu_apply_pal_scale_mode(int);
-extern int *ui_return_second_arg(int, int);
-extern char *menu_system_init_us2(int *, int);
+extern int *ui_use_cell(int, int);
+extern char *ui_init_us2(int *, int);
 extern void hud_empty_hook_us2(void);
 extern void hud_item_bolt_draw_call_us2(void);
 extern void hud_update_subsystems_call_us2(void);
@@ -36,8 +37,8 @@ void level_init_callbacks_us2(void)
     g_pad_state.released_unmasked = 0;
     g_pad_state.mode = 0;
     menu_apply_pal_scale_mode(g_is_pal_video[0]);
-    obj = menu_system_init_us2(ui_return_second_arg(0x3FB20, *(int *)(state + 0x80)), 0x40000);
-    g_resident_data_base = obj;
+    obj = ui_init_us2(ui_use_cell(0x3FB20, *(int *)(state + 0x80)), 0x40000);
+    g_ui = obj;
     if (g_current_map_index == 0x1F5) {
         ((SubBf *)(obj + 0x38000))->cb1 = hud_empty_hook_us2;
         ((SubBf *)(obj + 0x38000))->cb2 = menu_no_op_b;

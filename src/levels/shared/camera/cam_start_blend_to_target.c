@@ -1,19 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/spinning_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CamStartVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad_08[0x8];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0x1C];
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ s32 unk_50;
-} CamStartVars;
 
 typedef struct { VecQuad rotation[3], inverse[4], axes[3], point, angles; } AimWorkspace;
 extern char *g_moby_instance_table[] __attribute__((sda));
@@ -37,7 +26,7 @@ extern void mat_get_euler_angles(float *,float *);
 void cam_start_blend_to_target(Moby *object)
 {
     AimWorkspace local;
-    CamStartVars *state=object->pvars;
+    SpinningObjectVars *state=object->pvars;
     char *camera;
     char *cameraPosition;
     char *target;
@@ -46,7 +35,7 @@ void cam_start_blend_to_target(Moby *object)
     cameraPosition=camera+0x10;
     target=g_moby_instance_table[0]+state->unk_04*0x100;
     SetCamera5Pose(camera,cameraPosition,1,0,0);
-    state->unk_4C=0; state->unk_50=0;
+    *(s32 *)&state->unk_4C=0; state->unk_50=0;
     euler_rotation_basis(local.rotation,state->unk_20);
     matrix_from_basis_rows(local.inverse,local.rotation);
     mat_build_rotation_from_angles(g_cam_blend_start_rotation,(float *)cameraPosition);

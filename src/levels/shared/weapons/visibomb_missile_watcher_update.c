@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/visibomb_missile.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct VisibombMissileVars {
-    /* 0x00 */ u8 pad_00[0x140];
-    /* 0x140 */ s32 unk_140;
-} VisibombMissileVars;
 
 extern char *g_moby_l00_list_head[] __attribute__((sda));
 extern char *g_object_pointer_table[];

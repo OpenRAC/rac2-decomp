@@ -1,12 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct VehicleSettleVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ s32 unk_60;
-} VehicleSettleVars;
 
 /* func_003304D8 needs -g (the division keeps its line label, retail's nop
    pair) on top of the -G8 small data, so it has a unit of its own. */
@@ -49,7 +44,7 @@ void vehicle_settle_on_ground(Moby *object)
     float (*probes)[4] = g_vehicle_probe_vectors_b;
     float edges[8][4];
     float offset[4], center[4], normal[4];
-    VehicleSettleVars *pvars = object->pvars;
+    TimedGroundActorVars *pvars = object->pvars;
     int order[8] = {0, 4, 1, 7, 3, 5, 2, 6};
     float a[4], b[4], up[4], axis[4], matrix[12];
     float target[4];
@@ -73,7 +68,7 @@ void vehicle_settle_on_ground(Moby *object)
             hit = 1;
             if (weapon_get_group(GetCollHitMaterial())) {
                 object->state = 9;
-                pvars->unk_60 = 10;
+                pvars->timer = 10;
                 continue;
             }
             FastVecScale(b, g_coll_hit_normal, 0.0009765625f);

@@ -32,9 +32,9 @@ void miniturret_fire_shot_pal(Moby *moby)
     moby_get_facing_direction(moby->position, up_dir);
     if (vars->timer_5C == 0.0f) {
         if (vars->unk_50 != 0) {
-            if (vars->target != 0) {
-                target_info = moby_get_private_value_0(vars->target);
-                target = vars->target;
+            if ((void *)vars->target != 0) {
+                target_info = moby_get_private_value_0((void *)vars->target);
+                target = (void *)vars->target;
                 qcopy(target_pos, target + 0x10);
                 if (target_info != 0) {
                     FastVecScale(target_motion, target + 0xE0, *(float *)(target_info + 0x10));

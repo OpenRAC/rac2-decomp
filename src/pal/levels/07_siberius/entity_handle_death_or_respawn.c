@@ -1,30 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/siberius_group_entity.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntityHandleVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x62];
-    /* 0x88 */ s16 unk_88;
-    /* 0x8A */ u8 pad_8A[0x190];
-    /* 0x21A */ u16 lives_left;
-    /* 0x21C */ u8 pad_21C[0x44];
-    /* 0x260 */ s32 platform;
-    /* 0x264 */ s32 slot;
-} SiberiusEntityHandleVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntitySpawn2Vars {
-    /* 0x00 */ u8 pad_00[0x260];
-    /* 0x260 */ void *unk_260;
-} SiberiusEntitySpawn2Vars;
 
 extern void SetDeathBits_pal(void *, int, int);
 extern void snd_stop_voice(int);
@@ -42,7 +23,7 @@ extern float g_death_explosion_scale __attribute__((sda));
 
 /* Handles a group member being killed: stops its sound, spawns an explosion and debris, and either respawns it or removes it (PAL: 50 Hz timings). */
 void entity_handle_death_or_respawn_pal(Moby *moby) {
-    SiberiusEntityHandleVars *vars = moby->pvars;
+    SiberiusGroupEntityVars *vars = moby->pvars;
     int slot;
     VoicePoolRow *sound_slot;
     u8 *moby_pos;
@@ -52,7 +33,7 @@ void entity_handle_death_or_respawn_pal(Moby *moby) {
     f32 parent_point[4] __attribute__((aligned(16)));
     int count;
 
-    if (((u8 *)vars)[0x2E] != 2) {
+    if (vars->info.morph != 2) {
         SetDeathBits_pal(moby, 0, 1);
     }
     slot = vars->slot;
@@ -68,11 +49,11 @@ void entity_handle_death_or_respawn_pal(Moby *moby) {
     explosion_pos.q = 0;
     explosion_pos.f[2] = 0.5f;
     FastVecAdd(&explosion_pos, &explosion_pos, moby_pos);
-    SpawnExplosion_pal(&explosion_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, vars->platform);
+    SpawnExplosion_pal(&explosion_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, (s32)vars->platform);
     FastVecSub(push_vel, moby_pos, g_hero.motion.pos);
     push_vel[2] = 0.0f;
     vec_set_length_xy(push_vel, push_vel, 0.080000006f);
-    parent = (u8 *)vars->platform;
+    parent = (u8 *)(s32)vars->platform;
     if (parent != 0) {
         moby_transform_point_by_attachment(moby, parent, moby_pos, parent_point);
         FastVecAdd(push_vel, push_vel, parent_point);
@@ -81,12 +62,12 @@ void entity_handle_death_or_respawn_pal(Moby *moby) {
     count = vars->lives_left - 1;
     vars->lives_left = count;
     if ((s16)count != -1) {
-        vars->unk_88 = 0;
+        vars->reaction.flags = 0;
         moby->collision = 0;
         moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(moby, 8, 4);
-        ((u8 *)vars)[0x2E] = 1;
-        vars->unk_20 = vars->unk_24;
+        vars->info.morph = 1;
+        vars->info.health = vars->info.max_health;
     } else {
         DeleteMoby(moby);
     }
@@ -113,12 +94,12 @@ void entity_spawn_particle_pair_pal(Moby *moby)
     float angles[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
-    SiberiusEntitySpawn2Vars *vars = moby->pvars;
+    SiberiusGroupEntityVars *vars = moby->pvars;
     int side;
 
     qzero_nc(angles);
-    if (vars->unk_260) {
-        moby_transform_point_and_rotation_by_parent(moby, vars->unk_260, moby->position, angles, carry_delta, angles);
+    if (vars->platform) {
+        moby_transform_point_and_rotation_by_parent(moby, vars->platform, moby->position, angles, carry_delta, angles);
         FastVecSub(carry_delta, carry_delta, moby->position);
     } else {
         qzero_nc(carry_delta);

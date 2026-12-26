@@ -78,12 +78,12 @@ void blade_ball_update(Moby *object)
         return;
     if (object->behavior == 4) {
         qcopy(&point, object->position);
-        state->unk_100[2] -= state->unk_8C;
-        FastVecAdd(object->position, object->position, state->unk_100);
+        state->move.velocity[2] -= state->move.gravity;
+        FastVecAdd(object->position, object->position, state->move.velocity);
         if (CollLine(&point, object->position, 0, object, 0) ||
             coll_test_point(object->position, 4, object, 0.3f) || math_random_int_below(30) == 0) {
-            coll_sweep_from_object(object, object->position, 0x10000, 0.5f, (float)(((u8 *)state)[0x34] * 3), 1.0f, 0, 1, 0);
-            if (state->unk_20 > 0.0f) {
+            coll_sweep_from_object(object, object->position, 0x10000, 0.5f, (float)(state->info.damage * 3), 1.0f, 0, 1, 0);
+            if (state->info.health > 0.0f) {
                 moby_set_state(object, 8, 3);
                 if (object->next_seq) anim_start_blended(object, 0, 0, 5);
             } else {
@@ -139,7 +139,7 @@ void blade_ball_update(Moby *object)
                 FastVecSub(&velocity, &point, object->position);
                 vec_scale_to_length(&velocity, &velocity, state->unk_198);
                 FastVecAdd(object->position, object->position, &velocity);
-                if (*(s16 *)((u8 *)state + 0x1B4)) {
+                if (*(s16 *)&state->unk_1B4) {
                     if (vec_distance_xy(object->position, &point) < 2.0f)
                         --state->closest;
                     if (state->closest < 0)
@@ -154,9 +154,9 @@ void blade_ball_update(Moby *object)
                     state->unk_198 -= 0.0025f;
                 func_002A677C(object);
                 moby_turn_toward_target_and_step((char *)object, point.f, state->unk_190);
-                math_step_value_toward_target(&object->position[2], &state->unk_100[2], state->unk_188, 0.0027777778f, 0.0027777778f, 0.16666667f);
+                math_step_value_toward_target(&object->position[2], &state->move.velocity[2], state->unk_188, 0.0027777778f, 0.0027777778f, 0.16666667f);
             }
-            if (*(s16 *)((u8 *)state + 0x1B8)) moby_set_state(object, 8, 3);
+            if (*(s16 *)&state->unk_1B8) moby_set_state(object, 8, 3);
         }
         break;
     case 8:
@@ -165,7 +165,7 @@ void blade_ball_update(Moby *object)
         if (range >= 1.7f)
             moby_turn_toward_target_and_step((char *)object, target.f, state->unk_190);
         height = *(float *)(ground + 8) + 0.7f;
-        math_step_value_toward_target(&object->position[2], &state->unk_100[2], height, 0.0027777778f, 0.0027777778f, 0.16666667f);
+        math_step_value_toward_target(&object->position[2], &state->move.velocity[2], height, 0.0027777778f, 0.0027777778f, 0.16666667f);
         if (range < 1.7f && math_fabs(object->position[2] - height) < 0.1f) {
             object->state_time = 0;
             moby_set_state(object, 10, -1);
@@ -186,7 +186,7 @@ void blade_ball_update(Moby *object)
             object->state_time = 0;
         }
         object->anim_speed = 1.75f;
-        math_step_value_toward_target(&object->position[2], &state->unk_100[2], *(float *)(ground + 8) + 0.7f, 0.0027777778f, 0.0027777778f, 0.16666667f);
+        math_step_value_toward_target(&object->position[2], &state->move.velocity[2], *(float *)(ground + 8) + 0.7f, 0.0027777778f, 0.0027777778f, 0.16666667f);
         if (range >= 1.7f)
             moby_l01_turn_toward_target((char *)object, (char *)&target);
         else if (range < 1.7f) {
@@ -197,7 +197,7 @@ void blade_ball_update(Moby *object)
         }
         i = 0;
         do {
-            coll_test_hit_at_bone(0.5f, (float)((u8 *)state)[0x34], 1.0f, object, i, 0x4000001, 0, 1, 0);
+            coll_test_hit_at_bone(0.5f, (float)state->info.damage, 1.0f, object, i, 0x4000001, 0, 1, 0);
         } while (++i < 4);
         if (g_hero.damage_source_moby == object) {
             moby_set_state(object, 12, -1);
@@ -232,12 +232,12 @@ void blade_ball_update(Moby *object)
     object->rot[2] = FastAddRotations(object->rot[2], state->angle_178);
     if (ground && object->position[2] <= *(float *)(ground + 8) + 0.4f) {
         if (!object->in_view) {
-            state->unk_100[2] = 0.016666668f;
+            state->move.velocity[2] = 0.016666668f;
             object->position[2] = *(float *)(ground + 8) + 0.3f;
         } else if (coll_test_point(object->position, 6, 0, 0.3f)) {
             float size;
             s32 side;
-            state->unk_100[2] = 0.016666668f;
+            state->move.velocity[2] = 0.016666668f;
             object->position[2] = *(float *)(ground + 8) + 0.3f;
             point.f[0] = object->position[0] + math_random_float_range(-0.01f, 0.01f);
             point.f[1] = object->position[1] + math_random_float_range(-0.01f, 0.01f);
@@ -250,10 +250,10 @@ void blade_ball_update(Moby *object)
             part_spawn_ground_effect(size * 0.1f, size, g_blade_ball_ground_effect_param, &point, 60, 0x7F007F7F, 0, side, velocity.f, 0);
         }
     }
-    if (state->unk_E0 > 180) {
+    if (state->move.blocked_frames > 180) {
         moby_set_anim_type_three(object, 0, 1);
         blade_ball_explode(object);
-        state->unk_E0 = 0;
+        state->move.blocked_frames = 0;
     }
     coll_sweep_from_object(object, object->position, 0x4000000, 0.8f, 1.0f, 1.0f, 0, 1, 0);
     blade_ball_update_hit_reaction(object);

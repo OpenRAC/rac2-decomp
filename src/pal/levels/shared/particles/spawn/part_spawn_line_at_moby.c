@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/lancer.h"
 #include "structs/moby.h"
 extern void FastVecScale(void *, void *, float);
 extern float math_random_signed_float_range(float, float);
@@ -24,12 +25,12 @@ void part_spawn_line_at_moby_pal(Moby *moby) {
     char *definitions;
     int n;
     char *particle;
-    char *vars;
+    LancerVars *vars;
     float big;
     int i;
 
     vars = moby->pvars;
-    { float *p = (float *)(vars + 0x14);
+    { float *p = (float *)((char *)vars + 0x14);
     a[0] = p[0];
     a[1] = p[1];
     a[2] = p[2]; }

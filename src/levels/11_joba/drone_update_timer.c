@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/joba_fighter.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,20 +7,6 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FighterVars {
-    /* 0x00 */ u8 pad_00[0x220];
-    /* 0x220 */ s32 unk_220;
-    /* 0x224 */ u8 pad_224[0xC];
-    /* 0x230 */ f32 unk_230[4];
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ u8 pad_244[0x8];
-    /* 0x24C */ s32 unk_24C;
-    /* 0x250 */ u8 pad_250[0x4];
-    /* 0x254 */ s16 unk_254;
-    /* 0x256 */ s16 unk_256;
-} FighterVars;
 
 /* The actor object: position, stage and flags at fixed offsets, its state block behind `state`. */
 
@@ -86,7 +73,6 @@ typedef struct {
     float fA4;
 } JobaRingState;
 
-
 extern int coll_process_hit(int, int, void *, int, float);
 extern void moby_queue_hit(void *, void *, int, float, float *, float *);
 extern Moby *g_damage_target_list[];
@@ -101,8 +87,6 @@ extern void FastVecAdd(void *, void *, void *);
 extern float fast_subtract_rotations(float, float);
 extern float math_random_signed_float_range(float, float);
 extern void gfx_add_draw_callback_third(void *, char *);
-
-
 
 extern void func_00282D30_2(char *dst, char *src, float scale);
 extern void moby_set_state(void *a0, int a1, int a2);
@@ -223,8 +207,8 @@ void drone_update_timer(Moby *moby)
     JobaDroneVars *vars = moby->pvars;
     unsigned short frame_count;
 
-    gfx_update_color_fade(moby, &vars->unk_50);
-    if (vars->unk_50 == 0) {
+    gfx_update_color_fade(moby, &vars->unk_050);
+    if (vars->unk_050 == 0) {
         if (vars->unk_1FE == 0) {
             set_moby_color(moby, vars->unk_1F0, vars->unk_1F4, vars->unk_1F8);
             vars->unk_1FE = 1;
@@ -251,12 +235,12 @@ void drone_update_lock_on(Moby *moby) {
     } else {
         if (vars->unk_1EC == 1) {
             vars->unk_1EA = func_002B3BA8_4b60(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
-            *(s32 *)&vars->unk_1C4 = vars->unk_160;
+            *(s32 *)&vars->unk_1C4 = (s32)vars->aim.moby;
         } else {
             if (moby->in_view != 0 && arena_consume_waiting_fighter(moby->parent, moby->oclass) != 0) {
                 vars->unk_1EC = 1;
                 vars->unk_1EA = func_002B3BA8_4b60(moby, vars->unk_1E4, 100.0f, 100.0f, 0, 0);
-                *(s32 *)&vars->unk_1C4 = vars->unk_160;
+                *(s32 *)&vars->unk_1C4 = (s32)vars->aim.moby;
             } else {
                 vars->unk_1EC = 0;
                 if (moby->state == 0xB || moby->state == 8) {
@@ -270,7 +254,6 @@ void drone_update_lock_on(Moby *moby) {
     }
 }
 
-
 /* Aims the object's stage, re-arms its effect and stores the new heading. */
 void drone_init_state(Moby *moby, int delay, int mode)
 {
@@ -280,11 +263,11 @@ void drone_init_state(Moby *moby, int delay, int mode)
     int cache;
     float value;
 
-    value = (float)vars->unk_24;
+    value = (float)vars->info.max_health;
     vars->mode = mode;
     vars->unk_1EC = 0;
-    vars->unk_2E = 1;
-    vars->unk_20 = value;
+    vars->info.morph = 1;
+    vars->info.health = value;
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 10);
     flags = moby->flags;
@@ -305,11 +288,11 @@ void drone_init_state(Moby *moby, int delay, int mode)
     vec_clear_128(vars->unk_1B0);
     value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
     vars->delay = delay;
-    vars->unk_1CC = value;
-    if (vars->unk_50 != 0) {
-        vars->unk_50 = 0;
+    *(f32 *)((u8 *)vars + 0x1CC) = value;
+    if (vars->unk_050 != 0) {
+        vars->unk_050 = 0;
         set_moby_color(moby, vars->unk_1F0, vars->unk_1F4, vars->unk_1F8);
-        vars->unk_52 = 1;
+        *(s16 *)((u8 *)vars + 0x52) = 1;
     }
 }
 
@@ -415,7 +398,7 @@ extern int func_002B3BA8_6378(char *, int, float, float, int, int);
 /* Same body as func_L02_003F16F0, with this function's own callees. */
 /* Starts or stops the lock-on on the target depending on the object's state. */
 void fighter_update_lock_on(Moby *moby) {
-    FighterVars *state = moby->pvars;
+    JobaFighterVars *state = moby->pvars;
 
     if (moby->state < 4) {
         state->unk_240 = 0;
@@ -425,14 +408,14 @@ void fighter_update_lock_on(Moby *moby) {
     if (state->unk_256 == 1) {
         state->unk_254 =
             func_002B3BA8_6378(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
-        state->unk_240 = state->unk_220;
+        state->unk_240 = (s32)state->aim.moby;
     } else {
         if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
             goto done;
         state->unk_256 = 1;
         state->unk_254 =
             func_002B3BA8_6378(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
-        state->unk_240 = state->unk_220;
+        state->unk_240 = (s32)state->aim.moby;
     }
     return;
 
@@ -440,11 +423,10 @@ done:
     state->unk_256 = 0;
 }
 
-
 /* Retires the state's counter and drops the object to its idle flag block. */
 void fighter_reset_to_idle(Moby *moby)
 {
-    FighterVars *vars = moby->pvars;
+    JobaFighterVars *vars = moby->pvars;
 
     if (vars->unk_256 == 1) {
         arena_add_waiting_fighter(moby->parent, 0xDF9 /* moby class 3577 */);
@@ -462,7 +444,7 @@ void fighter_reset_to_idle(Moby *moby)
 /* Same body as func_L02_003F1A88, with this function's own callees. */
 /* Picks a random goal spot about eight units from the target and stores it. */
 void fighter_pick_goal_near_target(Moby *moby, char *target_pos) {
-    FighterVars *state;
+    JobaFighterVars *state;
     float angle;
     float radius;
 
@@ -660,7 +642,6 @@ void joba_register_effect_tables(void) {
     path_measure_segments(2, g_effect_path_origins_j, g_effect_path_velocities_h, g_effect_path_durations_j, g_effect_path_starts_j, g_effect_path_total_j);
 }
 
-
 /* func_L11_004577F8 is defined in L11_00453358-curve.c. */
 
 /* func_L11_004580E8 is defined in L11_004580E8-fighter-g8.c. */
@@ -687,7 +668,6 @@ void moby_disable_to_idle(Moby *moby)
 }
 
 /* func_L11_00458F90 is defined in L11_00458F90-qcopy-barrier-g8.c. */
-
 
 /* func_L11_00459640 and func_L11_00459D48 live in the sibling small-data unit (L11_00453358-g8.c). */
 
@@ -739,7 +719,6 @@ void gfx_init_square_packet(WorldQuad *packet)
 /* func_L11_0045A3C8 is defined in L11_0045A3C8-flags-g8.c. */
 
 /* func_L11_0045A578 lives in the sibling small-data unit (L11_00453358-g8.c). */
-
 
 /* Defined in L11_00453358-pulse.c. */
 

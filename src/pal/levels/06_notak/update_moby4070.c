@@ -1,35 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/moby4070.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateMoby4070Vars {
-    /* 0x00 */ u8 pad_00[0x48];
-    /* 0x48 */ u8 unk_48;
-    /* 0x49 */ u8 pad_49[0x1];
-    /* 0x4A */ u8 unk_4A;
-    /* 0x4B */ u8 pad_4B[0x75];
-    /* 0xC0 */ f32 unk_C0[4];
-    /* 0xD0 */ u8 pad_D0[0x20];
-    /* 0xF0 */ f32 unk_F0[4];
-    /* 0x100 */ s32 unk_100;
-    /* 0x104 */ s32 cuboid_index;
-    /* 0x108 */ s32 unk_108;
-    /* 0x10C */ u8 pad_10C[0xC];
-    /* 0x118 */ void *unk_118;
-    /* 0x11C */ void *unk_11C;
-    /* 0x120 */ f32 unk_120;
-    /* 0x124 */ s32 timer;
-    /* 0x128 */ f32 unk_128;
-    /* 0x12C */ f32 target_heading;
-    /* 0x130 */ u8 pad_130[0x8];
-    /* 0x138 */ void *unk_138;
-    /* 0x13C */ f32 unk_13C;
-    /* 0x140 */ f32 node[4];
-} UpdateMoby4070Vars;
 
 #define NULL ((void *)0)
 typedef struct { Vec4 pos, v30, v40, v50; void *obj; int kind; } Hit;
@@ -89,7 +64,7 @@ extern int group_is_member_in_state_range(void *, int, int);
 void UpdateMoby4070_pal(Moby *self) {
     Hit hit;
     Vec4 vec_head, vec_delta, vec_tmp1, vec_tmp2, vec_prev_pos, vec_target;
-    UpdateMoby4070Vars *vars;
+    Moby4070Vars *vars;
     u8 *path_data;
     float *unused_ptr;
     u8 *self_pos_a, *self_pos_b, *self_pos_c, *vel_a, *vel_b, *vel_c, *vel_d, *vel_e;
@@ -111,14 +86,14 @@ void UpdateMoby4070_pal(Moby *self) {
             goto check;
         }
         moby_find_nearest_target(self, &hit, 30.0f);
-        moby_update_empty_alt(self, vars, (u8 *)vars + 0x20);
+        moby_update_empty_alt(self, vars, &vars->info.health);
         gfx_update_color_fade_pal(self, (u8 *)vars + 0x50);
-        timer_expired = fast_dec_word_timer((u8 *)vars + 0x124) != 0;
-        if (vars->unk_100 != 0 && self->state >= 7) {
-            path_data = vars->unk_138;
+        timer_expired = fast_dec_word_timer(&vars->timer) != 0;
+        if (vars->path_idx_a != 0 && self->state >= 7) {
+            path_data = vars->path_b;
             ray_hit = point_in_path_xy(&hit, path_data + 0x10, *(int *)path_data) != 0;
         } else {
-            path_data = vars->unk_138;
+            path_data = vars->path_b;
             ray_hit = point_in_path_xy(g_hero_position, path_data + 0x10, *(int *)path_data) != 0;
             if (vec_distance_xy(self->position, g_hero_position) < 30.0f) {
                 hit.obj = *(void **)(g_hero_position + 0x2210);
@@ -136,8 +111,8 @@ void UpdateMoby4070_pal(Moby *self) {
                 hit.kind = 2;
             }
         }
-        if (vars->unk_100 != 0) {
-            path_data = vars->unk_118;
+        if (vars->path_idx_a != 0) {
+            path_data = vars->path;
             point_in_path_xy(self->position, path_data + 0x10, *(int *)path_data);
         }
         old_mode = self->unk_BC;
@@ -153,14 +128,14 @@ void UpdateMoby4070_pal(Moby *self) {
         moby_transform_joint_to_world(self, 0, vec_head.f);
         if (coll_test_point(vec_head.f, 1, self, 0.800000012f) != 0 && GetCollHitMaterial() == 0) {
             float_a = *((float *)vars->unk_11C);
-            float_a -= vars->unk_120;
+            float_a -= vars->height;
             float_a *= 0.5f;
             if (float_a < math_fabs(self->position[2] - vec_head.f[2])) {
-                float_a = (*((float *)vars->unk_11C) - vars->unk_120) * 0.5f;
+                float_a = (*((float *)vars->unk_11C) - vars->height) * 0.5f;
             } else {
                 float_a = math_fabs(self->position[2] - vec_head.f[2]);
             }
-            if (vars->unk_C0[2] < 0.0f) {
+            if (vars->unk_0C0[2] < 0.0f) {
                 float_a = -float_a;
             }
             if (self->state == 0xE || self->state == 0xC) {
@@ -186,7 +161,7 @@ void UpdateMoby4070_pal(Moby *self) {
         if (vars->unk_13C >= 1.0f) {
             *(VecQuad *)g_hero_position = *(VecQuad *)self->position;
         }
-        cur_index = vars->unk_108;
+        cur_index = vars->anchor_idx;
         if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_l06_table + (cur_index << 8) + 0x68) + 0x14) != 0) {
             if (self->next_seq != 0xD) {
                 anim_start_blended_pal(self, 0xD, 0, 0xA);
@@ -198,7 +173,7 @@ void UpdateMoby4070_pal(Moby *self) {
             STUB_printf(g_str_actor_debug_b);
             break;
         case 20:
-            cur_index = vars->unk_108;
+            cur_index = vars->anchor_idx;
             if (cur_index != -1 && *(u8 *)((u8 *)*(u8 **)(g_moby_l06_table + (cur_index << 8) + 0x68) + 0x14) == 0) {
                 self->state = 0x15;
             }
@@ -239,7 +214,7 @@ void UpdateMoby4070_pal(Moby *self) {
                 vars->target_heading = math_random_angle();
                 self->state = 2;
             }
-            FastVecScale(vars->unk_C0, vars->unk_C0, 0.94f);
+            FastVecScale(vars->unk_0C0, vars->unk_0C0, 0.94f);
             actor_apply_fall_move_pal(self, vars, 0.006f, 0.020000001f, 0.16000001f);
             if (next_state != 0xFF) {
                 if (self->next_seq != next_anim) {
@@ -305,7 +280,7 @@ void UpdateMoby4070_pal(Moby *self) {
                 close_enough = 0;
             }
             if (close_enough != 0) {
-                FastVecScale(vars->unk_C0, vars->unk_C0, 0.88f);
+                FastVecScale(vars->unk_0C0, vars->unk_0C0, 0.88f);
             }
             if (actor_adjust_speed_facing(self, vars, float_c, 0.209439531f, 0.008f, 0.52359885f, 0.0012f, 0.40000004f, 0.10000001f) != 0 && close_enough != 0 && (u32)(*(int *)((u8 *)g_hero_position + 0x221C) - 0x11) < 2) {
                 if (self->next_seq != 2) {
@@ -315,7 +290,7 @@ void UpdateMoby4070_pal(Moby *self) {
                 self->collision = 0;
                 self->state = 5;
                 vars->unk_13C = 0.0f;
-                qcopy(vars->unk_F0, self_pos_b);
+                qcopy(vars->unk_0F0, self_pos_b);
             }
             vars->unk_128 = hit.pos.f[2] - 0.25f;
             actor_apply_fall_move_pal(self, vars, 0.0152f, 0.0f, 0.76000005f);
@@ -342,11 +317,11 @@ void UpdateMoby4070_pal(Moby *self) {
             vars->unk_13C = vars->unk_13C + 0.0280000009f;
             qcopy(&vec_prev_pos, self_pos_c);
             FastVecSub(&vec_tmp1, &hit, &vec_delta);
-            FastVecSub(&vec_tmp2, &vec_tmp1, vars->unk_F0);
+            FastVecSub(&vec_tmp2, &vec_tmp1, vars->unk_0F0);
             FastVecScale(&vec_tmp2, &vec_tmp2, vars->unk_13C < 1.0f ? vars->unk_13C : 1.0f);
-            FastVecAdd(&vec_target, &vec_tmp2, vars->unk_F0);
+            FastVecAdd(&vec_target, &vec_tmp2, vars->unk_0F0);
             moby_move_over_ground(self, self_pos_c, &vec_target, 0.75f, 0.75f, 40.0f, 6.28318596f, 3);
-            FastVecSub(vars->unk_C0, self_pos_c, &vec_prev_pos);
+            FastVecSub(vars->unk_0C0, self_pos_c, &vec_prev_pos);
             if (vars->unk_13C >= 1.0f) {
                 g_hero.health.hp = 0;
                 hero_l00_set_move_state_pal(HERO_STATE_DYING, 1);
@@ -387,9 +362,9 @@ void UpdateMoby4070_pal(Moby *self) {
                 vars->target_heading = math_random_angle();
                 self->state = 8;
             }
-            vel_a = vars->unk_C0;
+            vel_a = vars->unk_0C0;
             FastVecScale(vel_a, vel_a, 0.94f);
-            vars->unk_C0[2] = vars->unk_C0[2] - 0.19600002f;
+            vars->unk_0C0[2] = vars->unk_0C0[2] - 0.19600002f;
             if (math_blend_scaled_count(self, vel_a, 0x400, 0x10, 1.0f, 0.0f) != 0) {
                 FastVecScale(vel_a, vel_a, 0.5f);
             }
@@ -425,8 +400,8 @@ void UpdateMoby4070_pal(Moby *self) {
                 vars->timer = func_001163B0() % 120 + 0x3C;
                 self->state = 7;
             }
-            vel_b = vars->unk_C0;
-            vars->unk_C0[2] = vars->unk_C0[2] - 0.19600002f;
+            vel_b = vars->unk_0C0;
+            vars->unk_0C0[2] = vars->unk_0C0[2] - 0.19600002f;
             if (math_blend_scaled_count(self, vel_b, 0x400, 0x10, 1.0f, 0.0f) != 0) {
                 FastVecScale(vel_b, vel_b, 0.5f);
             }
@@ -447,13 +422,13 @@ void UpdateMoby4070_pal(Moby *self) {
                 }
                 self->state = 0xA;
             }
-            vel_c = vars->unk_C0;
-            vars->unk_C0[2] = vars->unk_C0[2] - 0.19600002f;
+            vel_c = vars->unk_0C0;
+            vars->unk_0C0[2] = vars->unk_0C0[2] - 0.19600002f;
             if (math_blend_scaled_count(self, vel_c, 0x400, 0x10, 1.0f, 0.0f) != 0) {
                 FastVecScale(vel_c, vel_c, 0.5f);
             }
-            vars->unk_48 = FloatToInt(8.0f);
-            vars->unk_4A = FloatToInt(9.60000038f);
+            vars->info.look_range = FloatToInt(8.0f);
+            vars->info.look_height = FloatToInt(9.60000038f);
             if (ray_hit == 0) {
                 if (self->next_seq != 4) {
                     anim_start_blended_pal(self, 4, 0, 0xA);
@@ -492,24 +467,24 @@ void UpdateMoby4070_pal(Moby *self) {
             break;
         case 14:
             if (mine_fall_pal(self, (u8 *)vars + 0x60) & (self->anim_flags & 2)) {
-                SpawnExplosionEffects_pal(self, vars->unk_C0, NULL, 0.0f, 0.0f, 3, 3, 5, 2.0f, 1.0f, 4.0f, 1.0f, -1, 7.0f, 0, 1, -1, 0, 0x810001);
+                SpawnExplosionEffects_pal(self, vars->unk_0C0, NULL, 0.0f, 0.0f, 3, 3, 5, 2.0f, 1.0f, 4.0f, 1.0f, -1, 7.0f, 0, 1, -1, 0, 0x810001);
                 DeleteMoby(self);
                 return;
             }
             break;
         case 16:
-            vel_d = vars->unk_C0;
+            vel_d = vars->unk_0C0;
             FastVecScale(vel_d, vel_d, 0.94f);
-            vars->unk_C0[2] = vars->unk_C0[2] - 0.19600002f;
+            vars->unk_0C0[2] = vars->unk_0C0[2] - 0.19600002f;
             math_blend_scaled_count(self, vel_d, 0x400, 0x10, 1.0f, 0.0f);
             if (self->anim_flags & 2) {
                 actor_start_size_anim(self, vars);
             }
             break;
         case 15:
-            vel_e = vars->unk_C0;
+            vel_e = vars->unk_0C0;
             FastVecScale(vel_e, vel_e, 0.94f);
-            vars->unk_C0[2] = vars->unk_C0[2] - 0.19600002f;
+            vars->unk_0C0[2] = vars->unk_0C0[2] - 0.19600002f;
             math_blend_scaled_count(self, vel_e, 0x400, 0x10, 1.0f, 0.0f);
             if (next_state != 0xFF) {
                 if (self->next_seq != next_anim) {
@@ -519,7 +494,7 @@ void UpdateMoby4070_pal(Moby *self) {
             }
             break;
         case 17:
-            FastVecScale(vars->unk_C0, vars->unk_C0, 0.94f);
+            FastVecScale(vars->unk_0C0, vars->unk_0C0, 0.94f);
             if (self->anim_flags & 2) {
                 actor_start_size_anim(self, vars);
             }

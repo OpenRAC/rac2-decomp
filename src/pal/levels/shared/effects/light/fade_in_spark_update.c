@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/in_spark.h"
 #include "structs/moby.h"
 
 extern double g_fade_in_spark_param_c __attribute__((sda));
@@ -12,14 +13,14 @@ extern void func_3F8C68(void *, int, int, int, int, int, int, int, float, float,
 
 /* Updates a simple object like fade_in_update, and also throws sparks while it is active (PAL). */
 void fade_in_spark_update_pal(Moby *obj) {
-    unsigned char *vars = obj->pvars;
+    InSparkVars *vars = obj->pvars;
 
     switch (obj->state) {
     case 0:
         func_3248E0(obj, 1, -1);
         break;
     case 1:
-        if (func_326C70(obj, 0x04010000, 0) != 0 && *(int *)vars == 0)
+        if (func_326C70(obj, 0x04010000, 0) != 0 && vars->unk_00 == 0)
             func_3248E0(obj, 2, -1);
         obj->hit_slot = MOBY_NO_HIT;
         break;

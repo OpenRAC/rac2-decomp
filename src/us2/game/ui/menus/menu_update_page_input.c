@@ -14,19 +14,19 @@ typedef struct {
     char *destination;
     int state;
 } MenuState_US2;
-extern MenuState_US2 g_pause_menu_state;
+extern MenuState_US2 g_menu_system;
 extern PadState g_pad_state;
-extern char g_menu_page_pause[];
-extern char g_pause_page_d[];
-extern char g_pause_page_c[];
-extern char g_pause_page_b[];
-extern char g_pause_page_a[];
-extern char g_menu_page_source_alt[];
+extern char g_page_level_select[];
+extern char g_page_empty[];
+extern char g_page_map_missions[];
+extern char g_page_map[];
+extern char g_page_quick_select[];
+extern char g_page_gadgets[];
 extern volatile int g_pause_menu_busy_flag __attribute__((sda));
 extern int (*g_menu_page_input_handlers[])(int);
 extern void menu_start_notice_if_unpaused(void);
 extern int mission_screen_place_parts_call_us2(int);
-extern int DrawMapScreen_us2(int);
+extern int map_page_update_us2(int);
 extern int list_screen_layout_call_us2(int);
 
 /* Checks the current menu page and reacts to button presses on it. */
@@ -34,24 +34,24 @@ int menu_update_page_input_us2(void)
 {
     int result = 0;
 
-    if (g_pause_menu_state.source == g_menu_page_pause) {
+    if (g_menu_system.source == g_page_level_select) {
         if (g_pad_state.pressed_unmasked & (PAD_TRIANGLE | PAD_SELECT | PAD_START)) {
-            g_pause_menu_state.state = g_pause_menu_state.value == 4 ? 2 : 1;
+            g_menu_system.state = g_menu_system.value == 4 ? 2 : 1;
             result = 1;
         } else if (g_menu_page_input_handlers[0]((int)g_pad_state.pressed_unmasked) >= 0) {
             result = 1;
         }
-    } else if (g_pause_menu_state.source == g_pause_page_d) {
+    } else if (g_menu_system.source == g_page_empty) {
         menu_start_notice_if_unpaused();
-    } else if (g_pause_menu_state.source == g_pause_page_c && !g_pause_menu_busy_flag) {
+    } else if (g_menu_system.source == g_page_map_missions && !g_pause_menu_busy_flag) {
         mission_screen_place_parts_call_us2(0);
-    } else if (g_pause_menu_state.source == g_pause_page_b && !g_pause_menu_busy_flag) {
-        if (DrawMapScreen_us2(0))
-            g_pause_menu_state.state = g_pause_menu_state.value == 4 ? 2 : 1;
+    } else if (g_menu_system.source == g_page_map && !g_pause_menu_busy_flag) {
+        if (map_page_update_us2(0))
+            g_menu_system.state = g_menu_system.value == 4 ? 2 : 1;
         list_screen_layout_call_us2((int)g_pad_state.pressed_unmasked);
-        result = g_pause_menu_state.destination != g_pause_page_c;
-    } else if ((g_pause_menu_state.source == g_pause_page_a && !g_pause_menu_busy_flag)
-               || (g_pause_menu_state.source == g_menu_page_source_alt && !g_pause_menu_busy_flag)) {
+        result = g_menu_system.destination != g_page_map_missions;
+    } else if ((g_menu_system.source == g_page_quick_select && !g_pause_menu_busy_flag)
+               || (g_menu_system.source == g_page_gadgets && !g_pause_menu_busy_flag)) {
         /* nothing: only the tests remain */
     }
     return result;

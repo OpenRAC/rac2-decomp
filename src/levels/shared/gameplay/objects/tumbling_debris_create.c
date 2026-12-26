@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/bouncing_blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 /* Creates object 3790 with copied position/velocity and randomized rotation. */
@@ -16,28 +17,28 @@ extern float g_tumbling_debris_scale_default __attribute__((sda)),g_tumbling_deb
 char *tumbling_debris_create(VecQuad *position,VecQuad *velocity,int extra_life,int mode)
 {
     Moby *object;
-    char *state;
+    BouncingBlastProjectileVars *state;
     float spin_angle;
     int base_life;
     object=CreateMoby(3790 /* moby class 3790 */);
     if(object) {
         state=object->pvars;
         object->draw_dist=255; object->update_dist=255; object->state=0;
-        *(VecQuad *)object->position=*position; *(VecQuad *)state=*velocity;
-        *(short *)(state+0x20)=math_random_int_range(g_tumbling_debris_spin_min,g_tumbling_debris_spin_max);
+        *(VecQuad *)object->position=*position; *(VecQuad *)state->unk_00=*velocity;
+        state->unk_20=math_random_int_range(g_tumbling_debris_spin_min,g_tumbling_debris_spin_max);
         object->flags|=MOBY_OWN_MATRIX;
         object->rot[0]=math_random_angle();
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();
         euler_rotation_basis(object->rot_rows,object->rot);
         spin_angle=math_random_float_range(0.05235988646745682f,0.10471977293491364f);
-        math_build_axis_angle_quat(state+0x10,object->rot_rows[1],spin_angle);
+        math_build_axis_angle_quat(state->quaternion,object->rot_rows[1],spin_angle);
         base_life=g_tumbling_debris_duration;
-        *(int *)(state+0x24)=mode;
-        *(short *)(state+0x22)=base_life+extra_life;
+        state->range=mode;
+        state->unk_22=base_life+extra_life;
         if(mode!=0) object->scale*=g_tumbling_debris_scale_alt;
         else object->scale*=g_tumbling_debris_scale_default;
-        *(int *)(state+0x28)=part_alloc_effect_slot(object,0,1.0f,1.0f,1.0f);
+        state->unk_28=part_alloc_effect_slot(object,0,1.0f,1.0f,1.0f);
         func_002A0F48(object);
     }
     return object;

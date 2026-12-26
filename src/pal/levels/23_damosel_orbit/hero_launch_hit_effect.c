@@ -1,13 +1,8 @@
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselHeroLaunchVars {
-    /* 0x00 */ u8 pad_00[0x2A0];
-    /* 0x2A0 */ void *unk_2A0;
-} DamoselHeroLaunchVars;
 
 typedef struct Vecs {
     VecQuad a;
@@ -33,7 +28,7 @@ extern int snd_play_from_class_bank(int, int, char *, int);
    is made before it, as retail does, and the table base is one local, so that the `lw 0x2290` and the
    `addiu 0x80` share its register. */
 void hero_launch_hit_effect_pal(Moby *moby, float radius, int unused1, int side) {
-    DamoselHeroLaunchVars *vars = moby->pvars;
+    DamoselEnemy2Vars *vars = moby->pvars;
     Vecs v;
     Hero *base = &g_hero;
     float one;

@@ -1,14 +1,16 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
+
 /* The x offsets use small-data loads; incomplete SDA y declarations retain
  * the absolute macro loads without claiming an unmeasured array extent. */
 extern void prompt_bar_update(void *);
-extern void menu_set_anchor_pos(void *, float, float);
-extern void object_set_first_float4(void *, float, float, float, float);
+extern void prompt_bar_set_position(void *, float, float);
+extern void widget_set_position(void *, float, float, float, float);
 extern char *text_format_location_name(char *, int);
 extern char *GetLocalizedString(int);
-extern void hud_set_widget_field_b(void *, void *);
-extern void info_panel_place_counters(void *);
-extern int DrawMapScreen(int);
+extern void label_set_text(void *, void *);
+extern void planet_screen_place_counters(void *);
+extern int map_page_update(int);
 extern char g_map_overlay_state[], g_circle_menu_icon_data[];
 extern int g_menu_text_id_table[];
 extern float g_info_panel_offset_x_first __attribute__((sda));
@@ -26,45 +28,45 @@ extern float g_info_panel_offset_y_sixth[] __attribute__((sda));
 extern float g_info_panel_offset_x_seventh __attribute__((sda));
 extern float g_info_panel_offset_y_seventh[] __attribute__((sda));
 /* Updates the info panel: moves every part into place and shows the text for the selected item. */
-int info_panel_update(char *object, int flags)
+int planet_screen_update(UiPlanetScreen *object, int flags)
 {
-    char *child = object + 8;
-    char *label = object + 0x578;
+    UiPromptBar *child = &object->prompts;
+    UiLabel *label = &object->name_label;
     char *state;
     int text;
     float x, y;
 
     prompt_bar_update(child);
-    menu_set_anchor_pos(child, (*(float **)(object + 0x2A8))[0], (*(float **)(object + 0x2A8))[1]);
-    x = g_info_panel_offset_x_first + (*(float **)(object + 0x2A8))[0];
-    y = g_info_panel_offset_y_first[0] + (*(float **)(object + 0x2A8))[1];
-    object_set_first_float4(object + 0x2E8, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_second + (*(float **)(object + 0x2A8))[0];
-    y = g_info_panel_offset_y_second[0] + (*(float **)(object + 0x2A8))[1];
-    object_set_first_float4(object + 0x330, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_third + (*(float **)(object + 0x2A8))[0];
-    y = g_info_panel_offset_y_third[0] + (*(float **)(object + 0x2A8))[1];
-    object_set_first_float4(object + 0x378, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_sixth + (*(float **)(object + 0x2A8))[0];
-    y = g_info_panel_offset_y_sixth[0] + (*(float **)(object + 0x2A8))[1];
-    object_set_first_float4(object + 0x2AC, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_seventh + (*(float **)(object + 0x2A8))[0];
-    y = g_info_panel_offset_y_seventh[0] + (*(float **)(object + 0x2A8))[1];
-    object_set_first_float4(object + 0x3C0, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_fifth + (*(float **)(object + 0x2A8))[0];
-    y = g_info_panel_offset_y_fifth[0] + (*(float **)(object + 0x2A8))[1];
-    object_set_first_float4(label, x, y, 0.0f, 0.0f);
-    x = g_info_panel_offset_x_fourth + (*(float **)(object + 0x2A8))[0];
-    y = g_info_panel_offset_y_fourth[0] + (*(float **)(object + 0x2A8))[1];
-    object_set_first_float4(object + 0x530, x, y, 0.0f, 0.0f);
+    prompt_bar_set_position(child, (object->position)[0], (object->position)[1]);
+    x = g_info_panel_offset_x_first + (object->position)[0];
+    y = g_info_panel_offset_y_first[0] + (object->position)[1];
+    widget_set_position(&object->back_hint, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_second + (object->position)[0];
+    y = g_info_panel_offset_y_second[0] + (object->position)[1];
+    widget_set_position(&object->title, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_third + (object->position)[0];
+    y = g_info_panel_offset_y_third[0] + (object->position)[1];
+    widget_set_position(&object->info, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_sixth + (object->position)[0];
+    y = g_info_panel_offset_y_sixth[0] + (object->position)[1];
+    widget_set_position(&object->icon, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_seventh + (object->position)[0];
+    y = g_info_panel_offset_y_seventh[0] + (object->position)[1];
+    widget_set_position(&object->box, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_fifth + (object->position)[0];
+    y = g_info_panel_offset_y_fifth[0] + (object->position)[1];
+    widget_set_position(label, x, y, 0.0f, 0.0f);
+    x = g_info_panel_offset_x_fourth + (object->position)[0];
+    y = g_info_panel_offset_y_fourth[0] + (object->position)[1];
+    widget_set_position(&object->value, x, y, 0.0f, 0.0f);
     state = g_map_overlay_state;
-    text_format_location_name(object + 0x5C0, *(int *)(state + 0x230));
+    text_format_location_name(object->name, *(int *)(state + 0x230));
     text = g_menu_text_id_table[*(int *)(state + 0x230) * 2 + 1];
     if (text >= 0)
-        hud_set_widget_field_b(label, GetLocalizedString(text));
+        label_set_text(label, GetLocalizedString(text));
     else
-        hud_set_widget_field_b(label, g_circle_menu_icon_data);
-    info_panel_place_counters(object);
-    DrawMapScreen(0);
+        label_set_text(label, g_circle_menu_icon_data);
+    planet_screen_place_counters(object);
+    map_page_update(0);
     return (flags >> 6) & 1;
 }

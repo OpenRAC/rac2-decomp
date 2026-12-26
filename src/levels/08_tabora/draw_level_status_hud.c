@@ -60,7 +60,7 @@ extern int FastDecTimer(void *);
 extern int hero_begin_saved_float_hold(void);
 extern void hero_set_saved_float_and_update(void);
 extern int hero_end_saved_float_hold(void);
-extern void *table_find_by_id(void *,int);
+extern void *image_table_find(void *,int);
 extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
 extern float math_fabs(float);
 extern unsigned int FastTweenColor(unsigned int,unsigned int,float);
@@ -100,7 +100,7 @@ static __inline__ int hud_coord(int mode, float value, float half, int active, f
 
 /* The status bar's height (a float) scaled for the display and rounded. scaled_coord's
    display-mode test, on the display mode its caller has already read (as scaled_screen_size(mode,
-   ...) in src/game/ui/menus/menu_page_draw_9.c takes it), compared with the 1 its caller's own test uses. The test
+   ...) in src/game/ui/menus/old_options_page_draw.c takes it), compared with the 1 its caller's own test uses. The test
    has no effect on the result: flow deletes it after allocation. */
 static __inline__ int hud_size(int mode, float value, float scale, float half)
 {
@@ -211,13 +211,13 @@ int DrawLevelStatusHud(void)
         one = 1;
         hero_set_saved_float_and_update();
         half = 0.5f;
-        str = (unsigned char *)table_find_by_id(g_hud_l08_text_table + entry,0xA8);
+        str = (unsigned char *)image_table_find(g_hud_l08_text_table + entry,0xA8);
         x = (float)(g_screen_width / 2);
         y = label_y(str, g_hud_bar_label_y, g_hud_l08_scale, half, 1);
         unit_scale = 1.0f;
         frame = 0.0f;
         sprite((char *)str, mask & 0x60442D00, x, g_screen_height / 2 + y, unit_scale, unit_scale, frame);
-        str = (unsigned char *)table_find_by_id(g_hud_l08_text_table + entry,0xA9);
+        str = (unsigned char *)image_table_find(g_hud_l08_text_table + entry,0xA9);
         x = (float)(g_screen_width / 2);
         y = label_y(str, g_hud_bar_label_y, g_hud_l08_scale, half, 1);
         sprite((char *)str, mask & 0x55F0C070, x, g_screen_height / 2 + y, unit_scale, unit_scale, frame);
@@ -301,12 +301,12 @@ int DrawLevelStatusHud(void)
                 hero_begin_saved_float_hold();
                 hero_set_saved_float_and_update();
                 alpha = FloatToInt(IntToFloat(96)*ratio)<<24;
-                str = (unsigned char *)table_find_by_id(g_hud_l08_text_table+0x8710,0xAA);
+                str = (unsigned char *)image_table_find(g_hud_l08_text_table+0x8710,0xAA);
                 gfx_draw_scaled_object_two_axes((char *)str,
                     (alpha|0x442D00)&mask,
                     (float)(g_screen_width/2+32)-dx,(float)(g_screen_height/2+g_hud_l08_bar_y_offset),1.0f,1.0f,0.0f);
                 alpha = FloatToInt(IntToFloat(85)*ratio)<<24;
-                str = (unsigned char *)table_find_by_id(g_hud_l08_text_table+0x8710,0xAB);
+                str = (unsigned char *)image_table_find(g_hud_l08_text_table+0x8710,0xAB);
                 gfx_draw_scaled_object_two_axes((char *)str,
                     (alpha|0xF0C070)&mask,
                     (float)(g_screen_width/2+32)-dx,(float)(g_screen_height/2+g_hud_l08_bar_y_offset),1.0f,1.0f,0.0f);

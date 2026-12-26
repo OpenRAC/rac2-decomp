@@ -3,7 +3,7 @@
 
 void* menu_init_two_sub_objects(void* param_1);
 
-extern void menu_list_clear_state(unsigned char *owner);
+extern void item_list_reset(unsigned char *owner);
 
 /* Calls two helpers on object-plus-8 using the pointer at plus-684; when flag bit 6 is set and the plus-680 word is zero, calls a third helper and normalizes the measured byte cell to 0 or 1; returns flag bit 6. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
@@ -25,7 +25,7 @@ void* menu_init_two_sub_objects(void* param_1);
 /* Clears the state of the list sub-object embedded in the owner. */
 void sub_object_cleanup_us2(unsigned char *owner)
 {
-    menu_list_clear_state(owner + 0x2c8);
+    item_list_reset(owner + 0x2c8);
 }
 
 /* Calls a fixed chain of sub-object initialisers at 76-byte steps and returns the base pointer. */

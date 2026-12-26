@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern u8 g_boss_started_flag NOT_SDA;
@@ -56,7 +57,7 @@ void boss_update_us2(Moby *boss)
 {
     f32 pos[4];
     f32 rot[4];
-    u8 *state = boss->pvars;
+    SiberiusBossVars *state = boss->pvars;
     UpdatePhasedDamageState(boss);
     switch (boss->behavior) {
     case 0:
@@ -65,15 +66,15 @@ void boss_update_us2(Moby *boss)
         if (boss->behavior == 0) g_boss_l07_turn_rate_2 = 0.6981318f;
         break;
     case 2:
-        if (*(u8 **)(state + 0x450)) {
-            cam_end_override(*(u8 **)(state + 0x450));
-            *(u8 **)(state + 0x450)=0;
+        if (state->unk_450) {
+            cam_end_override(state->unk_450);
+            state->unk_450=0;
         }
         break;
     }
     switch (boss->state) {
     case 1:
-        if (IsPointInCuboid(&g_hero.motion,*(s32 *)(state + 0x170))) {
+        if (IsPointInCuboid(&g_hero.motion,state->cuboid_index)) {
             g_boss_active_flag=1;
             if (!g_boss_started_flag) {
                 if (req_push_queue(g_boss_request_queue,0x4f)) {
@@ -83,23 +84,23 @@ void boss_update_us2(Moby *boss)
                 }
             }
             boss_start_move_tier(boss,0,2);
-            qcopy_nc(state+0x3e0,g_shooter_mount_table[0][*(s32 *)(state + 0x174)].pos);
-            *(f32 *)(state + 0x3e8)+=1.5f;
+            qcopy_nc(state->unk_3E0,g_shooter_mount_table[0][state->unk_174].pos);
+            state->unk_3E0[2]+=1.5f;
 start_path:
-            script_queue_keyed_request(*(s32 *)(state + 0x18c),-1);
+            script_queue_keyed_request(state->request_key,-1);
         }
         break;
     case 2:
         if (!game_is_either_mode_two()) {
             g_boss_started_flag=1;
-            vec_scale_to_length(pos,(u8 *)&g_shooter_mount_table[0][*(s32 *)(state + 0x174)]+0x10,8.0f);
-            FastVecAdd(pos,pos,g_shooter_mount_table[0][*(s32 *)(state + 0x174)].pos);
+            vec_scale_to_length(pos,(u8 *)&g_shooter_mount_table[0][state->unk_174]+0x10,8.0f);
+            FastVecAdd(pos,pos,g_shooter_mount_table[0][state->unk_174].pos);
             qzero_nc(rot);
-            rot[2]=fast_arc_tan(g_shooter_mount_table[0][*(s32 *)(state + 0x174)].pos[0]-pos[0],g_shooter_mount_table[0][*(s32 *)(state + 0x174)].pos[1]-pos[1]);
+            rot[2]=fast_arc_tan(g_shooter_mount_table[0][state->unk_174].pos[0]-pos[0],g_shooter_mount_table[0][state->unk_174].pos[1]-pos[1]);
             hero_reset_position_and_direction(pos,rot,0,1);
             boss_start_move_tier(boss,0,2);
-            qcopy_nc(state+0x3e0,g_shooter_mount_table[0][*(s32 *)(state + 0x174)].pos);
-            *(f32 *)(state + 0x3e8)+=1.5f;
+            qcopy_nc(state->unk_3E0,g_shooter_mount_table[0][state->unk_174].pos);
+            state->unk_3E0[2]+=1.5f;
         }
         break;
     case 3:
@@ -109,26 +110,26 @@ start_path:
     case 4:
         if (flag_set_first_pending(boss)) {
             boss_select_idle_anim(boss);
-            *(s32 *)(state + 0x42c)=60;
+            state->unk_42C=60;
         }
         boss_move_toward_target(boss,-1.0f);
-        if (!*(s32 *)(state + 0x42c)) {
-            *(s32 *)(state + 0x43c)=enemy_choose_action(boss);
+        if (!state->unk_42C) {
+            state->unk_43C=enemy_choose_action(boss);
             moby_set_state(boss,5,-1);
         }
         break;
     case 5:
         if (flag_set_first_pending(boss)) boss_select_idle_anim(boss);
         boss_move_toward_target(boss,-1.0f);
-        if (boss->state_time==*(s32 *)(state + 0x444)-*(s32 *)(state + 0x448))
-            moby_start_timer_state(*(u8 **)(state + 0x414),*(s32 *)(state + 0x448),*(s32 *)(state + 0x448)+10);
-        else if (boss->state_time==*(s32 *)(state + 0x444)-g_boss_frame_offset)
-            moby_store_attached_pos(boss,state+0x140);
-        else if (*(s32 *)(state + 0x444)<boss->state_time)
-            moby_set_state(boss,*(s32 *)(state + 0x43c),-1);
-        if (*(s32 *)(state + 0x43c)==7) {
+        if (boss->state_time==state->handler_a-state->length)
+            moby_start_timer_state((u8 *)state->child,state->length,state->length+10);
+        else if (boss->state_time==state->handler_a-g_boss_frame_offset)
+            moby_store_attached_pos(boss,state->aim.position);
+        else if (state->handler_a<boss->state_time)
+            moby_set_state(boss,state->unk_43C,-1);
+        if (state->unk_43C==7) {
             s32 n = FloatToInt(45.3f);
-            if (boss->state_time==*(s32 *)(state + 0x444)-n) PlayMobySound(8,0,boss);
+            if (boss->state_time==state->handler_a-n) PlayMobySound(8,0,boss);
         }
         break;
     case 6: case 7: case 8: case 9:
@@ -143,7 +144,7 @@ start_path:
                 case 8: group_launch_members(boss); break;
                 }
             } else if (boss->anim_flags&2) {
-                if (fast_dec_word_timer(state+0x438)) moby_set_state(boss,4,-1);
+                if (fast_dec_word_timer(&state->unk_438)) moby_set_state(boss,4,-1);
                 else moby_set_state(boss,5,-1);
             }
         }
@@ -158,11 +159,11 @@ start_path:
     case 11:
         if (flag_set_first_pending(boss)) {
             if (boss->next_seq!=4) anim_start_blended(boss,4,0,20);
-            *(f32 *)(state + 0x434)=1.0833334f;
+            state->unk_434=1.0833334f;
         }
-        boss_move_toward_target(boss,*(f32 *)(state + 0x434));
-        ApproachValue((f32 *)(state+0x434),0.0f,0.0055555557f);
-        ApproachValue((f32 *)(state+0x3e8),18.0f,0.033333335f);
+        boss_move_toward_target(boss,state->unk_434);
+        ApproachValue((f32 *)&state->unk_434,0.0f,0.0055555557f);
+        ApproachValue((f32 *)&state->unk_3E0[2],18.0f,0.033333335f);
         if (!boss->in_view) {
             moby_set_state(boss,1,2);
             boss_reset_with_children(boss);
@@ -171,25 +172,25 @@ start_path:
     case 12:
         if (flag_set_first_pending(boss)) {
             if (boss->next_seq!=7) anim_start_blended(boss,7,0,20);
-            *(f32 *)(state + 0x3e8)+=1.0f;
-            *(s32 *)(state + 0x440)=600;
-            if (*(f32 *)(state + 0x20)==0.0f && !boss->unk_7F) SetDeathBits_us2(boss,10,3);
+            state->unk_3E0[2]+=1.0f;
+            state->unk_440=600;
+            if (state->info.health==0.0f && !boss->unk_7F) SetDeathBits_us2(boss,10,3);
         }
         boss_move_toward_target(boss,-1.0f);
-        if (*(f32 *)(state + 0x20)<=0.0f) {
+        if (state->info.health<=0.0f) {
             g_hero.reach_distance=40.0f;
-            coll_sweep_from_object(boss,g_shooter_mount_table[0][*(s32 *)(state + 0x174)].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
+            coll_sweep_from_object(boss,g_shooter_mount_table[0][state->unk_174].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
         }
         if (boss->anim_flags&2) {
-            if (*(f32 *)(state + 0x20)<=0.0f) moby_set_state(boss,13,2);
+            if (state->info.health<=0.0f) moby_set_state(boss,13,2);
             else {
-                switch(*(s32 *)(state + 0x420)) {
+                switch(state->tier) {
                 case 3: break;
-                case 4: path_reset_follower_to_point(g_moby_l07_array[0]+(*(s32 *)(state + 0x178)<<8)); break;
-                case 5: path_reset_follower_to_point(g_moby_l07_array[0]+(*(s32 *)(state + 0x17c)<<8)); break;
+                case 4: path_reset_follower_to_point(g_moby_l07_array[0]+(state->unk_178<<8)); break;
+                case 5: path_reset_follower_to_point(g_moby_l07_array[0]+(state->unk_17C<<8)); break;
                 }
                 moby_set_state(boss,4,-1);
-                *(s32 *)(state + 0x440)=0;
+                state->unk_440=0;
             }
         }
         break;
@@ -204,7 +205,7 @@ start_path:
         break;
     case 14:
         if (((boss->flags^1)&1) && g_game_l07_mode_state==2) boss_reset_with_children(boss);
-        coll_sweep_from_object(boss,g_shooter_mount_table[0][*(s32 *)(state + 0x174)].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
+        coll_sweep_from_object(boss,g_shooter_mount_table[0][state->unk_174].pos,0x10000,50.0f,100.0f,0.0f,0,1,0);
         if (!game_is_either_mode_two() && g_game_l07_mode_state!=2 && g_game_l07_mode_state!=1 && g_hero.state.control_mode!=HERO_MODE_DYING) {
             moby_mark_flag_and_append_to_list(8);
             data_set_small_value_and_refresh(8,1);

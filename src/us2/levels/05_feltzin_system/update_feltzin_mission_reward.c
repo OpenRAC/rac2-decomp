@@ -1,19 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/feltzin_challenge.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateFeltzinMissionRewardVars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x18];
-    /* 0x40 */ s32 timer_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ u8 pad_48[0x10];
-    /* 0x58 */ s32 timer_58;
-} UpdateFeltzinMissionRewardVars;
 
 extern u8 *g_feltzin_target_mobys;
 extern SoundVoices g_sound_state;
@@ -48,7 +38,7 @@ typedef struct { u8 pad[0x270]; int id; } MissionState;
    at the third, times ten when D_001A7A0A is set), then waits for the prompt's buttons. */
 void UpdateFeltzinMissionReward_us2(Moby *actor, int mission)
 {
-    UpdateFeltzinMissionRewardVars *state = actor->pvars;
+    FeltzinChallengeVars *state = actor->pvars;
     Moby *owner = g_feltzin_target_mobys + (state->unk_24 << 8);
     MissionState *owner_state = owner->pvars;
     int sound = owner_state->id;
@@ -94,7 +84,7 @@ void UpdateFeltzinMissionReward_us2(Moby *actor, int mission)
             FadeToBlack(30);
             hero_set_state_value_c(0);
             state->timer_58 = 120;
-            state->unk_44 = 7200;
+            state->timer_44 = 7200;
             if (D_L05_001B1350_gp[0] != 0) {
                 completed = g_feltzin_challenge_data[1];
                 if (completed != 0 && g_feltzin_challenge_data[2] != 0)

@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpiderBotVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ s32 spider_bot_state;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-} SpiderBotVars;
 
 extern char g_spider_bot_vector[] __attribute__((section(".sdata")));
 extern int g_spider_bot_timer MACRO_ADDR;
@@ -97,7 +88,7 @@ void spider_bot_update(Moby *object)
     switch ((unsigned char)(char)object->state) {
     case 0: {
         object->state = 1;
-        data->unk_18 = 0;
+        *(s32 *)&data->unk_18 = 0;
         object->scale = 0.00025f;
         g_spider_bot_timer = 1800;
         object->collision = 0;
@@ -238,14 +229,14 @@ void spider_bot_update(Moby *object)
                 ref_L00_003DD6A8_11();
                 data->spider_bot_state = 0;
             } else data->spider_bot_state = g_spider_bot_state_value;
-            data->unk_24 = 0;
+            *(s32 *)&data->unk_24 = 0;
         }
         break;
     }
     case 6: {
         ref_L00_003DD6A8_32(object);
-        *(float *)&data->unk_24 += g_spider_bot_timer_rate * (1.0f / 60.0f);
-        if (ref_L00_003DD6A8_27((char *)data + 0x20) && !data->unk_28) object->state = 8;
+        data->unk_24 += g_spider_bot_timer_rate * (1.0f / 60.0f);
+        if (ref_L00_003DD6A8_27(&data->spider_bot_state) && !data->unk_28) object->state = 8;
         break;
     }
     case 7: {

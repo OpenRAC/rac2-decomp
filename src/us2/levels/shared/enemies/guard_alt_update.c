@@ -306,8 +306,8 @@ void guard_alt_update_us2(Moby *moby)
         s32 r;
         r = moby_dispatch_action_by_kind(moby, &st->reaction);
         if (r & 1) {
-            u8 *p = st->weapon;
-            if (p != 0 && *(s16 *)(p + 0xAA) == 0xEA9) {
+            Moby *p = st->weapon;
+            if (p != 0 && p->oclass == 0xEA9) {
                 DeleteMoby(p);
             }
             SetDeathBits(moby, 0, 3);

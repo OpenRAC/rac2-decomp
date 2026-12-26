@@ -1,17 +1,7 @@
 /* Its own unit: the branch to the hazard nop at the end needs -frac2-hazard-labels. */
 #include "common.h"
+#include "pvars/joba_spark_orb.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaSparkOrbVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 child_04;
-    /* 0x08 */ s32 child_08;
-    /* 0x0C */ s32 timer_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 timer_14;
-    /* 0x18 */ f32 unk_18;
-} JobaSparkOrbVars;
 
 typedef union { struct { float x,y,z,w; } v; unsigned int quad __attribute__((mode(TI))); } SparkVector;
 typedef struct { unsigned char b[8]; } OrbTable;
@@ -111,7 +101,7 @@ void spark_orb_update(Moby *moby) {
  case 3: {
  int i,n;
  float a;
- if(fast_dec_word_timer((char *)pvars+0xc) || pvars->timer_0C>=91) {
+ if(fast_dec_word_timer(&pvars->timer_0C) || pvars->timer_0C>=91) {
  temp.quad=0;temp.v.x=0.033333335f;temp.v.z=0.033333335f;
  matrix_mul_vec3(&temp,&temp,moby->rot_rows);
  a=19; if(moby->oclass==0x10ea /* moby class 4330 */) a=17; offset.v.z=a;

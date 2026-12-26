@@ -59,17 +59,17 @@ void hero_reset_carried_objects(void) {
     hud_set_slot_contents(0x23, 0, menu_init_panel_layout, weapon_wheel_update_select, weapon_wheel_draw, 0, 0);
     level_run_slot_callback(3);
     {
-        char *oldActor = hero->vehicle_moby;
+        Moby *oldActor = hero->vehicle_moby;
         if (oldActor != 0)
-            *(u16 *)(oldActor + 0x34) &= 0xFFF9;
+            oldActor->flags &= 0xFFF9;
     }
     *(int *)&hero->vehicle_moby = 0;
     hero_clear_tracked_slots();
     {
-        char *actor = hero->own_moby;
+        Moby *actor = hero->own_moby;
         hero->moby = actor;
-        qcopy(actor + 0x10, hero->motion.pos);
-        *(int *)(actor + 0x9C) = 0;
+        qcopy(actor->position, hero->motion.pos);
+        actor->ray_collision = 0;
     }
     hero->anim_frame_rate = 1.0f;
     hero_clear_queued_anim();

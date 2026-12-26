@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/barlow_effect_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowEffectBurstVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} BarlowEffectBurstVars;
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
@@ -56,7 +51,7 @@ void barlow_effect_burst_update_pal(Moby *moby)
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) != 0) {
-            if (*(s32 *)vars == 0)
+            if (vars->unk_00 == 0)
                 moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;

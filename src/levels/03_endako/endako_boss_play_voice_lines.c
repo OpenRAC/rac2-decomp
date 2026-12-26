@@ -15,14 +15,14 @@ extern float g_endako_boss_health_ratio __attribute__((sda));
 /* Picks boss voice lines to play based on its health, its state and what the hero is doing. */
 void endako_boss_play_voice_lines(Moby *entity) {
     EndakoBossVars *state = entity->pvars;
-    float ratio = state->ratio / (float)state->unk_24;
-    if (entity->state == 2 && !((u8 *)state)[0x41D]) endako_boss_start_voice_line(entity, 13);
+    float ratio = state->info.health / (float)state->info.max_health;
+    if (entity->state == 2 && !state->unk_41D) endako_boss_start_voice_line(entity, 13);
     if (entity->state == 6 && !state->unk_410) {
         if (func_31BA88(0, 1) > 0.3f) endako_boss_start_voice_line(entity, 1);
         else endako_boss_start_voice_line(entity, 0);
     }
     if (entity->state >= 6) {
-        if (entity->state == 15 && !((u8 *)state)[0x413]) endako_boss_start_voice_line(entity, 3);
+        if (entity->state == 15 && !state->unk_413) endako_boss_start_voice_line(entity, 3);
         if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer) {
             int choice = func_31B9F0(3);
             if (choice == 0) endako_boss_start_voice_line(entity, 8);
@@ -32,7 +32,7 @@ void endako_boss_play_voice_lines(Moby *entity) {
             }
         }
         if (g_hero.state.control_mode == HERO_MODE_HURT && !g_hero.state_timer) {
-            if (func_31B9F0(5) == 0 && !((u8 *)state)[0x41A]) endako_boss_start_voice_line(entity, 10);
+            if (func_31B9F0(5) == 0 && !state->unk_41A) endako_boss_start_voice_line(entity, 10);
         }
         if (ratio < 0.8f && g_endako_boss_health_ratio >= 0.8f && !func_31B9F0(2)) {
             endako_boss_start_voice_line(entity, 2);

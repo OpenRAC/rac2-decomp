@@ -96,8 +96,8 @@ void trooper_legs_update_frame_pal(Moby *object)
                     state->is_blind = 1;
                     if (object->behavior != TROOPER_IS_HIT) moby_set_state(object,TROOPER_SHOOTS_WILDLY,TROOPER_IS_BLIND);
                 }
-                { u8 *t = state->torso; if (!(*(u16 *)(t + 0x7C) & 0x10)) *(u16 *)(t + 0x7C) |= 0x100; }
-                { u8 *t = state->torso; if (!(*(u16 *)(t + 0x7C) & 0x20)) *(u16 *)(t + 0x7C) |= 0x200; }
+                { Moby *t = state->torso; if (!(t->parts_left & 0x10)) t->parts_left |= 0x100; }
+                { Moby *t = state->torso; if (!(t->parts_left & 0x20)) t->parts_left |= 0x200; }
                 effects = (u8 **)state->arms;
                 for (i = 0; i < 2; i++) {
                     if (effects[i] && !((state->torso->parts_left >> (i+4)) & 1)) {

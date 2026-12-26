@@ -1,15 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/collectible_marker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CollectibleMarkerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-} CollectibleMarkerVars;
 
 typedef struct { u8 data[256]; } AttachObject;
 extern AttachObject *g_moby_l01_table __attribute__((sda));
@@ -81,7 +75,7 @@ void collectible_marker_update_pal(Moby *moby) {
 activate:
                 moby->state = 1;
                 moby->unk_BC = 1;
-                if (*(s32 *)vars != -1) g_moby_l01_table[*(s32 *)vars].data[0xBC] = 1;
+                if (vars->unk_00 != -1) g_moby_l01_table[vars->unk_00].data[0xBC] = 1;
             }
         }
         shade = FloatToInt((FastSin(vars->unk_04) * 4.0f - 3.0f) * 128.0f);

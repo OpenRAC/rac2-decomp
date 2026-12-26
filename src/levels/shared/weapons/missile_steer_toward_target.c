@@ -1,13 +1,6 @@
 #include "common.h"
+#include "pvars/guided_rocket.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissileVars {
-    /* 0x00 */ u8 pad_00[0x12];
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ u8 pad_14[0xC];
-    /* 0x20 */ f32 fraction;
-} MissileVars;
 
 extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *);
@@ -26,7 +19,7 @@ extern void vec_rotate_by_quaternion(void *,void *,void *);
 float missile_steer_toward_target(Moby *object,void *target,void *up)
 {
     float difference[4],axis[4],fallback[4];
-    MissileVars *state=object->pvars;
+    GuidedRocketVars *state=object->pvars;
     float distance,ratio,dot,length,angle,step,fraction=0.0f;
     FastVecSub(difference,target,object->position);
     distance=FastVecLength(difference);

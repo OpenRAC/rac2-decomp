@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/scrolling_stream.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ScrollingStreamVars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ f32 span;
-} ScrollingStreamVars;
 
 extern int g_stream_scroll_flags[];
 extern int g_current_map_index MACRO_ADDR;

@@ -9,13 +9,13 @@ extern char g_tweak_item_types[16] MACRO_ADDR;
 
 /* spawns object 0x118A at the owner's position, binds it to the owner and clears the three
    16-entry tables */
-char *museum_tweak_menu_spawn(char *owner)
+char *museum_tweak_menu_spawn(Moby *owner)
 {
     Moby *menu = CreateMoby(0x118A /* moby class 4490 */);
     int i;
 
     if (menu != 0) {
-        *(VecQuad *)menu->position = *(VecQuad *)(owner + 0x10);
+        *(VecQuad *)menu->position = *(VecQuad *)owner->position;
         menu->parent = owner;
         menu->update_dist = 0xFF;
         for (i = 0; i < 16; i++) {

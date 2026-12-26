@@ -3,12 +3,18 @@
 
 #include "common.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
+/*
+ * Class 2263.
+ * Its update: museum_info_stand_update.
+ */
 typedef struct MuseumInfoVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x000 */ s32 unk_000;
+    /* 0x004 */ s32 unk_004;
+    /* 0x008 */ s32 unk_008;
+    /* 0x00C */ s32 unk_00C;
+    /* 0x010 */ u8 pad_010[0x190];
 } MuseumInfoVars;
+
+typedef char MuseumInfoVarsSizeCheck[(sizeof(MuseumInfoVars) == 0x1A0) ? 1 : -1];
 
 #endif /* PVARS_MUSEUM_INFO_H */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/effect_spawner.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -36,7 +37,7 @@ extern s32 g_hit_burst_piece_table_a __attribute__((sda));
 void effect_l17_spawner_update(s32 moby)
 {
     Moby *moby_addr = moby;
-    u32 *vars = moby_addr->pvars;
+    EffectSpawnerVars *vars = moby_addr->pvars;
     u32 packed;
     s32 frames;
     f32 scale;
@@ -55,11 +56,11 @@ void effect_l17_spawner_update(s32 moby)
         if ((u16)remaining != 0)
             return;
     }
-    packed = vars[3] << 24;
-    packed |= vars[2] << 16;
-    packed |= vars[1] << 8;
-    packed |= vars[0];
-    scale = *(f32 *)&vars[4] * 210000.0f;
+    packed = vars->unk_0C << 24;
+    packed |= vars->unk_08 << 16;
+    packed |= vars->unk_04 << 8;
+    packed |= vars->unk_00;
+    scale = vars->unk_10 * 210000.0f;
     frames = FloatToInt(g_effect_spawner_seconds * 60.0f);
     if (part_l17_spawn_fading(scale, moby_addr, packed, frames) != 0)
         moby_addr->state_time = FloatToInt(g_effect_spawner_seconds * 60.0f);

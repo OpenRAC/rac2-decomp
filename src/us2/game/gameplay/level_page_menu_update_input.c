@@ -3,9 +3,9 @@
    special screen also requires the active menu to be D_0025E680 or D_0025A190. */
 #include "include_asm.h"
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 
-extern char g_pause_menu_state[];
 typedef struct {
     u8 pad0[8];
     int field8;             /* 0x08 */
@@ -50,8 +50,8 @@ extern char g_map_overlay_state[];
 extern PadState g_pad_state;
 
 extern PagePreview g_page_preview;
-extern u8 g_level_page_root[];
-extern u8 g_pause_page_b[];
+extern u8 g_page_planet_missions[];
+extern u8 g_page_map[];
 extern u8 g_map_visited_flags[] MACRO_ADDR;  /* page available, one byte per page */
 extern int g_request_flag_table[];            /* flag bits: bit (n & 31) of word n >> 2 */
 extern int g_level_page_entry_value[];
@@ -70,18 +70,18 @@ extern int req_push_queue(char *, int);
 extern int req_launch_queued(char *);
 
 /* Handles buttons on the page list: moves between pages and rows, goes back, or opens the page's own screen. */
-int level_page_menu_update_input_us2(PageMenu *menu)
+int mission_list_update_us2(PageMenu *menu)
 {
     int previous_page, row_count, old_selection, next_page, mapped;
     PageMap *map;
 
     previous_page = ((PageMap *)g_map_overlay_state)->page;
-    if (*(PageMenu **)(((PageRoot *)g_pause_menu_state)->owner + 0xE8) != menu) {
+    if (*(PageMenu **)((s32)g_menu_system.current + 0xE8) != menu) {
         if (((PageMap *)g_map_overlay_state)->page < 28)
             menu->selection[((PageMap *)g_map_overlay_state)->page] = -1;
         return 0;
     }
-    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !((PageRoot *)g_pause_menu_state)->lock && ((PageRoot *)g_pause_menu_state)->owner != g_level_page_root)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !g_menu_system.close_locked && (s32)g_menu_system.current != g_page_planet_missions)
         return 1;
 
     /* Next and previous_page available page. */
@@ -144,23 +144,13 @@ int level_page_menu_update_input_us2(PageMenu *menu)
     }
 
     /* Back. */
-    if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) && ((PageRoot *)g_pause_menu_state)->owner != g_level_page_root) {
-        int back = *(int *)(((PageRoot *)g_pause_menu_state)->owner + 0xE0);
-        int status;
-        if (back)
-            ((PageRoot *)g_pause_menu_state)->current = back;
-        else if (!((PageRoot *)g_pause_menu_state)->lock) {
-            status = -1;
-            goto done;
-        }
-        status = 0;
-done:
-        return status;
+    if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) && (s32)g_menu_system.current != g_page_planet_missions) {
+        return menu_go_back();
     }
 
     /* Open the page's special screen. */
     if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && ((PageMap *)g_map_overlay_state)->page >= 0) {
-        if (((PageRoot *)g_pause_menu_state)->active)
+        if (g_menu_system.map_is_read)
             return 0;
         if (((PageMap *)g_map_overlay_state)->page == 0)
             mapped = 21;
@@ -173,8 +163,8 @@ done:
             unsigned int word = (unsigned)mapped >> 2;
             int bit = 1 << (mapped & 0x1F);
             if (g_request_flag_table[word] & bit) {
-                PageRoot *root = ((PageRoot *)g_pause_menu_state);
-                if (root->owner != g_level_page_root && root->owner != g_pause_page_b)
+                PageRoot *root = ((PageRoot *)&g_menu_system);
+                if (root->owner != g_page_planet_missions && root->owner != g_page_map)
                     return 0;
                 g_vram_frame_base = root->saved;
                 menu_restore_saved_screen_image(0);

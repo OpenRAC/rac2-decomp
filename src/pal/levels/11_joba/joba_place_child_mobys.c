@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern s32 math_random_int_below(s32 arg0);
@@ -31,8 +32,8 @@ extern u32 g_joba_child_offset_step __attribute__((sda));
    its angle to the shared origin and the class call its identifier names. */
 void joba_place_child_mobys_pal(u8 *moby) {
     Moby *parent = moby;
-    u8 *vars = parent->pvars;
-    u8 *child;
+    SlidingGateVars *vars = parent->pvars;
+    Moby *child;
     Hero *hero;
     f32 spawn_point[4];
     s32 delay;
@@ -45,45 +46,45 @@ void joba_place_child_mobys_pal(u8 *moby) {
     matrix_mul_vec3(spawn_point, spawn_point, parent->rot_rows);
     FastVecAdd(spawn_point, spawn_point, parent->position);
 
-    if (*(u8 **)(vars + 0x10) != 0) {
-        *(f32 *)(*(u8 **)(vars + 0x10) + 0x10) = spawn_point[0] - 2.0f;
-        *(f32 *)(*(u8 **)(vars + 0x10) + 0x14) = spawn_point[1];
-        *(f32 *)(*(u8 **)(vars + 0x10) + 0x18) = spawn_point[2];
-        *(f32 *)(*(u8 **)(vars + 0x10) + 0x1C) = spawn_point[3];
+    if ((u8 *)vars->child_10 != 0) {
+        *(f32 *)((u8 *)vars->child_10 + 0x10) = spawn_point[0] - 2.0f;
+        *(f32 *)((u8 *)vars->child_10 + 0x14) = spawn_point[1];
+        *(f32 *)((u8 *)vars->child_10 + 0x18) = spawn_point[2];
+        *(f32 *)((u8 *)vars->child_10 + 0x1C) = spawn_point[3];
     }
-    if (*(u8 **)(vars + 0x14) != 0) {
-        *(f32 *)(*(u8 **)(vars + 0x14) + 0x10) = spawn_point[0];
-        *(f32 *)(*(u8 **)(vars + 0x14) + 0x14) = spawn_point[1] + 1.0f;
-        *(f32 *)(*(u8 **)(vars + 0x14) + 0x18) = spawn_point[2];
-        *(f32 *)(*(u8 **)(vars + 0x14) + 0x1C) = spawn_point[3];
+    if ((u8 *)vars->child_14 != 0) {
+        *(f32 *)((u8 *)vars->child_14 + 0x10) = spawn_point[0];
+        *(f32 *)((u8 *)vars->child_14 + 0x14) = spawn_point[1] + 1.0f;
+        *(f32 *)((u8 *)vars->child_14 + 0x18) = spawn_point[2];
+        *(f32 *)((u8 *)vars->child_14 + 0x1C) = spawn_point[3];
     }
-    if (*(u8 **)(vars + 0x18) != 0) {
-        *(f32 *)(*(u8 **)(vars + 0x18) + 0x10) = spawn_point[0];
-        *(f32 *)(*(u8 **)(vars + 0x18) + 0x14) = spawn_point[1] - 1.0f;
-        *(f32 *)(*(u8 **)(vars + 0x18) + 0x18) = spawn_point[2];
-        *(f32 *)(*(u8 **)(vars + 0x18) + 0x1C) = spawn_point[3];
+    if ((u8 *)vars->child_18 != 0) {
+        *(f32 *)((u8 *)vars->child_18 + 0x10) = spawn_point[0];
+        *(f32 *)((u8 *)vars->child_18 + 0x14) = spawn_point[1] - 1.0f;
+        *(f32 *)((u8 *)vars->child_18 + 0x18) = spawn_point[2];
+        *(f32 *)((u8 *)vars->child_18 + 0x1C) = spawn_point[3];
     }
 
     hero = &g_hero;
-    child = *(u8 **)(vars + 0x10);
+    child = (u8 *)vars->child_10;
     delay = 0;
     for (i = 0; i < 3; i++) {
         if (i == 1) {
-            child = *(u8 **)(vars + 0x14);
+            child = (u8 *)vars->child_14;
         }
         if (i == 2) {
-            child = *(u8 **)(vars + 0x18);
+            child = (u8 *)vars->child_18;
         }
         if (child == 0) {
             continue;
         }
-        *(s32 *)(child + 0xF0) = 0;
-        *(f32 *)(child + 0xF4) = 0.0f;
-        *(f32 *)(child + 0xF8) = fast_arc_tan(hero->motion.pos[0] - *(f32 *)(child + 0x10),
-                                          hero->motion.pos[1] - *(f32 *)(child + 0x14));
-        *(s32 *)(child + 0xFC) = 0;
-        euler_rotation_basis(child + 0xC0, child + 0xF0);
-        switch (*(s16 *)(child + 0xAA)) {
+        *(s32 *)child->rot = 0;
+        child->rot[1] = 0.0f;
+        child->rot[2] = fast_arc_tan(hero->motion.pos[0] - child->position[0],
+                                          hero->motion.pos[1] - child->position[1]);
+        *(s32 *)&child->rot[3] = 0;
+        euler_rotation_basis(child->rot_rows, child->rot);
+        switch (child->oclass) {
         case 0xD98:
             security_robot_init_pal(child, delay, 0);
             break;
@@ -94,7 +95,7 @@ void joba_place_child_mobys_pal(u8 *moby) {
             flamethrower_robot_init_pal(child, delay, 0);
             break;
         case 0xDF7:
-            *(f32 *)(child + 0x18) += 0.5f;
+            child->position[2] += 0.5f;
             drone_init_state_pal(child, FloatToInt((f32)delay * 0.16666667f), 0);
             break;
         case 0xDF9:
@@ -107,7 +108,7 @@ void joba_place_child_mobys_pal(u8 *moby) {
         delay += ((s32)(g_joba_child_offset_step) * 5 + 2) / 6;
     }
 
-    *(u8 **)(vars + 0x10) = 0;
-    *(u8 **)(vars + 0x14) = 0;
-    *(u8 **)(vars + 0x18) = 0;
+    vars->child_10 = 0;
+    vars->child_14 = 0;
+    vars->child_18 = 0;
 }

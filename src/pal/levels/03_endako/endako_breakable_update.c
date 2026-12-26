@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/endako_breakable.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void vec_scale_to_length(void *, void *, float);
@@ -23,7 +24,7 @@ extern float g_breakable_piece_speeds[2] SDATA(D_L03_001B1AA0) __attribute__((sd
 
 /* Breakable object: spawns glow effects, then explodes into pieces and bolts (PAL). */
 void endako_breakable_update_pal(Moby *moby) {
-    u8 *state = moby->pvars;
+    EndakoBreakableVars *state = moby->pvars;
     float a[4] __attribute__((aligned(16)));
     VecQuad zero = 0;
     float b[4] __attribute__((aligned(16)));
@@ -34,12 +35,12 @@ void endako_breakable_update_pal(Moby *moby) {
         vec_scale_to_length(a, moby->rot_rows[2], moby->scale*20.0f);
         part_spawn_object_following_effect(a, moby, 0x28208080, -1, 0, -1, 0, 0x60, 367500.0f, 0.0f);
         part_spawn_object_following_effect(a, moby, 0x20208080, -1, 1, -1, 0, 0x60, 325500.0f, 0.75f);
-        if (*(int *)state)
+        if (state->unk_00)
             --g_arc_effect_count;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)state) {
+        if (moby_get_hit(moby, 0x4010000, 0) && !state->unk_00) {
             --g_arc_effect_count;
             moby_set_state(moby, 2, -1);
         }

@@ -14,20 +14,9 @@
  * register that would be issued ahead of the list's address. D_L00_001A8F00 is
  * declared plain: its macro load uses one register for the lui and the lw. */
 #include "common.h"
+#include "pvars/charging_weapon.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ChargingWeaponUpdateVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 timer_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ s32 timer_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-} ChargingWeaponUpdateVars;
 
 extern void moby_init_first_frame_pal(char *);
 extern void ref_L00_00408E58_00(int, int);
@@ -78,11 +67,10 @@ extern float g_weapon_effect_scale __attribute__((nosda));
 extern char g_charging_weapon_rumble_waves[];
 extern char g_cam_follow_matrix[];
 
-
 /* Per-frame update of a charging weapon: it charges, fires a pulse that damages everything in range and plays a sound for the hits. (PAL: 50 Hz timings) */
 void charging_weapon_update_pal(Moby *moby)
 {
-    ChargingWeaponUpdateVars *vars = moby->pvars;
+    ChargingWeaponVars *vars = moby->pvars;
     int base[4] __attribute__((aligned(16)));
     int v[4] __attribute__((aligned(16)));
     int out[4] __attribute__((aligned(16)));
@@ -113,13 +101,13 @@ void charging_weapon_update_pal(Moby *moby)
             start_equipped_item_animation_pal();
             vars->unk_18 = actuator_play_waves(g_charging_weapon_rumble_waves);
             *(unsigned char *)((u8 *)moby + 32) = 2;
-            vars->unk_04 = (((int)(g_charging_weapon_initial_value) * 5 + 2) / 6);
+            vars->charging_weapon_initial = (((int)(g_charging_weapon_initial_value) * 5 + 2) / 6);
         } else {
             PlayMobySound(4, 0, moby);
         }
         {
             RateEntry *entry = (RateEntry *)&g_weapon_l00_table[g_charging_weapon_index].is_weapon;
-            vars->unk_00 = 1.0f / entry->rate;
+            *(f32 *)&vars->unk_00 = 1.0f / entry->rate;
         }
     } else if (*(unsigned char *)((u8 *)moby + 32) == 2) {
         if (fast_dec_word_timer(&vars->timer_10)) {
@@ -156,7 +144,7 @@ void charging_weapon_update_pal(Moby *moby)
         int done = 0;
 
         qcopy(v, g_cam_follow_matrix);
-        hits.timer = (int *)&vars->unk_04;
+        hits.timer = (int *)&vars->charging_weapon_initial;
         FastMemZero16(list, 128);
         ReleaseDeadOrExpiredSlots(moby);
         SelectBestTargetInCone(moby->position, v, &hits.count, list, 32, 0, 3.1415929794311523f, 1.047197699546814f, 40.0f, 0.0f,

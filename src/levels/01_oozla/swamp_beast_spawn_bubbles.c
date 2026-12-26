@@ -5,6 +5,7 @@
    so the unit holds this function alone. */
 
 #include "common.h"
+#include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -26,7 +27,7 @@ extern f32 g_water_l01_height[];
 /* Makes bubbles rise from the object when the game is in the right mode, and a splash when the object is moving fast. */
 void swamp_beast_spawn_bubbles(Moby *object)
 {
-    u8 *state = object->pvars;
+    OozlaSwampBeastVars *state = object->pvars;
     float bubble_pos[4];
     float value;
     int i;
@@ -36,7 +37,7 @@ void swamp_beast_spawn_bubbles(Moby *object)
         return;
     {
         u8 *src_pos = object->position;
-        u8 *speed_vec = state + 0xE0;
+        u8 *speed_vec = (u8 *)state->reaction.velocity;
         i = 0;
         while (i >= 0) {
             *(VecQuad *)bubble_pos = *(VecQuad *)src_pos;
@@ -48,7 +49,7 @@ void swamp_beast_spawn_bubbles(Moby *object)
             i--;
         }
         value = 0.0333333333f;
-        if (value < FastVecLength(speed_vec) || value < FastVecLength(state + 0x2F0))
+        if (value < FastVecLength(speed_vec) || value < FastVecLength(state->unk_2F0))
             part_spawn_water_splash_effects(object, 3, 10, 1);
     }
 }

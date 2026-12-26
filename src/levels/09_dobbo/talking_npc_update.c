@@ -11,26 +11,9 @@
  * - status is a u64 local: a cast in the shift itself is narrowed back to a 32-bit srl.
  */
 #include "common.h"
+#include "pvars/talking_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TalkingNpcVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ s16 timer_110;
-    /* 0x112 */ s16 timer_112;
-    /* 0x114 */ s16 timer_114;
-    /* 0x116 */ u8 pad_116[0x2];
-    /* 0x118 */ s32 cuboid_index;
-} TalkingNpcVars;
 
 typedef struct {
     char pad[0x60];
@@ -74,7 +57,6 @@ extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void anim_start_blended(char *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern void moby_update_eased_node(char *, void *, int, float, float);
-
 
 /* Returns the yaw angle from the moby's position to the hero's point at hero state +0xE0. */
 static inline float yawToHero(Moby *moby) {
@@ -288,11 +270,11 @@ void talking_npc_update(Moby *obj) {
             pitch = -0.52359885f;
         }
         data->pitch = pitch;
-        data->unk_68 = yaw * 0.6f;
-        data->unk_E8 = yaw * 0.4f;
+        data->unk_068 = yaw * 0.6f;
+        data->unk_0E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags) {
-        data->unk_70 = 2.75f;
+        data->unk_070 = 2.75f;
     }
     updateJoint(obj, data, 0, speed, 0.3f);
     updateJoint(obj, (char *)data + 0x80, 1, speed, 0.3f);

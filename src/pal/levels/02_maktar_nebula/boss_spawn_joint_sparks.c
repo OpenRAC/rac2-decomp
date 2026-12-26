@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -25,7 +26,7 @@ void boss_spawn_joint_sparks_pal(Moby *self) {
     float away[4];
 
     *(VecQuad *)velocity = 0;
-    moby_transform_joint_to_world((char *)(g_moby_l02_pool + (*(int *)(self->pvars + 0x244) << 8)), 4, position);
+    moby_transform_joint_to_world((char *)(g_moby_l02_pool + (((BrawlerLegsVars *)self->pvars)->unk_244 << 8)), 4, position);
     position[2] = position[2] + g_boss_spark_height_offset;
     FastVecSub(away, g_camera_l02_position, position);
     away[2] = 0.0f;

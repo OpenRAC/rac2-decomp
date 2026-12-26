@@ -2,6 +2,7 @@
 /* Creates the child, copies both full vectors and initializes its motion.
  * Returns the created object or null; the fifth integer slot and float input are preserved. */
 #include "common.h"
+#include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -25,7 +26,7 @@ extern int snd_play_from_class_bank(int, int, char *, int);
 char *homing_l20_shot_spawn(char *template, char *position, char *direction, char *target_pos, int travel_frames,
                         float power) {
     Moby *shot;
-    char *state;
+    YeedilHomingShotVars *state;
     char *pos;
     VecQuad predicted;
     float value;
@@ -39,17 +40,17 @@ char *homing_l20_shot_spawn(char *template, char *position, char *direction, cha
             *(float *)((u32)((u8 *)shot->pclass) + 0x24) * g_homing_shot_speed_scale;
         state = shot->pvars;
         qcopy(state, direction);
-        *(float *)(state + 0x20) = power;
-        *(float *)(state + 0x24) = math_random_angle();
-        *(float *)(state + 0x28) = math_random_float_range(0.052359886f, 0.10471977f);
-        *(int *)(state + 0x30) = 0;
+        state->power = power;
+        state->unk_24 = math_random_angle();
+        state->speed = math_random_float_range(0.052359886f, 0.10471977f);
+        *(int *)&state->unk_30 = 0;
         value = IntToFloat(travel_frames);
-        *(float *)(state + 0x34) = 1.0f / value;
+        state->unk_34 = 1.0f / value;
         FastVecScale(&predicted, direction, (float)(travel_frames >> 1));
         FastVecAdd(&predicted, &predicted, position);
-        FastVecSub(state + 0x10, target_pos, &predicted);
+        FastVecSub(state->unk_10, target_pos, &predicted);
         value = FastVecLength(state);
-        vec_scale_to_length(state + 0x10, state + 0x10, value);
+        vec_scale_to_length(state->unk_10, state->unk_10, value);
         part_l11_spawn_spark_ring(pos, g_homing_shot_spark_count);
         snd_play_from_class_bank(0, 0, shot, 0x12F7);
     }

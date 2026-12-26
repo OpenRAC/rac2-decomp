@@ -1,14 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PadReadClampedStickVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 stick_y;
-    /* 0x54 */ f32 stick_x;
-} PadReadClampedStickVars;
 
 /* func_US2_00330BE8, the USA v2.00 copy of func_0032FDD0: the same C, where the
    first axis is negated only while the byte D_US2_001A7A4C is clear, as in
@@ -23,7 +17,7 @@ extern float g_stick_length MACRO_ADDR;
 void pad_read_clamped_stick_us2(Moby *moby)
 {
     float stick[2];
-    PadReadClampedStickVars *vars = moby->pvars;
+    TimedGroundActorVars *vars = moby->pvars;
     float stick_x, stick_y, clamped_y;
 
     if (g_level_status_byte != 0) {

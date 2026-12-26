@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui_us2.h"
 #include "structs/memcard.h"
 
 /* func_US2_002DDD30, the USA v2.00 copy of func_002DCFE8, at -G32 like v1.01's unit. The same C, where the
@@ -8,10 +10,9 @@ typedef struct { char p00[0x14]; char *owner; int value; char p1c[0x118]; int fa
 typedef struct { char reserved[0x1B4]; int alt; char p1b8[0xC]; int flags; } PadState;
 typedef struct { char p00[0x30]; int flags; char p34[0xC]; int cursor; } SaveMenu;
 
-extern MenuRoot g_pause_menu_state;
 extern PadState g_pad_state;
 extern MemoryCardState g_memcard_state;
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern int g_menu_panel_flag;
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
@@ -23,8 +24,8 @@ extern int g_save_slot_cursor;
 extern short g_load_slot_flags[];
 extern int g_load_slot_menu_state[];
 extern char g_save_packet_scratch[];
-extern char g_load_slot_screen_alt[];
-extern char g_load_slot_screen[];
+extern char g_page_title_load[];
+extern char g_page_load[];
 extern void popup_set_row_us2(char *, int);
 extern int pending_request_get_us2(void);
 extern int pending_request_take_us2(void);
@@ -45,20 +46,20 @@ int load_slot_menu_update_us2(SaveMenu *menu)
     int old = menu->cursor;
     int buttons;
 
-    if (g_resident_data_base != 0)
-        popup_set_row_us2(g_resident_data_base + 0x3CEA0, old);
-    if (g_pause_menu_state.busy != 0) {
+    if (g_ui != 0)
+        popup_set_row_us2(&g_ui->popup, old);
+    if (g_menu_system.card_op_pending != 0) {
         if (g_memcard_state.state >= CARD_FORMAT)
             return 0;
         if (g_memcard_state.job >= 0)
             return 0;
-        if (g_pause_menu_state.ready < 11)
+        if (g_menu_system.card_idle_frames < 11)
             return 0;
-        g_pause_menu_state.busy = 0;
+        g_menu_system.card_op_pending = 0;
         if (g_memcard_state.error != 0 || g_memcard_state.card[0].result != 0 || pending_request_get_us2() != 0) {
             g_memcard_state.save_requests = 0;
             g_save_menu_flags |= 0x100;
-            if (request_begin_slot(4, 1, 1, (int)g_pause_menu_state.owner, 0) == 0)
+            if (request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0) == 0)
                 return 0;
         } else {
             g_memcard_state.save_requests = 1;
@@ -73,32 +74,22 @@ int load_slot_menu_update_us2(SaveMenu *menu)
             return 0;
         }
     }
-    if ((g_pad_state.flags & 0x900) && g_pause_menu_state.fallback == 0 && g_menu_panel_flag == 0)
+    if ((g_pad_state.flags & 0x900) && g_menu_system.close_locked == 0 && g_menu_panel_flag == 0)
         return 1;
     if (g_pad_state.flags & 0x10) {
-        int value = *(int *)(g_pause_menu_state.owner + 0xE0);
-        int status;
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            status = -1;
-            goto finish;
-        }
-        status = 0;
-finish:
-        return status;
+        return menu_go_back();
     }
     if (g_save_menu_screen == 9)
-        menu_send_request(5, g_menu_panel_active ? g_load_slot_screen_alt : g_load_slot_screen);
+        menu_send_request(5, g_menu_panel_active ? g_page_title_load : g_page_load);
     else if (g_save_menu_screen != 16 && g_save_menu_screen != 1) {
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
-            request_begin_slot(4, 1, 1, (int)g_pause_menu_state.owner, 0);
+            request_begin_slot(4, 1, 1, (int)(s32)g_menu_system.current, 0);
         else {
-            int value = *(int *)(g_pause_menu_state.owner + 0xE0);
+            int value = *(int *)((s32)g_menu_system.current + 0xE0);
             int status;
             if (value != 0)
-                g_pause_menu_state.value = value;
-            else if (g_pause_menu_state.fallback == 0) {
+                g_menu_system.next = value;
+            else if (g_menu_system.close_locked == 0) {
                 status = -1;
                 goto done;
             }
@@ -111,7 +102,7 @@ done:
         return 0;
     if (g_memcard_state.job >= 0)
         return 0;
-    if (g_pause_menu_state.ready < 11)
+    if (g_menu_system.card_idle_frames < 11)
         return 0;
     if (g_memcard_state.card[0].type != CARD_TYPE_PS2)
         return 0;
@@ -137,9 +128,9 @@ done:
                 save->job_card = 0;
                 save->job = CARD_JOB_LOAD;
             }
-            g_pause_menu_state.busy = 1;
+            g_menu_system.card_op_pending = 1;
             pending_request_take_us2();
-            g_pause_menu_state.delay = 0x2C93;
+            g_menu_system.card_op_text = 0x2C93;
             g_load_slot_menu_state[0] = 0;
         } else
             snd_play_from_global_bank(5, 0, 0);

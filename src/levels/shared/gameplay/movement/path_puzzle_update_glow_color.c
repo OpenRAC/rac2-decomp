@@ -1,15 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PathPuzzle5Vars {
-    /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ s16 unk_68;
-    /* 0x6A */ s16 unk_6A;
-    /* 0x6C */ u8 pad_6C[0xC];
-    /* 0x78 */ f32 blend;
-} PathPuzzle5Vars;
 
 extern u32 g_path_puzzle_glow_color_a __attribute__((sda));
 
@@ -37,7 +29,7 @@ extern int ref_L01_0031BC68_00(int, int, f32);
    shared lookup asks for. */
 /* Updates the glow colour of the puzzle ball. */
 void path_puzzle_update_glow_color(Moby *moby) {
-    PathPuzzle5Vars *vars = moby->pvars;
+    TimedPathPuzzleVars *vars = moby->pvars;
     u32 colors[2];
     f32 ease_step;
     f32 blend;

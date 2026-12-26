@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/rotating_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RotatingTriggerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ s32 group_id;
-} RotatingTriggerVars;
 
 typedef struct { float v[4]; } TriggerPoint __attribute__((aligned(16)));
 typedef u8 TriggerActor[0x100];
@@ -40,12 +33,12 @@ void rotating_trigger_update_pal(Moby *moby)
         moby_transform_joint_to_world(moby, 0, &point);
         touched = 0;
         distance = vec_distance_xy(g_hero.motion.pos, &point);
-        ((u8 *)vars)[8] = 0;
+        vars->unk_08 = 0;
         hero_state = &g_hero;
         if (hero_state->ground_moby == moby && hero_state->grounded_frames &&
             distance < (moby->scale * 0.5f) / *(float *)(((u8 *)moby->pclass) + 0x24)) {
             touched = 1;
-            if (!((u8 *)vars)[0x10]) {
+            if (!vars->unk_10) {
                 unsigned short id2 = (u16)moby->uid;
                 if (id2 & 1) {
                     u8 *h = &g_moby_nibble_table[((short)id2 >> 1) + (g_current_map_index << 10)];
@@ -55,26 +48,26 @@ void rotating_trigger_update_pal(Moby *moby)
                     if ((*h & 7) != 7) (*h)++;
                 }
             }
-            if (((u8 *)vars)[0x12]) moby_mark_table_entry_flagged(moby->mission);
+            if (vars->unk_12) moby_mark_table_entry_flagged(moby->mission);
         }
-        if (moby->mission != MISSION_NONE && !((u8 *)vars)[0x11]) {
+        if (moby->mission != MISSION_NONE && !vars->unk_11) {
             id = (u16)moby->uid;
             if (((Hist *)g_trigger_l18_flags)->x[(short)id]) goto activate;
             { int n = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
             if (id & 1) { if ((n >> 4) & 7) goto activate; }
             else if (n & 7) goto activate; }
         }
-        if ((((u8 *)vars)[0x13] && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) || touched) {
+        if ((vars->unk_13 && (g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) || touched) {
 activate:
             moby->state = 1;
             moby->unk_BC = 1;
-            if (*(int *)vars != -1) moby_set_flag_bit(g_moby_l18_table[*(int *)vars], 1);
-            if (((u8 *)vars)[9]) hero_detach_from_object(0);
+            if (vars->unk_00 != -1) moby_set_flag_bit(g_moby_l18_table[vars->unk_00], 1);
+            if (vars->unk_09) hero_detach_from_object(0);
             if (vars->group_id != -1) {
-                if (((u8 *)vars)[0xB]) moby_set_group_enabled(vars->group_id, ((u8 *)vars)[0xB]);
-                if (((u8 *)vars)[0xA] != 255) moby_set_byte_on_group(vars->group_id, ((u8 *)vars)[0xA]);
+                if (vars->enabled) moby_set_group_enabled(vars->group_id, vars->enabled);
+                if (vars->unk_0A != 255) moby_set_byte_on_group(vars->group_id, vars->unk_0A);
             }
-            if (((u8 *)vars)[0x12] && touched) {
+            if (vars->unk_12 && touched) {
                 if ((char)g_hero.vehicle_mode) {
                     u8 saved = (char)g_hero.vehicle_mode;
                     u8 *hero = g_hero.own_moby;
@@ -93,9 +86,9 @@ activate:
         { u32 color = ((u32)value << 8) | 0x80000000U;
         moby->glow_color = (((u32)value << 16) | color) | value; }
     } else {
-        if (!((u8 *)vars)[8]) {
+        if (!vars->unk_08) {
             snd_play_from_class_bank(0, 0, moby, 0x8A1);
-            ((u8 *)vars)[8] = 1;
+            vars->unk_08 = 1;
         }
         moby->glow_color = 0x80208010;
     }

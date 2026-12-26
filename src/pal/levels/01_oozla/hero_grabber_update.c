@@ -1,23 +1,8 @@
 /* func_PAL_L01_003BFAF4, the PAL copy of func_L01_003BBF68: the same C with 50 Hz timings. */
 #include "common.h"
+#include "pvars/oozla_hero_grabber.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaHeroGrabberVars {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ u8 unk_34;
-    /* 0x35 */ u8 pad_35[0x1B];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ u8 pad_54[0xC];
-    /* 0x60 */ s32 timer_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ s32 timer_70;
-    /* 0x74 */ f32 frame;
-    /* 0x78 */ s32 unk_78;
-} OozlaHeroGrabberVars;
 
 extern float g_grabber_field_value __attribute__((sda));
 extern float g_grabber_scale_factor __attribute__((sda));
@@ -73,7 +58,7 @@ void hero_grabber_update_pal(Moby *moby)
             actuator_end_looping_waves(state->unk_78);
             state->unk_78 = -1;
         }
-        if (fast_dec_word_timer((char *)state + 0x70) && fast_dec_word_timer(&state->timer_60)) {
+        if (fast_dec_word_timer(&state->timer_70) && fast_dec_word_timer(&state->timer_60)) {
             if (state->unk_78 != -1) {
                 actuator_end_looping_waves(state->unk_78);
                 state->unk_78 = -1;
@@ -110,7 +95,7 @@ void hero_grabber_update_pal(Moby *moby)
             if (state->unk_68) {
                 if (g_hero.health.hp < 2) hero_record_play_counters_pal();
                 else {
-                    part_init_effect_record(scratch.query, moby, 1, (float)state->unk_34);
+                    part_init_effect_record(scratch.query, moby, 1, (float)state->info.damage);
                     QueueMobyImpact((int)g_hero.moby, scratch.query);
                 }
                 g_hero.hide_hero = 0;

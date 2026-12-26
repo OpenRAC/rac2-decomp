@@ -1,23 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spring_holder.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpringHolderVars {
-    /* 0x00 */ u8 pad_00[0xE8];
-    /* 0xE8 */ s32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x4];
-    /* 0xF0 */ void *contact;
-    /* 0xF4 */ f32 unk_F4;
-    /* 0xF8 */ f32 unk_F8;
-    /* 0xFC */ f32 length;
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ s16 timer;
-    /* 0x106 */ s16 unk_106;
-    /* 0x108 */ s32 unk_108;
-    /* 0x10C */ s32 unk_10C;
-} SpringHolderVars;
 
 extern void moby_set_state(char *, s32, s32);
 extern void DeleteMoby(char *);
@@ -71,9 +56,9 @@ void spring_holder_update_pal(Moby *moby)
         moby->ray_collision = 1;
         moby->flags = (moby->flags | MOBY_NO_BOUNDS) & ~0x400;
         vars->unk_10C = 0;
-        vars->unk_108 = -1;
+        vars->slot = -1;
         vec_clear_128((char *)vars + 0xE0);
-        vars->unk_F8 = moby->position[2];
+        vars->unk_0F8 = moby->position[2];
         qcopy(buf, moby->position);
         *(f32 *)(buf + 8) += 20.0f;
         qcopy(buf + 0x10, moby->position);
@@ -82,7 +67,7 @@ void spring_holder_update_pal(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        vars->unk_F4 = g_collision_hit_height[0];
+        vars->unk_0F4 = g_collision_hit_height[0];
         for (i = 0; i < 3; i++) {
             AttachManipulator(moby, i, (char *)vars + 0x20 + i * 0x40);
         }
@@ -106,7 +91,7 @@ void spring_holder_update_pal(Moby *moby)
                         *(s32 *)(*(char **)(((char *)vars->contact) + 0x24) + 0x10);
                     vars->timer = 25;
                     *(s32 *)&vars->contact = 0;
-                    vars->unk_E8 = 0;
+                    vars->unk_0E8 = 0;
                 } else if (!vars->timer && vars->length >= -1.5f) {
                     moby_set_state(moby, 3, -1);
                     break;
@@ -117,8 +102,8 @@ void spring_holder_update_pal(Moby *moby)
                 moby_set_state(moby, 1, -1);
             }
         }
-        math_approach_target_with_braking(&vars->unk_E8,
-            vars->unk_F4 + g_spring_holder_offset - moby->position[2],
+        math_approach_target_with_braking(&vars->unk_0E8,
+            vars->unk_0F4 + g_spring_holder_offset - moby->position[2],
             0.004f, 0.004f, 0.20000002f);
         math_step_value_toward_target(&vars->length, &vars->unk_100,
             0.0f, 0.004f, 0.004f, 0.40000004f);
@@ -216,13 +201,13 @@ void spring_holder_update_pal(Moby *moby)
         vars->length += vars->unk_100;
         math_approach_target_with_braking((f32 *)(buf + 0x20), distance, 0.008f, 0.008f, 0.20000002f);
         FastVecSub((char *)vars + 0xE0, buf, buf + 0x10);
-        vars->unk_E8 = 0;
+        vars->unk_0E8 = 0;
         vec_clamp_length((char *)vars + 0xE0, *(f32 *)(buf + 0x20));
         FastVecAdd(moby->position, moby->position, (char *)vars + 0xE0);
-        path_push_point_away(*(s32 *)vars, moby->position, moby->position, 1.25f);
+        path_push_point_away(vars->unk_000, moby->position, moby->position, 1.25f);
         if (fast_vec_dist(buf + 0x10, buf) < 0.01f) {
             moby_set_state(moby, 2, -1);
-            vars->unk_E8 = 0;
+            vars->unk_0E8 = 0;
             vars->unk_100 = 0;
             switch (*(s16 *)(((char *)vars->contact) + 0xAA)) {
             case 0xB85:

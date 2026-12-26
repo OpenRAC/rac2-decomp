@@ -1,24 +1,9 @@
 #include "include_asm.h"
 
-
-
-
 #include "common.h"
+#include "pvars/grelbin_triggered_shuttle.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateGrelbinTriggeredShuttleVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ u8 pad_10[0xC];
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ f32 target_20[4];
-    /* 0x30 */ f32 target_30[4];
-    /* 0x40 */ s32 sound;
-} UpdateGrelbinTriggeredShuttleVars;
 
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -61,7 +46,7 @@ extern int g_group_release_fade_param_b[] SDATA(D_L19_001B1F00);
    its looping sound alive, and then cast a collision line along the axis at 0xE0. */
 void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
 {
-    UpdateGrelbinTriggeredShuttleVars *vars = moby->pvars;
+    GrelbinTriggeredShuttleVars *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
     char query[0x30] __attribute__((aligned(16)));
     VoicePoolRow *sound;
@@ -70,7 +55,7 @@ void UpdateGrelbinTriggeredShuttle_pal(Moby *moby)
     case 0:
         vec_scale_to_length(offset, moby->rot_rows, vars->unk_04);
         FastVecAdd(vars->target_30, offset, moby->position);
-        vars->target_30[2] += *(float *)vars;
+        vars->target_30[2] += vars->unk_00;
         qcopy(vars->target_20, moby->position);
         vars->sound = -1;
     case 1:

@@ -6,12 +6,12 @@
    (lui/lw) and written through $gp, so it has a plain name and an sda name; D_001ABA08
    has both forms too: absolute at a constant index, $gp for its base. */
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 
 typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
 
-extern SelectionCallback g_pause_menu_state;
 extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_extras_page_cursor __attribute__((sda));
@@ -24,7 +24,7 @@ extern int D_001ABA08_gp[] SDATA(D_001ABA08);
 extern int D_001A7478_sda __attribute__((sda));
 extern int g_extras_menu_page;
 extern int g_loader_state_word;
-extern int g_extras_page_value_block[];
+extern int g_page_cinematics[];
 extern char g_loader_movie[];
 extern void menu_restore_saved_screen_image(int);
 extern int request_begin_slot(int, int, int, int, int);
@@ -35,7 +35,7 @@ extern FlagTarget *g_extras_page_flag_targets[];
 typedef struct { char p00[8]; int f08; char p0c[8]; int f14; int f18; char pad[0xE4]; int f100; int f104; char pad2[0x38]; int f140; } GameObj;
 
 
-int menu_handle_extras_page_input_pal(void)
+int movies_page_update_pal(void)
 {
     int sound = -1;
     int movie_a = -1;
@@ -44,20 +44,9 @@ int menu_handle_extras_page_input_pal(void)
     int flags = (int)g_pad_state.pressed_unmasked;
     int old_cursor = g_extras_page_cursor;
 
-    if (flags & 0x10) {
-        int value;
-        int status;
+    if (flags & PAD_TRIANGLE) {
         g_extras_page_cursor = 0;
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            status = -1;
-            goto finish;
-        }
-        status = 0;
-finish:
-        return status;
+        return menu_go_back();
     }
     if (flags & 0x900) {
         g_extras_page_cursor = 0;
@@ -85,13 +74,13 @@ finish:
                     menu_restore_saved_screen_image(1);
                     sound = 4;
                     g_extras_menu_page = 2;
-                    ((GameObj *)&g_pause_menu_state)->f100 = ((GameObj *)&g_pause_menu_state)->f14;
-                    ((GameObj *)&g_pause_menu_state)->f104 = ((GameObj *)&g_pause_menu_state)->f08;
+                    g_menu_system.return_page = g_menu_system.current;
+                    g_menu_system.return_kind = g_menu_system.opened_as;
                     request_begin_slot(9, 1, 0, 0, 0);
                 } else sound = 5;
                 break;
             case 0:
-                g_pause_menu_state.value = (int)g_extras_page_value_block;
+                g_menu_system.next = (int)g_page_cinematics;
                 sound = 4;
                 break;
             default:
@@ -100,9 +89,9 @@ finish:
             if (movie_a != -1) {
                 char *obj;
                 menu_restore_saved_screen_image(0);
-                ((GameObj *)&g_pause_menu_state)->f100 = ((GameObj *)&g_pause_menu_state)->f14;
-                ((GameObj *)&g_pause_menu_state)->f104 = ((GameObj *)&g_pause_menu_state)->f08;
-                ((GameObj *)&g_pause_menu_state)->f140 = g_loader_state_word;
+                g_menu_system.return_page = g_menu_system.current;
+                g_menu_system.return_kind = g_menu_system.opened_as;
+                g_menu_system.saved_decode_mode = g_loader_state_word;
                 D_001A7478_sda = 2;
                 obj = g_loader_movie;
                 req_push_queue(obj, movie_a);

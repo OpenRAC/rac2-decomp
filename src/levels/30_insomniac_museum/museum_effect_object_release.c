@@ -3,7 +3,14 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/museum.h"
-#include "pvars/museum_effect.h"
+
+/* The private data of the object (Moby.pvars), as far as the code uses it. */
+typedef struct MuseumEffectVars {
+    /* 0x00 */ u8 pad_00[0x50];
+    /* 0x50 */ void *holder;
+    /* 0x54 */ u8 pad_54[0x8];
+    /* 0x5C */ s32 unk_5C;
+} MuseumEffectVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct UpdateMuseumParticleTesterVars {
@@ -166,13 +173,13 @@ void museum_tweak_menu_update(Moby *moby) {
 
 
 /* Updates the explosion tester: opens the tuning menu on a button press and spawns a test explosion every 45 frames. */
-void UpdateMuseumExplosionTester(char *moby) {
-    char *vars = *(char **)(moby + 0x68);
+void UpdateMuseumExplosionTester(Moby *moby) {
+    char *vars = moby->pvars;
     char *menu;
     long buttons;
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(int *)(moby + 0x1C) = 0;
+        *(int *)&moby->position[3] = 0;
         func_320FD0(moby, 1, -1);
         break;
     case 1:
@@ -207,13 +214,13 @@ void UpdateMuseumExplosionTester(char *moby) {
         }
         break;
     }
-    if (*(float *)(moby + 0x1C) >= 45.0f) {
+    if (moby->position[3] >= 45.0f) {
         int color;
-        *(int *)(moby + 0x1C) = 0;
+        *(int *)&moby->position[3] = 0;
         color = (*(int *)(vars + 40) << 16) | (*(int *)(vars + 36) << 8) | *(int *)(vars + 32);
-        *(char **)vars = museum_explosion_spawn(moby + 0x10, *(float *)(vars + 4), *(int *)(vars + 8), *(int *)(vars + 12), *(int *)(vars + 16), *(int *)(vars + 20), *(int *)(vars + 24), *(int *)(vars + 28), *(int *)(vars + 48), *(int *)(vars + 52), *(int *)(vars + 56), color);
+        *(char **)vars = museum_explosion_spawn(moby->position, *(float *)(vars + 4), *(int *)(vars + 8), *(int *)(vars + 12), *(int *)(vars + 16), *(int *)(vars + 20), *(int *)(vars + 24), *(int *)(vars + 28), *(int *)(vars + 48), *(int *)(vars + 52), *(int *)(vars + 56), color);
     }
-    *(float *)(moby + 0x1C) += 1.0f;
+    moby->position[3] += 1.0f;
 }
 
 /* func_L30_004153D8 is defined in L30_004153D8.c. */

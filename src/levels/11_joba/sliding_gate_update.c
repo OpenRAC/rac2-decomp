@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlidingGateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ void *child;
-    /* 0x20 */ s16 timer_20;
-    /* 0x22 */ s16 timer_22;
-} SlidingGateVars;
 
 extern float g_l11_gate_local_offset[4] __attribute__((sda));
 extern void moby_set_state(char *, int, int);
@@ -45,31 +35,31 @@ void sliding_l11_gate_update(Moby *self) {
     qcopy(offset, self->position);
     switch (self->state) {
     case 0:
-        state->unk_10 = 0;
-        state->unk_14 = 0;
-        state->unk_18 = 0;
+        *(s32 *)&state->child_10 = 0;
+        *(s32 *)&state->child_14 = 0;
+        *(s32 *)&state->child_18 = 0;
         moby_set_state(self, 2, -1);
         if (self->next_seq != 0) anim_start_blended(self, 0, 0, 0);
         ((Obj48 *)self)->f48 = 0.0f;
         vec_scale_to_length(updated, self->rot_rows[1], g_l11_gate_slide_distance);
         FastVecAdd(self->position, self->position, updated);
         qcopy(state, self->position);
-        state->child = CreateMoby(0x1172 /* moby class 4466 */);
-        if (state->child == 0) return;
-        *(unsigned short *)(((char *)state->child) + 0x34) |= 0x41;
-        *(unsigned char *)(((char *)state->child) + 0x30) = self->update_dist;
-        *(short *)(((char *)state->child) + 0x32) = 0;
+        state->child_1C = CreateMoby(0x1172 /* moby class 4466 */);
+        if ((void *)state->child_1C == 0) return;
+        *(unsigned short *)(((char *)(void *)state->child_1C) + 0x34) |= 0x41;
+        *(unsigned char *)(((char *)(void *)state->child_1C) + 0x30) = self->update_dist;
+        *(short *)(((char *)(void *)state->child_1C) + 0x32) = 0;
         moby_transform_joint_to_world(self, 0, (char *)position);
         matrix_mul_vec3(transformed, g_l11_gate_local_offset, self->rot_rows);
         FastVecAdd(position, transformed, position);
         {
-            char *child = state->child;
+            char *child = (void *)state->child_1C;
             qcopy(child + 0x10, position);
             func_002A0F48(child);
         }
         {
             VecQuad *row = (VecQuad *)self->rot_rows;
-            VecQuad *out = (VecQuad *)(((char *)state->child) + 0xC0);
+            VecQuad *out = (VecQuad *)(((char *)(void *)state->child_1C) + 0xC0);
             int count = 0;
             do {
                 qcopy(out, row);
@@ -78,9 +68,9 @@ void sliding_l11_gate_update(Moby *self) {
                 out++;
             } while (count < 3);
         }
-        mat_normalize_columns(((char *)state->child) + 0xC0);
-        func_002A10E8(state->child);
-        *(unsigned short *)(((char *)state->child) + 0x34) |= 6;
+        mat_normalize_columns(((char *)(void *)state->child_1C) + 0xC0);
+        func_002A10E8((void *)state->child_1C);
+        *(unsigned short *)(((char *)(void *)state->child_1C) + 0x34) |= 6;
         break;
     case 1:
         if (flag_set_first_pending(self)) state->timer_22 = g_l11_gate_slide_frame_count;
@@ -134,17 +124,17 @@ void sliding_l11_gate_update(Moby *self) {
         }
         break;
     }
-    if (state->child && ((Obj48 *)self)->f48 != 0.0f) {
+    if ((void *)state->child_1C && ((Obj48 *)self)->f48 != 0.0f) {
         moby_transform_joint_to_world(self, 0, (char *)updated);
         matrix_mul_vec3(position, g_l11_gate_local_offset, self->rot_rows);
         FastVecAdd(updated, position, updated);
         {
-            char *child = state->child;
+            char *child = (void *)state->child_1C;
             qcopy(child + 0x10, updated);
             func_002A0F48(child);
         }
         {
-        char *childMatrix = state->child;
+        char *childMatrix = (void *)state->child_1C;
         source = (VecQuad *)self->rot_rows;
         destination = (VecQuad *)(childMatrix + 0xC0);
         for (i = 0; i < 3; i++) {
@@ -154,7 +144,7 @@ void sliding_l11_gate_update(Moby *self) {
         }
         mat_normalize_columns(childMatrix + 0xC0);
         }
-        func_002A10E8(state->child);
-        *(unsigned short *)(((char *)state->child) + 0x34) |= 6;
+        func_002A10E8((void *)state->child_1C);
+        *(unsigned short *)(((char *)(void *)state->child_1C) + 0x34) |= 6;
     }
 }

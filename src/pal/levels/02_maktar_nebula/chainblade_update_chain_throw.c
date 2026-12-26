@@ -82,7 +82,7 @@ int chainblade_update_chain_throw_pal(Moby *self, int joint) {
             vec_scale_to_length(delta, direction, phase + *(float *)((char *)g_chainblade_throw_trajectory + trajectory_offset));
             FastVecAdd(*slots + 0x10, origin, delta);
             func_002A10E8(*slots);
-            if (state->child) chainblade_free_effect_trail(state->child);
+            if ((void *)state->child) chainblade_free_effect_trail((void *)state->child);
             vec_scale_to_length(offset, rotation + 8, g_chainblade_chain_offset_b);
             FastVecAdd(origin, ((char *)state->unk_2A0) + 0x10, offset);
             qcopy(end, ((char *)state->unk_2B0) + 0x10);
@@ -99,7 +99,7 @@ int chainblade_update_chain_throw_pal(Moby *self, int joint) {
     elapsed = state->elapsed;
     if (elapsed > FloatToInt(outbound) + 1 && state->unk_320 == 0) {
         SpawnExplosion_pal(impact, 0.5f, 20.0f, 0, 25, 20, 20, 20, 45, 0, 1, 0, 0, 0);
-        coll_sweep_from_object(self, impact, 0x10001, 0, 1, 0, 0.5f, (float)state->unk_35, 1.0f);
+        coll_sweep_from_object(self, impact, 0x10001, 0, 1, 0, 0.5f, (float)state->info.unk_15[0], 1.0f);
         state->unk_320 = 1;
     }
     return 0;

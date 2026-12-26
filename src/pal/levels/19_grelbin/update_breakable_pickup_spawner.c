@@ -4,6 +4,8 @@
    func_PAL_002AC290; func_002AB8C0 becomes func_PAL_002AC3C0; 1.0f / 6.0f becomes 0.20000002f;
    0.15f becomes 0.18f; func_002B0A68 becomes func_PAL_002B15D8. */
 #include "common.h"
+#include "pvars/breakable_pickup_spawner.h"
+#include "pvars/homing_collectible.h"
 #include "structs/moby.h"
 extern unsigned char g_moby_nibble_table[];
 extern struct { char pad[0x464]; u8 state[0]; } g_trigger_active_table;
@@ -27,7 +29,8 @@ extern void func_002A0F48(void *), hero_copy_field_to_moby(void *);
  * and spawn object kind 0x1266 when health runs out. */
 void UpdateBreakablePickupSpawner_pal(Moby *moby)
 {
- char *vars, *hit_info;
+ BreakablePickupSpawnerVars *vars;
+ char *hit_info;
  Moby *drop_moby;
  float *health; char *color;
  float scratch_a[4] __attribute__((aligned(16))), scratch_b[4] __attribute__((aligned(16)));
@@ -50,13 +53,13 @@ void UpdateBreakablePickupSpawner_pal(Moby *moby)
  if (moby->in_view) EmitGrelbinGlowSprites_pal(moby);
  if (moby->state!=1) return;
  hit_info=moby_get_hit(moby,0x230000,0);
- health=(float *)(vars+0x20);color=vars+0x50;
+ health=(float *)&vars->info.health;color=(char *)vars+0x50;
  damage=moby_update_aim_target_strength_pal(moby,hit_info);
  if(damage>0) {
   *health-=damage;
   *(u8 *)(color+7)=255; *(u8 *)(color+8)=255; *(u8 *)(color+9)=255;
   gfx_start_color_fade_pal(moby,color);
-  anim_start_immediate(moby,0,FloatToInt(IntToFloat(*(short *)(vars+0x24))-*health)<8 ? FloatToInt(IntToFloat(*(short *)(vars+0x24))-*health):7);
+  anim_start_immediate(moby,0,FloatToInt(IntToFloat(vars->info.max_health)-*health)<8 ? FloatToInt(IntToFloat(vars->info.max_health)-*health):7);
   {int sound_index=math_random_int_range(0,2); if(*health>0)PlayMobySound(sound_index,0,moby);}
  }
  moby->hit_slot=255;gfx_update_color_fade_pal(moby,color);
@@ -70,7 +73,7 @@ void UpdateBreakablePickupSpawner_pal(Moby *moby)
    drop_moby->alpha=0x50;drop_moby->flags|=0x800;
    drop_moby->scale=drop_moby->pclass->scale*0.65f;
    drop_moby->update_dist=255;drop_moby->draw_dist=255;drop_moby->in_view=1;drop_moby->state=0;drop_moby->unk_BC=0;
-   qcopy(drop_moby->position,moby->position);func_002A0F48(drop_moby);hero_copy_field_to_moby(drop_moby);PlayMobySound(3,0,moby);*(char **)(drop_moby->pvars+4)=moby;
+   qcopy(drop_moby->position,moby->position);func_002A0F48(drop_moby);hero_copy_field_to_moby(drop_moby);PlayMobySound(3,0,moby);((HomingCollectibleVars *)drop_moby->pvars)->linked=moby;
   }
   moby->state=2;moby->flags=(moby->flags|0x41)&0xefff;moby->collision=0;
  }

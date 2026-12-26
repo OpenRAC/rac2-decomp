@@ -16,7 +16,7 @@ extern void gfx_draw_screen_line(int, int, int, int, int, int);
 
 
 /* Draws a list of menu rows with the highlighted row in a different color. */
-int menu_text_list_draw_highlight_us2(char *menu)
+int menu_plain_list_draw_us2(char *menu)
 {
     MenuTextRectangle rectangle, initial;
     short *row;

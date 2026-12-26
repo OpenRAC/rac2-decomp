@@ -20,7 +20,7 @@ extern CounterState g_bolt_counter_state __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda));
 extern int level_has_value_pair_pal(void);
-extern void resident_menu_set_screen_field_2bc(int);
+extern void resident_hud_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
 extern void level_forward_value(int);
 
@@ -37,7 +37,7 @@ void UpdateBoltCounter_pal(void)
 
     if (level_has_value_pair_pal())
         return;
-    resident_menu_set_screen_field_2bc((int)&g_bolt_counter_state.shown);
+    resident_hud_set_bolt_counter((int)&g_bolt_counter_state.shown);
     if (g_current_game_mode[0] == 5 && g_player_bolts[0] < g_bolt_counter_state.shown) {
         hud_reset_bolt_counter_display();
     } else {

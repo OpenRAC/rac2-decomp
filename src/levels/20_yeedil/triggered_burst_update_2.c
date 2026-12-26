@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/triggered_burst4713.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -21,7 +22,7 @@ extern void DeleteMoby(char *);
 void triggered_l20_burst_update_2(Moby *moby)
 {
     Vec4 burst_pos;
-    s32 *vars = moby->pvars;
+    TriggeredBurst4713Vars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -31,7 +32,7 @@ void triggered_l20_burst_update_2(Moby *moby)
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (moby_get_hit(moby, 0x04010000, 0) != 0 && *vars == 0)
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->unk_00 == 0)
             moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         return;

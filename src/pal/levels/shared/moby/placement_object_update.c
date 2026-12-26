@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 #include "structs/moby.h"
+#include "pvars/placement_object.h"
 
 extern int *g_placement_object_current __attribute__((sda));
 extern char g_hero[];
@@ -33,7 +34,7 @@ void placement_object_update_pal(Moby *obj)
     float pos[4], offset[4], normal[4];
     char *hit;
     int surface, blocked, ready;
-    char *ctx = obj->pvars;
+    PlacementObjectVars *ctx = obj->pvars;
 
     {
         char *player = g_hero;
@@ -41,18 +42,18 @@ void placement_object_update_pal(Moby *obj)
         if (*(int *)(player + 0x1244) == 3)
             g_placement_object_current = 0;
         moby_transform_joint_to_world(obj, 0, pos);
-        *(int *)(ctx + 44) = 0;
+        ctx->unk_2C = 0;
         CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, *(int *)(player + 0x2294) == 29 ? 11.0f : 4.5f,
                       0.16000001f, 0.0044f);
     }
-    *(int *)(ctx + 36) = coll_trace_projectile_to_impact_pal(pos, offset, ctx, ctx + 16, obj, &hit, &surface, 0.0044f);
+    ctx->unk_24 = coll_trace_projectile_to_impact_pal(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0044f);
     blocked = weapon_get_group(surface);
     if (g_game_l00_mode != 0 || g_input_lock_state != -2)
-        *(int *)(ctx + 44) = 1;
-    if (g_hero_action_blocked_flag != 0 && *(float *)(ctx + 8) < 462.43f)
-        *(int *)(ctx + 44) = 1;
-    if (blocked || *(int *)(ctx + 36) == 0 || *(int *)(ctx + 40) == 0) {
-        *(int *)(ctx + 44) = 1;
+        ctx->unk_2C = 1;
+    if (g_hero_action_blocked_flag != 0 && ctx->unk_08 < 462.43f)
+        ctx->unk_2C = 1;
+    if (blocked || ctx->unk_24 == 0 || ctx->unk_28 == 0) {
+        ctx->unk_2C = 1;
     } else {
         char *player = g_hero;
         int state = *(int *)(player + 0x2294);
@@ -60,15 +61,15 @@ void placement_object_update_pal(Moby *obj)
 
         if (state == 40 || state == 62 || state == 39 || state == 41 || state == 42 || state == 6
             || state == 116 || state == 129) {
-            *(int *)(ctx + 44) = 1;
+            ctx->unk_2C = 1;
         } else if (((attached = *(char **)(player + 0x33C)) != 0
                     && (*(short *)(attached + 170) == 0x330 || *(short *)(attached + 170) == 0xB21))
                    || (hit != 0 && (*(short *)(hit + 170) == 0xB21 || *(short *)(hit + 170) == 0xB5B))) {
-            *(int *)(ctx + 44) = 1;
+            ctx->unk_2C = 1;
         } else {
             moby_get_facing_direction(ctx, normal);
-            if (FastVecDot(ctx + 16, normal) < 0.75f)
-                *(int *)(ctx + 44) = 1;
+            if (FastVecDot(ctx->normal, normal) < 0.75f)
+                ctx->unk_2C = 1;
         }
     }
     {
@@ -86,20 +87,20 @@ void placement_object_update_pal(Moby *obj)
     case 0:
         g_placement_object_current = (int *)obj;
         obj->state = 1;
-        *(int *)(ctx + 40) = 1;
-        *(int *)(ctx + 36) = 0;
+        ctx->unk_28 = 1;
+        ctx->unk_24 = 0;
     case 1: {
         char *player = g_hero;
 
         if ((g_pad_held_flags & *(int *)(player + 0x1230)) && ready && !*(unsigned char *)(player + 0x22BC)
-            && !*(int *)(ctx + 44)) {
+            && !ctx->unk_2C) {
             if (weapon_spend_ammo(-1, 1)) {
                 *(short *)(player + 0x1E0) = 120;
                 ForceClaimNotice(6, 0, 1);
                 start_equipped_item_animation_pal();
                 obj->state = 2;
-                *(int *)(ctx + 32) = 10;
-                *(int *)(ctx + 40) = 0;
+                ctx->timer = 10;
+                ctx->unk_28 = 0;
             } else {
                 PlayMobySound(0, 0, obj);
             }
@@ -107,17 +108,17 @@ void placement_object_update_pal(Moby *obj)
         break;
     }
     case 2:
-        if (fast_dec_word_timer(ctx + 32)) {
+        if (fast_dec_word_timer(&ctx->timer)) {
             char *spawn = spider_bot_create(pos, offset);
 
             *(char **)(spawn + 184) = obj;
             cancel_hero_item_animation_pal();
             obj->state = 3;
-            *(int *)(ctx + 32) = 4;
+            ctx->timer = 4;
         }
         break;
     case 3:
-        if (fast_dec_word_timer(ctx + 32))
+        if (fast_dec_word_timer(&ctx->timer))
             obj->state = 1;
         break;
     }

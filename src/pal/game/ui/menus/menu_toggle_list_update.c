@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 
 typedef struct { int f0; unsigned char *toggle; int pad8[2]; int flags; } ListEntry;
 typedef struct { char pad0[0x34]; ListEntry *list; int cursor; int timer; } ListMenu;
-extern char g_pause_menu_state[];
+extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
 extern float g_screen_fade __attribute__((sda));
 extern unsigned char D_001B1F10_sda __attribute__((sda));
@@ -15,7 +16,7 @@ extern void FadeToBlack(int);
 /* Toggle list input: counts down the fade, handles close and back, moves the cursor and flips the selected entry's switch or starts the action. */
 int menu_toggle_list_update_pal(ListMenu *object)
 {
-    char *root = g_pause_menu_state;
+    char *root = (char *)&g_menu_system;
     int active = *(ListMenu **)(*(char **)(root + 0x14) + 0xE8) == object;
     int flags;
     int old;
@@ -39,24 +40,8 @@ proceed:
         int *state = (int *)&g_pad_state;
         flags = state[0x1C4 / 4];
     }
-    if (flags & 0x10) {
-        char *root = g_pause_menu_state;
-        int value = *(int *)(*(char **)(root + 0x14) + 0xE0);
-        int status;
-        if (value != 0) {
-            *(int *)(root + 0x18) = value;
-        } else {
-            switch (*(int *)(root + 0x134)) {
-            case 0:
-                status = -1;
-                goto finish;
-            default:
-                break;
-            }
-        }
-        status = 0;
-finish:
-        return status;
+    if (flags & PAD_TRIANGLE) {
+        return menu_go_back();
     }
     old = object->cursor;
     if (flags & 0x1000) {
@@ -73,8 +58,7 @@ finish:
 
         if (object->list[object->cursor].flags & 1) {
             if (D_001B1F10_sda) {
-                char *root = g_pause_menu_state;
-                request_begin_slot(4, 1, 3, *(int *)(root + 0x14), 0);
+                request_begin_slot(4, 1, 3, (int)g_menu_system.current, 0);
             } else {
                 FadeToBlack(4);
                 object->timer = 0xD;

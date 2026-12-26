@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/sheep_shot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SheepShotVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ void *unk_20;
-} SheepShotVars;
 
 typedef struct Fx {
     char pad[0x18];

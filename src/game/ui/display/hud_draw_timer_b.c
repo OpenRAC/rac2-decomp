@@ -1,10 +1,11 @@
 #include "common.h"
+#include "structs/ui.h"
 extern int g_hud_timer_b_state __attribute__((sda));
-extern int g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern float g_hud_scale[] __attribute__((sda));
 extern int g_hud_timer_b[] __attribute__((sda));
 extern char g_str_hud_timer_b_format[];
-extern void *table_find_by_id(int, int);
+extern void *image_table_find(int, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern int math_split_time_into_parts(int, int *, int *, int *);
 extern int sprintf(char *, char *, ...);
@@ -43,12 +44,12 @@ int hud_draw_timer_b(void)
     half = 0.5f;
     one = 1;
     table_offset = 0x8710;
-    label_id = table_find_by_id(g_resident_data_base[0] + table_offset, 0xC1);
+    label_id = image_table_find((int)g_ui[0] + table_offset, 0xC1);
     label_y = hud_coord(label_base_y, g_hud_scale[0], half, one);
     ox = -0.5f;
     sc = 1.0f;
     gfx_draw_scaled_object_two_axes(label_id, 0x60442D00, 454.0f, (float)label_y, ox, sc, z = 0.0f);
-    label_id = table_find_by_id(g_resident_data_base[0] + table_offset, 0xC2);
+    label_id = image_table_find((int)g_ui[0] + table_offset, 0xC2);
     label_y = hud_coord(label_base_y, g_hud_scale[0], half, one);
     gfx_draw_scaled_object_two_axes(label_id, 0x55F0C070, 454.0f, (float)label_y, ox, sc, z);
     math_split_time_into_parts(g_hud_timer_b[0], &field0, &field1, &field2);

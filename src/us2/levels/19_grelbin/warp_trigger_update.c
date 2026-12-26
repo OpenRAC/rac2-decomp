@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/warp_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WarpTriggerVars {
-    /* 0x00 */ u8 pad_00[0x120];
-    /* 0x120 */ s32 unk_120;
-} WarpTriggerVars;
 
 extern int g_hero_l19_mode __attribute__((sda));
 extern u8 g_warp_trigger_flags[] __attribute__((sda));
@@ -52,7 +47,7 @@ void warp_trigger_update_us2(Moby *moby)
         }
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, vars->unk_120) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
             if (req_push_queue(g_request_l19_queue, 0x96) != 0) {
                 req_push_queue(g_request_l19_queue, 0x14);
                 req_push_queue(g_request_l19_queue, 0x97);
@@ -72,8 +67,8 @@ void warp_trigger_update_us2(Moby *moby)
             g_glow_state_flags[1] = 0;
             moby_mark_flag_and_append_to_list(0x14);
             snd_play_indexed_us2(0x14);
-            hero_reset_position_and_direction(g_linked_object_table[0] + (vars->unk_120 << 7) + 0x30,
-                        g_linked_object_table[0] + (vars->unk_120 << 7) + 0x70, 0, 1);
+            hero_reset_position_and_direction(g_linked_object_table[0] + (vars->cuboid_index << 7) + 0x30,
+                        g_linked_object_table[0] + (vars->cuboid_index << 7) + 0x70, 0, 1);
             moby->flags &= ~MOBY_HIDDEN;
             moby->in_view = 1;
             if (moby->mission != MISSION_NONE) {

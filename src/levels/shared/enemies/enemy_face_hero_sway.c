@@ -1,20 +1,7 @@
 #include "common.h"
+#include "pvars/hover_tank.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EnemyFaceVars {
-    /* 0x00 */ u8 pad_00[0x140];
-    /* 0x140 */ f32 unk_140[4];
-    /* 0x150 */ u8 pad_150[0x148];
-    /* 0x298 */ f32 unk_298;
-    /* 0x29C */ u8 pad_29C[0x78];
-    /* 0x314 */ f32 angle;
-    /* 0x318 */ u8 pad_318[0x52];
-    /* 0x36A */ u16 unk_36A;
-    /* 0x36C */ u8 pad_36C[0x18];
-    /* 0x384 */ f32 distance;
-} EnemyFaceVars;
 
 extern void moby_transform_joint_point(void *,int,void *);
 extern float fast_vec_dist(void *,void *),vec_distance_xy(void *,void *),vec_length_xy(void *);
@@ -50,17 +37,17 @@ typedef union { u8 pad[0x318]; struct { u8 pad0[0x298]; float yaw; u8 pad1[0x314
 void enemy_face_hero_sway(Moby *object)
 {
     struct { float point[4], direction[4], joint[16]; } frame;
-    EnemyFaceVars *state = object->pvars;
+    HoverTankVars *state = object->pvars;
     float blend = 1.0f, distance, angle;
     if ((unsigned)(object->state - 3) < 3) {
         moby_transform_joint_to_world(object, 0, frame.point);
-        distance = fast_vec_dist(frame.point, state->unk_140) - 1.0f;
+        distance = fast_vec_dist(frame.point, state->aim.position) - 1.0f;
         distance /= g_enemy_sway_speed * 0.016666668f;
         distance *= math_random_float_range(g_enemy_sway_random_min, g_enemy_sway_random_max);
         FastVecScale(frame.direction, g_hero.motion.displacement, distance);
         vec_add_random_offset(frame.direction, g_enemy_sway_random_offset);
         frame.direction[2] = 0.0f;
-        FastVecAdd(frame.direction, frame.direction, state->unk_140);
+        FastVecAdd(frame.direction, frame.direction, state->aim.position);
         FastVecSub(frame.point, frame.direction, frame.point);
         state->unk_298 = fast_subtract_rotations(
             fast_arc_tan(frame.point[0], frame.point[1]), object->rot[2]);
@@ -82,13 +69,13 @@ void enemy_face_hero_sway(Moby *object)
             moby_transform_joint_point(object, 2, frame.joint);
             vec_scale_to_length(frame.direction, frame.joint, g_enemy_sway_speed * 0.016666668f);
             projectile_l09_spawn(frame.point, object, frame.direction, 1, 1,
-                              (float)((u8 *)state)[0x34], distance, 1.0f, 1.0f);
-            ((u8 *)state)[0x369]++;
-            ((u8 *)state)[0x368] = g_enemy_sway_byte;
-            if (g_enemy_sway_threshold < ((u8 *)state)[0x369]) {
-                ((u8 *)state)[0x369] = 0;
+                              (float)state->info.damage, distance, 1.0f, 1.0f);
+            state->unk_369++;
+            *(u8 *)((u8 *)state + 0x368) = g_enemy_sway_byte;
+            if (g_enemy_sway_threshold < state->unk_369) {
+                state->unk_369 = 0;
                 state->unk_36A = g_enemy_sway_value_a;
-                if (vec_distance_xy(object->position, state->unk_140) < g_enemy_sway_distance)
+                if (vec_distance_xy(object->position, state->aim.position) < g_enemy_sway_distance)
                     state->unk_36A = g_enemy_sway_value_b;
                 if (object->next_seq != 0) anim_start_blended(object, 0, 0, 0);
             }
@@ -99,9 +86,9 @@ void enemy_face_hero_sway(Moby *object)
     } else if (object->state < 3) {
         if (object->next_seq != 0) anim_start_blended(object, 0, 0, 0);
         blend = 0.1f;
-        ((AimState *)state)->aim.pitch = FastSin(math_wrap_angle_to_pi(
+        state->angle = FastSin(math_wrap_angle_to_pi(
             IntToFloat(D_L09_001B2388_gp) * 0.016666668f)) * 0.2617994248867035f;
-        ((AimState *)state)->aim.yaw = FastSin(math_wrap_angle_to_pi(
+        state->unk_298 = FastSin(math_wrap_angle_to_pi(
             IntToFloat(g_frame_l09_counter) * 0.014285714365541935f)) * 0.349065899848938f;
     }
     moby_update_eased_node(object, (u8 *)state + 0x230, 0, g_enemy_sway_ease_rate * blend, g_enemy_sway_ease_limit);

@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "pvars/charging_weapon.h"
 #include "structs/moby.h"
 extern void func_002E6EF8(void (*f)(char *), char *arg);
 
@@ -10,18 +11,18 @@ extern void func_002E6EF8(void (*f)(char *), char *arg);
 void moby_init_first_frame_pal(char *object)
 {
     Moby *o = object;
-    int *vars = o->pvars;
+    ChargingWeaponVars *vars = o->pvars;
 
     if (o->state)
         return;
 
-    vars[2] = 53;
-    vars[4] = 42;
-    vars[0] = 0;
-    vars[3] = -1;
-    vars[5] = 0;
+    vars->timer_08 = 53;
+    vars->timer_10 = 42;
+    vars->unk_00 = 0;
+    vars->unk_0C = -1;
+    vars->unk_14 = 0;
     o->state = 1;
-    vars[6] = -1;
+    vars->unk_18 = -1;
 
     o->scale = *(float *)((int)((u8 *)o->pclass) + 36) * 0.8f;
 }

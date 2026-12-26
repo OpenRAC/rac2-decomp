@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/keyed_group.h"
 #include "structs/moby.h"
 
 extern void func_321F58();
@@ -22,13 +23,13 @@ static inline int RingPending(s16 *ring, s16 index)
  * the loop (more than 30 insns), so loop.c hoists first and the test is copied afterwards. */
 void ring_state_advance_pal(Moby *moby)
 {
-    s16 *ring = moby->pvars;
-    s16 ring_index = ring[11];
+    KeyedGroupVars *ring = moby->pvars;
+    s16 ring_index = ring->key_index;
     while (RingPending(ring, ring_index)) {
-        ring[11] = (ring_index + 1) % 8;
-        ring_index = ring[11];
+        ring->key_index = (ring_index + 1) % 8;
+        ring_index = ring->key_index;
     }
-    if (((u16)ring[11] & 1) == 0) {
+    if (((u16)ring->key_index & 1) == 0) {
         if (moby->state != 1)
             func_321F58(moby, 1, -1);
     } else {

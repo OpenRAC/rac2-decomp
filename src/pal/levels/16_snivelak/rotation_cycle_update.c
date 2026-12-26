@@ -1,20 +1,6 @@
 #include "common.h"
+#include "pvars/rotation_cycle.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RotationCycleVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ f32 timer_14;
-    /* 0x18 */ f32 timer_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ f32 saved_angle;
-} RotationCycleVars;
 
 extern f32 FastAddRotations(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
@@ -38,8 +24,8 @@ void rotation_cycle_update_pal(Moby *self) {
         second_rate = vars->timer_18;
         vars->saved_angle = angle;
         vars->unk_24 = self->unk_BC;
-        vars->unk_1C = first_rate;
-        vars->unk_20 = second_rate;
+        vars->first_rate = first_rate;
+        vars->second_rate = second_rate;
         vars->timer_14 = (first_rate * 5.0f + 2.0f) * 0.16666667f;
         vars->timer_18 = (second_rate * 5.0f + 2.0f) * 0.16666667f;
         moby_set_state(self, 1, -1);
@@ -67,8 +53,8 @@ void rotation_cycle_update_pal(Moby *self) {
             vars->unk_10 -= 5;
         } else {
             self->unk_BC = *(u8 *)&vars->unk_24;
-            vars->timer_14 = (vars->unk_1C * 5.0f + 2.0f) * 0.16666667f;
-            vars->timer_18 = (vars->unk_20 * 5.0f + 2.0f) * 0.16666667f;
+            vars->timer_14 = (vars->first_rate * 5.0f + 2.0f) * 0.16666667f;
+            vars->timer_18 = (vars->second_rate * 5.0f + 2.0f) * 0.16666667f;
             self->rot[0] = vars->saved_angle;
             moby_set_state(self, 1, -1);
         }

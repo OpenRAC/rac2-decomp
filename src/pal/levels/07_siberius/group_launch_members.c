@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 #include "structs/moby.h"
+#include "pvars/siberius_boss.h"
 
 typedef int Q128 __attribute__((mode(TI)));
 extern void vec_scale_to_length(void *, void *, float);
@@ -11,7 +12,7 @@ extern char *group_pick_random_active_entity(int);
 /* Launches every member of the object's group away from it at a fixed speed. */
 void group_launch_members_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    SiberiusBossVars *vars = moby->pvars;
     float origin[4];
     float velocity[4];
     float extra[4];
@@ -22,7 +23,7 @@ void group_launch_members_pal(Moby *moby)
     extra[2] = 5.0f;
     vec_scale_to_length(velocity, moby->rot_rows, 2.0f);
     for (;;) {
-        member = group_pick_random_active_entity(*(int *)(vars + 0x180));
+        member = group_pick_random_active_entity(vars->group_180);
         if (member == 0) break;
         turret_start_swinging(member);
         level_build_spawn_record(member, origin, velocity, member + 0x10, extra, member + 0xF0, 0x4B, 0, 0);
@@ -32,7 +33,6 @@ void group_launch_members_pal(Moby *moby)
 
 
 #include "common.h"
-#include "pvars/siberius_boss.h"
 extern u8 g_flag_block __attribute__((sda));
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));

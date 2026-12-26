@@ -1,17 +1,6 @@
 #include "common.h"
+#include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilHomingShotVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x4];
-    /* 0x28 */ f32 speed;
-    /* 0x2C */ u8 pad_2C[0x4];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-} YeedilHomingShotVars;
 
 /* func_L20_0044AE58: mode 0 steers the velocity (0xF0..0xF8), moves by an interpolated
  * step with a contact test and emits particles; mode 1 calls func_002A8C28 and
@@ -116,7 +105,7 @@ void homing_l20_shot_update(Moby *moby) {
     case 1: {
         char *base;
         base = moby->position;
-        coll_sweep_from_object(moby, base, 0x10001, 0, 3.0f, state->unk_20,
+        coll_sweep_from_object(moby, base, 0x10001, 0, 3.0f, state->power,
                       1.0f, 1, 0);
         SpawnExplosion(base, 1, 0xA, 0xA, 0xA, 0xA, 0xA, 0, 2.0f, 20.0f, mode,
                       mode, 0, 0);

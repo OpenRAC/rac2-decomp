@@ -1,8 +1,8 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "structs/ui_pal.h"
 
 typedef struct { short v[5]; } SelectionEntry;
-typedef struct { char pad[0x4FC]; int column, row, selected, state; } SelectionOwner;
 extern int snd_play_from_global_bank(int, int, void *);
 extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
 extern u8 g_item_slot_to_record[];
@@ -12,7 +12,7 @@ extern int g_selected_item_material __attribute__((sda));
 extern SelectionEntry g_menu_item_table_second[];
 
 /* Moves the selection grid cursor by the pressed direction; confirming an owned item selects it (PAL). */
-void selection_grid_handle_input_pal(SelectionOwner *owner, int buttons)
+void gadget_screen_move_grid_pal(UiGadgetScreen *owner, int buttons)
 {
     if (buttons & 0x1000) {
         int row;
@@ -21,7 +21,7 @@ void selection_grid_handle_input_pal(SelectionOwner *owner, int buttons)
         owner->row = row;
         if (row < 0) {
             owner->row = 0;
-            owner->state = 1;
+            owner->group = 1;
         }
     } else if (buttons & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
@@ -32,7 +32,7 @@ void selection_grid_handle_input_pal(SelectionOwner *owner, int buttons)
             } else
                 owner->row = 1;
         } else if (owner->row == 1) {
-            owner->state = 3;
+            owner->group = 3;
             owner->row = 0;
             owner->column--;
         }

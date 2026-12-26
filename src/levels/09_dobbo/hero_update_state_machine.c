@@ -199,7 +199,7 @@ void hero_l09_update_state_machine(void) {
     s32 blend_frames;
     f32 run_accel;
     void *impulse;
-    void* watched_moby;
+    Moby *watched_moby;
     void* fly_velocity;
     f32 scalar1;
     void* ptr3;
@@ -523,15 +523,15 @@ void hero_l09_update_state_machine(void) {
     void* hero_base;
     void* swing_position;
     void* attack_def;
-    void* weapon_moby;
+    Moby *weapon_moby;
     void* ptr41;
-    void* pack_moby;
+    Moby *pack_moby;
     void* rope_velocity;
     void* rope_position;
     Moby *back_anim_moby;
-    void* target_moby;
+    Moby *target_moby;
     void* swing_pvars;
-    void* limit_moby;
+    Moby *limit_moby;
     Moby *forward_anim_moby;
     Moby *landed_moby;
     Moby *swing_moby;
@@ -544,7 +544,7 @@ void hero_l09_update_state_machine(void) {
     void* ptr58;
     void* coast_velocity;
     void* air_velocity;
-    void* facing_moby;
+    Moby *facing_moby;
 
     prev_substate = g_hero.state.step;
     hero_moby = g_hero.moby;
@@ -877,7 +877,7 @@ void hero_l09_update_state_machine(void) {
             if (FastDecTimer((s32) &g_hero.pack_particle_timer) != 0) {
                 pack_moby = g_hero.items[3].moby;
                 if (pack_moby != 0) {
-                    if ((*(s16*)((s8 *)(pack_moby) + 0xAA)) == 0x261) {
+                    if ((pack_moby->oclass) == 0x261) {
                         for (nozzle = 0; nozzle < 4; nozzle++) {
                             moby_transform_joint_to_world((s32) pack_moby, nozzle % 2, (s32)((VecQuad*)v0));
                             (*(VecQuad*)v20) = 0;
@@ -1099,7 +1099,7 @@ block_224:
         }
         facing_moby = g_hero.pull_target;
         if (facing_moby != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(facing_moby) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(facing_moby) + 0x14)) - (hero_moby->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((facing_moby->position[0]) - (hero_moby->position[0]), (facing_moby->position[1]) - (hero_moby->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -1117,7 +1117,7 @@ block_224:
         }
         watched_moby = g_hero.grapple_target;
         if (watched_moby != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(watched_moby) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(watched_moby) + 0x14)) - (hero_moby->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((watched_moby->position[0]) - (hero_moby->position[0]), (watched_moby->position[1]) - (hero_moby->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -1133,7 +1133,7 @@ block_224:
         if (reach_substate == 0) {
             ApproachValue((s32) &g_hero.grapple_pull_speed, 0.45000002f, 0.022222223f);
             target_moby = g_hero.grapple_target;
-            target_yaw = fast_arc_tan((*(f32*)((s8 *)(target_moby) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(target_moby) + 0x14)) - (hero_moby->position[1]));
+            target_yaw = fast_arc_tan((target_moby->position[0]) - (hero_moby->position[0]), (target_moby->position[1]) - (hero_moby->position[1]));
             if (g_hero.platform_moby != 0) {
                 if (FastDiffRots(g_hero.motion.rot[2], target_yaw) > 1.5707964f) {
                     target_yaw = FastAddRotations(target_yaw, 3.1415927f);
@@ -1251,7 +1251,7 @@ block_224:
         }
         limit_moby = g_hero.swing_target_moby;
         if (limit_moby != 0) {
-            limit_pvars = (*(void**)((s8 *)(limit_moby) + 0x68));
+            limit_pvars = (limit_moby->pvars);
             limited_velocity = g_hero.motion.velocity;
             if (limit_pvars != 0) {
                 swing_speed = FastVecLength((s32) limited_velocity);
@@ -1651,7 +1651,7 @@ block_224:
                     v0[3] = HIT_PUSH_MARK;
                     (*(u8*)((u8*)v10+8)) = 0;
                     sweep_yaw = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)v10+10)) = (*(u16*)((s8 *)(weapon_moby) + 0xAA));
+                    (*(u16*)((u8*)v10+10)) = ((u16)weapon_moby->oclass);
                     v40[0] = FastCos(sweep_yaw) * 0.8f;
                     center_offset_y = FastSin(sweep_yaw) * 0.8f;
                     v40[2] = 0.55f;

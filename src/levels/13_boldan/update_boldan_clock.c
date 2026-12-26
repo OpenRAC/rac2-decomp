@@ -41,10 +41,10 @@ void UpdateBoldanClock(Moby *moby) {
         }
         a=CreateMoby(0xEA1);
         if(a) {
-            a[0x30]=255; *(u16 *)((u8 *)a + 0x32)=800; a[0x31]=1; a[0x20]=0;
-            *(u64 *)(a+0x38)=moby->light;
-            qcopy_nc(a+0x10,moby->position); qcopy_nc(a+0xF0,moby->rot);
-            euler_rotation_basis(a+0xC0,*(u8 **)((u8 *)vars + 0x14)+0xF0);
+            ((Moby *)a)->update_dist=255; ((Moby *)a)->draw_dist=800; ((Moby *)a)->in_view=1; ((Moby *)a)->state=0;
+            ((Moby *)a)->light=moby->light;
+            qcopy_nc(((Moby *)a)->position,moby->position); qcopy_nc(((Moby *)a)->rot,moby->rot);
+            euler_rotation_basis(((Moby *)a)->rot_rows,*(u8 **)((u8 *)vars + 0x14)+0xF0);
         }
         /* The RTC returns packed BCD hours, minutes and seconds. */
         *(int *)((u8 *)vars + 0)=FloatToInt(time[3]); *(int *)((u8 *)vars + 8)=FloatToInt(time[2]); *(int *)((u8 *)vars + 4)=FloatToInt(time[1]);

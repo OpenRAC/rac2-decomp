@@ -205,7 +205,7 @@ void hero_update_state_handler(void) {
     s32 next_anim_blend;
     f32 acceleration;
     void *impulse_vector;
-    void* look_target_b;
+    Moby *look_target_b;
     void* coast_velocity;
     f32 var_f12_n16_uu2;
     void* var_a1_n5_uu2;
@@ -529,15 +529,15 @@ void hero_update_state_handler(void) {
     void* temp_s2;
     void* hero_position;
     void* attack_record;
-    void* weapon_moby;
+    Moby *weapon_moby;
     void* swing_position;
     void* temp_s4;
     void* rope_velocity;
     void* tether_position;
     Moby *backward_anim_moby;
-    void* anchor_moby;
+    Moby *anchor_moby;
     void* target_pvars;
-    void* tether_target;
+    Moby *tether_target;
     Moby *forward_anim_moby;
     Moby *upper_anim_moby;
     Moby *swing_target;
@@ -550,7 +550,7 @@ void hero_update_state_handler(void) {
     void* var_a1_n5;
     void* slide_velocity;
     void* air_velocity;
-    void* look_target;
+    Moby *look_target;
 
     entry_substate = g_hero.state.step;
     hero_moby = g_hero.moby;
@@ -721,7 +721,7 @@ void hero_update_state_handler(void) {
         }
         look_target = g_hero.pull_target;
         if (look_target != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(look_target) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(look_target) + 0x14)) - (hero_moby->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((look_target->position[0]) - (hero_moby->position[0]), (look_target->position[1]) - (hero_moby->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -739,7 +739,7 @@ void hero_update_state_handler(void) {
         }
         look_target_b = g_hero.grapple_target;
         if (look_target_b != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(look_target_b) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(look_target_b) + 0x14)) - (hero_moby->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((look_target_b->position[0]) - (hero_moby->position[0]), (look_target_b->position[1]) - (hero_moby->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -755,7 +755,7 @@ void hero_update_state_handler(void) {
         if (pull_substate == 0) {
             ApproachValue((s32) &g_hero.grapple_pull_speed, 0.45000002f, 0.022222223f);
             anchor_moby = g_hero.grapple_target;
-            anchor_heading = fast_arc_tan((*(f32*)((s8 *)(anchor_moby) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(anchor_moby) + 0x14)) - (hero_moby->position[1]));
+            anchor_heading = fast_arc_tan((anchor_moby->position[0]) - (hero_moby->position[0]), (anchor_moby->position[1]) - (hero_moby->position[1]));
             if (g_hero.platform_moby != 0) {
                 if (FastDiffRots(g_hero.motion.rot[2], anchor_heading) > 1.5707964f) {
                     anchor_heading = FastAddRotations(anchor_heading, 3.1415927f);
@@ -872,7 +872,7 @@ void hero_update_state_handler(void) {
         }
         tether_target = g_hero.swing_target_moby;
         if (tether_target != 0) {
-            tether_pvars = (*(void**)((s8 *)(tether_target) + 0x68));
+            tether_pvars = (tether_target->pvars);
             tether_velocity = g_hero.motion.velocity;
             if (tether_pvars != 0) {
                 current_speed = FastVecLength((s32) tether_velocity);
@@ -1274,7 +1274,7 @@ void hero_update_state_handler(void) {
                     vec_a[3] = HIT_PUSH_MARK;
                     (*(u8*)((u8*)vec_b+8)) = 0;
                     strike_angle = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)vec_b+10)) = (*(u16*)((s8 *)(weapon_moby) + 0xAA));
+                    (*(u16*)((u8*)vec_b+10)) = ((u16)weapon_moby->oclass);
                     vec_e[0] = FastCos(strike_angle) * 0.8f;
                     strike_offset_y = FastSin(strike_angle) * 0.8f;
                     vec_e[2] = 0.55f;

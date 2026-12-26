@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hovering_object.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -210,12 +211,12 @@ void moby_start_idle_anim_variant(u8 *object) {
 /* Picks the evasive state the object should take while the resident timer runs. */
 void moby_pick_evasive_anim_state(u8 *object) {
     Moby *self = object;
-    u8 *vars = self->pvars;
+    HoveringObjectVars *vars = self->pvars;
     int nextMode;
 
-    if (func_002F1BE0(vars + 0x48) == 0)
+    if (func_002F1BE0(&vars->unk_48) == 0)
         return;
-    if (*(int *)(vars + 0x44) != 0 || func_0031E808(0.0f, 1.0f) < 0.8f) {
+    if (vars->unk_44 != 0 || func_0031E808(0.0f, 1.0f) < 0.8f) {
         if (self->seq != 1)
             nextMode = 1;
         else
@@ -226,5 +227,5 @@ void moby_pick_evasive_anim_state(u8 *object) {
         if (self->next_seq != 0)
             func_0031E3C0(self, 0, 0, 0x1E);
     }
-    *(short *)(vars + 0x48) = func_002F3158(func_0031E808(135.0f, 225.0f));
+    vars->unk_48 = func_002F3158(func_0031E808(135.0f, 225.0f));
 }

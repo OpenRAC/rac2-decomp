@@ -6,6 +6,7 @@
  * 12 November 2026 for the switches.
  */
 #include "common.h"
+#include "structs/ui.h"
 
 typedef struct { int xy[8][2]; } RadialPositions;
 typedef struct { int ids[8]; } RadialLabels;
@@ -16,13 +17,13 @@ extern short g_weapon_wheel_slot_state[] __attribute__((sda));
 extern int g_radial_slot_count;
 extern RadialItem **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern float g_hud_scale;
 extern float IntToFloat(int);
 extern float FastAddRotations(float,float);
 extern float FastCos(float);
 extern float FastSin(float);
-extern void *table_find_by_id(char *,int);
+extern void *image_table_find(char *,int);
 extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
 extern int math_ping_pong_blend_values(int,int,int,int,int);
 extern void AppendScreenRectPacket(int,int,int,int,unsigned long,int);
@@ -63,7 +64,7 @@ int DrawRadialSelectorPanel(unsigned char *menu)
     if (label_fade > 1.0f) label_fade = 1.0f;
     else if (label_fade < 0.0f) label_fade = 0.0f;
     b0 = 0x8710;
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 8);
+    tex = (char *)image_table_find((char *)g_ui + b0, 8);
     do {
         scale = 208.0f;
         half = 0.5f;
@@ -74,33 +75,33 @@ int DrawRadialSelectorPanel(unsigned char *menu)
         b1 = 0x8710;
         b2 = 0x8710;
     } while (0);
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 9);
+    tex = (char *)image_table_find((char *)g_ui + b0, 9);
     draw_background(tex, 0x60442D00, one, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 10);
+    tex = (char *)image_table_find((char *)g_ui + b0, 10);
     draw_background(tex, 0x60442D00, one, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 11);
+    tex = (char *)image_table_find((char *)g_ui + b0, 11);
     draw_background(tex, 0x60442D00, one, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 12);
+    tex = (char *)image_table_find((char *)g_ui + b0, 12);
     draw_background(tex, 0x60442D00, one, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 13);
+    tex = (char *)image_table_find((char *)g_ui + b0, 13);
     draw_background(tex, 0x60442D00, one, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 14);
+    tex = (char *)image_table_find((char *)g_ui + b0, 14);
     draw_background(tex, 0x60442D00, one, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 15);
+    tex = (char *)image_table_find((char *)g_ui + b0, 15);
     draw_background(tex, 0x60442D00, one, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 7);
+    tex = (char *)image_table_find((char *)g_ui + b0, 7);
     draw_background(tex, 0x60442D00, one, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b0, 7);
+    tex = (char *)image_table_find((char *)g_ui + b0, 7);
     draw_background(tex, 0x60442D00, minus, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b1, 134);
+    tex = (char *)image_table_find((char *)g_ui + b1, 134);
     draw_background(tex, 0x55F0C070, one, one, zero, scale, half);
-    tex = (char *)table_find_by_id(g_resident_data_base + b2, 134);
+    tex = (char *)image_table_find((char *)g_ui + b2, 134);
     draw_background(tex, 0x55F0C070, minus, one, zero, scale, half);
     if (*(int *)(menu+0x74) >= 0) {
         colors[0] = math_ping_pong_blend_values(0x80442D00,0x80FFDE8D,25,0,0);
         previous = *(int *)(menu+0x74)-1;
         if (previous < 0) previous = 7;
-        draw_background((char *)table_find_by_id(g_resident_data_base + b3, 16), colors[0], one, one, (float)previous, scale, half);
+        draw_background((char *)image_table_find((char *)g_ui + b3, 16), colors[0], one, one, (float)previous, scale, half);
         {
             int k = *(int *)(menu+0x74);
             AppendScreenRectPacket(positions.xy[k][0],(int)((float)positions.xy[k][1]*g_hud_scale+half),

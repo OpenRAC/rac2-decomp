@@ -1,15 +1,8 @@
 #include "common.h"
+#include "pvars/countdown_explosive.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/armed_enemy.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GrabTargetVars {
-    /* 0x00 */ u8 pad_00[0xC4];
-    /* 0xC4 */ s32 cuboid_index;
-    /* 0xC8 */ u8 pad_C8[0x14];
-    /* 0xDC */ s32 unk_DC;
-} GrabTargetVars;
 
 extern void gfx_resident_table_reset(void);
 
@@ -43,13 +36,11 @@ extern void timer_start_countdown(int a0, float a1);
 
 extern void hero_reset_position_and_direction(int a0, int a1, int a2, int a3);
 
-
 extern char g_camera_l02_position[];
 
 extern char *g_matrix_l02_record_table;
 
 extern float g_grab_highlight_level __attribute__((sda));
-
 
 /* Runs the level's background update each frame: the sky when the game state is 2, the normal backdrop otherwise. */
 void level_update_background(void) {
@@ -67,7 +58,7 @@ void level_update_background(void) {
 
 /* Flags the actor's target when its record is on screen, and refreshes it afterwards. */
 void grab_target_update_highlight(Moby *self) {
-    GrabTargetVars *state = self->pvars;
+    CountdownExplosiveVars *state = self->pvars;
     float offset[4];
 
     if (state->unk_DC == 0) {
@@ -134,7 +125,7 @@ void armed_enemy_find_partner(Moby *self) {
     Moby *partner;
     unsigned short *entry;
     Moby *entity;
-    unsigned char *nearestEntity;
+    Moby *nearestEntity;
     float nearestDist;
 
     if (self->state < 4) {
@@ -145,12 +136,12 @@ void armed_enemy_find_partner(Moby *self) {
     if (state->unk_2F6 == 1) {
         state->unk_2FA =
             weapon_select_aim_target(self, state->unk_2F0, 100.0f, 100.0f, 0, 0);
-        *(int *)&state->partner = state->unk_200;
+        *(int *)&state->partner = (s32)state->aim.moby;
     } else if (arena_take_enemy_quota((int)self->parent, self->oclass) != 0) {
         state->unk_2F6 = 1;
         state->unk_2FA =
             weapon_select_aim_target(self, state->unk_2F0, 100.0f, 100.0f, 0, 0);
-        *(int *)&state->partner = state->unk_200;
+        *(int *)&state->partner = (s32)state->aim.moby;
     } else if (state->unk_2F6 == 2 && state->partner != 0) {
         char *partnerState;
 
@@ -199,7 +190,7 @@ void armed_enemy_find_partner(Moby *self) {
             state->partner = nearestEntity;
             state->unk_2F6 = 2;
             state->unk_2FA = 2;
-            bestState = *(char **)(nearestEntity + 0x68);
+            bestState = nearestEntity->pvars;
             *(short *)(bestState + 0x2F6) = 2;
             *(char **)(bestState + 0x2E0) = self;
             *(short *)(bestState + 0x2FA) = 2;

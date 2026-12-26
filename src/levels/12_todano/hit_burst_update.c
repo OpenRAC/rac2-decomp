@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/burst4372.h"
+#include "pvars/zone_color_pulse.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -25,7 +27,7 @@ extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, fl
 /* Waits until the hero hits it, then shows a flash, a burst of sparks and a sound before removing itself. */
 void hit_l12_burst_update(Moby *self)
 {
-    s32 *vars = self->pvars;
+    Burst4372Vars *vars = self->pvars;
     f32 pos[4];
 
     switch (self->state) {
@@ -33,7 +35,7 @@ void hit_l12_burst_update(Moby *self)
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(self, 0x4010000, 0) != 0 && *vars == 0) {
+        if (moby_get_hit(self, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
             moby_set_state(self, 2, -1);
             PlayMobySound(0, 0, (s32)self);
         }
@@ -65,7 +67,7 @@ extern int second_tracked_object_is_open(void);
 /* Pulses the colour of a linked moby. When the hero walks into its zone, it turns the linked moby off and wakes up a third one. */
 void zone_color_pulse_update(Moby *self)
 {
-    s32 *vars = self->pvars;
+    ZoneColorPulseVars *vars = self->pvars;
     u8 *rec;
     u8 *obj;
     f32 phase, period;
@@ -75,7 +77,7 @@ void zone_color_pulse_update(Moby *self)
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        rec = g_moby_list_start + (vars[1] << 8);
+        rec = g_moby_list_start + (vars->unk_04 << 8);
         if (rec[0x31] != 0) {
             phase = IntToFloat(g_frame_l12_counter % 60);
             period = IntToFloat(60);
@@ -83,22 +85,22 @@ void zone_color_pulse_update(Moby *self)
             phase /= period;
             *(s32 *)(rec + 0x78) = PulseColor(0x802020A0, 0x80202050, phase - 3.1415927f);
         }
-        if (vars[0] == -1)
+        if (vars->cuboid_index == -1)
             break;
         obj = g_tracked_object_ptr;
         if (obj != 0) {
-            if (IsPointInCuboid(obj + 0x10, vars[0])) {
+            if (IsPointInCuboid(obj + 0x10, vars->cuboid_index)) {
                 *(s32 *)(rec + 0x78) = 0x80A02020;
                 moby_set_state(self, 2, -1);
-                if (vars[2] != -1)
-                    moby_set_flag_bit(g_moby_list_start + (vars[2] << 8), 1);
+                if (vars->unk_08 != -1)
+                    moby_set_flag_bit(g_moby_list_start + (vars->unk_08 << 8), 1);
             }
         } else if (second_tracked_object_is_open()) {
-            if (IsPointInCuboid(g_second_tracked_object + 0x10, vars[0])) {
+            if (IsPointInCuboid(g_second_tracked_object + 0x10, vars->cuboid_index)) {
                 *(s32 *)(rec + 0x78) = 0x80A02020;
                 moby_set_state(self, 2, -1);
-                if (vars[2] != -1)
-                    moby_set_flag_bit(g_moby_list_start + (vars[2] << 8), 1);
+                if (vars->unk_08 != -1)
+                    moby_set_flag_bit(g_moby_list_start + (vars->unk_08 << 8), 1);
             }
         }
         break;

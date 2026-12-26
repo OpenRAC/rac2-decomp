@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/sheep_shot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SheepShotResolveHitVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ void *unk_20;
-} SheepShotResolveHitVars;
 
 typedef struct Fx {
     char pad[0x18];
@@ -38,7 +33,7 @@ extern int snd_play_from_class_bank(int, int, void *, int);
 
 /* Checks if a sheep shot hit something on its way. If it did, it hurts the target, makes sparks and starts to blow up. */
 void sheep_shot_resolve_hit_pal(Moby *moby, void *old_position) {
-    SheepShotResolveHitVars *st = moby->pvars;
+    SheepShotVars *st = moby->pvars;
     float vec[4];
     Fx fx;
     Ent *weapon_entry;

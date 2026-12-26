@@ -1,16 +1,18 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
+
 /* Draws the active menu, including eight widgets of each virtual-draw layout.
  * This unit disables GCSE to retain the two loops' separate cursor setup. */
 extern int g_menu_input_flags[];
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern int math_ping_pong_blend_values(int, int, int, int, int);
-extern int *object_get_fourth_field(void *);
-extern float *object_get_second_field(void *);
-extern void gfx_draw_screen_element_stored(void *);
-extern void text_label_draw(void *);
-extern void object_set_flag_value(void *, int);
-extern void radial_menu_draw_info_second(void *);
-extern void radial_menu_draw_info_left(void *);
+extern int *widget_get_colors(void *);
+extern float *widget_get_scale(void *);
+extern void sprite_draw(void *);
+extern void label_draw(void *);
+extern void widget_set_visible(void *, int);
+extern void quick_select_screen_draw_gadget_grid(void *);
+extern void quick_select_screen_draw_weapon_grid(void *);
 extern void radial_menu_layout_items(void *, int, int, int);
 typedef struct {
     char reserved00[8];
@@ -19,49 +21,54 @@ typedef struct {
     void (*draw)(void *);
 } DrawMethod;
 /* Draws the radial menu with its eight item slots and eight icons, when the menu is open. */
-void radial_menu_draw(char *self)
+void quick_select_screen_draw(UiQuickSelectScreen *self)
 {
-    char *widget214, *widget2A8, *widget2F4, *recordCursor, *iconCursor, *cursorWidget, *recordMethodSlot, *iconMethodSlot;
+    UiSprite *widget214;
+    UiSprite *widget2A8;
+    UiSprite *widget2F4;
+    char *recordCursor, *iconCursor;
+    UiSprite *cursorWidget;
+    char *recordMethodSlot, *iconMethodSlot;
     int i, j;
     float *pos;
     int *color;
-    if (*(int *)(self+0xA58)) {
+    if (self->enabled) {
         if (g_menu_input_flags[0]&0xF000) math_ping_pong_blend_values(0,0,1,1,1);
-        widget214=self+0x214; widget2A8=self+0x2A8; widget2F4=self+0x2F4;
-        color=object_get_fourth_field(widget214);
-        cursorWidget=self+0x5A0;
+        widget214=&self->cursor; widget2A8=&self->ring_back; widget2F4=&self->ring_frame;
+        color=widget_get_colors(widget214);
+        cursorWidget=&self->ring_cursor;
         *color=math_ping_pong_blend_values(0x60442D00,0x70FFFEED,20,1,0);
-        recordCursor=self+0x340;
-        gfx_draw_screen_element_stored(self);
-        recordMethodSlot=self+0x370;
-        gfx_draw_screen_element_stored(self+0x4C);
-        gfx_draw_screen_element_stored(self+0xE4);
-        gfx_draw_screen_element_stored(self+0x130);
-        text_label_draw(self+0x828);
-        text_label_draw(self+0x8B8);
-        text_label_draw(self+0x900);
-        text_label_draw(self+0x948);
-        text_label_draw(self+0x990);
-        object_set_flag_value(self+0x870,0);
-        radial_menu_draw_info_second(self);
-        radial_menu_draw_info_left(self);
-        gfx_draw_screen_element_stored(widget214);gfx_draw_screen_element_stored(widget2A8);gfx_draw_screen_element_stored(widget2F4);
-        pos=object_get_second_field(widget2A8); *pos=-*pos;
-        pos=object_get_second_field(widget2F4); *pos=-*pos;
-        gfx_draw_screen_element_stored(widget2A8);gfx_draw_screen_element_stored(widget2F4);
-        pos=object_get_second_field(widget2A8); *pos=-*pos;
-        pos=object_get_second_field(widget2F4); *pos=-*pos;
+        recordCursor=self->ring_slots;
+        sprite_draw(&self->back);
+        recordMethodSlot=&self->ring_slots[0].base.vtable;
+        sprite_draw(&self->inner);
+        sprite_draw(&self->frame);
+        sprite_draw(&self->border);
+        label_draw(&self->title);
+        label_draw(&self->left_hint);
+        label_draw(&self->right_hint);
+        label_draw(&self->first_arrow);
+        label_draw(&self->second_arrow);
+        widget_set_visible(&self->name_label,0);
+        quick_select_screen_draw_gadget_grid(self);
+        quick_select_screen_draw_weapon_grid(self);
+        sprite_draw(widget214);sprite_draw(widget2A8);sprite_draw(widget2F4);
+        pos=widget_get_scale(widget2A8); *pos=-*pos;
+        pos=widget_get_scale(widget2F4); *pos=-*pos;
+        sprite_draw(widget2A8);sprite_draw(widget2F4);
+        pos=widget_get_scale(widget2A8); *pos=-*pos;
+        pos=widget_get_scale(widget2F4); *pos=-*pos;
         for(i=7;i>=0;i--,recordCursor+=0x4C,recordMethodSlot+=0x4C) {
             DrawMethod *method=*(DrawMethod **)recordMethodSlot;
             method->draw(recordCursor+method->adjustment);
         }
-        iconCursor=self+0x5EC;iconMethodSlot=self+0x61C;
+        iconCursor=self->ring_icons;iconMethodSlot=&self->ring_icons[0].base.vtable;
         for(j=7;j>=0;j--,iconCursor+=0x3C,iconMethodSlot+=0x3C) {
             DrawMethod *method=*(DrawMethod **)iconMethodSlot;
             method->draw(iconCursor+method->adjustment);
         }
-        gfx_draw_screen_element_stored(cursorWidget);
-        *object_get_fourth_field(cursorWidget)=0x80FFDE8D;
-        radial_menu_layout_items(g_resident_data_base[0]+0x36F28,0xF3,0x2B,0x70);
+        sprite_draw(cursorWidget);
+        *widget_get_colors(cursorWidget)=0x80FFDE8D;
+        radial_menu_layout_items(&g_ui[0]->hud,0xF3,0x2B,0x70);
     }
 }

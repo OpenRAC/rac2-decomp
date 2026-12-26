@@ -1,25 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/decoy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyApplyHitDamageVars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ s32 timer_28;
-    /* 0x2C */ s32 timer_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-} MobyApplyHitDamageVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobySpringAwayFromPlayerVars {
-    /* 0x00 */ u8 pad_00[0x44];
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ f32 side_len;
-    /* 0x4C */ f32 fall_speed;
-} MobySpringAwayFromPlayerVars;
 
 /* func_PAL_L00_0039BE70, level 00's copy of func_PAL_0030FB38: the same C. */
 extern char *moby_get_hit(char *, int, int);
@@ -34,7 +17,7 @@ extern void gfx_update_color_fade_pal(char *, char *);
 /* Checks whether something hit the object. It takes damage from each hit and bursts when its health runs out (PAL). */
 void moby_apply_hit_damage_pal(Moby *moby)
 {
-    MobyApplyHitDamageVars *vars = moby->pvars;
+    DecoyVars *vars = moby->pvars;
     char *hit_effect = moby_get_hit(moby, 0x30001, 0);
     float blast_dir[4];
 
@@ -68,7 +51,6 @@ void moby_apply_hit_damage_pal(Moby *moby)
 
 /* func_PAL_L00_0039C018, level 00's copy of func_PAL_0030FCE8. */
 
-
 extern char ref_PAL_L00_0039C018_00[];
 
 extern void moby_get_facing_direction(char *, float *);
@@ -85,7 +67,7 @@ extern int moby_move_and_collide(char *, float *, float, float, float, int);
 /* Pushes a springy object down when the player stands on it and lets it bounce back up. Keeps it above the floor (PAL). */
 void moby_spring_away_from_player_pal(Moby *moby)
 {
-    MobySpringAwayFromPlayerVars *vars = moby->pvars;
+    DecoyVars *vars = moby->pvars;
     Hero *hero = &g_hero;
     short hero_flag = hero->still_frames;
     float facing[4] __attribute__((aligned(16)));
@@ -142,32 +124,32 @@ void moby_spring_away_from_player_pal(Moby *moby)
         goal = 0.0f;
     if (hero_flag == 0)
         goal = 0.0f;
-    math_spring_float_to_goal(&goal, 0.0f, &vars->side_len, 0.0288000014f, 0.432000041f, 0.080000006f);
-    if (goal == 0.0f && vars->side_len == 0.0f && ground_dist < 0.02f)
+    math_spring_float_to_goal(&goal, 0.0f, &vars->side_distance, 0.0288000014f, 0.432000041f, 0.080000006f);
+    if (goal == 0.0f && vars->side_distance == 0.0f && ground_dist < 0.02f)
         vars->unk_44 = 0;
-    if (side_len < vars->side_len)
-        vars->side_len = side_len;
-    if (vars->side_len < side_len)
-        vec_scale_to_length(push, push, vars->side_len);
+    if (side_len < vars->side_distance)
+        vars->side_distance = side_len;
+    if (vars->side_distance < side_len)
+        vec_scale_to_length(push, push, vars->side_distance);
     moby_move_and_collide(moby, push, 0.5f, 0.4f, 0.0f, 0);
     if (ground_mode == 0) {
         if (FastVecDot(ground_along, facing) > 0.0f) {
             qcopy(moby->position, ground_point);
-            vars->fall_speed = 0.0f;
+            vars->speed = 0.0f;
         } else {
-            fall_speed = vars->fall_speed - 0.0096000005f;
-            vars->fall_speed = fall_speed;
+            fall_speed = vars->speed - 0.0096000005f;
+            vars->speed = fall_speed;
             FastVecScale(push, facing, fall_speed);
             FastVecAdd(moby->position, push, moby->position);
             FastVecSub(to_ground, ground_point, moby->position);
             if (FastVecDot(to_ground, facing) > 0.0f) {
                 qcopy(moby->position, ground_point);
-                vars->fall_speed = 0.0f;
+                vars->speed = 0.0f;
             }
         }
     } else {
-        vars->fall_speed -= 0.0096000005f;
-        FastVecScale(push, facing, vars->fall_speed);
+        vars->speed -= 0.0096000005f;
+        FastVecScale(push, facing, vars->speed);
         FastVecAdd(moby->position, push, moby->position);
     }
 }

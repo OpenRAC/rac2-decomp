@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -12,12 +13,6 @@ typedef struct DrawBeamQuadsAndRingTrailVars {
     /* 0x33C */ f32 unk_33C;
     /* 0x340 */ s32 sound;
 } DrawBeamQuadsAndRingTrailVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ExplodingBarrierVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 timer;
-} ExplodingBarrierVars;
 
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 extern int FastTweenColor(int, int, float);
@@ -100,7 +95,7 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
                 q[i].r88 = ((u64)g_laser_beam_draw_bits_a << 2) | ((u64)g_laser_beam_draw_bits_b << 6) | 0x8000000000ULL;
                 q[i].r70 = 0;
             }
-            draw_world_quad(&q[0], 0, 1);
+            draw_world_quad(q, 0, 1);
             draw_world_quad(quads + 1, 0, 1);
             for (n = 3, j = 0; n >= 0; n--, j++) { q[0].uv[j][0] = .5f; q[0].uv[j][1] = .5f; }
             alpha = .1f;
@@ -115,23 +110,23 @@ void DrawBeamQuadsAndRingTrail(Moby *obj)
                 k = (state->unk_334 - span) % 4;
             }
             for (trail = 0; trail < state->span; trail++) {
-                qcopy(&q[0].v[0], (u8 *)state + 0x2A0 + k * 32);
+                qcopy(q[0].v, (u8 *)state + 0x2A0 + k * 32);
                 qcopy(&verts[1], (u8 *)state + 0x2B0 + k * 32);
                 k = (k + 1) % 4;
                 qcopy(&verts[2], (u8 *)state + 0x2A0 + k * 32);
                 qcopy(&verts[3], (u8 *)state + 0x2B0 + k * 32);
-                draw_world_quad(&q[0], 0, 1);
+                draw_world_quad(q, 0, 1);
                 alpha += g_laser_beam_alpha_step;
                 c = FastTweenColor(g_laser_beam_color_start, g_laser_beam_color_end, alpha);
                 q[0].color[0] = q[0].color[1] = c;
                 c = FastTweenColor(g_laser_beam_color_start, g_laser_beam_color_end, alpha + g_laser_beam_alpha_step);
                 q[0].color[2] = q[0].color[3] = c;
             }
-            qcopy(&q[0].v[0], (u8 *)state + 0x2A0 + k * 32);
+            qcopy(q[0].v, (u8 *)state + 0x2A0 + k * 32);
             qcopy(&verts[1], (u8 *)state + 0x2B0 + k * 32);
             qcopy(&verts[2], &start);
             qcopy(&verts[3], &end);
-            draw_world_quad(&q[0], 0, 1);
+            draw_world_quad(q, 0, 1);
             if (state->sound == -1)
                 state->sound = PlayMobySound(5, 4, obj);
             else if (!snd_is_voice_playing_for_owner(obj, state->sound))
@@ -254,7 +249,7 @@ void endako_exploding_barrier_update(Moby *obj)
         }
         rows = g_subtitle_history;
         rows[60].key = 0xFFFF;
-        if (*(int *)state)
+        if (state->unk_00)
             ScatterObjectPieces(obj, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
                               0xFFFF, 0, -1, 1, 0xFFFF, 0xFF, fading_effect_update);
         else

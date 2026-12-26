@@ -21,31 +21,31 @@ void armed_enemy_setup_pal(Moby *self, int delay) {
     ArmedEnemyVars *state = self->pvars;
 
     state->unk_2F6 = 0;
-    state->unk_20 = (float)state->unk_24;
+    state->info.health = (float)state->info.max_health;
     func_332710(0.008f, 0.124000005f, 0.005026549f,
                 0.5026549f);
     func_31E6A0(self, 3, 1);
     if (self->next_seq != 0)
         func_31E3C0(self, 0, 0, 0x8);
     self->collision = self->pclass->collision;
-    state->unk_6A = 0;
-    state->unk_2E = 1;
+    state->reaction.phase = 0;
+    state->info.morph = 1;
     self->unk_7F = 0;
     self->in_view = 1;
     self->flags = (self->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
     armed_enemy_spawn_held_object(self);
     state->delay = delay;
-    state->unk_88 = 0;
-    if (state->unk_50 != 0) {
-        state->unk_50 = 0;
-        func_316150(self, state->unk_54, state->unk_55,
-                    state->unk_56);
-        state->unk_52 = 1;
+    state->reaction.flags = 0;
+    if (state->reaction.fade.timer != 0) {
+        state->reaction.fade.timer = 0;
+        func_316150(self, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
+                    state->reaction.fade.normal[2]);
+        state->reaction.fade.goes_back = 1;
     }
-    if (state->child != 0) {
+    if ((void *)state->child != 0) {
         int a, b, c;
 
         func_316180(self, &a, &b, &c);
-        func_316150(state->child, a, b, c);
+        func_316150((void *)state->child, a, b, c);
     }
 }

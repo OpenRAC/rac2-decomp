@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/warp_pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WarpPadVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 voice_index;
-} WarpPadVars;
 
 extern void moby_set_state(void *, int, int);
 extern int hero_is_current_selected_id(void *);
@@ -59,7 +49,7 @@ void warp_pad_update(Moby *moby)
             target = g_linked_object_table + (vars->unk_04<<7);
             g_hero.water_surface_z = 0;
             g_hero.sink_surface_z = 0;
-            load_scene_chunk(*(int *)vars, vars->unk_10);
+            load_scene_chunk(vars->unk_00, vars->unk_10);
             hero_reset_position_and_direction(target + 0x30, target + 0x70, 0, 1);
             g_warp_pad_glow_amount = 1.0f;
             moby_set_state(moby, 3, -1);

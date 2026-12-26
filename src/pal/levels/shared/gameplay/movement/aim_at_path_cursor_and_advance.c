@@ -3,6 +3,7 @@
 
 
 #include "common.h"
+#include "pvars/path_enemy.h"
 #include "structs/moby.h"
 extern char g_path_zone_table[];
 extern f32 fast_arc_tan(f32 a, f32 b);
@@ -14,10 +15,10 @@ extern int moby_step_controller_pal(char *a, char *b, f32 c);
 s32 AimAtPathCursorAndAdvance_pal(char *moby_arg)
 {
     Moby *moby = moby_arg;
-    char *vars = moby->pvars;
+    PathEnemyVars *vars = moby->pvars;
     char *zone_table = g_path_zone_table;
-    s32 zone = *(s32 *)(zone_table + *(s32 *)(vars + 0x110) * 4);
-    s32 point_offset = *(s32 *)(vars + 0x224) << 4;
+    s32 zone = *(s32 *)(zone_table + vars->unk_110 * 4);
+    s32 point_offset = vars->cursor << 4;
     char *src = (char *)point_offset;
     char *point;
     int copy[4] __attribute__((aligned(16)));
@@ -33,11 +34,11 @@ s32 AimAtPathCursorAndAdvance_pal(char *moby_arg)
     delta_x = *(f32 *)(point + 0x10) - moby->position[0];
     delta_y = *(f32 *)(point + 0x14) - moby->position[1];
     angle = fast_arc_tan(delta_x, delta_y);
-    if ((moby_step_controller_pal(moby, (char *)zone + ((*(s32 *)(vars + 0x224) << 4) + 0x10), angle) & 0x8F) != 0) {
-        point_index = *(s32 *)(vars + 0x224);
-        if (point_index == *(s32 *)(vars + 0x220))
+    if ((moby_step_controller_pal(moby, (char *)zone + ((vars->cursor << 4) + 0x10), angle) & 0x8F) != 0) {
+        point_index = vars->cursor;
+        if (point_index == vars->unk_220)
             return 1;
-        *(s32 *)(vars + 0x224) = point_index + 1;
+        vars->cursor = point_index + 1;
     }
     return 0;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spark_burst4874.h"
 #include "structs/moby.h"
 
 
@@ -19,7 +20,7 @@ extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32,
 
 /* Waits for a trigger, then plays a burst of sparks and removes itself. */
 void spark_l13_burst_update(Moby *moby) {
-    s32 *vars = moby->pvars;
+    SparkBurst4874Vars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -27,7 +28,7 @@ void spark_l13_burst_update(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0)
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0)
             moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;

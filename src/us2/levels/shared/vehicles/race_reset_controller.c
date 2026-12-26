@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #define F(p,T,o) (((struct { char pad[o]; T v; } *)(p))->v)
@@ -14,10 +15,10 @@ extern void hero_reset_position_and_direction(void *,void *,int,int),DeleteMoby(
 extern void part_refresh_active_records(char *),racer_activate_linked(char *),level_store_value_pair_us2(int,int);
 
 /* Puts the race back at the start: moves the controller to its start spot, clears the race counters and hides or shows the racers (USA v2.00). */
-void race_reset_controller_us2(char *moby,int hidden)
+void race_reset_controller_us2(Moby *moby,int hidden)
 {
     float point[4] __attribute__((aligned(16))), rotation[4] __attribute__((aligned(16)));
-    char *vars=F(moby,char *,0x68), *other_moby;
+    char *vars=moby->pvars, *other_moby;
     *(VecQuad *)point=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],VecQuad,0x30);
     *(VecQuad *)rotation=F((F(vars,volatile int,0x198)<<7)+(unsigned int)g_linked_record_table[0],VecQuad,0x70);
     F(g_camera_l04_state,int,0x16c)=F(g_camera_l04_state,int,0x188)=F(g_camera_l04_state,int,0x180)=F(g_camera_l04_state,int,0x168)=F(g_camera_l04_state,int,0x160)=0;
@@ -25,11 +26,11 @@ void race_reset_controller_us2(char *moby,int hidden)
     racer_reset_state(moby,0);
     hoverbike_init_race_course(moby);
     hero_reset_position_and_direction(point,rotation,0x31,1);
-    F(moby,unsigned char,0x20)=2;
-    F(moby,VecQuad,0x10)=*(VecQuad *)point;F(moby,VecQuad,0xf0)=*(VecQuad *)rotation;
-    F(moby,unsigned short,0x34)=(F(moby,unsigned short,0x34)&0xffbe)|0x400;
+    moby->state=2;
+    *(VecQuad *)moby->position=*(VecQuad *)point;*(VecQuad *)moby->rot=*(VecQuad *)rotation;
+    moby->flags=(moby->flags&0xffbe)|0x400;
     F(vars,int,0x394)=150;
-    F(moby,unsigned char,0x30)=255;
+    moby->update_dist=255;
     F(vars,int,0x270)=0;
     g_current_lap=0;g_race_time_ticks=0;g_race_progress_counter=0;
     other_moby=g_racer_moby_list[0];
@@ -47,8 +48,8 @@ void race_reset_controller_us2(char *moby,int hidden)
     F((char *)&g_hero,unsigned char,0x22c2)=1;
     if (hidden) {
         char *hidden_moby;
-        F(moby,unsigned char,0xbc)=0;
-        F(moby,unsigned short,0x34)|=0x41;
+        moby->unk_BC=0;
+        moby->flags|=0x41;
         level_store_value_pair_us2(0,0);
         if (F(vars,int,0x1dc)!=-1) {
             char *child;
@@ -70,5 +71,5 @@ void race_reset_controller_us2(char *moby,int hidden)
             }
         }
         }
-    } else F(moby,unsigned char,0xbc)=2;
+    } else moby->unk_BC=2;
 }

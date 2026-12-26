@@ -1,13 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/siberius_trigger.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusTriggerUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 timer;
-} SiberiusTriggerUpdateVars;
 
 extern void moby_set_state(void *, s32, s32);
 extern u8 *moby_get_hit(void *, s32, s32);
@@ -34,7 +29,7 @@ extern f32 g_spark_burst_scale __attribute__((sda));
 void siberius_trigger_update_us2(Moby *obj)
 {
     f32 obj_pos[4], source_pos[4];
-    SiberiusTriggerUpdateVars *state = obj->pvars;
+    SiberiusTriggerVars *state = obj->pvars;
     u8 *hit;
     s32 blocked;
     switch (obj->state) {
@@ -42,7 +37,7 @@ void siberius_trigger_update_us2(Moby *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (!*(s32 *)state) {
+        if (!state->unk_00) {
             hit = moby_get_hit(obj, 0x4010000, 0);
             if (hit) {
                 qcopy(obj_pos, obj->position);

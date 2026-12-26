@@ -1,22 +1,10 @@
 #include "names.h"
 /* func_PAL_L01_003A9238, the PAL copy of func_L01_003A5BB8: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0A18 becomes func_PAL_002B1588; rename func_002AC728 becomes func_PAL_002AD288; rename func_L01_003A6028 becomes func_PAL_L01_003A96A8; rename func_L00_00326110 becomes func_PAL_L00_003281C0. */
 #include "common.h"
+#include "pvars/oozla_path_flying.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaPathFlyingVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ s32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ s32 timer;
-} OozlaPathFlyingVars;
 
 extern void FastVecAdd(char *, char *, char *);
 

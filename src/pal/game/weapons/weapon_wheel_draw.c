@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 
 /* func_PAL_0028D0C0, the PAL copy of func_0028C6D0: the same C, where the text draws take a scale.
@@ -9,7 +10,7 @@
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float FastAddRotations(float,float);
-extern void menu_show_colored_label_pal(void *,int,float);
+extern void hud_select_ring_slot_pal(void *,int,float);
 extern int hud_is_open_done(void);
 extern int hud_screen_position(void *,int *,int *);
 extern int sprintf(char *,char *,...);
@@ -22,7 +23,7 @@ extern int g_radial_slot_count;
 extern char **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern int g_notice_owner __attribute__((sda));
-extern char *g_resident_data_base __attribute__((sda));
+extern UiState *g_ui __attribute__((sda));
 extern u8 g_item_slot_to_record[];
 extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
@@ -48,13 +49,13 @@ int weapon_wheel_draw_pal(char *menu)
     hud_screen_position(menu,&x,&y);
     for(;i<g_radial_slot_count;i++) {
         FastAddRotations(((float)i*2.0f*3.1415927f)/(float)g_radial_slot_count-3.1415927f,1.5707964f);
-        if((*(int *)((char *)(menu)+0x74))==i && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_resident_data_base) {
+        if((*(int *)((char *)(menu)+0x74))==i && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
             float phase=(float)(i+7);
             if(phase>7.0f) phase-=8.0f;
-            menu_show_colored_label_pal(g_resident_data_base+0x376c8,1,phase);
+            hud_select_ring_slot_pal(&g_ui->hud.hud,1,phase);
         }
-        if((*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_resident_data_base) {
-            char *data=g_resident_data_base+0x38000;
+        if((*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
+            char *data=(char *)&g_ui->hud.hud.meter.experience.width;
             (*(int *)((char *)(data)+0x7a8c))=hud_is_open_done()?FloatToInt((float)alpha*0.5f):0;
         }
     }

@@ -1,59 +1,46 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
 
-extern void object_set_first_float4(void *, float, float, float, float);
-extern void hud_set_widget_value_pair(void *, int, int);
-extern int *object_get_fourth_field(void *);
-extern void hud_draw_colored_quad_widget(void *);
-extern float g_tab_menu_icon_offset_x __attribute__((sda));
-extern float g_tab_menu_icon_offset_y;
-extern float g_tab_menu_icon_spacing __attribute__((sda));
-struct Obj {
-    char pad[380];
-    int icon;
-    char pad2[56];
-    int tab_selection[3];
-    int icon_group;
-    int *icons;
-    int count;
-    char pad3[88];
-    float *position;
-    char pad4[240];
-    int tab;
-};
+extern void widget_set_position(void *, float, float, float, float);
+extern void icon_set(void *, int, int);
+extern int *widget_get_colors(void *);
+extern void icon_draw(void *);
+extern float g_tab_screen_icon_offset_x __attribute__((sda));
+extern float g_tab_screen_icon_offset_y;
+extern float g_tab_screen_icon_spacing __attribute__((sda));
 
 /* Draws the icon of each row of the tab menu list, tinting the selected one (PAL). */
-void tab_menu_draw_icons_pal(struct Obj *self)
+void tab_screen_draw_icons_pal(UiTabScreen *self)
 {
     int i;
 
-    for (i = 0; i < self->count; i++) {
-        object_set_first_float4(&self->icon, self->position[0] + g_tab_menu_icon_offset_x,
-                self->position[1] + g_tab_menu_icon_offset_y + g_tab_menu_icon_spacing * (float)i, 0.0f, 0.0f);
+    for (i = 0; i < self->icon_count; i++) {
+        widget_set_position(&(*(int *)&self->icon.base.position), ((float *)self->position)[0] + g_tab_screen_icon_offset_x,
+                ((float *)self->position)[1] + g_tab_screen_icon_offset_y + g_tab_screen_icon_spacing * (float)i, 0.0f, 0.0f);
         if (self->tab == 2) {
-            int icon_id = self->icons[i];
+            int icon_id = ((int *)self->tab_icons)[i];
 
             if (icon_id == 5)
-                hud_set_widget_value_pair(&self->icon, 60062, 5);
+                icon_set(&(*(int *)&self->icon.base.position), 60062, 5);
             else
-                hud_set_widget_value_pair(&self->icon, icon_id, 0);
+                icon_set(&(*(int *)&self->icon.base.position), icon_id, 0);
         } else if (self->tab == 0) {
-            int icon_id = self->icons[i];
+            int icon_id = ((int *)self->tab_icons)[i];
 
             if (icon_id == 6)
-                hud_set_widget_value_pair(&self->icon, 60055, 0);
+                icon_set(&(*(int *)&self->icon.base.position), 60055, 0);
             else
-                hud_set_widget_value_pair(&self->icon, self->icon_group, icon_id);
+                icon_set(&(*(int *)&self->icon.base.position), self->tab_icon, icon_id);
         } else {
-            hud_set_widget_value_pair(&self->icon, self->icon_group, self->icons[i]);
+            icon_set(&(*(int *)&self->icon.base.position), self->tab_icon, ((int *)self->tab_icons)[i]);
         }
         {
-            int *color = object_get_fourth_field(&self->icon);
-            int diff = self->tab_selection[self->tab] ^ i;
+            int *color = widget_get_colors(&(*(int *)&self->icon.base.position));
+            int diff = self->selected[self->tab] ^ i;
             int alt = 0x70FFFEED;
 
             *color = diff ? 0x60F0F0B0 : alt;
         }
-        hud_draw_colored_quad_widget(&self->icon);
+        icon_draw(&(*(int *)&self->icon.base.position));
     }
 }

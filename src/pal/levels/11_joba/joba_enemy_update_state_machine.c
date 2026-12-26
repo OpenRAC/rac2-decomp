@@ -1,22 +1,6 @@
 #include "common.h"
+#include "pvars/arachnoid.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaEnemy2PalVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x1C4];
-    /* 0x1E8 */ f32 unk_1E8;
-    /* 0x1EC */ u8 pad_1EC[0x64];
-    /* 0x250 */ f32 unk_250;
-    /* 0x254 */ u8 pad_254[0x1C];
-    /* 0x270 */ f32 roll;
-    /* 0x274 */ u8 pad_274[0x4];
-    /* 0x278 */ u32 unk_278;
-    /* 0x27C */ u8 pad_27C[0x1A];
-    /* 0x296 */ s16 unk_296;
-    /* 0x298 */ s16 unk_298;
-} JobaEnemy2PalVars;
 
 extern void aim_get_target_heading_distances(void *, void *, f32 *, f32 *, f32 *);
 extern void moby_set_state(void *, s32, s32);
@@ -58,10 +42,10 @@ extern f32 g_joba_move_distance __attribute__((sda));
 extern f32 g_joba_height_tolerance __attribute__((sda));
 static __inline__ void SetAnimation(u8 *p, s32 animation, s32 mode, s32 blend)
 {
-    if (p[0x43] != animation) anim_start_blended_pal(p, animation, mode, blend);
+    if (((Moby *)p)->next_seq != animation) anim_start_blended_pal(p, animation, mode, blend);
 }
 /* The two 16-bit counters at +0x278 and +0x27A, read as one value. */
-static __inline__ unsigned long CounterPair(JobaEnemy2PalVars *state)
+static __inline__ unsigned long CounterPair(ArachnoidVars *state)
 {
     return state->unk_278;
 }
@@ -70,7 +54,7 @@ static __inline__ unsigned long CounterPair(JobaEnemy2PalVars *state)
 /* State machine: self[0x20] picks the state and self[0xBC] holds the sub-state. Each state's
    setup runs when func_002B3868 reports the object's first pending flag as newly set. */
 void joba_enemy_update_state_machine_pal(Moby *self) {
-    JobaEnemy2PalVars *state = self->pvars;
+    ArachnoidVars *state = self->pvars;
     u8 query[16] __attribute__((aligned(16)));
     u8 vector[64] __attribute__((aligned(16)));
     u8 matrix[48] __attribute__((aligned(16)));
@@ -88,7 +72,7 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
         break;
     case 3:
         if (flag_set_first_pending(self)) { SetAnimation(self,8,0,8); }
-        if (self->anim_flags & MOBY_ANIM_ENDED) moby_set_state(self,self->prev_state,*(s16 *)((u8 *)self->pvars + 0x294));
+        if (self->anim_flags & MOBY_ANIM_ENDED) moby_set_state(self,self->prev_state,((ArachnoidVars *)self->pvars)->sub_state);
         break;
     case 4:
         if (flag_set_first_pending(self)) {
@@ -112,9 +96,9 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
     case 5:
         if (flag_set_first_pending(self)) {
             self->unk_BC=0; SetAnimation(self,9,0,8);
-            vec_clear_128((u8 *)state+0x1E0);
-            if (self->behavior == 2) state->unk_1E8=g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
-            else state->unk_1E8=-g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
+            vec_clear_128(state->unk_1E0);
+            if (self->behavior == 2) state->unk_1E0[2]=g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
+            else state->unk_1E0[2]=-g_joba_move_distance / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
             state->roll=3.1415927410125732f / (f32)((g_joba_move_frame_count * 5 + 2) / 6);
             state->unk_298=0;
         } else if (self->unk_BC == 0) {
@@ -131,7 +115,7 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
                 else moby_set_state(self,4,2);
             }
         }
-        FastVecAdd(self->position,self->position,(u8 *)state+0x1E0);
+        FastVecAdd(self->position,self->position,state->unk_1E0);
         mat_build_direction_roll(vector,self->rot_rows[2],state->roll);
         copy_matrix3x4(matrix,vector);
         multiply_matrix3x3(self->rot_rows,matrix,self->rot_rows);
@@ -188,7 +172,7 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
             SetAnimation(self,7,0,2);
             if (*(u16 *)&state->unk_278<2 && *(u16 *)((u8 *)state + 0x27A)<2) { self->unk_BC=0; state->unk_296=0; joba_enemy_set_counters_one(self); }
             else self->unk_BC=3;
-            if (state->unk_20<=0) moby_set_state(self,9,-1);
+            if (state->info.health<=0) moby_set_state(self,9,-1);
         }
         anim_value=moby_get_anim_value(self);
         if (self->unk_BC==0 && CounterPair(state)==0x10001 && self->seq==7 && anim_value>32) {
@@ -202,15 +186,15 @@ void joba_enemy_update_state_machine_pal(Moby *self) {
     case 9:
         if (flag_set_first_pending(self)) {
             pos=arena_get_center_point(*(s32 *)((u8 *)self + 0xB8));
-            FastVecSub((u8 *)state+0x1E0,pos,self->position);
-            state->unk_1E8=0;
-            vec_scale_to_length((u8 *)state+0x1E0,(u8 *)state+0x1E0,0.20000002f);
+            FastVecSub(state->unk_1E0,pos,self->position);
+            state->unk_1E0[2]=0;
+            vec_scale_to_length(state->unk_1E0,state->unk_1E0,0.20000002f);
             *(f32 *)((u8 *)self + 0x48)=g_joba_state_value_a;
             joba_enemy_clear_counters(self);
             *(u16 *)((u8 *)self + 0x34)&=0xEFFF;
         }
-        state->unk_1E8-=0.004f;
-        FastVecAdd(self->position,self->position,(u8 *)state+0x1E0);
+        state->unk_1E0[2]-=0.004f;
+        FastVecAdd(self->position,self->position,state->unk_1E0);
         pos=arena_get_center_point(*(s32 *)((u8 *)self + 0xB8));
         if (*(f32 *)((u8 *)self + 0x18)<pos[2]+5 || !math_random_int_below(0x1C2) || *(u16 *)((u8 *)self + 0x96)>=301) {
             moby_set_anim_type_three_pal(self,0,-1);

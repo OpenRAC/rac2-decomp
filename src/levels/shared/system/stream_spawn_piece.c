@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -144,10 +145,10 @@ char *stream_spawn_piece(char *position, char *rotation, float scale, float phas
 void moby_register_callback(char *object)
 {
     char *context = object;
-    char *timers = *(char **)(context + 0x68);
+    PartL16SpawnExplosionBurstVars *timers = *(char **)(context + 0x68);
 
     if (FastDecTimer(timers) == 0) {
-        FastDecTimer(timers + 4);
+        FastDecTimer(&timers->unk_04);
         ref_L05_0042E4E8_01(&ref_L05_0042E4E8_00, context);
     } else {
         DeleteMoby(context);

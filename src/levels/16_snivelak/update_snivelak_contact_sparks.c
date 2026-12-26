@@ -1,20 +1,9 @@
 #include "common.h"
+#include "pvars/snivelak_contact_sparks.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateSnivelakContactSparksVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 cuboid_index;
-    /* 0x0C */ s32 loop_handle;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-} UpdateSnivelakContactSparksVars;
 
 typedef struct {
     VecQuad player, velocity, previous, point;
@@ -61,7 +50,7 @@ extern void snd_stop_voice(int);
 void UpdateSnivelakContactSparks(Moby *object)
 {
     SparkWorkspace local;
-    UpdateSnivelakContactSparksVars *state = object->pvars;
+    SnivelakContactSparksVars *state = object->pvars;
     char *target;
     VoicePoolRow *sound;
     float speed, firstAngle, secondAngle, magnitude;
@@ -73,7 +62,7 @@ void UpdateSnivelakContactSparks(Moby *object)
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
     }
     if (object->state == 1) {
-        target = g_moby_instance_table + *(int *)state*0x100;
+        target = g_moby_instance_table + state->unk_00*0x100;
         if (target == 0 || *(unsigned char *)(target + 0x20) == 0xfe || *(unsigned char *)(target + 0x20) == 0xfd) {
             if (IsPointInCuboid(&g_hero_position, state->cuboid_index) != 0) {
                 int snapshot = object->pclass->collision;

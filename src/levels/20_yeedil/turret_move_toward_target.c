@@ -37,16 +37,16 @@ float turret_move_toward_target(Moby *moby) {
     float pitch;
 
     FastVecSub(to_target, state->unk_190, state->unk_180);
-    speed = FastVecLength(state->motion);
+    speed = FastVecLength(state->move.velocity);
     distance = FastVecLength(to_target);
     math_approach_target_with_braking(&speed, distance, g_turret_move_accel * 0.00027777778f,
                   g_turret_move_accel * 0.00027777778f,
                   g_turret_move_max_speed * 0.016666668f);
-    vec_scale_to_length(state->motion, to_target, speed);
+    vec_scale_to_length(state->move.velocity, to_target, speed);
     qcopy(position, saved_pos);
-    hero_set_control_motion_and_step(moby, state->motion);
+    hero_set_control_motion_and_step(moby, state->move.velocity);
     qcopy(saved_pos, position);
-    vec_transform_by_object_or_given(moby, aim_delta, state->motion, 0);
+    vec_transform_by_object_or_given(moby, aim_delta, state->move.velocity, 0);
     turn_gain = g_turret_turn_gain;
     yaw = aim_delta[1] * -turn_gain;
     state->yaw = yaw;

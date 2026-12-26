@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spark_records.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartEmitVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} PartEmitVars;
 
 extern void gravity_get_up_direction(void *, void *, int);
 extern float math_random_float_range(float, float);
@@ -29,7 +24,7 @@ extern char g_spark_burst_particle_def_d __attribute__((sda));
 void part_emit_spark_burst_at_moby_pal(Moby *object)
 {
     Vec4 up, velocity, pos, pos2, pos3, pos4;
-    PartEmitVars *state = object->pvars;
+    SparkRecordsVars *state = object->pvars;
     int i;
     float angle, random, life, speed, spread, frame;
 

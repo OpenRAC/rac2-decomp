@@ -5,18 +5,6 @@
 #include "structs/hero.h"
 #include "pvars/yeedil_boss.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateBouncingMobyVars {
-    /* 0x00 */ u8 pad_00[0x7C];
-    /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ u8 pad_80[0x60];
-    /* 0xE0 */ f32 unk_E0;
-    /* 0xE4 */ u8 pad_E4[0x14];
-    /* 0xF8 */ f32 unk_F8;
-    /* 0xFC */ u8 pad_FC[0x134];
-    /* 0x230 */ s32 path_index;
-} UpdateBouncingMobyVars;
-
 typedef struct {
     unsigned char pad0[0x30];
     float f30;
@@ -37,7 +25,7 @@ extern int PlayMobySound(int, int, char *);
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. (PAL) */
 int UpdateBouncingMoby_pal(Moby *moby) {
     Moby *self = moby;
-    UpdateBouncingMobyVars *vars = moby->pvars;
+    YeedilBossVars *vars = moby->pvars;
     Hero *hero;
     char *hero_pos;
     float value;
@@ -47,13 +35,13 @@ int UpdateBouncingMoby_pal(Moby *moby) {
     ApproachValue(&self->anim_speed, 1.0f, 0.040000003f);
 
     if (self->prev_state == 2) {
-        StepAngleTowardTarget((char *)vars + 0x1804, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00017453295f);
+        StepAngleTowardTarget(&vars->unk_1804, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00017453295f);
     }
-    value = vars->unk_F8;
+    value = vars->move.velocity[2];
     hero = &g_hero;
     self->position[2] += value;
 
-    vars->unk_F8 -= vars->unk_7C;
+    vars->move.velocity[2] -= vars->move.gravity;
 
     if (hero->state.current == HERO_STATE_SURFACE_HURT) {
         float value;
@@ -79,14 +67,14 @@ int UpdateBouncingMoby_pal(Moby *moby) {
             hero->motion.pos[1] - self->position[1]));
     }
 
-    if (self->position[2] <= vars->unk_E0) {
+    if (self->position[2] <= vars->move.ground_height) {
         float velocity;
-        self->position[2] = vars->unk_E0;
+        self->position[2] = vars->move.ground_height;
         PlayMobySound(0, 0, self);
-        velocity = vars->unk_F8 * -g_yeedil_jump_velocity_scale;
-        vars->unk_F8 = velocity;
+        velocity = vars->move.velocity[2] * -g_yeedil_jump_velocity_scale;
+        vars->move.velocity[2] = velocity;
         if (velocity < 0.020000001f) {
-            vars->unk_F8 = 0;
+            vars->move.velocity[2] = 0;
             return 1;
         }
     }
@@ -107,8 +95,8 @@ void yeedil_boss_start_jump_pal(Moby *actor)
     moby_set_controller_speed_limits((unsigned char *)actor, 0.0f, 0.0f,
                  g_yeedil_jump_small_angle * 6.981318e-06f,
                  g_yeedil_jump_angle * 0.0003490659f);
-    state->unk_7C = g_yeedil_jump_accel * 0.00040000002f;
-    state->unk_E0 = coll_probe_ground_height_below(actor->position, 0, 0.5f);
-    qzero((char *)state + 0xF0);
-    state->unk_F8 = square_root(state->unk_7C * 2.0f * g_yeedil_jump_height);
+    state->move.gravity = g_yeedil_jump_accel * 0.00040000002f;
+    state->move.ground_height = coll_probe_ground_height_below(actor->position, 0, 0.5f);
+    qzero(state->move.velocity);
+    state->move.velocity[2] = square_root(state->move.gravity * 2.0f * g_yeedil_jump_height);
 }

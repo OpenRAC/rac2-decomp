@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -33,11 +34,11 @@ extern float g_wandering_creature_wave_angle_window __attribute__((sda));
 void wandering_l02_creature_update(Moby *moby) {
     float sphere[4];
     float point[4];
-    int *state = moby->pvars;
+    WanderingCreatureVars *state = moby->pvars;
     u8 *controller;
     float excitement, wave_angle, moby_angle, dx;
     int animation;
-    if (!moby_is_state_at_least_2(g_moby_l02_pool + *state * 0x100)) return;
+    if (!moby_is_state_at_least_2(g_moby_l02_pool + state->unk_00 * 0x100)) return;
     *(VecQuad *)point = 0;
     point[0] = moby->position[0];
     point[1] = moby->position[1];
@@ -50,7 +51,7 @@ void wandering_l02_creature_update(Moby *moby) {
     }
     moby->draw_dist = 255;
     moby_start_idle_anim_variant(moby);
-    controller = (u8 *)(*state * 0x100 + (int)g_moby_l02_pool);
+    controller = (u8 *)(state->unk_00 * 0x100 + (int)g_moby_l02_pool);
     excitement = *(float *)(*(u8 **)(controller + 0x68) + 0x6C);
     switch (moby->state) {
     case 1:

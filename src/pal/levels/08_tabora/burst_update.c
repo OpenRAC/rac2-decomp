@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void moby_set_state(void *, int, int);
@@ -19,7 +20,7 @@ extern float g_burst_piece_param_c __attribute__((sda));
 /* a moby's three states: idle, waiting for its model, and burst */
 void burst_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    BurstVars *vars = moby->pvars;
     float vec[4] __attribute__((aligned(16)));
 
     switch (moby->state) {
@@ -28,7 +29,7 @@ void burst_update_pal(Moby *moby)
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) != 0) {
-            if (*(int *)vars == 0)
+            if (vars->unk_00 == 0)
                 moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;

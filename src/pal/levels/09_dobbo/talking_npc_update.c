@@ -11,6 +11,7 @@
  * - status is a u64 local: a cast in the shift itself is narrowed back to a 32-bit srl.
  */
 #include "common.h"
+#include "pvars/talking_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -58,9 +59,9 @@ extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void 
 extern void moby_update_eased_node(char *, void *, int, float, float);
 
 
-static inline float yawToHero(char *obj) {
+static inline float yawToHero(Moby *obj) {
     Hero *hero = &g_hero;
-    return fast_arc_tan(hero->motion.body_center[0] - *(float *)(obj + 0x10), hero->motion.body_center[1] - *(float *)(obj + 0x14));
+    return fast_arc_tan(hero->motion.body_center[0] - obj->position[0], hero->motion.body_center[1] - obj->position[1]);
 }
 
 static inline void updateJoint(char *obj, char *joint, int index, float speed, float rate) {
@@ -70,7 +71,7 @@ static inline void updateJoint(char *obj, char *joint, int index, float speed, f
 /* Per-frame update of the talking character (moby class 3678): it offers dialogue and rewards, then watches the hero with its head and eyes (PAL: 50 Hz timings). */
 void talking_npc_update_pal(Moby *obj) {
     float target[4], pos[4], delta[4];
-    char *data = obj->pvars;
+    TalkingNpcVars *data = obj->pvars;
     char *player;
     float speed, rate, yaw, pitch, random_yaw;
     int active;
@@ -92,14 +93,14 @@ void talking_npc_update_pal(Moby *obj) {
             moby_set_state(obj, 1, -1);
         }
         if (obj->state == 3) {
-            if (!IsPointInCuboid(&g_hero.motion, *(int *)(data + 0x118)) || !g_game_flag_table.unlocked) {
+            if (!IsPointInCuboid(&g_hero.motion, data->cuboid_index) || !g_game_flag_table.unlocked) {
                 g_talking_npc_greeted = 1;
             }
         }
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, *(int *)(data + 0x118))) {
+        if (IsPointInCuboid(&g_hero.motion, data->cuboid_index)) {
             if (req_push_queue(g_request_l09_queue, 99)) {
                 level_apply_index_for_key(obj);
                 req_launch_queued(g_request_l09_queue);
@@ -124,7 +125,7 @@ void talking_npc_update_pal(Moby *obj) {
         }
         break;
     case 3:
-        if (IsPointInCuboid(&g_hero.motion, *(int *)(data + 0x118))) {
+        if (IsPointInCuboid(&g_hero.motion, data->cuboid_index)) {
             if (g_game_flag_table.completed) {
                 if (req_push_queue(g_request_l09_queue, 103)) {
                     req_push_queue(g_request_l09_queue, 11);
@@ -181,7 +182,7 @@ void talking_npc_update_pal(Moby *obj) {
         }
         break;
     case 6:
-        if (IsPointInCuboid(&g_hero.motion, *(int *)(data + 0x118)) && g_frame_l09_counter < 10 && g_game_flag_table.unlocked
+        if (IsPointInCuboid(&g_hero.motion, data->cuboid_index) && g_frame_l09_counter < 10 && g_game_flag_table.unlocked
             && !g_talking_npc_greeted) {
             if (req_push_queue(g_request_l09_queue, 102)) {
                 req_launch_queued(g_request_l09_queue);
@@ -211,8 +212,8 @@ void talking_npc_update_pal(Moby *obj) {
     }
 
     if (obj->state) {
-        if (obj->next_seq == 1 && FastDecTimer(data + 0x114)) {
-            *(s16 *)(data + 0x114) = FloatToInt((math_random_float_range(1200.0f, 2400.0f) * 5.0f + 2.0f) * 0.16666667f);
+        if (obj->next_seq == 1 && FastDecTimer(&data->timer_114)) {
+            data->timer_114 = FloatToInt((math_random_float_range(1200.0f, 2400.0f) * 5.0f + 2.0f) * 0.16666667f);
             if (obj->next_seq != 2) {
                 anim_start_blended(obj, 2, 0, 8);
             }
@@ -230,27 +231,27 @@ void talking_npc_update_pal(Moby *obj) {
         if (vec_distance_xy(obj->position, player) < 8.0f
             && FastDiffRots(obj->rot[2], yawToHero(obj)) < 1.57079649f) {
             if (FastVecLength(player + 0x90) > 0.01f) {
-                *(s16 *)(data + 0x110) = 100;
+                data->timer_110 = 100;
             } else {
-                FastDecTimer(data + 0x110);
+                FastDecTimer(&data->timer_110);
             }
-        } else if (*(s16 *)(data + 0x110)) {
-            *(s16 *)(data + 0x110) = 0;
-            qcopy(data + 0x100, g_hero.motion.body_center);
+        } else if (data->timer_110) {
+            data->timer_110 = 0;
+            qcopy(data->unk_100, g_hero.motion.body_center);
         }
-        if (FastDecTimer(data + 0x112)) {
-            *(s16 *)(data + 0x112) = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
+        if (FastDecTimer(&data->timer_112)) {
+            data->timer_112 = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
             random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.017453294f;
-            vec_build_spherical_offset(data + 0x100, 6.0f, random_yaw, pitch);
-            FastVecAdd(data + 0x100, data + 0x100, obj->position);
+            vec_build_spherical_offset(data->unk_100, 6.0f, random_yaw, pitch);
+            FastVecAdd(data->unk_100, data->unk_100, obj->position);
         }
-        if (*(s16 *)(data + 0x110)) {
+        if (data->timer_110) {
             qcopy(target, g_hero.motion.body_center);
             speed = 0.04f;
             rate = 0.3f;
         } else {
-            qcopy(target, data + 0x100);
+            qcopy(target, data->unk_100);
         }
     }
     if (active) {
@@ -269,13 +270,13 @@ void talking_npc_update_pal(Moby *obj) {
         } else if (pitch < -0.52359885f) {
             pitch = -0.52359885f;
         }
-        *(float *)(data + 0x64) = pitch;
-        *(float *)(data + 0x68) = yaw * 0.6f;
-        *(float *)(data + 0xE8) = yaw * 0.4f;
+        data->pitch = pitch;
+        data->unk_068 = yaw * 0.6f;
+        data->unk_0E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags) {
-        *(float *)(data + 0x70) = 2.75f;
+        data->unk_070 = 2.75f;
     }
     updateJoint(obj, data, 0, speed, rate);
-    updateJoint(obj, data + 0x80, 1, speed, rate);
+    updateJoint(obj, (char *)data + 0x80, 1, speed, rate);
 }

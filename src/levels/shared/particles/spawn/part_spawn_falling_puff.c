@@ -1,5 +1,6 @@
+#include "common.h"
+#include "pvars/effect_spawner4769.h"
 #include "structs/moby.h"
-#include "names.h"
 #include "vector_math.h"
 
 /* KEPT: it is declared to return the particle: that ends the read of the random byte in $v0 before the arguments are
@@ -44,11 +45,6 @@ void part_spawn_falling_puff(Moby *moby)
     }
 }
 
-/* The own data of the moby below. */
-typedef struct {
-    /* 0x00 */ s32 is_blocked; /* not 0: a hit does nothing */
-} BreakableVars;
-
 /* Moby.state of the moby below. */
 enum BreakableState {
     BREAKABLE_STARTS = 0,
@@ -72,7 +68,7 @@ extern f32 g_l07_spawner_piece_velocity_range[2] __attribute__((sda));
 void effect_l07_spawner_update(Moby *moby_arg)
 {
     Moby *moby = moby_arg;
-    BreakableVars *vars = moby->pvars;
+    EffectSpawner4769Vars *vars = moby->pvars;
 
     switch (moby->state) {
     case BREAKABLE_STARTS:

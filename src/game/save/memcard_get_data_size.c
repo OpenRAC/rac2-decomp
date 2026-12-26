@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/memcard.h"
 
 
@@ -129,30 +130,30 @@ void FillSaveSlotInfo(char *src, int slot, int entry)
 
 /* The existing implementation is in 0029B658-rc2.c. */
 
-extern char *g_resident_data_base[] __attribute__((sda));
-extern void menu_set_screen_value_restart_four_fades(void *, int);
+extern UiState *g_ui[] __attribute__((sda));
+extern void hud_show_bolts(void *, int);
 
 /* Passes a value on to the level object, if one is loaded. */
 void level_forward_value(int value) {
-    if (g_resident_data_base[0] != 0)
-        menu_set_screen_value_restart_four_fades(g_resident_data_base[0] + 0x376C8, value);
+    if (g_ui[0] != 0)
+        hud_show_bolts(&g_ui[0]->hud.hud, value);
 }
 
-extern void menu_set_screen_value_restart_fades(void *, int, int);
+extern void hud_show_ammo(void *, int, int);
 
 /* Passes two values on to the level object, if one is loaded. */
 void level_forward_pair(int first, int second) {
-    if (g_resident_data_base[0] != 0)
-        menu_set_screen_value_restart_fades(g_resident_data_base[0] + 0x376C8, first, second);
+    if (g_ui[0] != 0)
+        hud_show_ammo(&g_ui[0]->hud.hud, first, second);
 }
 
 
-extern void menu_set_flag_restart_fades(void *, int);
+extern void meter_show(void *, int);
 
 /* Passes a value on to another part of the level object, if one is loaded. */
 void level_forward_value_b(int value) {
-    if (g_resident_data_base[0] != 0)
-        menu_set_flag_restart_fades(g_resident_data_base[0] + 0x37EB0, value);
+    if (g_ui[0] != 0)
+        meter_show(&g_ui[0]->hud.hud.meter, value);
 }
 
 /* A08-sda-offset-40 freshly exact-verified under family reservation */
@@ -183,8 +184,8 @@ extern void hud_update_subobject_primary(void *);
 
 /* Runs the level object update routine, if a level object is loaded. */
 void level_run_update(void) {
-    if (g_resident_data_base[0] != 0)
-        hud_update_subobject_primary(g_resident_data_base[0] + 0x36F28);
+    if (g_ui[0] != 0)
+        hud_update_subobject_primary(&g_ui[0]->hud);
 }
 
 /* Draws a framed text box with the HUD object of the level data, if level data is loaded. The

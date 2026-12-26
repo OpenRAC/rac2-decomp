@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/pair_game.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PairGameVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-} PairGameVars;
 
 typedef union {VecQuad q;float v[4];} Vector;
 

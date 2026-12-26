@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/sliding_door.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlidingDoorVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 sound;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-} SlidingDoorVars;
 
 extern void moby_set_state(void *, int, int);
 extern int flag_set_first_pending(void *);
@@ -53,9 +44,9 @@ void sliding_l09_door_update(Moby *obj) {
         speed = g_door_slide_speed * 0.000277777785f;
         accel = g_door_slide_accel * 0.000277777785f;
         if (((DobboDoorMotion *)data)->value[data->unk_14] < 1.0f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)((char *)data+8)+data->unk_14,1.0f,speed,accel,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)&data->unk_08+data->unk_14,1.0f,speed,accel,1.0f);
         if (((DobboDoorMotion *)data)->value[data->unk_14] > 0.6f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next],(float *)((char *)data+8)+next,1.0f,speed,accel,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next],(float *)&data->unk_08+next,1.0f,speed,accel,1.0f);
         dobbo_update_spin_direction(obj);
         if (((DobboDoorMotion *)data)->value[next] >= 1.0f) moby_set_state(obj,3,-1);
         break;
@@ -72,9 +63,9 @@ void sliding_l09_door_update(Moby *obj) {
         speed4 = g_door_slide_speed * 0.000277777785f;
         accel4 = g_door_slide_accel * 0.000277777785f;
         if (((DobboDoorMotion *)data)->value[next4] > 0.2f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next4],(float *)((char *)data+8)+data->unk_14,0.2f,speed4,accel4,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[next4],(float *)&data->unk_08+data->unk_14,0.2f,speed4,accel4,1.0f);
         if (((DobboDoorMotion *)data)->value[next4] < 0.6f)
-            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)((char *)data+8)+next4,0.2f,speed4,accel4,1.0f);
+            math_step_value_toward_target(&((DobboDoorMotion *)data)->value[data->unk_14],(float *)&data->unk_08+next4,0.2f,speed4,accel4,1.0f);
         dobbo_update_spin_direction(obj);
         if (((DobboDoorMotion *)data)->value[data->unk_14] <= 0.2f) {
             obj->unk_BC = 0;

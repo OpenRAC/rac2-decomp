@@ -52,7 +52,7 @@ void arena_update_challenge_menu(Moby *object)
     InputView *input;
     if (mode_get_stack_top()==5) return;
     if (g_hero.state.current!=HERO_STATE_STAND_STILL) hero_l00_set_move_state(HERO_STATE_STAND_STILL,1);
-    if (state->timer==0) {
+    if (state->timer_11A==0) {
         if (((int)g_pad_state.pressed_unmasked&PAD_RIGHT) && state->unk_118<13) {
             for (i=state->unk_118+1;i<14;i++) {
                 if (!g_game_flag_table[arena_get_challenge_save_index(TABLE[i][2])]) continue;
@@ -66,7 +66,7 @@ void arena_update_challenge_menu(Moby *object)
                     if (!choice->enabled) continue;
                 }
                 state->unk_118=i;
-                state->timer=15;
+                state->timer_11A=15;
                 state->unk_128=15;
                 snd_play_from_global_bank(3,0,0);
                 break;
@@ -93,17 +93,17 @@ void arena_update_challenge_menu(Moby *object)
                 break;
             }
             if (!found) state->unk_118=0;
-            state->timer=15;
+            state->timer_11A=15;
             state->unk_126=15;
             snd_play_from_global_bank(3,0,0);
         }
-    } else FastDecTimer((short *)&state->timer);
+    } else FastDecTimer((short *)&state->timer_11A);
     input = (InputView *)&g_pad_state;
     if (input->field1c4&0x40) {
         if (state->unk_118==0) {
             state->unk_120=(unsigned short)state->unk_118;
             state->unk_122=0;
-            g_game_flag_table[0x3c]=((u8 *)state)[0x118];
+            g_game_flag_table[0x3c]=*(u8 *)&state->unk_118;
             moby_set_state(object,8,-1);
             cam_set_mode_state(2);
             hero_start_loader_state(0);
@@ -118,7 +118,7 @@ void arena_update_challenge_menu(Moby *object)
         }
         state->unk_120=(unsigned short)state->unk_118;
         state->unk_122=0;
-        g_game_flag_table[0x3c]=((u8 *)state)[0x118];
+        g_game_flag_table[0x3c]=*(u8 *)&state->unk_118;
         moby_set_state(object,8,-1);
         cam_set_mode_state(2);
         hero_start_loader_state(0);

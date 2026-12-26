@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselOrbitTetherVars {
-    /* 0x00 */ u8 pad_00[0x2A0];
-    /* 0x2A0 */ s32 unk_2A0;
-    /* 0x2A4 */ u8 pad_2A4[0xCD];
-    /* 0x371 */ u8 unk_371;
-    /* 0x372 */ u8 pad_372[0x3E];
-    /* 0x3B0 */ f32 unk_3B0;
-} DamoselOrbitTetherVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DamoselMobyInitVars {
@@ -41,10 +32,10 @@ extern float func_2F91F0(float, float);
 
 /* Updates the tether glow of an object: starts its effect once, then advances the glow angle each frame. */
 void tether_update_glow(Moby *moby) {
-    DamoselOrbitTetherVars *state = moby->pvars;
+    DamoselEnemy2Vars *state = moby->pvars;
 
     if (state->unk_371 == 0)
-        func_31AF00(state->unk_2A0, 2, (char *)state + 0x370);
+        func_31AF00((s32)state->unk_2A0, 2, (char *)state + 0x370);
     func_2F8EA8((char *)state + 0x380, 2, state->unk_3B0);
     state->unk_3B0 = func_2F91F0(state->unk_3B0,
                                             g_tether_glow_angle_degrees * 0.000290888245f);
@@ -79,7 +70,6 @@ void moby_init_look(Moby *moby) {
 extern int g_selected_moby;
 
 extern float g_target_point_dot_threshold __attribute__((sda));
-
 
 extern void FastVecSub(char *out, char *a, char *b);
 

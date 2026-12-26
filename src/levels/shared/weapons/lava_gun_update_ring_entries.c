@@ -2,8 +2,8 @@
 /* Per-frame step over a ring of 35 entries of 0x40 bytes: now and then hands one entry to a
    helper, and now and then fires a second helper on it. */
 #include "common.h"
+#include "pvars/damosel_lava_gun.h"
 #include "structs/moby.h"
-#include "pvars/lava_gun.h"
 
 extern char *g_lava_gun_ring_entries __attribute__((sda));
 extern int func_001163B0(void);
@@ -15,7 +15,7 @@ extern void part_spawn_white_flash(void *entry, void *next, int zero, float scal
    near the tail of the live ones. */
 void lava_gun_update_ring_entries(Moby *moby)
 {
-    LavaGunVars *vars = moby->pvars;
+    DamoselLavaGunVars *vars = moby->pvars;
     int ring_head = vars->ring_head;
     int ring_count = vars->ring_count;
     int head_plus_two;

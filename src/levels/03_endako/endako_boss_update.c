@@ -132,12 +132,12 @@ void endako_boss_update(Moby *moby) {
             moby_set_state(moby,6,2);
             *(u16 *)((u8 *)moby + 0x34)=(*(u16 *)((u8 *)moby + 0x34)&0xFFBE)|0x1000;
             *(s32 *)((u8 *)moby + 0x98)=*(s32 *)((u8 *)moby->pclass + 0x10);
-            path=g_path_l03_entry_table[vars->unk_88];
+            path=g_path_l03_entry_table[vars->unk_088];
             vars->unk_2DC=vars->unk_320; vars->path=path; vars->unk_2D8=vars->unk_320;
             qcopy(vars->unk_290,path+vars->unk_320*16+0x10); qcopy(moby->position,vars->unk_290);
             vars->unk_2A0[2]=fast_arc_tan(g_hero_l03_state_block.position[0]-*(float *)((u8 *)moby + 0x10),g_hero_l03_state_block.position[1]-*(float *)((u8 *)moby + 0x14));
             *(float *)((u8 *)moby + 0xF8)=vars->unk_2A0[2];
-            {u8 *linked_moby=g_moby_record_base+(vars->unk_A8<<8);
+            {u8 *linked_moby=g_moby_record_base+(vars->unk_0A8<<8);
             vars->blend=0.16666667f; vars->timer_2E0=60; vars->unk_290[2]-=7.0f;
             moby_set_flag_bit(linked_moby,0);}
             script_queue_keyed_request(vars->request_key_B0,-1);
@@ -178,7 +178,7 @@ void endako_boss_update(Moby *moby) {
                     *(VecQuad *)((u8 *)b + 0)=0; b[1]=math_random_signed_float_range(0,0.1f);b[2]=math_random_signed_float_range(0,0.1f);b[3]=1;
                     *(VecQuad *)((u8 *)a + 0)=*(VecQuad *)((u8 *)b + 0);moby_transform_joint_point(moby,i+2,c);transform_vector(a,a,c);
                     vec_scale_to_length(b,c,g_endako_boss_move_speed_a*0.016666668f);
-                    PlayMobySound(3,0,moby);n=spark_shot_spawn(moby,a,b,((u8 *)vars)[0x34]);endako_boss_add_target(moby,n);
+                    PlayMobySound(3,0,moby);n=spark_shot_spawn(moby,a,b,vars->info.damage);endako_boss_add_target(moby,n);
                 }
             }
         }
@@ -203,7 +203,7 @@ void endako_boss_update(Moby *moby) {
         if(math_is_value_within_step(moby,2.0f)) {
             moby_transform_joint_to_world(moby,4,a);qcopy(b,moby->rot_rows);b[2]=0;
             vec_scale_to_length(b,b,g_endako_boss_move_speed_b*0.016666668f);
-            n=((u8 *)vars)[0x36];PlayMobySound(4,0,moby);
+            n=vars->info.unk_15[1];PlayMobySound(4,0,moby);
             object_spawn_and_init(moby,a,b,b,30,(float)n,(float)n,80,1,1.0f);
         }
         if((moby->anim_flags&MOBY_ANIM_ENDED) && fast_dec_word_timer(&vars->timer_33C)) moby_set_state(moby,6,2);
@@ -223,9 +223,9 @@ void endako_boss_update(Moby *moby) {
             lateral=g_endako_boss_lateral_offsets[vars->unk_3C2-1]*side;
             c[2]=2*height/(float)n; c[1]=lateral;}
             *(VecQuad *)((u8 *)b + 0)=*(VecQuad *)((u8 *)c + 0);matrix_mul_vec3(b,b,moby->rot_rows);
-            FastVecScale(c,b,(float)(n>>1));FastVecAdd(c,c,a);FastVecSub(c,&vars->unk_50,c);c[2]=0;
+            FastVecScale(c,b,(float)(n>>1));FastVecAdd(c,c,a);FastVecSub(c,vars->aim.position,c);c[2]=0;
             vec_scale_to_length(c,c,g_endako_boss_lateral_offsets[vars->unk_3C2-1]*0.016666668f);
-            part_create_interpolated_emitter(moby,0,a,b,c,n,300,((u8 *)vars)[0x35]);
+            part_create_interpolated_emitter(moby,0,a,b,c,n,300,vars->info.unk_15[0]);
         }
         break;
     }
@@ -261,7 +261,7 @@ void endako_boss_update(Moby *moby) {
         state_time=IntToFloat(*(u16 *)((u8 *)moby + 0x96));vars->blend-=state_time*9.259259968530387e-05f;vars->unk_290[2]+=vars->blend;
         if(!vars->unk_3C0 && vars->unk_290[2]<vars->unk_2B8-1) {vars->unk_3C0=1;SetDeathBits(moby,0,3);}
         if(vars->unk_290[2]<vars->unk_2B8-12) {
-            cam_end_override(vars->unk_2C8);moby_set_flag_bit(g_moby_record_base+(vars->unk_A4<<8),0);script_queue_keyed_request(vars->request_key_B4,vars->request);
+            cam_end_override((s32)vars->camera_override);moby_set_flag_bit(g_moby_record_base+(vars->unk_0A4<<8),0);script_queue_keyed_request(vars->request_key_B4,vars->request);
             if((s32)vars->unk_2C4)DeleteMoby(vars->unk_2C4);
             g_endako_boss_flags[1]=1;moby_mark_table_entry_flagged(moby->mission);n=vars->sound;
             if(n!=-1) {u8 *sound=g_sound_l03_slot_table+n*0x70;if(*(u8 **)(sound+0x88)==moby && sound[0x74])snd_stop_voice(n);}

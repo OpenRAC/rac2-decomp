@@ -7,6 +7,7 @@
 
 
 #include "common.h"
+#include "pvars/megarocket_cannon.h"
 #include "structs/moby.h"
 
 /* func_L00_0040DF58 is in L00_0040DF58-g8.c. */
@@ -24,7 +25,7 @@
    registers instead of an immediate compare. */
 int object_value_to_grade_pal(Moby *object)
 {
-    int value = *(short *)((int)object->pvars + 0x1A);
+    int value = ((MegarocketCannonVars *)object->pvars)->unk_1A;
     int upper = 0x32;
     int lower = 0x19;
     int result = 1;

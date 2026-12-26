@@ -12,7 +12,7 @@ extern void DoGifPaging(void);
 extern int GetIconFrame(int, int);
 extern void hud_draw_sprite(int, int, int, int, int, int);
 extern int g_save_menu_screen;
-extern char g_pause_menu_state[];
+extern char g_menu_system[];
 
 /* One save-slot summary row of the save context at D_001393E0 (28 bytes). */
 typedef struct {
@@ -91,7 +91,7 @@ int save_slot_list_draw_us2(char *menu)
     for (i = 0; i < 4; i++) {
         record = &g_save_slot_rows[i];
         context = (SaveData *)((char *)g_save_slot_rows - 0x30);
-        if (context->mode >= 3 || context->selected >= 0 || *(int *)(g_pause_menu_state + 0x164) <= 10 || context->head[2] != 2) {
+        if (context->mode >= 3 || context->selected >= 0 || *(int *)(g_menu_system + 0x164) <= 10 || context->head[2] != 2) {
             y += g_save_slot_line_height * 3;
         } else if (record->state == -1) {
             y += g_save_slot_line_height;

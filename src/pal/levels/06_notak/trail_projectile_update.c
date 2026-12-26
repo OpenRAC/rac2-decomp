@@ -5,20 +5,11 @@
  * local is allowed by the same owner ruling.
  */
 #include "common.h"
+#include "pvars/notak_trail_projectile.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakTrailProjectileVars {
-    /* 0x00 */ u8 pad_00[0x3C];
-    /* 0x3C */ void *unk_3C;
-    /* 0x40 */ f32 distance;
-    /* 0x44 */ u8 pad_44[0x4];
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ s32 sound_slot;
-} NotakTrailProjectileVars;
 
 extern short g_trail_active_timers[] __attribute__((sda));
 extern short g_trail_alpha_timers[] __attribute__((sda));
@@ -83,7 +74,7 @@ void trail_l06_projectile_update_pal(Moby *moby) {
         make_hit_descriptor(collision, moby, 1, vars, vars->distance);
         *(unsigned short *)(collision + 0x1A) = (u16)moby->oclass;
         if (CollLine(moby->position, pos, 0, moby, collision) ||
-            func_0031EBF8(0.3f, moby->position, 0, moby) || fast_dec_word_timer((char *)vars + 0x38)) {
+            func_0031EBF8(0.3f, moby->position, 0, moby) || fast_dec_word_timer(&vars->unk_38)) {
             hit = (char *)g_collision_l06_result.moby;
             if (hit) {
                 if (hit == vars->unk_3C) goto update_position;

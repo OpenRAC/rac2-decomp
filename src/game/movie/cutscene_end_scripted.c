@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 
@@ -15,8 +16,7 @@ extern SceneContextEnd g_scene_music_state;
 typedef struct { char pad[0x12C0]; Moby *object; } SceneEndRoot;
 typedef struct { char pad[0xB0]; float fade; } SceneFade;
 extern SceneFade g_view_params;
-typedef struct { char pad[0xFC]; Moby *object; } SceneOwnerEnd;
-extern SceneOwnerEnd g_pause_menu_state;
+extern MenuSystem g_menu_system;
 /* Read at an offset from an earlier small-data name (as in 002F5220-g8.c), so
    retail never puts the load in a delay slot. */
 typedef struct { int unk0; Moby *moby; void *data; } SceneTalkEnd;
@@ -69,6 +69,6 @@ void cutscene_end_scripted(void)
     { SceneEndRoot *owner = ((SceneEndRoot *)&g_hero);
     if (owner->object) { DeleteMoby(owner->object); owner->object = 0; } }
     if (g_dialogue_talk_state.moby) g_dialogue_talk_state.moby->flags &= ~1;
-    obj = g_pause_menu_state.object;
-    if (obj) { obj->flags &= ~1; g_pause_menu_state.object = 0; }
+    obj = g_menu_system.scene_moby;
+    if (obj) { obj->flags &= ~1; g_menu_system.scene_moby = 0; }
 }

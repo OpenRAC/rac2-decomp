@@ -1,24 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/breakable.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BreakableVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2E];
-    /* 0x54 */ u8 unk_54;
-    /* 0x55 */ u8 unk_55;
-    /* 0x56 */ u8 unk_56;
-    /* 0x57 */ u8 unk_57;
-    /* 0x58 */ u8 unk_58;
-    /* 0x59 */ u8 unk_59;
-    /* 0x5A */ u8 pad_5A[0xA];
-    /* 0x64 */ f32 unk_64;
-} BreakableVars;
 
 extern void moby_set_state(void *,int,int);
 extern float FastAddRotations(float,float);
@@ -47,8 +32,8 @@ void breakable_l08_update_pal(Moby *moby) {
     int id;
     switch(moby->state) {
     case 0:
-        vars->unk_24=5;
-        vars->unk_20=5.0f;
+        vars->info.max_health=5;
+        vars->info.health=5.0f;
         moby_set_state(moby,1,-1);
         break;
     case 1:
@@ -59,9 +44,9 @@ void breakable_l08_update_pal(Moby *moby) {
             vars->unk_58=128;
             vars->unk_59=128;
             gfx_start_color_fade_pal(moby,(char *)vars+0x50);
-            if(g_active_emitter_count<4) vars->unk_20-=hit;
+            if(g_active_emitter_count<4) vars->info.health-=hit;
         }
-        if(vars->unk_20<0.0f) {
+        if(vars->info.health<0.0f) {
             PlayMobySound(0,0,moby);
             moby_set_state(moby,2,-1);
         }

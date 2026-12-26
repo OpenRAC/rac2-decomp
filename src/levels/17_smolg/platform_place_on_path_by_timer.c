@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/triggered_anchor_mover.h"
 #include "structs/moby.h"
 
 extern float g_anchor_move_seconds __attribute__((sda));
@@ -28,11 +29,11 @@ void platform_place_on_path_by_timer(char *object_in, char *path_in, char *old_p
     s32 truncated;
     char *path = path_in;
     Moby *moby = object_in;
-    char *vars;
+    TriggeredAnchorMoverVars *vars;
     char *old_position = old_position_in;
 
     vars = moby->pvars;
-    value = *(f32 *)(vars + 0xA8);
+    value = vars->angle;
     value = value * 3.1415929f;
     value = value / (g_anchor_move_seconds * 60.0f);
     wave = FastCos(value);
@@ -50,5 +51,5 @@ void platform_place_on_path_by_timer(char *object_in, char *path_in, char *old_p
         FastVecScale(delta, delta, fraction);
         FastVecAdd(moby->position, delta, (f32 *)(path + (index * 16 + 0x10)));
     }
-    *(f32 *)(vars + 0xC0) = moby->position[2] - *(f32 *)(old_position + 8);
+    vars->unk_0C0 = moby->position[2] - *(f32 *)(old_position + 8);
 }

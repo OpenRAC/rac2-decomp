@@ -47,7 +47,7 @@ extern f32 vec_distance_xy(void *a, void *b);
 void path_hand_state_to_nearest_pal(Moby *moby)
 {
     PathState *state = moby->pvars;
-    u8 *nearest;
+    Moby *nearest;
     f32 nearest_dist;
     f32 vec[4];
     u16 *list_entry;
@@ -76,7 +76,7 @@ void path_hand_state_to_nearest_pal(Moby *moby)
             }
         }
         if (nearest != 0) {
-            PathState *dest_state = *(PathState **)(nearest + 0x68);
+            PathState *dest_state = nearest->pvars;
 
             dest_state->f2B0 = state->f2B0;
             dest_state->f2B4 = state->f2B4;

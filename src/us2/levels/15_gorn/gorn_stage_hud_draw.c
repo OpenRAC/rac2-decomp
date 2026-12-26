@@ -71,7 +71,7 @@ extern s32 sprintf(char *, char *, ...);
 extern void text_draw_medium(s32, s32, u64, char *, s32);
 extern s32 fast_dec_word_timer(s32 *);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
-extern void *table_find_by_id(void *, s32);
+extern void *image_table_find(void *, s32);
 extern f32 IntToFloat(s32);
 /* (sprite, x, y, color, scale, angle): the EE passes the integer and float arguments in their own
    register banks. */
@@ -86,7 +86,7 @@ extern void level_store_value_plus_one_us2(s32);
 extern s32 level_lookup_step_table(void);
 extern void hud_draw_scaled_us2(void), hud_draw_object_markers(void);
 
-/* The shape of scaled_screen_coord in src/game/ui/menus/menu_page_draw_9.c, with this level's display scale. */
+/* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
     f32 scaled = value * g_screen_l15_scale + 0.5f;
@@ -179,12 +179,12 @@ s32 gorn_stage_hud_draw_us2(void) {
     }
 
     if (g_challenge_menu_data) {
-        g_label_sprite_a = table_find_by_id(g_challenge_menu_data + 0x8710, 128);
-        g_label_sprite_b = table_find_by_id(g_challenge_menu_data + 0x8710, 129);
-        g_label_sprite_c = table_find_by_id(g_challenge_menu_data + 0x8710, 130);
-        g_label_sprite_d = table_find_by_id(g_challenge_menu_data + 0x8710, 131);
-        g_label_sprite_e = table_find_by_id(g_challenge_menu_data + 0x8710, 132);
-        g_label_sprite_f = table_find_by_id(g_challenge_menu_data + 0x8710, 133);
+        g_label_sprite_a = image_table_find(g_challenge_menu_data + 0x8710, 128);
+        g_label_sprite_b = image_table_find(g_challenge_menu_data + 0x8710, 129);
+        g_label_sprite_c = image_table_find(g_challenge_menu_data + 0x8710, 130);
+        g_label_sprite_d = image_table_find(g_challenge_menu_data + 0x8710, 131);
+        g_label_sprite_e = image_table_find(g_challenge_menu_data + 0x8710, 132);
+        g_label_sprite_f = image_table_find(g_challenge_menu_data + 0x8710, 133);
         x = IntToFloat(g_screen_width) * 0.5f;
         y = screen_coord(g_screen_l15_mode, 200.0f, 4.0f);
         gfx_draw_scaled_object(g_label_sprite_a, x, y, 0x60442d00, 1.0f, 0.0f);
@@ -284,10 +284,10 @@ s32 gorn_stage_hud_draw_us2(void) {
     }
 
     hud_draw_scaled_us2();
-    sprite0 = table_find_by_id(g_challenge_menu_data + 0x8710, 186);
+    sprite0 = image_table_find(g_challenge_menu_data + 0x8710, 186);
     /* data, done with, holds the second sprite. */
-    data = table_find_by_id(g_challenge_menu_data + 0x8710, 187);
-    sprite2 = table_find_by_id(g_challenge_menu_data + 0x8710, 188);
+    data = image_table_find(g_challenge_menu_data + 0x8710, 187);
+    sprite2 = image_table_find(g_challenge_menu_data + 0x8710, 188);
     gfx_draw_scaled_object(sprite0, g_label_offset_x + 4.0f, label_y(sprite0, g_label_offset_y + 4.0f, g_screen_l15_scale, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
     gfx_draw_scaled_object(data, g_label_offset_x + 4.0f, label_y(data, g_label_offset_y + 4.0f, g_screen_l15_scale, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
     gfx_draw_scaled_object(sprite2, g_label_offset_x + 4.0f, label_y(sprite2, g_label_offset_y + 4.0f, g_screen_l15_scale, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);

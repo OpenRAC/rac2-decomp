@@ -1,19 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/launched_projectile.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LaunchedProjectileVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ void *unk_70;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 segment;
-    /* 0x7C */ u16 unk_7C;
-    /* 0x7E */ s16 sound;
-} LaunchedProjectileVars;
 
 extern SoundVoices g_sound_state;
 extern u8 *g_moby_l01_table MACRO_ADDR;

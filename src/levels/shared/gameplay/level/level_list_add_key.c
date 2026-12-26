@@ -1,13 +1,8 @@
 #include "common.h"
+#include "pvars/guard.h"
+#include "pvars/levitator_pad.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RpsJudgeVars {
-    /* 0x00 */ u8 pad_00[0x2C8];
-    /* 0x2C8 */ s32 unk_2C8;
-    /* 0x2CC */ s32 unk_2CC;
-} RpsJudgeVars;
 
 /* func_L13_002D5ED8 is in the sibling file L13_002D5ED8-decider.c (its own profile). */
 
@@ -49,7 +44,6 @@ void level_list_add_key(ObjectView *object)
         ++g_recorded_moby_classes.count;
     }
 }
-
 
 extern int IsPointInCuboid(void *, int);
 extern void FadeToBlack(int);
@@ -129,7 +123,7 @@ extern float FastAddRotations(float, float);
 /* Updates a levitator pad that lifts the hero, and makes its glow pulse. */
 void levitator_l13_pad_update(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    LevitatorPadVars *pvars = moby->pvars;
     Hero *hero;
     Hero *hero_state;
     int cam_lock, cuboid, glow;
@@ -142,10 +136,10 @@ void levitator_l13_pad_update(Moby *moby)
         break;
     case 1:
         if (flag_set_first_pending(moby) != 0) {
-            cam_lock = *(int *)pvars;
+            cam_lock = pvars->cam_lock;
             if (cam_lock != -1) {
                 cam_lock_entry(cam_lock);
-                *(int *)pvars = -1;
+                pvars->cam_lock = -1;
             }
         }
         hero = &g_hero;
@@ -153,14 +147,14 @@ void levitator_l13_pad_update(Moby *moby)
             if (g_unlocked_item_flags[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x27F7, 1);
                 hero->levitator_timer = 0xA;
-                turn = *(float *)(pvars + 0xC);
+                turn = pvars->turn;
                 if (turn != 0.0f)
                     hero->levitator_next_power = turn;
             }
         } else {
             hero_state = &g_hero;
             if (hero_state->state.current == HERO_STATE_LEVITATOR) {
-                cuboid = *(int *)(pvars + 8);
+                cuboid = pvars->level;
                 if (cuboid >= 0 && IsPointInCuboid(&hero_state->motion, cuboid) != 0)
                     ref_L13_003C5908_00(6, 1);
             }
@@ -168,8 +162,8 @@ void levitator_l13_pad_update(Moby *moby)
         break;
     }
     if (moby->in_view != 0) {
-        pulse = FastAddRotations(*(float *)(pvars + 4), 0.10471977f);
-        *(float *)(pvars + 4) = pulse;
+        pulse = FastAddRotations(pvars->pulse, 0.10471977f);
+        pvars->pulse = pulse;
         glow = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow > 0x80)
             glow = 0x80;
@@ -181,7 +175,6 @@ void levitator_l13_pad_update(Moby *moby)
             moby->glow_color = glow | 0x80000000;
     }
 }
-
 
 extern int moby_apply_damage_to_object(void *, void *, int);
 extern int PlayMobySound(int, int, char *);
@@ -233,7 +226,6 @@ void enemy_update_explode(Moby *moby)
     }
 }
 
-
 /* The level's entity table: 0x100 bytes an entry. */
 extern char *g_object_table_base __attribute__((section(".sdata")));
 
@@ -244,19 +236,19 @@ extern char *g_object_table_base __attribute__((section(".sdata")));
 /* Plays rock-paper-scissors for two creatures and says who wins: 2 is a draw, 1 means this one wins, 0 means it loses. */
 int rps_judge(Moby *object)
 {
-    RpsJudgeVars *state = object->pvars;
-    Moby *entity = g_object_table_base + (state->unk_2C8 << 8);
+    GuardVars *state = object->pvars;
+    Moby *entity = g_object_table_base + (state->rps_opponent << 8);
     int mine;
     int other;
 
     if (entity->oclass == 0xEA3 /* moby class 3747 */) {
-        mine = state->unk_2CC;
+        mine = state->rps_hand;
         other = *(int *)(entity->pvars + 0x2CC);
     } else if (entity->oclass == 0xEA4 /* moby class 3748 */) {
-        mine = state->unk_2CC;
+        mine = state->rps_hand;
         other = *(int *)(entity->pvars + 0x2C4);
     } else {
-        other = state->unk_2CC;
+        other = state->rps_hand;
         mine = other;
     }
 

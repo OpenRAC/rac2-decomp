@@ -40,7 +40,7 @@ typedef struct FollowerVars {
 } FollowerVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct NotakEffectGroupVars {
+typedef struct ThermWaterVars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ u8 unk_14;
@@ -52,7 +52,7 @@ typedef struct NotakEffectGroupVars {
     /* 0x30 */ u8 pad_30[0x4];
     /* 0x34 */ f32 unk_34;
     /* 0x38 */ s32 sound;
-} NotakEffectGroupVars;
+} ThermWaterVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct NotakObjectRingVars {
@@ -498,12 +498,12 @@ int follower_init_and_check_hits(Moby *moby)
 /* Runs a group of effect objects for the owner: sets them up, updates each step and hides them when the hero is too close. */
 void effect_group_update(Moby *moby)
 {
-    NotakEffectGroupVars *vars;
+    ThermWaterVars *vars;
     Context context;
     float position[4];
     int count, id, allowed;
-    unsigned char *player = g_hero.ship_moby;
-    if (player && *(short *)(player + 0xAA) == 0x45 /* moby class 69 */ && player[0x20] != 254 && player[0x20] != 253 && g_hero.state.current == HERO_STATE_RIDE) return;
+    Moby *player = g_hero.ship_moby;
+    if (player && player->oclass == 0x45 /* moby class 69 */ && player->state != 254 && player->state != 253 && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
     count = 1;

@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/swinging_glow.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwingingGlowPalVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 cuboid_index;
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 glow;
-    /* 0x1C */ f32 unk_1C;
-} SwingingGlowPalVars;
 
 /* func_PAL_L14_003E2AC0, the PAL copy of func_L14_003DE9B0 by way of USA v2.00's
  * func_US2_L14_003DFE88: case 0 also records the current angle at s + 0x1C and scales the
@@ -36,13 +25,13 @@ extern void euler_rotation_basis(void *, void *);
 /* Spinning glow piece: waits for the hero, then turns half a revolution while its colour fades, and pulses its glow all the time. */
 void swinging_glow_update_pal(Moby *self) {
     float v[4] __attribute__((aligned(16)));
-    SwingingGlowPalVars *vars = self->pvars;
+    SwingingGlowVars *vars = self->pvars;
     int glow, fade;
 
     switch ((unsigned char)(s8)self->state) {
     case 0:
-        if (*(int *)vars >= 0) {
-            vars->unk_10 = g_moby_l14_pool + (*(int *)vars << 8);
+        if (vars->unk_00 >= 0) {
+            vars->unk_10 = g_moby_l14_pool + (vars->unk_00 << 8);
             self->glow_color = 0x80404040;
             self->flags |= MOBY_GLOWS;
             vars->unk_14 = 0;
@@ -51,9 +40,9 @@ void swinging_glow_update_pal(Moby *self) {
         }
         vars->unk_04 *= 1.2f;
         if (vars->unk_08) {
-            vars->unk_1C = self->rot[1];
+            *(f32 *)&vars->unk_1C = self->rot[1];
         } else {
-            vars->unk_1C = self->rot[2];
+            *(f32 *)&vars->unk_1C = self->rot[2];
         }
         moby_set_state(self, 1, -1);
         break;

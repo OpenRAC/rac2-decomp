@@ -68,7 +68,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
     float pitch, turn;
     float rate, damping;
     int active;
-    u8 *partner;
+    Moby *partner;
     moby_reset_matching_effects(moby);
     switch (moby->state) {
     case 0:
@@ -76,7 +76,7 @@ void todano_item_trade_npc_update_pal(Moby *moby) {
             partner = CreateMoby(0x127B);
             vars->partner = partner;
             if (partner) {
-                *(u16 *)(partner+0x32) = (u16)moby->draw_dist;
+                partner->draw_dist = (u16)moby->draw_dist;
                 vars->partner[0x30] = moby->update_dist;
                 *(u64 *)(vars->partner+0x38) = moby->light;
                 *(u32 *)(vars->partner+0x78) = moby->glow_color;

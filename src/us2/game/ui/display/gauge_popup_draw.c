@@ -6,6 +6,7 @@
  * (7 November 2026).
  */
 #include "common.h"
+#include "structs/ui_us2.h"
 
 extern int g_gauge_popup_blend __attribute__((sda));
 extern int g_gauge_popup_mode __attribute__((sda));
@@ -26,7 +27,7 @@ typedef struct {
     float opacity;
 } Hud;
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern Subtitle g_subtitle_state;
 extern Hud g_view_params;
 extern float g_hud_scale[] __attribute__((sda));
@@ -34,7 +35,7 @@ extern int g_gauge_popup_state __attribute__((sda));
 extern void UpdateViewContext(void);
 extern float IntToFloat(int);
 extern int FastTweenColor(int, int, float);
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long);
 
@@ -86,7 +87,7 @@ int gauge_popup_draw_us2(void)
     int one;
     float half;
 
-    if (g_resident_data_base[0] != 0 && ((g_subtitle_state.active == 0 && g_subtitle_state.unk24 == -1) || g_gauge_popup_mode == 2)) {
+    if (g_ui[0] != 0 && ((g_subtitle_state.active == 0 && g_subtitle_state.unk24 == -1) || g_gauge_popup_mode == 2)) {
         one = 1;
         half = 0.5f;
         saved_opacity = g_view_params.opacity;
@@ -95,12 +96,12 @@ int gauge_popup_draw_us2(void)
         pulse = IntToFloat(g_gauge_popup_blend) * 0.1f;
         shadow_color = FastTweenColor(0x442D00, 0x60442D00, pulse);
         text_color = FastTweenColor(0xF0C070, 0x55F0C070, pulse);
-        text = table_find_by_id(g_resident_data_base[0] + 0x8710, 0xA6);
+        text = image_table_find(g_ui[0]->images, 0xA6);
         y = (float)label_y(text, 206.0f, g_hud_scale[0], half, one);
         scale = 1.0f;
         zero = 0.0f;
         gfx_draw_scaled_object_two_axes(text, shadow_color, 484.0f, y, scale, scale, zero);
-        text = table_find_by_id(g_resident_data_base[0] + 0x8710, 0xA7);
+        text = image_table_find(g_ui[0]->images, 0xA7);
         gfx_draw_scaled_object_two_axes(text, text_color, 484.0f, (float)label_y(text, 206.0f, g_hud_scale[0], half, one), 1.0f, 1.0f, 0.0f);
         switch (g_gauge_popup_mode) {
         case 0:

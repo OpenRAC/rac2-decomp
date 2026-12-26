@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 
 extern void SetupGifPaging(s32);
 extern void DoGifPaging(void);
@@ -7,8 +8,8 @@ extern char *GetLocalizedString(s32);
 extern void AppendScreenRectPacket(s32, s32, s32, s32, u64, s32);
 extern void DrawMenuNavigationFramesAndLabels(s32, s32);
 extern void gfx_draw_scaled_object_two_axes(s32, s32, f32, f32, f32, f32, f32);
-extern void *table_find_by_id(s32, s32);
-extern s32 g_resident_data_base;
+extern void *image_table_find(s32, s32);
+extern UiState *g_ui;
 extern s32 g_screen_width;
 extern f32 g_menu_alpha_scale;
 extern f32 g_hud_scale;
@@ -33,7 +34,7 @@ static __inline__ s32 hud_coord(f32 value, f32 scale, f32 half, s32 active)
 }
 
 /* Draws the six-page viewer with its title, arrows, divider line and the text of the current page. */
-s32 page_viewer_draw_short(void) {
+s32 paintings_page_draw(void) {
     f32 z, scale_y, half;
     s32 sprite;
     s32 center, one;
@@ -41,11 +42,11 @@ s32 page_viewer_draw_short(void) {
     SetupGifPaging(0);
     z = 0.0f;
     one = 1;
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xDE);
+    sprite = image_table_find(g_ui->images, 0xDE);
     gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)g_page_viewer_frame_y, 1.0f, g_menu_alpha_scale, z);
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xDF);
+    sprite = image_table_find(g_ui->images, 0xDF);
     gfx_draw_scaled_object_two_axes(sprite, 0x60241700, (f32)(g_screen_width / 2), (f32)g_page_viewer_frame_y, 1.0f, g_menu_alpha_scale, z);
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xE0);
+    sprite = image_table_find(g_ui->images, 0xE0);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)g_page_viewer_frame_y, 1.0f, g_menu_alpha_scale, z);
     DrawMenuNavigationFramesAndLabels(g_page_viewer_page != 0, g_page_viewer_page != 5);
     scale_y = g_hud_scale;

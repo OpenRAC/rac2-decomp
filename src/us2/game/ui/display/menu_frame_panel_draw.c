@@ -1,10 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
-extern char *g_resident_data_base;
-extern void menu_draw_frame(void *);
+#include "common.h"
+#include "structs/ui_us2.h"
+
+extern UiState *g_ui;
+extern void help_log_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void menu_frame_panel_draw_us2(void) {
-    if (g_resident_data_base != 0)
-        menu_draw_frame(g_resident_data_base + 0x3C7E8);
+    if (g_ui != 0)
+        help_log_screen_draw(&g_ui->help_log_screen);
 }

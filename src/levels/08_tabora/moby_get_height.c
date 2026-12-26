@@ -1,20 +1,10 @@
 #include "common.h"
+#include "pvars/water.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct WaterVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ f32 unk_28;
-} WaterVars;
-
 extern char *g_moby_array __attribute__((sda));
-
 
 /* Tuning words read by func_L08_003D3EF8. */
 extern float g_seesaw_spark_speed_min __attribute__((sda));
@@ -106,12 +96,12 @@ void water_update(Moby *owner)
 {
     L08SpawnBlock spawn_block;
     Hero *world = &g_hero;
-    char *hero = world->ship_moby;
+    Moby *hero = world->ship_moby;
     WaterVars *vars;
     int spawn_count;
 
-    if (hero != 0 && *(short *)(hero + 0xAA) == 0x45 &&
-        *(unsigned char *)(hero + 0x20) != 0xFE && *(unsigned char *)(hero + 0x20) != 0xFD &&
+    if (hero != 0 && hero->oclass == 0x45 &&
+        hero->state != 0xFE && hero->state != 0xFD &&
         world->state.current == HERO_STATE_RIDE)
         return;
     vars = owner->pvars;

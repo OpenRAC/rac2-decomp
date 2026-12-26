@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/weapon_row.h"
 
 extern void func_0033AF48_2();
@@ -7,11 +8,11 @@ extern int func_002DAF68_1();
 
 extern void func_00336A78_5();
 
-extern void hud_draw_colored_quad_widget();
+extern void icon_draw();
 
 extern void func_00336320_4();
 
-extern void info_panel_draw_counters();
+extern void planet_screen_draw_counters();
 
 
 extern char *func_L00_0042BAD0_6(u8 *);
@@ -39,61 +40,67 @@ extern RecentSlot **g_radial_menu_pages[] __attribute__((sda));
 
 /* Forwards one object pointer, eight pointer-plus-constant arguments and a null to ten calls in a fixed order. */
 /* Tears down the radial menu by calling the cleanup of each of its parts in turn. */
-void radial_menu_destroy(char *p)
+void planet_screen_draw(UiPlanetScreen *p)
 {
-    func_0033AF48_2(p + 8);
+    func_0033AF48_2(&p->prompts);
     func_002DAF68_1(0);
-    func_00336A78_5(p + 744);
-    func_00336A78_5(p + 816);
-    func_00336A78_5(p + 888);
-    hud_draw_colored_quad_widget(p + 684);
-    func_00336320_4(p + 960);
-    func_00336A78_5(p + 1400);
-    func_00336A78_5(p + 1328);
-    info_panel_draw_counters(p);
+    func_00336A78_5(&p->back_hint);
+    func_00336A78_5(&p->title);
+    func_00336A78_5(&p->info);
+    icon_draw(&p->icon);
+    func_00336320_4(&p->box);
+    func_00336A78_5(&p->name_label);
+    func_00336A78_5(&p->value);
+    planet_screen_draw_counters(p);
 }
 
-extern void *object_construct_derived_a(void *);
-extern char *hud_construct_widget_base(char *);
-extern void *object_construct_derived_b(void *);
-extern void *object_construct_derived_c(void *);
+extern void *sprite_construct(void *);
+extern char *label_construct(char *);
+extern void *bar_construct(void *);
+extern void *icon_construct(void *);
 /* Sets up all the parts (sprites, text and bars) of the radial menu and returns the menu. */
-char *radial_menu_construct(char *object)
+char *quick_select_screen_construct(UiQuickSelectScreen *object)
 {
     char *cursor;
     int i;
-    char *widget7D0, *widget828, *widget870, *widget8B8, *widget900, *widget990, *widget948;
-    object_construct_derived_a(object);
-    object_construct_derived_a(object + 0x4C);
-    object_construct_derived_a(object + 0x98);
-    object_construct_derived_a(object + 0xE4);
-    object_construct_derived_a(object + 0x130);
-    object_construct_derived_a(object + 0x17C);
-    object_construct_derived_a(object + 0x1C8);
-    object_construct_derived_a(object + 0x214);
-    object_construct_derived_b(object + 0x260);
-    object_construct_derived_a(object + 0x2A8);
-    object_construct_derived_a(object + 0x2F4);
-    cursor = object + 0x340;
-    for (i = 7; i != -1; i--, cursor += 0x4C) object_construct_derived_a(cursor);
-    object_construct_derived_a(object + 0x5A0);
-    cursor = object + 0x5EC;
+    UiIcon *widget7D0;
+    UiLabel *widget828;
+    UiLabel *widget870;
+    UiLabel *widget8B8;
+    UiLabel *widget900;
+    UiLabel *widget990;
+    UiLabel *widget948;
+    sprite_construct(&object->back);
+    sprite_construct(&object->inner);
+    sprite_construct(&object->backdrop);
+    sprite_construct(&object->frame);
+    sprite_construct(&object->border);
+    sprite_construct(&object->panel);
+    sprite_construct(&object->name_panel);
+    sprite_construct(&object->cursor);
+    bar_construct(&object->bar);
+    sprite_construct(&object->ring_back);
+    sprite_construct(&object->ring_frame);
+    cursor = object->ring_slots;
+    for (i = 7; i != -1; i--, cursor += 0x4C) sprite_construct(cursor);
+    sprite_construct(&object->ring_cursor);
+    cursor = object->ring_icons;
     i = 7;
-    widget948 = object + 0x948;
-    widget7D0 = object + 0x7D0;
-    widget828 = object + 0x828;
-    widget990 = object + 0x990;
-    widget870 = object + 0x870;
-    widget8B8 = object + 0x8B8;
-    widget900 = object + 0x900;
-    for (; i != -1; i--, cursor += 0x3C) object_construct_derived_c(cursor);
-    object_construct_derived_c(widget7D0);
-    hud_construct_widget_base(widget828);
-    hud_construct_widget_base(widget870);
-    hud_construct_widget_base(widget8B8);
-    hud_construct_widget_base(widget900);
-    hud_construct_widget_base(widget948);
-    hud_construct_widget_base(widget990);
+    widget948 = &object->first_arrow;
+    widget7D0 = &object->icon;
+    widget828 = &object->title;
+    widget990 = &object->second_arrow;
+    widget870 = &object->name_label;
+    widget8B8 = &object->left_hint;
+    widget900 = &object->right_hint;
+    for (; i != -1; i--, cursor += 0x3C) icon_construct(cursor);
+    icon_construct(widget7D0);
+    label_construct(widget828);
+    label_construct(widget870);
+    label_construct(widget8B8);
+    label_construct(widget900);
+    label_construct(widget948);
+    label_construct(widget990);
     return object;
 }
 
@@ -109,15 +116,15 @@ extern const Word2 g_radial_info_left_word_pair_b;
 extern const Word2 g_radial_info_left_word_pair_c;
 extern const Word2 g_radial_info_shared_word_pair;
 extern char g_menu_item_table_first[];
-extern char *g_resident_data_base __attribute__((sda));
-extern void object_set_helper_result(void *, void *, int);
+extern UiState *g_ui __attribute__((sda));
+extern void sprite_set_image(void *, void *, int);
 extern void DrawItemGrid(int *);
 
 /* Sets words 20 and 21 of an item grid descriptor to their defaults, 0 and 1. */
 static __inline__ void initDescriptor_340498(int *f) { f[20] = 0; f[21] = 1; }
 
 /* Draws the item description panel on the left side of the radial menu. */
-void radial_menu_draw_info_left(char *menu)
+void quick_select_screen_draw_weapon_grid(UiQuickSelectScreen *menu)
 {
     Word2 q0 = g_radial_info_left_word_pair_a;
     Word2 q1 = g_radial_info_left_word_pair_b;
@@ -125,28 +132,28 @@ void radial_menu_draw_info_left(char *menu)
     Word2 q3 = g_radial_info_left_word_pair_c;
     Word2 q4 = g_radial_info_shared_word_pair;
     int descriptor[23];
-    char *title_widget;
+    UiSprite *title_widget;
 
     initDescriptor_340498(descriptor);
-    descriptor[19] = *(int *)(menu + 0x820);
-    descriptor[21] = *(int *)(menu + 0x81C) == 0;
-    descriptor[3] = *(int *)(menu + 0x814);
-    descriptor[4] = *(int *)(menu + 0x818);
-    descriptor[16] = (int)(menu + 0xA18);
+    descriptor[19] = menu->in_ring;
+    descriptor[21] = menu->selected == 0;
+    descriptor[3] = menu->column;
+    descriptor[4] = menu->row;
+    descriptor[16] = (int)menu->name;
     descriptor[9] = (int)&q4;
     descriptor[1] = 4;
     descriptor[2] = 6;
     descriptor[0] = (int)g_menu_item_table_first;
-    descriptor[17] = (int)(menu + 0x870);
-    descriptor[13] = (int)(menu + 0x260);
+    descriptor[17] = (int)&menu->name_label;
+    descriptor[13] = (int)&menu->bar;
     descriptor[14] = 0;
-    title_widget = menu + 0x17C;
-    object_set_helper_result(title_widget, g_resident_data_base + 0x8710, 0x23);
+    title_widget = &menu->panel;
+    sprite_set_image(title_widget, g_ui->images, 0x23);
     descriptor[10] = (int)title_widget;
-    descriptor[12] = (int)(menu + 0x214);
-    descriptor[11] = (int)(menu + 0x98);
-    descriptor[15] = (int)(menu + 0x7D0);
-    descriptor[18] = *(int *)(menu + 0x80C);
+    descriptor[12] = (int)&menu->cursor;
+    descriptor[11] = (int)&menu->backdrop;
+    descriptor[15] = (int)&menu->icon;
+    descriptor[18] = (int)menu->position;
     descriptor[8] = (int)&q3;
     descriptor[7] = (int)&q2;
     descriptor[6] = (int)&q1;
@@ -163,7 +170,7 @@ extern const Word2 g_info_word_pair_page;
 extern char g_menu_item_table_second[];
 
 /* Draws the item description panel shown when the menu is on its second page. */
-void radial_menu_draw_info_second(char *menu)
+void quick_select_screen_draw_gadget_grid(UiQuickSelectScreen *menu)
 {
     Word2 q0 = g_radial_info_second_word_pair_a;
     Word2 q1 = g_radial_info_second_word_pair_b;
@@ -172,29 +179,29 @@ void radial_menu_draw_info_second(char *menu)
     Word2 q4 = g_radial_info_shared_word_pair;
     Word2 q5 = g_info_word_pair_page;
     int descriptor[23];
-    char *child;
+    UiSprite *child;
     initDescriptor_340498(descriptor);
-    descriptor[19] = *(int *)(menu + 0x820);
-    descriptor[21] = *(int *)(menu + 0x81C) == 1;
-    descriptor[16] = (int)(menu + 0xA18);
-    descriptor[3] = *(int *)(menu + 0x814);
-    descriptor[4] = *(int *)(menu + 0x818);
-    child = menu + 0x17C;
+    descriptor[19] = menu->in_ring;
+    descriptor[21] = menu->selected == 1;
+    descriptor[16] = (int)menu->name;
+    descriptor[3] = menu->column;
+    descriptor[4] = menu->row;
+    child = &menu->panel;
     descriptor[9] = (int)&q4;
     descriptor[14] = 1;
     descriptor[13] = 0;
     descriptor[1] = 3;
     descriptor[2] = 2;
     descriptor[0] = (int)g_menu_item_table_second;
-    descriptor[17] = (int)(menu + 0x870);
-    object_set_helper_result(child, g_resident_data_base + 0x8710, 0x5D);
+    descriptor[17] = (int)&menu->name_label;
+    sprite_set_image(child, g_ui->images, 0x5D);
     descriptor[10] = (int)child;
-    descriptor[12] = (int)(menu + 0x214);
-    descriptor[15] = (int)(menu + 0x7D0);
+    descriptor[12] = (int)&menu->cursor;
+    descriptor[15] = (int)&menu->icon;
     descriptor[8] = (int)&q3;
     descriptor[7] = (int)&q2;
     descriptor[11] = 0;
-    descriptor[18] = *(int *)(menu + 0x80C);
+    descriptor[18] = (int)menu->position;
     descriptor[6] = (int)&q1;
     descriptor[5] = (int)&q0;
     descriptor[20] = (int)&q5;
@@ -213,30 +220,23 @@ typedef struct {
 } MenuEntry;
 
 /* a menu's state: the selected entry's column and page, a flag and the entry's value */
-typedef struct {
-    char reserved00[0x814];
-    int column;
-    int page;
-    int flag;
-    int value;
-} MenuState;
 
 /* the table, in the memory a program replaces from 0x1A7C80 on: every program has
    its own copy of it at that address */
 extern MenuEntry D_001FCE0[];
 extern int snd_play_from_global_bank(int, unsigned int, void *);
-extern void AddMenuItemToRing(MenuState *, MenuEntry *, int);
+extern void quick_select_screen_add_item(UiQuickSelectScreen *, MenuEntry *, int);
 extern void *memset(void *, int, unsigned int);
-extern void object_set_first_float4(void *, float, float, float, float);
+extern void widget_set_position(void *, float, float, float, float);
 
 /* Puts the selected entry's item in the next slot of a ring of eight, first clearing a slot
    that already holds it, and calls func_002E5E58 with 4. An item that is 0, has no flag in
    D_001A7AF8 or whose definition's label is 0xEA7E only calls it with 5. Either way the ring
    index at 0x7CC moves on, wrapping after 7. The global's first read falls in a branch slot,
    where the assembler makes it $gp-relative; its other reads are absolute macro loads. */
-void AddMenuItemToRing(MenuState *self, MenuEntry *table, int columns)
+void quick_select_screen_add_item(UiQuickSelectScreen *self, MenuEntry *table, int columns)
 {
-    int item = table[self->column + self->page * columns].value;
+    int item = table[self->column + self->row * columns].value;
 
     if (item && g_item_owned_flags[item] && g_weapon_table[g_item_slot_to_record[item]].icon != 0xEA7E) {
         int next = *(int *)((char *)self + 0x7CC) == 7 ? 0 : *(int *)((char *)self + 0x7CC) + 1;
@@ -267,54 +267,54 @@ void AddMenuItemToRing(MenuState *self, MenuEntry *table, int columns)
    in the state. The page moves compare against a variable, so that the compiler keeps
    the -1 in a register, as the retail code does. */
 /* Handles the d-pad and the confirm button on the item page of the menu. */
-void radial_menu_move_item_selection(MenuState *state, unsigned int buttons)
+void quick_select_screen_move_gadget(UiQuickSelectScreen *state, unsigned int buttons)
 {
     if (buttons & 0x1000) {
-        int v = state->page - 1;
+        int v = state->row - 1;
         int lower = -1;
         v = (v > lower) ? v : 1;
-        state->page = state->column ? v : 0;
+        state->row = state->column ? v : 0;
         snd_play_from_global_bank(3, 0, 0);
     } else if (buttons & 0x4000) {
-        int v = state->page + 1;
+        int v = state->row + 1;
         v = (v > 1) ? 0 : v;
-        state->page = state->column ? v : 0;
+        state->row = state->column ? v : 0;
         snd_play_from_global_bank(3, 0, 0);
     } else if (buttons & 0x8000) {
         state->column = state->column - 1;
         snd_play_from_global_bank(3, 0, 0);
-        if (state->column < 0 || (state->column == 0 && state->page == 1)) {
+        if (state->column < 0 || (state->column == 0 && state->row == 1)) {
             state->column = 3;
-            state->page += 4;
-            state->flag = 0;
+            state->row += 4;
+            state->selected = 0;
         }
     } else if (buttons & 0x2000) {
         state->column = state->column + 1;
         snd_play_from_global_bank(3, 0, 0);
         if (state->column >= 3) {
             state->column = 0;
-            state->page += 4;
-            state->flag = 0;
+            state->row += 4;
+            state->selected = 0;
         }
     } else if (buttons & 0x40) {
-        AddMenuItemToRing(state, D_001FCE0, 3);
+        quick_select_screen_add_item(state, D_001FCE0, 3);
     }
-    state->value = D_001FCE0[state->column + 3 * state->page].value;
+    state->in_ring = D_001FCE0[state->column + 3 * state->row].value;
 }
 
-extern void *object_construct_derived_a(void *);
-extern char *hud_construct_widget_base(char *);
-extern void *object_construct_derived_b(void *);
-extern void *object_construct_derived_c(void *);
+extern void *sprite_construct(void *);
+extern char *label_construct(char *);
+extern void *bar_construct(void *);
+extern void *icon_construct(void *);
 /* Sets up the six parts of a small menu and returns it. */
-u8 *small_menu_construct(u8 *self)
+u8 *small_grid_construct(UiSmallGrid *self)
 {
-    object_construct_derived_a(self);
-    object_construct_derived_a(self + 76);
-    hud_construct_widget_base((char *)self + 152);
-    object_construct_derived_a(self + 224);
-    object_construct_derived_b(self + 300);
-    object_construct_derived_c(self + 372);
+    sprite_construct(&self->frame);
+    sprite_construct(&self->cursor);
+    label_construct(&self->name_label);
+    sprite_construct(&self->back);
+    bar_construct(&self->bar);
+    icon_construct(&self->icon);
     return self;
 }
 
@@ -325,67 +325,67 @@ u8 *small_menu_construct(u8 *self)
    count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
    step down is stored, read back and stored again after the wrap test. */
 /* Lets the player move around a grid menu and remembers which entry is selected. */
-int grid_menu_update_selection(char *self, unsigned int buttons, MenuEntry *table)
+int small_grid_update(UiSmallGrid *self, unsigned int buttons, MenuEntry *table)
 {
     float offset[2];
     memset(offset, 0, 8);
     if (table) {
         float *position;
-        *(int *)(self + 0x214) = 0;
-        position = *(float **)(self + 0x1B0);
-        object_set_first_float4(self, offset[0] + position[0], offset[1] + position[1], 0.0f, 0.0f);
+        self->selected = 0;
+        position = self->position;
+        widget_set_position(&self->frame, offset[0] + position[0], offset[1] + position[1], 0.0f, 0.0f);
         if (buttons & 0x1000) {
             int n;
             snd_play_from_global_bank(3, 0, 0);
-            *(int *)(self + 0x208) -= 1;
-            n = *(int *)(self + 0x208);
-            if (n < 0) n = *(int *)(self + 0x210) - 1;
-            *(int *)(self + 0x208) = n;
+            self->row -= 1;
+            n = self->row;
+            if (n < 0) n = self->row_count - 1;
+            self->row = n;
         } else if (buttons & 0x4000) {
             int n;
             snd_play_from_global_bank(3, 0, 0);
-            n = *(int *)(self + 0x208) + 1;
-            *(int *)(self + 0x208) = n < *(int *)(self + 0x210) ? n : 0;
+            n = self->row + 1;
+            self->row = n < self->row_count ? n : 0;
         } else if (buttons & 0x8000) {
             int n;
             snd_play_from_global_bank(3, 0, 0);
-            *(int *)(self + 0x204) -= 1;
-            n = *(int *)(self + 0x204);
-            if (n < 0) n = *(int *)(self + 0x20C) - 1;
-            *(int *)(self + 0x204) = n;
+            self->column -= 1;
+            n = self->column;
+            if (n < 0) n = self->column_count - 1;
+            self->column = n;
         } else if (buttons & 0x2000) {
             int n;
             snd_play_from_global_bank(3, 0, 0);
-            n = *(int *)(self + 0x204) + 1;
-            *(int *)(self + 0x204) = n < *(int *)(self + 0x20C) ? n : 0;
+            n = self->column + 1;
+            self->column = n < self->column_count ? n : 0;
         }
-        *(int *)(self + 0x214) = table[*(int *)(self + 0x204) + *(int *)(self + 0x208) * *(int *)(self + 0x20C)].value;
+        self->selected = table[self->column + self->row * self->column_count].value;
     }
     return 0;
 }
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
 /* Sets up the eight parts of a tabbed menu and returns it. */
-u8 *tab_menu_construct(u8 *self) {
+u8 *tab_screen_construct(UiTabScreen *self) {
     func_L00_0042BAD0_6(self);
-    func_L00_0042BAD0_6(self + 76);
-    func_L00_0042BAD0_6(self + 152);
-    func_L00_0042BAD0_6(self + 228);
-    func_L00_0042BAD0_6(self + 304);
-    func_L00_0042BFF8_5(self + 380);
-    func_L00_0042C290_6(self + 464);
-    func_00347EA0_1(self + 552);
+    func_L00_0042BAD0_6(&self->frame);
+    func_L00_0042BAD0_6(&self->inner);
+    func_L00_0042BAD0_6(&self->border);
+    func_L00_0042BAD0_6(&self->cursor);
+    func_L00_0042BFF8_5(&self->icon);
+    func_L00_0042C290_6(&self->title);
+    func_00347EA0_1(&self->list);
     return self;
 }
 
 
 /* stores three consecutive words; byte-identical across all 27 levels. */
 /* Stores the three entry tables used by the tabs of the menu. */
-void tab_menu_set_tables(u8 *self, s32 first, s32 second, s32 third) { *(s32 *)(self + 0x2F0) = first; *(s32 *)(self + 0x2F4) = second; *(s32 *)(self + 0x2F8) = third; }
+void tab_screen_set_tables(UiTabScreen *self, s32 first, s32 second, s32 third) { *(s32 *)self->tab_rows = first; *(s32 *)&self->tab_rows[1] = second; *(s32 *)&self->tab_rows[2] = third; }
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Turns the menu on or off by storing a flag. */
-void tab_menu_set_enabled(u8 *self, s32 value) { *(s32 *)(self + 0x220) = value; }
+void tab_screen_set_enabled(UiTabScreen *self, s32 value) { self->enabled = value; }
 
 
 

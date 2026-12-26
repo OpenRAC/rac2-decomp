@@ -1,14 +1,8 @@
 #include "common.h"
+#include "pvars/aranos_linked_pair.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "include_asm.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosLinkedPairVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-} AranosLinkedPairVars;
 
 extern unsigned char *g_moby_array_base __attribute__((sda));
 extern void moby_set_state(char *, int, int);

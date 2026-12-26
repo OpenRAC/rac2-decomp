@@ -3,6 +3,7 @@
  * union view. Its own unit for -g: the line label before the cooldown division gives retail's
  * pre-div.s nop. */
 #include "common.h"
+#include "pvars/seeker_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -32,7 +33,7 @@ extern char *hero_fire_effect_from_facing(void *, void *);
 void seeker_gun_update(Moby *moby)
 {
     float position[4];
-    float *cooldown = moby->pvars;
+    SeekerGunVars *cooldown = moby->pvars;
     int ready;
     if (moby->state == 0)
         moby->state = 1;
@@ -46,7 +47,7 @@ void seeker_gun_update(Moby *moby)
         hero_l00_set_move_state(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
-        if (*cooldown > 0.0f && get_ammo(-1))
+        if (cooldown->unk_00 > 0.0f && get_ammo(-1))
             color = 0x600000FF;
         else
             color = 0x600FFF0F;
@@ -77,7 +78,7 @@ void seeker_gun_update(Moby *moby)
         }
         {
             WeaponEntry *entry = (WeaponEntry *)&g_weapon_l00_table[g_seeker_weapon_index[0]].is_weapon;
-            *cooldown = 1.0f / entry->fireRate;
+            cooldown->unk_00 = 1.0f / entry->fireRate;
         }
     }
 }

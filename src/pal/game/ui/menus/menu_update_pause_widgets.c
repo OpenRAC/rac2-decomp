@@ -1,77 +1,59 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/menu.h"
 
-extern char g_pause_menu_state[];
+extern MenuSystem g_menu_system;
 extern int g_pause_widgets_active __attribute__((sda));
-extern char g_pause_page_b[];
-extern char g_menu_widget_b[];
-extern int menu_clear_choice(int, int);
+extern MenuPage g_page_map[];
+extern MenuList g_menu_widget_b;
+extern int planets_map_enter(int, int);
 extern int menu_update_page_input_pal(void);
 extern void menu_refresh_unlock_icon_states(void);
 extern int snd_play_from_global_bank(int, unsigned int, void *);
-typedef struct Widget {
-    int (*update)(struct Widget *);
-    int unused;
-    void (*open)(struct Widget *, int);
-    void (*close)(struct Widget *, int);
-} Widget;
-typedef struct {
-    char pad00[0xEC];
-    Widget *widgets[14];
-} Source;
-typedef struct {
-    int mode, count, value, padC, pad10;
-    char *source;
-    char *destination;
-    int status;
-    char pad20[0xC0];
-    char *previous;
-} State;
 
 /* Updates the widgets of the current pause page, opens or closes them when the page changes, and plays the page change sound (PAL). */
 void menu_update_pause_widgets_pal(void)
 {
-    Widget **widgets = (Widget **)(((State *)g_pause_menu_state)->source + 0xEC);
-    Widget *widget;
-    int i, open_index, close_index;
+    MenuScreen **screens = g_menu_system.current->screens;
+    MenuScreen *screen;
+    int i, i_enter, i_leave;
     if (g_pause_widgets_active) {
-        if (!((State *)g_pause_menu_state)->count && ((State *)g_pause_menu_state)->source == g_pause_page_b) menu_clear_choice(0, 0);
+        if (!g_menu_system.page_frames && g_menu_system.current == g_page_map) planets_map_enter(0, 0);
         if (menu_update_page_input_pal()) {
-            if (!((State *)g_pause_menu_state)->count) ((State *)g_pause_menu_state)->count = 1;
+            if (!g_menu_system.page_frames) g_menu_system.page_frames = 1;
             return;
         }
     }
-    if (!((State *)g_pause_menu_state)->count) {
-        for (open_index = 0; open_index < 14; open_index++) {
-            widget = ((Source *)((State *)g_pause_menu_state)->source)->widgets[open_index];
-            if (widget && widget->open) widget->open(widget, 0);
+    if (!g_menu_system.page_frames) {
+        for (i_enter = 0; i_enter < MENU_PANELS; i_enter++) {
+            screen = g_menu_system.current->screens[i_enter];
+            if (screen && screen->enter) screen->enter(screen, 0);
         }
-        (((State *)g_pause_menu_state)->count)++;
+        g_menu_system.page_frames++;
     }
-    for (i = 0; i < 14; i++) {
-        if (widgets && widgets[i] && widgets[i]->update) {
-            if ((char *)widgets[i] == g_menu_widget_b) menu_refresh_unlock_icon_states();
-            if (widgets[i]->update(widgets[i])) ((State *)g_pause_menu_state)->status = ((State *)g_pause_menu_state)->value == 4 ? 2 : 1;
+    for (i = 0; i < MENU_PANELS; i++) {
+        if (screens && screens[i] && screens[i]->update) {
+            if (screens[i] == &g_menu_widget_b.screen) menu_refresh_unlock_icon_states();
+            if (screens[i]->update(screens[i])) g_menu_system.close_request = g_menu_system.opened_as == MENU_PLANETS ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
         }
     }
-    if (((State *)g_pause_menu_state)->source && *(int *)(((State *)g_pause_menu_state)->source + 0x128)) {
-        widget = *(Widget **)(((State *)g_pause_menu_state)->source + 0xE8);
-        if (widget->close) widget->close(widget, 1);
-        *(int *)(((State *)g_pause_menu_state)->source + 0xE8) = *(int *)(((State *)g_pause_menu_state)->source + 0x128);
-        *(int *)(((State *)g_pause_menu_state)->source + 0x128) = 0;
-        widget = *(Widget **)(((State *)g_pause_menu_state)->source + 0xE8);
-        if (widget->open) widget->open(widget, 1);
+    if (g_menu_system.current && g_menu_system.current->pending_focus) {
+        screen = g_menu_system.current->focus;
+        if (screen->leave) screen->leave(screen, 1);
+        g_menu_system.current->focus = g_menu_system.current->pending_focus;
+        g_menu_system.current->pending_focus = 0;
+        screen = g_menu_system.current->focus;
+        if (screen->enter) screen->enter(screen, 1);
     }
-    if (((State *)g_pause_menu_state)->destination) {
-        if (((State *)g_pause_menu_state)->source == ((State *)g_pause_menu_state)->destination) snd_play_from_global_bank(17, 0, 0);
+    if (g_menu_system.next) {
+        if (g_menu_system.current == g_menu_system.next) snd_play_from_global_bank(17, 0, 0);
         else snd_play_from_global_bank(18, 0, 0);
-        for (close_index = 0; close_index < 14; close_index++) {
-            widget = ((Source *)((State *)g_pause_menu_state)->source)->widgets[close_index];
-            if (widget && widget->close) widget->close(widget, 0);
+        for (i_leave = 0; i_leave < MENU_PANELS; i_leave++) {
+            screen = g_menu_system.current->screens[i_leave];
+            if (screen && screen->leave) screen->leave(screen, 0);
         }
-        ((State *)g_pause_menu_state)->mode = 3;
-        ((State *)g_pause_menu_state)->previous = ((State *)g_pause_menu_state)->source;
-        ((State *)g_pause_menu_state)->source = 0;
-        ((State *)g_pause_menu_state)->count = 0;
+        g_menu_system.state = MENU_CHANGES_PAGE;
+        g_menu_system.previous = g_menu_system.current;
+        g_menu_system.current = 0;
+        g_menu_system.page_frames = 0;
     }
 }

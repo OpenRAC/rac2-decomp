@@ -1,19 +1,12 @@
 #include "common.h"
+#include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "common.h"
 
-
 #include "common.h"
-
 
 #include "common.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaPartSpawn5Vars {
-    /* 0x00 */ u8 pad_00[0x40C];
-    /* 0x40C */ s32 unk_40C;
-} OozlaPartSpawn5Vars;
 
 extern int g_oozla_intro_stage;
 extern float level_get_water_height(void);
@@ -36,7 +29,7 @@ void part_spawn_water_splash_bubbles(Moby *object, int bubbles, int drops, int s
 {
     float velocity[4], position[4];
     float height, angle, radius, size;
-    OozlaPartSpawn5Vars *state = object->pvars;
+    MuckdwellerVars *state = object->pvars;
     void *effect;
     int i, j, type, lifetime;
     if (g_oozla_intro_stage - state->unk_40C < 11)

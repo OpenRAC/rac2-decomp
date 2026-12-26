@@ -1,13 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/slot_effect.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlotEffectVars {
-    /* 0x00 */ u8 pad_00[0x3C];
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-} SlotEffectVars;
 
 extern float g_slot_effect_scale_table[] __attribute__((sda));
 extern int g_slot_effect_alpha_table[] __attribute__((sda));
@@ -40,7 +34,7 @@ void slot_effect_update(Moby *object)
             state->unk_40 = 0.5f;
     }
     if (!FastDecTimer(state)) {
-        FastDecTimer((char *)state + 4);
+        FastDecTimer(&state->unk_04);
         gfx_add_draw_callback_second(DrawExpandingBillboardEffect, object);
     } else {
         g_slot_effect_in_use[state->unk_3C] = 0;

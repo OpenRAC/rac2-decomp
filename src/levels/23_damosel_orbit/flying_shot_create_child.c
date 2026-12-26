@@ -4,6 +4,7 @@
    word, rebuilt for each call. */
 
 #include "common.h"
+#include "pvars/flying_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -28,9 +29,9 @@ extern void *part_spawn_ground_effect(void *, s32, s32, s32, s32, void *, float,
 
 /* Creates a child shot with a particle trail, launched from a parent object in a given
    direction. */
-u8 *flying_shot_create_child(u8 *parent, VecQuad *direction, VecQuad *position, s32 hit_state, float radius) {
+u8 *flying_shot_create_child(Moby *parent, VecQuad *direction, VecQuad *position, s32 hit_state, float radius) {
     Moby *obj = CreateMoby(0x1230 /* moby class 4656 */);
-    u8 *payload;
+    FlyingShotVars *payload;
     float rotationRandom;
     float particleRandom;
     float vel0, vel1, vel2, vel3;
@@ -41,13 +42,13 @@ u8 *flying_shot_create_child(u8 *parent, VecQuad *direction, VecQuad *position, 
         obj->in_view = 1;
         obj->unk_BC = hit_state;
         obj->state = 0;
-        obj->light = *(s64 *)(parent + 0x38);
+        obj->light = (s64)parent->light;
         qcopy(obj->position, position);
         payload = obj->pvars;
         qcopy(payload, direction);
-        *(u8 **)(payload + 0x10) = parent;
-        *(float *)(payload + 0x14) = radius;
-        *(float *)(payload + 0x20) = 0.15f;
+        payload->parent = parent;
+        payload->radius = radius;
+        payload->unk_20 = 0.15f;
         obj->flags |= 0x208;
         obj->rot[2] = FastAddRotations(fast_arc_tan(((float *)direction)[0], ((float *)direction)[1]), 1.5707965f);
         obj->rot[0] = -fast_arc_tan(vec_length_xy(direction), ((float *)direction)[2]);
@@ -58,7 +59,7 @@ u8 *flying_shot_create_child(u8 *parent, VecQuad *direction, VecQuad *position, 
         obj->alpha = 0x80;
         obj->scale = g_flying_shot_child_scale;
         obj->flags |= MOBY_OWN_MATRIX;
-        *(s32 *)(payload + 0x24) = 0;
+        payload->unk_24 = 0;
         particleRandom = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(obj->position, 0xF, g_flying_shot_spark_effect_a, 0, 10, g_zero_l23_vec, particleRandom * 0.3f, particleRandom, 0.0f, 0);
         part_spawn_ground_effect(obj->position, 0xF, g_flying_shot_spark_effect_b, 1, -10, g_zero_l23_vec, particleRandom * 0.04f, particleRandom * 0.4f, 0.0f, 0);
@@ -66,10 +67,10 @@ u8 *flying_shot_create_child(u8 *parent, VecQuad *direction, VecQuad *position, 
         vel1 = g_flying_shot_vel_init_b;
         vel2 = g_flying_shot_vel_init_c;
         vel3 = g_flying_shot_vel_init_d;
-        *(float *)(payload + 0x30) = vel0;
-        *(float *)(payload + 0x34) = vel1;
-        *(float *)(payload + 0x38) = vel2;
-        *(float *)(payload + 0x3C) = vel3;
+        payload->vel_30 = vel0;
+        payload->vel_34 = vel1;
+        payload->vel_38 = vel2;
+        payload->vel_3C = vel3;
     }
     return obj;
 }

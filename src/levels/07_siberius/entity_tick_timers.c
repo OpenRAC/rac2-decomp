@@ -1,38 +1,11 @@
 #include "common.h"
+#include "pvars/siberius_entity_actions.h"
+#include "pvars/siberius_group_entity.h"
+#include "pvars/siberius_shooter_entity.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "include_asm.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntitySpawnVars {
-    /* 0x00 */ u8 pad_00[0x1C0];
-    /* 0x1C0 */ f32 unk_1C0[4];
-    /* 0x1D0 */ u8 pad_1D0[0x144];
-    /* 0x314 */ s32 owner_314;
-    /* 0x318 */ u8 pad_318[0x20];
-    /* 0x338 */ s32 owner_338;
-} SiberiusEntitySpawnVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntityFollowVars {
-    /* 0x00 */ u8 pad_00[0x260];
-    /* 0x260 */ s32 unk_260;
-} SiberiusEntityFollowVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RideMobyBelowVars {
-    /* 0x00 */ u8 pad_00[0x88];
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0xF4];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0x18C];
-    /* 0x310 */ f32 unk_310[4];
-    /* 0x320 */ f32 unk_320[4];
-    /* 0x330 */ u8 pad_330[0x8];
-    /* 0x338 */ void *platform;
-    /* 0x33C */ f32 unk_33C;
-} RideMobyBelowVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusMobyAttachVars {
@@ -54,18 +27,17 @@ typedef struct SiberiusMobyAttachVars {
 
 /* func_L07_003E56B8 is in L07_003E56B8-g8.c. */
 
-
 extern int FastDecTimer(char *);
 
 /* Clear the two resource slots and step the state counter while it has room. */
 /* Ticks two countdown timers and advances the object's frame counter. */
 void entity_tick_timers(Moby *moby)
 {
-    char *vars = moby->pvars;
+    SiberiusGroupEntityVars *vars = moby->pvars;
     unsigned short counter;
 
-    FastDecTimer(vars + 0x240);
-    FastDecTimer(vars + 0x242);
+    FastDecTimer((char *)vars + 0x240);
+    FastDecTimer((char *)vars + 0x242);
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
@@ -137,12 +109,12 @@ extern int moby_transform_point_and_rotation_by_parent(char *, int, char *, char
 /* Moves the object along with the platform it stands on. */
 void entity_follow_platform(Moby *moby)
 {
-    SiberiusEntityFollowVars *vars = moby->pvars;
+    SiberiusGroupEntityVars *vars = moby->pvars;
     char scratch[16];
 
-    moby_transform_point_and_rotation_by_parent(moby, vars->unk_260, moby->position, moby->rot, moby->position, moby->rot);
+    moby_transform_point_and_rotation_by_parent(moby, (s32)vars->platform, moby->position, moby->rot, moby->position, moby->rot);
     if (moby->state == 9)
-        moby_transform_point_and_rotation_by_parent(moby, vars->unk_260, (char *)vars + 0x230, scratch, (char *)vars + 0x230, scratch);
+        moby_transform_point_and_rotation_by_parent(moby, (s32)vars->platform, vars->unk_230, scratch, vars->unk_230, scratch);
 }
 
 /* func_L07_003E61B8 is in the sibling file L07_00389EB8-g8.c: its body
@@ -194,7 +166,7 @@ extern Collision g_collision_l07_result;
    the attached platform and rebuild its orientation. */
 void RideMobyBelow(Moby *moby)
 {
-    RideMobyBelowVars *state = moby->pvars;
+    SiberiusEntityActionsVars *state = moby->pvars;
     float rayStart[4] __attribute__((aligned(16)));
     float rayEnd[4] __attribute__((aligned(16)));
     float localOffset[4] __attribute__((aligned(16)));
@@ -216,7 +188,7 @@ void RideMobyBelow(Moby *moby)
                 moby_get_attachment_rotation_angles(moby, state->platform, pos, moby->rot,
                              state->unk_310, state->unk_320);
             }
-            state->unk_88 |= 0x100;
+            state->move.flags |= 0x100;
         }
     } else {
         if (moby->state == 9 || moby->state == 11) {
@@ -234,7 +206,7 @@ void RideMobyBelow(Moby *moby)
             vec_transform_by_object_or_given(state->platform, rayStart, rayStart, 0);
             rayStart[2] = state->unk_33C;
             matrix_mul_vec3((VecQuad *)rayStart, (VecQuad *)rayStart, ((char *)state->platform) + 0xC0);
-            state->unk_180 = rayStart[2] + *(float *)(((char *)state->platform) + 0x18);
+            state->reaction.min_height = rayStart[2] + *(float *)(((char *)state->platform) + 0x18);
         }
     }
 }
@@ -265,22 +237,22 @@ extern void part_spawn_masked_debris(char *, int, VecQuad *, float, float, float
 /* Plays the entity's death effects: an explosion, a sound and a burst of flying pickups. */
 void entity_spawn_death_effects(Moby *moby)
 {
-    SiberiusEntitySpawnVars *vars;
+    SiberiusEntityActionsVars *vars;
     VecQuad burst_pos[1];
     VecQuad impulse;
 
     vars = moby->pvars;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby->collision = 0;
-    group_destroy_attached_parts(moby, (char *)vars + 0x330);
+    group_destroy_attached_parts(moby, &vars->unk_330);
     SetDeathBits(moby, 0, 3);
     burst_pos[0] = 0;
     ((float *)burst_pos)[2] = 0.75f;
     matrix_mul_vec3(burst_pos, burst_pos, moby->rot_rows);
     FastVecAdd(burst_pos, burst_pos, moby->position);
-    SpawnExplosion(burst_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, vars->owner_338);
+    SpawnExplosion(burst_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, (s32)vars->platform);
     PlayMobySound(6, 0, moby);
-    vec_scale_to_length(&impulse, vars->unk_1C0, 0.05000000447034836f);
+    vec_scale_to_length(&impulse, vars->reaction.velocity, 0.05000000447034836f);
     part_spawn_masked_debris(moby, 1016, &impulse, 3.0f, 6.0f, 3.0f, 6.0f, 255);
 }
 
@@ -317,17 +289,17 @@ extern int g_cutscene_l07_active_flag;
    platform. */
 void entity_tick_timers_ride_platform(Moby *moby)
 {
-    char *vars = moby->pvars;
+    SiberiusShooterEntityVars *vars = moby->pvars;
     unsigned short counter;
 
-    fast_dec_word_timer(vars + 0x2D4);
-    fast_dec_word_timer(vars + 0x2D8);
+    fast_dec_word_timer(&vars->unk_2D4);
+    fast_dec_word_timer((char *)vars + 0x2D8);
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
     if (g_cutscene_l07_active_flag != 0)
         entity_ride_platform_snap_height(moby);
-    value_set_and_smooth(moby, vars + 0x230, 5, 1, 2.5f);
+    value_set_and_smooth(moby, (char *)vars + 0x230, 5, 1, 2.5f);
 }
 
 /* Twin of func_L07_003E6F40. */
@@ -357,7 +329,7 @@ void entity_spawn_death_effects_b(Moby *moby)
 {
     float position[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
-    SiberiusEntitySpawnVars *state = moby->pvars;
+    SiberiusShooterEntityVars *state = moby->pvars;
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xefff;
     SetDeathBits(moby, 0, 3);
@@ -366,12 +338,11 @@ void entity_spawn_death_effects_b(Moby *moby)
     matrix_mul_vec3((VecQuad *)position, (VecQuad *)position, moby->rot_rows);
     FastVecAdd((VecQuad *)position, (VecQuad *)position, moby->position);
     SpawnExplosion((VecQuad *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
-                 1, 0, 0, state->owner_314);
+                 1, 0, 0, (s32)state->platform);
     PlayMobySound(9, 0, moby);
-    vec_scale_to_length((VecQuad *)direction, (VecQuad *)state->unk_1C0, 0.0500000045f);
+    vec_scale_to_length((VecQuad *)direction, (VecQuad *)state->reaction.velocity, 0.0500000045f);
     part_spawn_masked_debris(moby, 0x7f8, (VecQuad *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
 }
-
 
 /* Twin of func_L07_003E7380 with the mode eight instead of ten. */
 /* Throws a group member at a target and switches it to its launched state. */
@@ -393,7 +364,6 @@ extern void moby_set_state(int, int, int);
 extern int IsPointInCuboid(int, int);
 
 extern void moby_set_group_enabled(int, int);
-
 
 /* Per-frame update for moby class 3388: when each of up to eight conditions is met, it
    triggers the linked object once. */
@@ -460,7 +430,6 @@ void moby_attach_to_parent(Moby *moby, char *parent, VecQuad *offset_pos, VecQua
     qcopy(vars->unk_F0, moby->position);
     qcopy(vars->unk_D0, second);
 }
-
 
 /* func_L07_003EECE0 is in L07_003EECE0.c. */
 

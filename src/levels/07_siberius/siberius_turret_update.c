@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/fuse.h"
 #include "structs/moby.h"
 typedef float Vector[4];
 extern void fuse_tick_explode(u8 *);
@@ -21,15 +22,15 @@ extern s32 g_frame_l07_counter __attribute__((nosda));
 /* Updates the turret: sets itself up, plays its shot animation, then fires a projectile at regular intervals. */
 void siberius_turret_update(u8 *moby)
 {
-    u8 *state;
+    FuseVars *state;
     Vector position, velocity;
     if (((Moby *)moby)->state == 1) return;
     state = ((Moby *)moby)->pvars;
     fuse_tick_explode(moby);
     switch (((Moby *)moby)->state) {
     case 0:
-        *(f32 *)(state + 0x58) = ((Moby *)moby)->position[2];
-        *(f32 *)(state + 0x60) = ((Moby *)moby)->rot[2];
+        state->unk_58 = ((Moby *)moby)->position[2];
+        state->unk_60 = ((Moby *)moby)->rot[2];
         ((Moby *)moby)->collision = 0;
         ((Moby *)moby)->flags = (((Moby *)moby)->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
@@ -55,7 +56,7 @@ void siberius_turret_update(u8 *moby)
             FastVecAdd(position, position, ((Moby *)moby)->position);
             vec_scale_to_length(velocity, ((Moby *)moby)->rot_rows, g_turret_l07_shot_speed * 0.0166666675359f);
             PlayMobySound(0, 0, (char *)moby);
-            spark_shot_spawn(moby, position, velocity, state[0x34]);
+            spark_shot_spawn(moby, position, velocity, state->info.damage);
         }
         break;
     }

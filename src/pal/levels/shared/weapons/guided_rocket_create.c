@@ -157,8 +157,8 @@ char *guided_rocket_create_pal(Moby *owner, void *pos, int mode, int id, char *h
             FastVecAdd(rocket->position, vars->target + 0x10, t);
         }
     } else if (flag == 0) {
-        char *lock = g_hero.lock_target;
-        if (lock != 0 && ((u8 *)lock)[0x20] != 0xFE && ((u8 *)lock)[0x20] != 0xFD)
+        Moby *lock = g_hero.lock_target;
+        if (lock != 0 && lock->state != 0xFE && lock->state != 0xFD)
             vars->target = lock;
         else
             vars->target = SelectBestTargetInCone(rocket->position, e, 0.174532949924469f, 0.349065899848938f, &outv, 0, 0, 0, 30.0f, 0.0f, 0.0f, 0, 0);

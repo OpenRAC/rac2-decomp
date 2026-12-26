@@ -1,13 +1,13 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern void hud_update_subobject_primary(void *);
 
 /* Runs the level object update routine, if a level object is loaded. */
 void level_run_update_pal(void) {
-    if (g_resident_data_base[0] != 0)
-        hud_update_subobject_primary(g_resident_data_base[0] + 0x36F28);
+    if (g_ui[0] != 0)
+        hud_update_subobject_primary(&g_ui[0]->hud);
 }
 
 extern int D_L00_001A904C_6 __attribute__((sda));
@@ -27,8 +27,8 @@ extern void hud_update_subobject_alt_pal(int);
 /* Draws the first on-screen menu panel, if the menu system exists. */
 void menu_draw_top_panel_pal(void)
 {
-    char *value = g_resident_data_base[0];
+    UiState *value = g_ui[0];
 
     if (value != 0)
-        hud_update_subobject_alt_pal((int)(value + 0x36F28));
+        hud_update_subobject_alt_pal(&value->hud);
 }

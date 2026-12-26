@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/snd_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -20,26 +21,26 @@ extern int g_snd_emitter_cooldown NOT_SDA;
 /* Sets up a moving platform when it first appears: sets its turn speed, its timer and its starting state. */
 void platform_init(char *moby_arg) {
     Moby *moby = moby_arg;
-    char *vars = moby->pvars;
+    SndEmitterVars *vars = moby->pvars;
     VecQuad rotation[2];
     float seconds;
 
     if (moby->state != 0)
         return;
-    *(unsigned char *)(vars + 0x9) = 0;
-    *(unsigned char *)(vars + 0x8) = 3;
-    *(int *)(vars + 0x10) = 0;
+    vars->unk_09 = 0;
+    vars->unk_08 = 3;
+    vars->unk_10 = 0;
     moby->flags &= ~MOBY_IS_TARGET;
     moby_set_state((u8 *)moby, 2, -1);
     rotation[1] = 0;
     *(float *)&rotation[1] = g_platform_rotation_speed_degrees * 0.0002908882452175021f;
     rotation[0] = rotation[1];
-    euler_rotation_basis((char *)(vars + 0x80), (char *)rotation);
+    euler_rotation_basis((char *)vars->unk_80, (char *)rotation);
     seconds = 180.0f / g_platform_rotation_speed_degrees;
     moby->flags |= MOBY_OWN_MATRIX;
     g_snd_emitter_cooldown = (int)(seconds * 60.0f);
     moby_find_nearby_record(moby);
-    moby_update_attached_transforms(moby, vars + 0x30);
-    *(int *)(vars + 0xBC) = 0;
-    *(short *)(vars + 0xC0) = -1;
+    moby_update_attached_transforms(moby, (char *)vars + 0x30);
+    vars->unk_BC = 0;
+    vars->voice_index = -1;
 }

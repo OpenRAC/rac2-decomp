@@ -24,7 +24,7 @@ typedef struct {
     int done;     /* 0x54: cleared and tested here, set elsewhere */
 } PageC3;
 
-extern u8 g_pad_state[], g_pause_menu_state[], g_dialog_menu_text_a[], g_dialog_menu_text_b[], g_dialog_menu_text_c[];
+extern u8 g_pad_state[], g_menu_system[], g_dialog_menu_text_a[], g_dialog_menu_text_b[], g_dialog_menu_text_c[];
 extern u8 g_menu_text_a[] SDATA(D_001ABBA0);
 extern u8 g_menu_text_b[] SDATA(D_001ABBB8);
 extern int g_menu_text_id[];
@@ -34,7 +34,7 @@ int UpdateTimedTextPages_us2(PageC3 *menu)
 {
     int fast_forward, previous, value, result;
     u8 *pad = g_pad_state;
-    u8 *ctx = g_pause_menu_state;
+    u8 *ctx = g_menu_system;
     u8 *owner;
     fast_forward = (((InputC3 *)pad)->held & 15) == 15;
     if (!((CtxC3 *)ctx)->mode || (fast_forward && ((u32)((InputC3 *)pad)->held & 16))) {
@@ -42,11 +42,11 @@ int UpdateTimedTextPages_us2(PageC3 *menu)
         {
             u8 *pad2 = g_pad_state;
             if (*(int *)(pad2 + 0x1c4) & 16) {
-                owner = ((CtxC3 *)g_pause_menu_state)->owner;
+                owner = ((CtxC3 *)g_menu_system)->owner;
                 value = *(int *)(owner + 0xe0);
                 if (value) {
-                    ((CtxC3 *)g_pause_menu_state)->next = value;
-                } else if (!((CtxC3 *)g_pause_menu_state)->active) {
+                    ((CtxC3 *)g_menu_system)->next = value;
+                } else if (!((CtxC3 *)g_menu_system)->active) {
                     result = -1;
                     goto back_done;
                 }
@@ -155,7 +155,7 @@ back_done:
         break;
     case 19:
         if (menu->timer) break;
-        if (((CtxC3 *)g_pause_menu_state)->mode) return 1;
+        if (((CtxC3 *)g_menu_system)->mode) return 1;
     }
     return 0;
 }

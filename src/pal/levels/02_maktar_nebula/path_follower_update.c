@@ -1,19 +1,8 @@
 #include "common.h"
+#include "pvars/maktar_path_follower.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarPathFollowerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ u8 pad_08[0x24];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x4];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ u8 pad_38[0xC];
-    /* 0x44 */ f32 unk_44;
-} MaktarPathFollowerVars;
 
 extern void DeleteMoby(char *);
 extern void path_init_bounds(char *);
@@ -34,13 +23,13 @@ void path_l02_follower_update_pal(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        if (*(int *)state == -1) {
+        if (state->unk_000 == -1) {
             DeleteMoby(moby);
             return;
         }
         path_init_bounds(moby);
-        *(VecQuad *)moby->position = *(VecQuad *)((char *)state + 0x20);
-        alpha = FloatToInt(state->unk_2C * 1.5f);
+        *(VecQuad *)moby->position = *(VecQuad *)state->unk_020;
+        alpha = FloatToInt(state->unk_020[3] * 1.5f);
         if (alpha >= 256)
             alpha = 255;
         moby->update_dist = alpha;
@@ -50,16 +39,16 @@ void path_l02_follower_update_pal(Moby *moby) {
         if ((g_frame_l02_counter & 7) == (((int)moby >> 8) & 7)) {
             if (path_is_hero_near_point(moby)) {
                 moby_set_state(moby, 2, -1);
-                state->unk_34 = 0;
+                state->unk_034 = 0;
             }
         }
         return;
     case 2:
-        state->unk_44 = path_update_progress(moby);
+        state->unk_044 = path_update_progress(moby);
         path_update_hero_heading_pal(moby);
         if (0.2f < g_pad_state.analog[0] + g_pad_state.analog[1])
-            ApproachValue(&state->unk_34, 0.0f, 0.40000004f);
-        if (state->unk_04 + 1.0f < state->unk_44)
+            ApproachValue(&state->unk_034, 0.0f, 0.40000004f);
+        if (state->unk_004 + 1.0f < state->unk_044)
             moby_set_state(moby, 1, -1);
         return;
     }

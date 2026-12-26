@@ -1,13 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/crate_drop_loot.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CrateDropLootVars {
-    /* 0x00 */ u8 pad_00[0xC6];
-    /* 0xC6 */ s16 unk_C6;
-} CrateDropLootVars;
 
 extern int math_random_int_below(int);
 extern int g_nanotech_cooldown __attribute__((sda));
@@ -20,7 +15,7 @@ extern char *SpawnWeaponAmmoPickup_us2(void *, int, int, int);
 void crate_drop_loot_us2(Moby *moby)
 {
     CrateDropLootVars *vars = moby->pvars;
-    int item = vars->unk_C6 == 0;
+    int item = vars->unk_0C6 == 0;
     int count, i;
 
     if (moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE)
@@ -36,7 +31,7 @@ void crate_drop_loot_us2(Moby *moby)
     } else {
         if (moby->oclass != MOBY_CLASS_NANOTECH_CRATE && moby->oclass != MOBY_CLASS_PURPLE_NANOTECH_CRATE) {
             {
-                int kind = ((unsigned char *)vars)[0xCB];
+                int kind = vars->unk_0CB;
                 if (kind == 4)
                     goto kind4;
                 if (kind < 5)

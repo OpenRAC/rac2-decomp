@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
-#include "pvars/rivet_bot.h"
 
 extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
@@ -34,7 +34,7 @@ extern s32 func_3240F0(u8 *a0);
  * the second one keeps its own pointer to the sub-record: both are the original's own
  * wording, and the compiler's schedule depends on it. */
 void part_fire_blend_particles_pal(Moby *moby) {
-    u8 *state = moby->pvars;
+    EndakoPathActorVars *state = moby->pvars;
     float local_point[4];
     ParticleSetup setup;
     float joint_pos[4];
@@ -46,15 +46,15 @@ void part_fire_blend_particles_pal(Moby *moby) {
     u8 *spark_data;
     u8 *spark_data2;
 
-    fast_dec_word_timer(state + 0x34C);
-    FastDecTimer(state + 0x330);
-    FastDecTimer(state + 0x332);
-    moby_update_eased_node(moby, state + 0x220, 0, 0.0432f, 0.43200004f);
-    moby_update_eased_node(moby, state + 0x2A0, 1, 0.0432f, 0.43200004f);
+    fast_dec_word_timer(&state->unk_34C);
+    FastDecTimer(&state->unk_330);
+    FastDecTimer(&state->timer);
+    moby_update_eased_node(moby, (u8 *)state + 0x220, 0, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, (u8 *)state + 0x2A0, 1, 0.0432f, 0.43200004f);
     timer = moby->state_time;
     if (timer <= 0xFFFE)
         moby->state_time = timer + 1;
-    vec_transform_by_object_or_given(moby, local_point, state + 0x1A0, 0);
+    vec_transform_by_object_or_given(moby, local_point, state->move.velocity, 0);
     blend_y = local_point[1] * g_particle_fire_blend_scale;
     moby->rot[0] = blend_y;
     /* The four words the engine reads the particle_a's setup from, in the order the
@@ -90,7 +90,7 @@ void part_fire_blend_particles_pal(Moby *moby) {
         spark_data2[0xB] = particle_a[0xA];
     }
     if (moby->in_view != 0)
-        value_set_and_smooth_pal(moby, (float *)(state + 0x360), 2.5f, 5, 1);
+        value_set_and_smooth_pal(moby, (float *)((u8 *)state + 0x360), 2.5f, 5, 1);
 }
 
 extern u8 *SpawnSpinningSparkParticle(void *cursor, float f0, float f1, float f2, int z, void *local,
@@ -98,7 +98,7 @@ extern u8 *SpawnSpinningSparkParticle(void *cursor, float f0, float f1, float f2
 
 /* Same walk as func_L03_0041D0A8 after seeding two state halfwords. */
 void rivet_bot_mark_stream_pal(Moby *moby) {
-    RivetBotVars *state = moby->pvars;
+    EndakoPathActorVars *state = moby->pvars;
     u8 *id_list;
     u8 *cursor;
     u8 *record_base;

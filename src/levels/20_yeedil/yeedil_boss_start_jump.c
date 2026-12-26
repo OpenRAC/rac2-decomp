@@ -21,8 +21,8 @@ void yeedil_boss_start_jump(Moby *actor)
     moby_set_controller_speed_limits((unsigned char *)actor, 0.0f, 0.0f,
                  g_yeedil_jump_small_angle * 4.84813745e-06f,
                  g_yeedil_jump_angle * 0.000290888245f);
-    state->unk_7C = g_yeedil_jump_accel * 0.000277777785f;
-    state->unk_E0 = coll_probe_ground_height_below(actor->position, 0, 0.5f);
-    qzero((char *)state + 0xF0);
-    state->unk_F8 = square_root(state->unk_7C * 2.0f * g_yeedil_jump_height);
+    state->move.gravity = g_yeedil_jump_accel * 0.000277777785f;
+    state->move.ground_height = coll_probe_ground_height_below(actor->position, 0, 0.5f);
+    qzero(state->move.velocity);
+    state->move.velocity[2] = square_root(state->move.gravity * 2.0f * g_yeedil_jump_height);
 }

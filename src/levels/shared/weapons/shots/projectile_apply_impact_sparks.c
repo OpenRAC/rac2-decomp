@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/projectile4482.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -20,7 +21,7 @@ extern int math_random_int_below(int);
 
 /* Queues an impact request (func_00277F48) from the object at pos, then, when the
    object in D_L05_001BFB18 has class 0x956, spawns twenty spark particles there. */
-void projectile_apply_impact_sparks(Moby *object, char *state, float *position)
+void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, float *position)
 {
     HitInfo impact;
     Vec4 origin, direction;
@@ -32,7 +33,7 @@ void projectile_apply_impact_sparks(Moby *object, char *state, float *position)
 
     impact.flags = 0x810000;
     impact.source = object;
-    if (*(int *)(state + 0x24))
+    if (state->unk_24)
         impact.damage = g_impact_spark_scale_b;
     else
         impact.damage = g_impact_spark_scale_a;
@@ -43,8 +44,8 @@ void projectile_apply_impact_sparks(Moby *object, char *state, float *position)
     impact.kind = 3;
     impact.strength = 2;
     impact.source_class = (u16)object->oclass;
-    coll_process_hit(position, *(int *)(state + 0x24) ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
-                  1, *(char **)(state + 0x20), &impact);
+    coll_process_hit(position, state->unk_24 ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal,
+                  1, (char *)state->target, &impact);
     if (g_hit_l05_result && *(short *)(g_hit_l05_result + 0xAA) == 0x956) {
         count = 20.0f;
         speed = 3.0f;

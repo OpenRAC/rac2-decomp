@@ -1,15 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/chain_creature.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RotorVars {
-    /* 0x00 */ u8 pad_00[0x364];
-    /* 0x364 */ s32 unk_364;
-    /* 0x368 */ u8 pad_368[0x10];
-    /* 0x378 */ s16 unk_378;
-} RotorVars;
 
 extern float g_rotor_timer_step __attribute__((sda));
 
@@ -17,12 +10,12 @@ extern float g_rotor_timer_step __attribute__((sda));
    entry loses a sixtieth of the shared rate and clamps at zero, disarming. */
 void rotor_tick_timers_pal(Moby *obj)
 {
-    char *state = obj->pvars;
+    ChainCreatureVars *state = obj->pvars;
     int i;
 
     for (i = 0; i < 10; i++) {
-        u8 *armed = (u8 *)(state + 0x380 + i);
-        f32 *timer = (f32 *)(state + 0x2F0 + 4 * i);
+        u8 *armed = (u8 *)((char *)state + 0x380 + i);
+        f32 *timer = (f32 *)((char *)state + 0x2F0 + 4 * i);
         if (*armed == 1) {
             f32 left = *timer - g_rotor_timer_step * 0.020000001f;
             *timer = left;
@@ -51,7 +44,7 @@ extern void InitializeRandomizedObjectMotion(void *a0, void *a1, float f0, float
    keeps it in the caller-saved registers. */
 void rotor_aim_at_entry_pal(Moby *obj, int index, int flag)
 {
-    RotorVars *state = obj->pvars;
+    ChainCreatureVars *state = obj->pvars;
     char *base1;
     char *base2;
     char *base3;

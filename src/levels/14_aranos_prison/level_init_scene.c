@@ -1,52 +1,11 @@
 #include "common.h"
+#include "pvars/elevator_platform.h"
+#include "pvars/flying_away.h"
+#include "pvars/swinging_mover.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "include_asm.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosGfxDrawVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x58];
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ u8 pad_68[0x14];
-    /* 0x7C */ s32 unk_7C;
-} AranosGfxDrawVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosGroupIsVars {
-    /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ s32 unk_68;
-} AranosGroupIsVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwingingMoverVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ s32 unk_70;
-    /* 0x74 */ s32 cuboid_index;
-    /* 0x78 */ s32 sound;
-    /* 0x7C */ f32 angle_step;
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ s32 timer;
-    /* 0x90 */ f32 unk_90[4];
-    /* 0xA0 */ f32 unk_A0[4];
-    /* 0xB0 */ f32 unk_B0[4];
-    /* 0xC0 */ f32 unk_C0[4];
-} SwingingMoverVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlyingAwayVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ f32 speed;
-    /* 0x10 */ f32 unk_10;
-} FlyingAwayVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPartSpawnVars {
@@ -194,25 +153,25 @@ void swinging_mover_update(Moby *self)
         self->flags |= MOBY_OWN_MATRIX;
         vars->angle_step = 0.0087266471f;
         vars->sound = -1;
-        vars->unk_5C |= 1;
-        if (vars->unk_70 != 0) {
-            qcopy(vars->unk_90, self->position);
-            qcopy(vars->unk_A0, vars->unk_60);
-            vars->unk_80 = 1.5707964f;
+        vars->unk_05C |= 1;
+        if (vars->unk_070 != 0) {
+            qcopy(vars->unk_090, self->position);
+            qcopy(vars->unk_0A0, vars->unk_060);
+            vars->unk_080 = 1.5707964f;
             moby_set_state(self, 4, -1);
         } else {
-            qcopy(vars->unk_A0, self->position);
-            qcopy(vars->unk_90, vars->unk_60);
-            vars->unk_80 = 0.0f;
+            qcopy(vars->unk_0A0, self->position);
+            qcopy(vars->unk_090, vars->unk_060);
+            vars->unk_080 = 0.0f;
             moby_set_state(self, 3, -1);
         }
-        qcopy(vars->unk_B0, vars->unk_A0);
-        vars->unk_B0[2] = vars->unk_90[2];
-        FastVecSub(offset_from_pivot, vars->unk_A0, vars->unk_B0);
-        vars->unk_84 = FastVecLength(offset_from_pivot);
-        FastVecSub(end_offset_from_pivot, vars->unk_90, vars->unk_B0);
-        vars->unk_88 = FastVecLength(end_offset_from_pivot);
-        FastVecCross(vars->unk_C0, end_offset_from_pivot, offset_from_pivot);
+        qcopy(vars->unk_0B0, vars->unk_0A0);
+        vars->unk_0B0[2] = vars->unk_090[2];
+        FastVecSub(offset_from_pivot, vars->unk_0A0, vars->unk_0B0);
+        vars->unk_084 = FastVecLength(offset_from_pivot);
+        FastVecSub(end_offset_from_pivot, vars->unk_090, vars->unk_0B0);
+        vars->unk_088 = FastVecLength(end_offset_from_pivot);
+        FastVecCross(vars->unk_0C0, end_offset_from_pivot, offset_from_pivot);
         child_slot = (char **)((char *)vars + 0xE0);
         child_distance = (float *)((char *)vars + 0xF0);
         /* The four linked-entity ids are the words at st+0xD0, just before the distances at
@@ -220,14 +179,14 @@ void swinging_mover_update(Moby *self)
         for (i = 3; i >= 0; i--) {
             if (*(int *)(child_distance - 8) > 0) {
                 *child_slot = g_moby_l14_pool + (*(int *)(child_distance - 8) << 8);
-                FastVecSub(offset_from_pivot, *child_slot + 0x10, vars->unk_B0);
+                FastVecSub(offset_from_pivot, *child_slot + 0x10, vars->unk_0B0);
                 distance = FastVecLength(offset_from_pivot);
                 if ((unsigned char)(s8)self->state == 4) {
                     child_distance[0] = distance;
-                    child_distance[4] = vars->unk_84 - vars->unk_88 + distance;
+                    child_distance[4] = vars->unk_084 - vars->unk_088 + distance;
                 } else {
                     child_distance[4] = distance;
-                    child_distance[0] = vars->unk_88 - vars->unk_84 + distance;
+                    child_distance[0] = vars->unk_088 - vars->unk_084 + distance;
                 }
             } else {
                 *child_slot = 0;
@@ -259,8 +218,8 @@ void swinging_mover_update(Moby *self)
                 break;
             }
             /* Which end the player is nearer; the object's own nearer end must differ. */
-            side = fast_vec_dist(g_hero.motion.pos, vars->unk_90) > fast_vec_dist(g_hero.motion.pos, vars->unk_A0);
-            if ((side ^ (fast_vec_dist(self->position, vars->unk_90) > fast_vec_dist(self->position, vars->unk_A0))) == 0) {
+            side = fast_vec_dist(g_hero.motion.pos, vars->unk_090) > fast_vec_dist(g_hero.motion.pos, vars->unk_0A0);
+            if ((side ^ (fast_vec_dist(self->position, vars->unk_090) > fast_vec_dist(self->position, vars->unk_0A0))) == 0) {
                 break;
             }
         }
@@ -276,7 +235,7 @@ void swinging_mover_update(Moby *self)
         if (flag_set_first_pending(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
-        if (vars->unk_80 > 0.0f) {
+        if (vars->unk_080 > 0.0f) {
             moby_place_from_group_matrices(self, -vars->angle_step);
         } else {
             if (vars->sound >= 0) {
@@ -297,7 +256,7 @@ void swinging_mover_update(Moby *self)
         if (flag_set_first_pending(self) != 0) {
             vars->sound = PlayMobySound(0, 4, self);
         }
-        if (vars->unk_80 < 1.5707964f) {
+        if (vars->unk_080 < 1.5707964f) {
             moby_place_from_group_matrices(self, vars->angle_step);
         } else {
             if (vars->sound >= 0) {
@@ -326,7 +285,7 @@ void swinging_mover_update(Moby *self)
 void gfx_draw_moby_edge_lines(Moby *moby, int is_first) {
     float offset_a[4];
     float offset_b[4];
-    AranosGfxDrawVars *vars;
+    ElevatorPlatformVars *vars;
     char *pos;
 
     vars = moby->pvars;
@@ -355,7 +314,7 @@ extern void *moby_get_vars_word_18(char *a0);
 /* 0 when an entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, has a linked object whose word at +0x88 is not the owner; else 1. */
 int group_is_linked_to_owner(Moby *self) {
-    AranosGroupIsVars *vars = self->pvars;
+    ElevatorPlatformVars *vars = self->pvars;
     unsigned short *id_entry;
     unsigned char *entity;
     char *linked_vars;
@@ -384,7 +343,7 @@ extern float math_fabs(float x);
 /* 1 when an entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, is more than 1.5 away from it along the float at +0x18; else 0. */
 int group_is_misaligned(Moby *self) {
-    AranosGroupIsVars *vars = self->pvars;
+    ElevatorPlatformVars *vars = self->pvars;
     unsigned short *id_entry;
     unsigned char *entity;
 
@@ -503,7 +462,7 @@ typedef struct {
 /* Builds two ribbon-like quads at the object with random fading colours and draws them. */
 void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int color_base, int fade_a, int fade_b) {
     FadingQuadsFrame frame;
-    AranosGfxDrawVars *vars;
+    ElevatorPlatformVars *vars;
     long long texture;
     long long sv;
     long long tw;
@@ -514,13 +473,13 @@ void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int col
     fade_a = fade_a - ((int)FloatToInt(math_random_signed_float_range(0.0f, 5.0f)) << 24);
     coll_reset_box_record(&frame.rec);
 
-    frame.rec.uv[0] = *(float *)vars;
+    frame.rec.uv[0] = *(float *)&vars->blocks.info;
     frame.rec.uv[1] = 0.0f;
-    frame.rec.uv[2] = *(float *)vars;
+    frame.rec.uv[2] = *(float *)&vars->blocks.info;
     frame.rec.uv[3] = 1.0f;
-    frame.rec.uv[4] = *(float *)(char *)vars + 1.0f;
+    frame.rec.uv[4] = *(float *)&vars->blocks.info + 1.0f;
     frame.rec.uv[5] = 0.0f;
-    frame.rec.uv[6] = *(float *)(char *)vars + 1.0f;
+    frame.rec.uv[6] = *(float *)&vars->blocks.info + 1.0f;
     frame.rec.uv[7] = 1.0f;
 
     texture = GetEffectTextureDescriptor(g_fading_quad_texture);
@@ -554,9 +513,9 @@ void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int col
     draw_world_quad(&frame.rec, frame.mat, 0);
 
     additive_blend = 0x8000000044LL;
-    frame.rec.uv[0] = vars->unk_08;
+    frame.rec.uv[0] = *(f32 *)&vars->blocks.unk_08;
     frame.rec.uv[1] = 0.0f;
-    frame.rec.uv[2] = vars->unk_08;
+    frame.rec.uv[2] = *(f32 *)&vars->blocks.unk_08;
     frame.rec.uv[3] = 1.0f;
     frame.t = additive_blend;
     fade_b = fade_b - ((int)FloatToInt(math_random_signed_float_range(0.0f, 9.0f)) << 24);
@@ -567,9 +526,9 @@ void gfx_draw_fading_quads(Moby *moby, char *target, float unused_scale, int col
     frame.rec.color[2] = color_base + fade_b;
     fade_b = fade_b - ((int)FloatToInt(math_random_signed_float_range(0.0f, 9.0f)) << 24);
     frame.rec.color[3] = color_base + fade_b;
-    frame.rec.uv[4] = vars->unk_08 + 1.0f;
+    frame.rec.uv[4] = *(f32 *)&vars->blocks.unk_08 + 1.0f;
     frame.rec.uv[5] = 0.0f;
-    frame.rec.uv[6] = vars->unk_08 + 1.0f;
+    frame.rec.uv[6] = *(f32 *)&vars->blocks.unk_08 + 1.0f;
     frame.rec.uv[7] = 1.0f;
     draw_world_quad(&frame.rec, frame.mat, 0);
 }

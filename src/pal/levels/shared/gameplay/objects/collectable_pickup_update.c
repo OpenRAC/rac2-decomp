@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/collectable_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CollectablePickupVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 timer;
-    /* 0x0C */ f32 unk_0C;
-} CollectablePickupVars;
 
 extern u8 g_map_visited_flags[] __attribute__((sda));
 extern u8 g_progress_flag __attribute__((sda));
@@ -33,18 +26,18 @@ void collectable_pickup_update_pal(Moby *moby)
     switch ((u8)moby->state) {
     case 0:
         moby->update_dist = 0xFF;
-        if (!g_map_visited_flags[*(int *)vars]) moby_set_state(moby, 1, -1);
+        if (!g_map_visited_flags[vars->unk_00]) moby_set_state(moby, 1, -1);
         else DeleteMoby(moby);
         break;
     case 1:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 2.0f &&
             math_fabs(moby->position[2] - g_hero.motion.pos[2]) < 2.0f) {
-            moby_mark_flag_and_append_to_list(*(int *)vars);
+            moby_mark_flag_and_append_to_list(vars->unk_00);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;
             vars->timer = 150;
         }
-        if (*(int *)vars == 24 && g_progress_flag) {
+        if (vars->unk_00 == 24 && g_progress_flag) {
             moby_mark_flag_and_append_to_list(24);
             moby_set_state(moby, 2, -1);
             moby->flags |= MOBY_OWN_MATRIX;

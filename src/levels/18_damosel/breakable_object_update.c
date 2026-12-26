@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/breakable_object4484.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -57,7 +58,7 @@ void breakable_l18_object_update(Moby *obj) {
         break;
     case 1:
         hit = moby_get_hit(obj, 0x4010000, 0);
-        if (hit && !*(int *)state) {
+        if (hit && !((BreakableObject4484Vars *)state)->unk_00) {
             *(VecQuad *)pos_b = 0;
             pos_b[0] = 3.f;
             pos_b[1] = 3.f;

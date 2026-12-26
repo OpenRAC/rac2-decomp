@@ -15,7 +15,7 @@ extern void text_draw_window_medium(void *, unsigned long long, char *, int);
 extern int text_draw_centered_medium(int, int, unsigned long long, char *, int);
 
 /* The dead-test HUD rounding helper (allowed by owner ruling; master precedent
-   src/game/render/page_viewer_draw_short.c). */
+   src/game/render/paintings_page_draw.c). */
 static __inline__ int menu_coord(float value, float scale, float half, int active)
 {
     int mode = g_race_hud_mode;

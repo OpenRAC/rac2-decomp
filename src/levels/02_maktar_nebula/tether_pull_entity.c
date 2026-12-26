@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/tether.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -28,8 +29,8 @@ extern float ApproachValue(float *, float, float);
    D_L02_001B0C08) and a damping term (the speed over D_L02_001B0C0C) added to the velocity at
    state+0x10, and the velocity added to the position. */
 void tether_pull_entity(Moby *actor) {
-    char *state = actor->pvars;
-    char *target = g_moby_l02_pool[0] + (*(int *)state << 8);
+    TetherVars *state = actor->pvars;
+    char *target = g_moby_l02_pool[0] + (state->unk_00 << 8);
     float pos[4];
     float vec[4];
     float diff[4];
@@ -54,12 +55,12 @@ void tether_pull_entity(Moby *actor) {
     goal = vec;
     FastVecSub(diff, target + 0x10, goal);
     distance = FastVecLength(diff);
-    speed = FastVecLength(state + 0x10);
+    speed = FastVecLength(state->unk_10);
     distance = distance * 0.00027777778f;
     speed = speed / g_tether_pull_damping;
     vec_scale_to_length(spring, diff, -(g_tether_spring_stiffness * distance));
-    vec_scale_to_length(damp, state + 0x10, -speed);
-    FastVecAdd(state + 0x10, state + 0x10, spring);
-    FastVecAdd(state + 0x10, state + 0x10, damp);
-    FastVecAdd(target + 0x10, target + 0x10, state + 0x10);
+    vec_scale_to_length(damp, state->unk_10, -speed);
+    FastVecAdd(state->unk_10, state->unk_10, spring);
+    FastVecAdd(state->unk_10, state->unk_10, damp);
+    FastVecAdd(target + 0x10, target + 0x10, state->unk_10);
 }

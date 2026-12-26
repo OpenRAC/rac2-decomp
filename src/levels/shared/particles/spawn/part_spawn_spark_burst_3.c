@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/homing_missile.h"
 #include "structs/blast_effect.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
@@ -189,22 +190,22 @@ void part_spawn_small_spark_spray(float *position)
 /* Makes a moby pulsate: each axis is scaled between 0.2 and 0.5 by an angle of its own. */
 void moby_update_pulsating_scale(Moby *moby)
 {
-    float *vars; /* 1 to 3 are the three angles */
+    HomingMissileVars *vars; /* 1 to 3 are the three angles */
     float scale_x;
     float scale_y;
     float scale_z;
 
     vars = moby->pvars;
     func_002833F0_1(moby->rot_rows, moby->rot);
-    scale_x = func_00283198_1(vars[1]) * 0.15f + 0.35000002f;
-    scale_y = func_00283198_1(vars[2]) * 0.15f + 0.35000002f;
-    scale_z = func_00283198_1(vars[3]) * 0.15f + 0.35000002f;
+    scale_x = func_00283198_1(vars->unk_04) * 0.15f + 0.35000002f;
+    scale_y = func_00283198_1(vars->unk_08) * 0.15f + 0.35000002f;
+    scale_z = func_00283198_1(vars->unk_0C) * 0.15f + 0.35000002f;
     func_00282D30_3(moby->rot_rows[0], moby->rot_rows[0], scale_x);
     func_00282D30_3(moby->rot_rows[1], moby->rot_rows[1], scale_y);
     func_00282D30_3(moby->rot_rows[2], moby->rot_rows[2], scale_z);
-    vars[1] = func_00283B98_3(vars[1], 0.5f);
-    vars[2] = func_00283B98_3(vars[2], 0.5f);
-    vars[3] = func_00283B98_3(vars[3], 0.5f);
+    vars->unk_04 = func_00283B98_3(vars->unk_04, 0.5f);
+    vars->unk_08 = func_00283B98_3(vars->unk_08, 0.5f);
+    vars->unk_0C = func_00283B98_3(vars->unk_0C, 0.5f);
 }
 
 /* Whether a moby outside the special classes has a first value that is not above 0. If that value is its health, it is

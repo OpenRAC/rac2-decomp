@@ -1,27 +1,10 @@
 #include "common.h"
+#include "pvars/barlow_creature.h"
+#include "pvars/proximity_loop.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowObjectReleaseVars {
-    /* 0x00 */ u8 pad_00[0x2AC];
-    /* 0x2AC */ void *unk_2AC;
-} BarlowObjectReleaseVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ProximityLoopVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 sound_id;
-} ProximityLoopVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowObjectSetVars {
-    /* 0x00 */ u8 pad_00[0x2AC];
-    /* 0x2AC */ void *unk_2AC;
-} BarlowObjectSetVars;
 
 extern int FastDecTimer(void *);
 extern void set_moby_color(void *, int, int, int);
@@ -87,12 +70,12 @@ void object_draw_linked_beam(char *mobyArg)
 /* Does the per-frame upkeep of the object and counts up its age, stopping at the maximum. */
 void object_update_age_timer(Moby *moby)
 {
-    char *vars = moby->pvars;
+    BarlowCreatureVars *vars = moby->pvars;
     u16 age;
 
-    gfx_update_color_fade(moby, vars + 0x50);
-    FastDecTimer(vars + 0x2A0);
-    FastDecTimer(vars + 0x2A2);
+    gfx_update_color_fade(moby, (char *)vars + 0x50);
+    FastDecTimer(&vars->unk_2A0);
+    FastDecTimer((char *)vars + 0x2A2);
     age = moby->state_time;
     if (age <= 0xFFFE) {
         moby->state_time = age + 1;
@@ -102,7 +85,7 @@ void object_update_age_timer(Moby *moby)
 /* Releases the linked object and clears the link to it. */
 void object_release_linked(Moby *moby)
 {
-    BarlowObjectReleaseVars *vars = moby->pvars;
+    BarlowCreatureVars *vars = moby->pvars;
 
     if (vars->unk_2AC != 0) {
         anim_start_blended(vars->unk_2AC, 9, 0, 3);
@@ -130,7 +113,7 @@ void proximity_loop_sound_update(Moby *moby)
 {
     ProximityLoopVars *vars = moby->pvars;
 
-    if (func_00342228(&g_hero.motion, *(s32 *)vars) != 0) {
+    if (func_00342228(&g_hero.motion, vars->unk_00) != 0) {
         VoicePoolRow *sound = VOICE_ROW(vars->sound_id);
         if ((u8 *)sound->voice.moby != moby || sound->voice.state == VOICE_FREE) {
             vars->sound_id = func_00382FF0(0x17, 4, moby);
@@ -161,12 +144,10 @@ void proximity_loop_sound_update(Moby *moby)
     }
 }
 
-
-
 /* Switches the object, and its linked object if it has one, to new states. */
 void object_set_linked_states(Moby *moby, int stateA, int stateB, int arg3, int arg4)
 {
-    BarlowObjectSetVars *vars = moby->pvars;
+    BarlowCreatureVars *vars = moby->pvars;
 
     if (vars->unk_2AC != 0) {
         anim_start_blended(moby, stateA, arg3, arg4);
@@ -225,10 +206,6 @@ void SelectRandomOtherLiveSlot(Moby *moby)
 /* func_L04_003ED3D8 is defined in L04_003ED3D8.c. */
 
 /* func_L04_003ED740 is defined in L04_003ED740.c. */
-
-
-
-
 
 /* Defined in L04_00412AF8.c. */
 

@@ -1,13 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinBeamFireVars {
-    /* 0x00 */ u8 pad_00[0x268];
-    /* 0x268 */ s32 unk_268;
-} FeltzinBeamFireVars;
 
 typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
 extern Camera05 g_camera_l05_state;
@@ -37,7 +32,7 @@ void beam_fire_burst_pal(Moby *object)
     char end[16] __attribute__((aligned(16)));
     char origin[16] __attribute__((aligned(16)));
     char colors[8];
-    FeltzinBeamFireVars *state = object->pvars;
+    FeltzinEnemyCVars *state = object->pvars;
     char *motion = moby_get_motion_data(object);
     int i;
     char *position;

@@ -1,5 +1,7 @@
 /* Two particles, and parts of the pause menu: its actions, the input of its pages and its closing. */
+#include "structs/menu.h"
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/slowing_fade_2.h"
 #include "vector_math.h"
 
@@ -63,42 +65,6 @@ void part_update_slowing_fade_2(Particle *particle)
 
 /* ---- The pause menu ---- */
 
-#define MENU_PANELS 14
-
-typedef struct MenuScreen {
-    /* 0x00 */ s32 (*update)(struct MenuScreen *screen);
-    /* 0x04 */ s32 (*draw)(struct MenuScreen *screen);
-    /* 0x08 */ void (*enter)(struct MenuScreen *screen, s32 arg);
-    /* 0x0C */ void (*leave)(struct MenuScreen *screen, s32 arg);
-} MenuScreen;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0xEC];
-    /* 0xEC */ MenuScreen *screens[MENU_PANELS];
-} MenuPage;
-
-typedef struct {
-    /* 0x000 */ s32 state;
-    /* 0x004 */ s32 unk_04;
-    /* 0x008 */ s32 opened_as; /* the mode it was opened with */
-    /* 0x00C */ u8 unk_0C[8];
-    /* 0x014 */ MenuPage *current;
-    /* 0x018 */ MenuPage *next; /* the page asked for */
-    /* 0x01C */ s32 close_request; /* not 0: the menu closes */
-} PauseMenuHead;
-
-/* The same block with all that this file reads of it. */
-typedef struct {
-    /* 0x000 */ PauseMenuHead head;
-    /* 0x020 */ u8 unk_20[4];
-    /* 0x024 */ s32 timer;
-    /* 0x028 */ s32 saved_vram_base;
-    /* 0x02C */ u8 unk_2C[0x14];
-    /* 0x040 */ s32 equipped[4]; /* the choices made in the menu */
-    /* 0x050 */ u8 unk_50[0xD0];
-    /* 0x120 */ s32 update_count;
-} PauseMenu;
-
 typedef struct {
     u8 unk_00[0x1C4];
     /* 0x1C4 */ s32 pressed;
@@ -108,20 +74,18 @@ typedef struct {
 #define PAD_SELECT 0x0100
 #define PAD_START 0x0800
 
-/* PauseMenuHead.close_request */
+/* MenuSystem.close_request */
 #define MENU_CLOSE 1
 #define MENU_CLOSE_TRAVEL 2 /* to the planet that was chosen */
 
-#define MENU_STATE_CLOSING 5
 
 /* KEPT: only the head is declared, so its later fields need a cast; the object notes the declared size. */
-extern PauseMenuHead g_pause_menu_state;
 extern PadState g_pad_state;
 
 extern void (*g_menu_action_callback_a)(int) __attribute__((sda));
 extern void (*g_menu_action_callback_b)(int) __attribute__((sda));
 extern void (*g_menu_action_callback_c)(int) __attribute__((sda));
-extern char g_menu_request_screen_data[];
+extern char g_page_options[];
 extern int menu_send_request(int request, char *screen);
 
 /* Runs the action for a menu mode, such as calling a stored handler. Returns whether there was one. */
@@ -146,7 +110,7 @@ int menu_handle_mode_action(int mode)
         result = 1;
         break;
     case 3:
-        result = menu_send_request(3, g_menu_request_screen_data);
+        result = menu_send_request(3, g_page_options);
         break;
     case 4:
         if (g_menu_action_callback_c) {
@@ -158,17 +122,17 @@ int menu_handle_mode_action(int mode)
     return result;
 }
 
-extern MenuPage g_menu_page_pause[];
-extern MenuPage g_pause_page_d[];
-extern MenuPage g_pause_page_c[];
-extern MenuPage g_pause_page_b[];
-extern MenuPage g_pause_page_a[];
-extern MenuPage g_menu_page_source_alt[];
+extern MenuPage g_page_level_select[];
+extern MenuPage g_page_empty[];
+extern MenuPage g_page_map_missions[];
+extern MenuPage g_page_map[];
+extern MenuPage g_page_quick_select[];
+extern MenuPage g_page_gadgets[];
 extern volatile int g_pause_menu_busy_flag __attribute__((sda));
 extern int (*g_menu_page_input_handlers[])(int pressed);
 extern void menu_start_notice_if_unpaused(void);
 extern int resident_mission_screen_place_parts(int arg);
-extern int DrawMapScreen(int arg);
+extern int map_page_update(int arg);
 extern int resident_list_screen_layout(int pressed);
 
 /* Checks the current menu page and reacts to button presses on it. */
@@ -176,25 +140,25 @@ int menu_update_page_input(void)
 {
     int result = 0;
 
-    if (g_pause_menu_state.current == g_menu_page_pause) {
+    if (g_menu_system.current == g_page_level_select) {
         if (g_pad_state.pressed & (PAD_START | PAD_SELECT | PAD_TRIANGLE)) {
-            g_pause_menu_state.close_request = (g_pause_menu_state.opened_as == 4) ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
+            g_menu_system.close_request = (g_menu_system.opened_as == MENU_PLANETS) ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
             result = 1;
         } else if (g_menu_page_input_handlers[0](g_pad_state.pressed) >= 0) {
             result = 1;
         }
-    } else if (g_pause_menu_state.current == g_pause_page_d) {
+    } else if (g_menu_system.current == g_page_empty) {
         menu_start_notice_if_unpaused();
-    } else if ((g_pause_menu_state.current == g_pause_page_c) && !g_pause_menu_busy_flag) {
+    } else if ((g_menu_system.current == g_page_map_missions) && !g_pause_menu_busy_flag) {
         resident_mission_screen_place_parts(0);
-    } else if ((g_pause_menu_state.current == g_pause_page_b) && !g_pause_menu_busy_flag) {
-        if (DrawMapScreen(0)) {
-            g_pause_menu_state.close_request = (g_pause_menu_state.opened_as == 4) ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
+    } else if ((g_menu_system.current == g_page_map) && !g_pause_menu_busy_flag) {
+        if (map_page_update(0)) {
+            g_menu_system.close_request = (g_menu_system.opened_as == MENU_PLANETS) ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
         }
         resident_list_screen_layout(g_pad_state.pressed);
-        result = g_pause_menu_state.next != g_pause_page_c;
-    } else if (((g_pause_menu_state.current == g_pause_page_a) && !g_pause_menu_busy_flag) ||
-               ((g_pause_menu_state.current == g_menu_page_source_alt) && !g_pause_menu_busy_flag)) {
+        result = g_menu_system.next != g_page_map_missions;
+    } else if (((g_menu_system.current == g_page_quick_select) && !g_pause_menu_busy_flag) ||
+               ((g_menu_system.current == g_page_gadgets) && !g_pause_menu_busy_flag)) {
         /* KEPT: nothing is done for these two pages, but the tests are there. */
     }
     return result;
@@ -237,30 +201,30 @@ void menu_close_and_save_choices(void)
 {
     int i, j;
 
-    if (((PauseMenu *)&g_pause_menu_state)->update_count < 10) {
+    if (g_menu_system.update_count < 10) {
         return;
     }
     gfx_wait_for_dma_status_bits(1);
     gfx_reset_packet_buffer();
-    if (g_pause_menu_state.current) {
+    if (g_menu_system.current) {
         for (i = 0; i < MENU_PANELS; i++) {
-            MenuScreen *screen = g_pause_menu_state.current->screens[i];
+            MenuScreen *screen = g_menu_system.current->screens[i];
 
             if (screen && screen->leave) {
                 screen->leave(screen, 0);
             }
         }
-        g_pause_menu_state.current = 0;
+        g_menu_system.current = 0;
     }
     for (j = 0; j < 4; j++) {
         int before = g_menu_choice_table[j];
-        int selected = ((PauseMenu *)&g_pause_menu_state)->equipped[j];
+        int selected = g_menu_system.equipped[j];
 
         if (before != selected) {
             g_hero.equip_requests[j] = selected ? selected : EQUIP_NOTHING;
         }
     }
-    g_vram_frame_base = ((PauseMenu *)&g_pause_menu_state)->saved_vram_base;
+    g_vram_frame_base = g_menu_system.saved_texture_start;
     /* The menu had used the memory of the HUD's pictures (assumed). */
     Hud_SendResidentBank(0, g_hud_group_size_table->bank_bases[0], 0);
     hud_unlink_bank_group(2);
@@ -272,9 +236,9 @@ void menu_close_and_save_choices(void)
     }
     level_forward_value_b(360);
     level_forward_value(180);
-    g_pause_menu_state.state = MENU_STATE_CLOSING;
-    g_pause_menu_state.unk_04 = 0;
-    ((PauseMenu *)&g_pause_menu_state)->timer = 2;
+    g_menu_system.state = MENU_IS_CLOSING;
+    g_menu_system.page_frames = 0;
+    g_menu_system.timer = 2;
     g_collision_hit->flags &= 0x7FFFFFFF;
     SubmitBufferedDmaChain();
     gfx_wait_for_dma_status_bits(1);

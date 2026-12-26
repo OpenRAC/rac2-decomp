@@ -90,7 +90,7 @@ extern void FastVecSub(void *, void *, void *);
 extern ProjectileCollision ref_L00_003A98E8_0;
 extern int ref_L00_003A98E8_1 MACRO_ADDR;
 
-/* Spawns a projectile moby at `position' and fills in its variables, then tests the first stretch
+/* Spawns a projectile moby at `position' and fills in its variables, then tests the first frame
  * of its flight. A hit on anything but moby classes 0xC87 and 0xECC finishes the projectile on the
  * spot, with a burst of particles, and returns 0. Otherwise it starts the projectile's effect and
  * returns the moby. `mode' follows the FP arguments: the integer and FP banks are assigned apart,

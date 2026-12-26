@@ -27,9 +27,9 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     float heading, distance, acceleration, speed, limit, height, pitch;
     float scaled_distance;
     int result = 0;
-    heading=fast_arc_tan(state->unk_160[0]-object->position[0],
-                          state->unk_160[1]-object->position[1]);
-    FastVecSub(delta,state->unk_160,object->position);
+    heading=fast_arc_tan(state->unk_160-object->position[0],
+                          state->unk_164-object->position[1]);
+    FastVecSub(delta,&state->unk_160,object->position);
     distance = vec_length_xy(delta);
     distance -= stop;
     if (distance < 0)

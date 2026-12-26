@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/tethered_body.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TetheredBodyVars {
-    /* 0x00 */ u8 pad_00[0x84];
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ u8 pad_8C[0x50];
-    /* 0xDC */ s32 unk_DC;
-    /* 0xE0 */ s32 extent;
-    /* 0xE4 */ f32 unk_E4;
-} TetheredBodyVars;
 
 /* 128-bit copies reach lq/sq only through TImode. */
 

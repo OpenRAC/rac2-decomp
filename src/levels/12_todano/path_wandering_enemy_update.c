@@ -1,48 +1,8 @@
 #include "common.h"
+#include "pvars/timed_child_effects.h"
+#include "pvars/todano_path_wandering.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TodanoPathWanderingVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u16 unk_24;
-    /* 0x26 */ u8 pad_26[0xA];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x1C];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 pad_64[0x1C];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0x10];
-    /* 0x9C */ void *unk_9C;
-    /* 0xA0 */ u8 pad_A0[0xA0];
-    /* 0x140 */ f32 unk_140[4];
-    /* 0x150 */ f32 unk_150[4];
-    /* 0x160 */ u8 pad_160[0x18];
-    /* 0x178 */ f32 unk_178;
-    /* 0x17C */ u8 pad_17C[0x11C];
-    /* 0x298 */ s32 unk_298;
-    /* 0x29C */ s32 cuboid_index;
-    /* 0x2A0 */ f32 unk_2A0[4];
-    /* 0x2B0 */ s32 number;
-    /* 0x2B4 */ s32 target;
-    /* 0x2B8 */ s32 unk_2B8;
-    /* 0x2BC */ f32 phase;
-    /* 0x2C0 */ s32 unk_2C0;
-    /* 0x2C4 */ s32 unk_2C4;
-    /* 0x2C8 */ s32 unk_2C8;
-    /* 0x2CC */ u8 pad_2CC[0x4];
-    /* 0x2D0 */ f32 unk_2D0[4];
-    /* 0x2E0 */ u8 pad_2E0[0x80];
-    /* 0x360 */ s32 extent;
-} TodanoPathWanderingVars;
-
 
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags, g_wanderer_flag_table;
 extern u8 g_moby_nibble_table[], g_moby_group_flags[], g_hero_prev_position[], g_wanderer_ground_hit[];
@@ -112,11 +72,11 @@ void path_wandering_enemy_update(Moby *self)
     }
     switch(self->state) {
     case 0:
-        st->unk_24=1;
-        st->unk_20=1.0f; st->unk_30=1.5f; st->unk_84=0.05f;
-        st->unk_54=0.2f; st->unk_50=0.825f; st->unk_58=0.4f; st->unk_5C=0.4f;
-        st->unk_60=1.5707964897155762f; st->unk_80=0.523598849773407f;
-        st->unk_88|=1; st->unk_9C=(u8 *)st+0x190;
+        st->info.max_health=1;
+        st->info.health=1.0f; st->info.aim_height=1.5f; st->move.arrive_distance=0.05f;
+        st->move.clearance=0.2f; st->move.radius=0.825f; st->move.max_step_up=0.4f; st->move.max_step_down=0.4f;
+        st->move.max_slope=1.5707964897155762f; st->move.walk_angle=0.523598849773407f;
+        st->move.flags|=1; st->move.body_turns[1]=(u8 *)st+0x190;
         st->number=0; qcopy(self->position,(u8 *)path+0x10);
         self->state=1; self->update_dist=128; *(u16 *)((u8 *)self + 0x34)|=0x1000;
         break;
@@ -170,7 +130,7 @@ void path_wandering_enemy_update(Moby *self)
         f32 dot;
         if(flag_set_first_pending(self)) {
             if(self->next_seq!=7) anim_start_blended(self,7,0,10);
-            st->unk_2C0=0;
+            st->timer=0;
         }
         dot=FastVecDot(self->rot_rows,st->unk_140);
         if(dot< -0.033333335f) { if(self->next_seq!=10) anim_start_blended(self,10,0,10); }
@@ -196,10 +156,10 @@ void path_wandering_enemy_update(Moby *self)
         if(flag_set_first_pending(self)) {
             Moby *p=CreateMoby(0x9bb);
             if(p) {
-                u8 *ps;
+                TimedChildEffectsVars *ps;
                 p->parent=self; p->update_dist=255; qcopy(p->position,self->position);
-                ps=p->pvars; *(u8 **)(ps+0x10)=self;
-                *(s32 *)((u8 *)ps + 0x20)=*(u16 *)((u8 *)self + 0x34); *(s32 *)((u8 *)ps + 0x30)=moby_pack_handle(self);
+                ps=p->pvars; ps->unk_10=self;
+                ps->unk_20=*(u16 *)((u8 *)self + 0x34); ps->unk_30=moby_pack_handle(self);
                 *(s32 *)((u8 *)self + 0x98)=0; *(u16 *)((u8 *)self + 0x34)=(*(u16 *)((u8 *)self + 0x34)|0x41)&0xefff;
             }
         }

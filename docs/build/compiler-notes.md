@@ -82,7 +82,7 @@ The rectangle setup forwarders (`func_0029B658`, `func_US2_0029C448`,
 `func_PAL_0029BFF0`) also preserve four FP inputs. Retail leaves `f12` through
 `f15` unchanged in the wrapper, and `func_003384C0` consumes all four before
 its first call. Declare and forward those bounds explicitly, using the typed
-renderer interface already used in `src/game/text/text_label_draw.c`. The three complete objects
+renderer interface already used in `src/game/text/label_draw.c`. The three complete objects
 remain identical. A native 32-bit C regression tests the context, flags, four
 bounds and null-context path; its prior-source control fails on the lost FP
 arguments. Ambient register contents are not a C argument-forwarding contract.

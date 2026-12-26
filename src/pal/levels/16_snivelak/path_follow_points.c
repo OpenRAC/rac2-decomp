@@ -1,18 +1,8 @@
 #include "include_asm.h"
 
-
 #include "common.h"
+#include "pvars/snivelak_aiming_and_debris.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakPathFollowVars {
-    /* 0x00 */ u8 pad_00[0x294];
-    /* 0x294 */ s32 unk_294;
-    /* 0x298 */ u8 pad_298[0xC];
-    /* 0x2A4 */ s32 unk_2A4;
-    /* 0x2A8 */ u8 pad_2A8[0x4];
-    /* 0x2AC */ s32 unk_2AC;
-} SnivelakPathFollowVars;
 
 extern s32 func_313EA0(s32);
 extern void FastVecSub(void *, void *, void *);
@@ -38,7 +28,7 @@ s32 path_follow_points_pal(Moby *moby)
 {
     float point[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
-    SnivelakPathFollowVars *state = moby->pvars;
+    SnivelakAimingAndDebrisVars *state = moby->pvars;
     u8 *path = g_path_l16_table[state->unk_294];
 
     if (state->unk_2A4 >= *(s32 *)path)
@@ -56,5 +46,4 @@ s32 path_follow_points_pal(Moby *moby)
     }
     return 0;
 }
-
 

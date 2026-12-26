@@ -1,0 +1,31 @@
+#ifndef PVARS_FLYING_CREATURE_H
+#define PVARS_FLYING_CREATURE_H
+
+#include "structs/moby_blocks.h"
+
+/*
+ * Class 3214.
+ * Its update: creature_update.
+ */
+typedef struct FlyingCreatureVars {
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ TargetInfo info;
+    /* 0x050 */ HitReaction reaction;
+    /* 0x100 */ MoveController move;
+    /* 0x1F0 */ AimTarget aim;
+    /* 0x210 */ s32 unk_210;
+    /* 0x214 */ u8 pad_214[0xC];
+    /* 0x220 */ s16 unk_220;
+    /* 0x222 */ u8 pad_222[0x2];
+    /* 0x224 */ s16 unk_224;
+    /* 0x226 */ s16 unk_226;
+    /* 0x228 */ u8 pad_228[0x8];
+    /* 0x230 */ f32 plane_out[4];
+    /* 0x240 */ u8 pad_240[0x3C];
+    /* 0x27C */ f32 angle;
+    /* 0x280 */ u8 pad_280[0x70];
+} FlyingCreatureVars;
+
+typedef char FlyingCreatureVarsSizeCheck[(sizeof(FlyingCreatureVars) == 0x2F0) ? 1 : -1];
+
+#endif /* PVARS_FLYING_CREATURE_H */

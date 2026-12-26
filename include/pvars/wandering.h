@@ -1,0 +1,45 @@
+#ifndef PVARS_WANDERING_H
+#define PVARS_WANDERING_H
+
+#include "structs/moby_blocks.h"
+
+/*
+ * Class 3472.
+ * Its update: dobbo_wandering_update.
+ */
+typedef struct WanderingVars {
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ TargetInfo info;
+    /* 0x050 */ HitReaction reaction;
+    /* 0x100 */ MoveController move;
+    /* 0x1F0 */ AimTarget aim;
+    /* 0x210 */ BreakableParts parts;
+    /* 0x224 */ u8 pad_224[0xC];
+    /* 0x230 */ s32 unk_230;
+    /* 0x234 */ s32 path;
+    /* 0x238 */ f32 unk_238;
+    /* 0x23C */ u8 pad_23C[0xC4];
+    /* 0x300 */ f32 target[4];
+    /* 0x310 */ f32 unk_310;
+    /* 0x314 */ f32 unk_314;
+    /* 0x318 */ s32 unk_318;
+    /* 0x31C */ u8 pad_31C[0x14];
+    /* 0x330 */ s16 unk_330;
+    /* 0x332 */ s16 unk_332;
+    /* 0x334 */ s16 unk_334;
+    /* 0x336 */ s16 unk_336;
+    /* 0x338 */ u8 pad_338[0x4];
+    /* 0x33C */ f32 unk_33C;
+    /* 0x340 */ f32 unk_340;
+    /* 0x344 */ u8 pad_344[0x4];
+    /* 0x348 */ f32 angle;
+    /* 0x34C */ f32 wave;
+    /* 0x350 */ s32 unk_350;
+    /* 0x354 */ u8 pad_354[0x8];
+    /* 0x35C */ s32 timer;
+    /* 0x360 */ u8 pad_360[0x80];
+} WanderingVars;
+
+typedef char WanderingVarsSizeCheck[(sizeof(WanderingVars) == 0x3E0) ? 1 : -1];
+
+#endif /* PVARS_WANDERING_H */

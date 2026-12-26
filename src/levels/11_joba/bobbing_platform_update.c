@@ -1,15 +1,7 @@
 #include "common.h"
+#include "pvars/bobbing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BobbingPlatformVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ u8 pad_14[0xC];
-    /* 0x20 */ f32 unk_20[4];
-} BobbingPlatformVars;
 
 extern void DeleteMoby(void *);
 extern int PlayMobySound(int, int, char *);

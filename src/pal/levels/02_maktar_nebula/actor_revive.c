@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/combat_actor.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -23,18 +24,6 @@ typedef struct MaktarActorReviveVars {
     /* 0x4EC */ u8 pad_4EC[0x4];
     /* 0x4F0 */ u16 unk_4F0;
 } MaktarActorReviveVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarActorTearVars {
-    /* 0x00 */ u8 pad_00[0x2E];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x4B];
-    /* 0x7A */ u8 unk_7A;
-    /* 0x7B */ u8 pad_7B[0x435];
-    /* 0x4B0 */ s32 unk_4B0;
-    /* 0x4B4 */ u8 pad_4B4[0x36];
-    /* 0x4EA */ s16 unk_4EA;
-} MaktarActorTearVars;
 
 extern void moby_set_state(char *, int, int);
 extern void moby_set_state();
@@ -83,7 +72,6 @@ void actor_revive_pal(Moby *moby, int wave_threshold) {
     }
 }
 
-
 extern void actor_tear_down(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
@@ -96,21 +84,21 @@ extern int snd_play_from_class_bank(int, int, char *, int);
 
 /* Tears the actor down: stops its effect, clears its sub-objects, resets flags. */
 void actor_tear_down_pal(Moby *moby) {
-    MaktarActorTearVars *state = moby->pvars;
+    CombatActorVars *state = moby->pvars;
     char buffer[0x10];
     int i;
 
     if (state->unk_4EA == 1)
         IncrementMaktarTypeCounter((int)moby->parent, 0xB22);
     state->unk_4EA = 0;
-    state->unk_4B0 = 0;
-    state->unk_7A = 0;
-    state->unk_2E = 1;
+    *(s32 *)&state->unk_4B0 = 0;
+    state->reaction.phase = 0;
+    state->info.morph = 1;
     if (moby->in_view != 0) {
         SpawnExplosion_pal(moby->position, 0, 0x1E, 5, 5, 5, 0x2D, 1, 0.5f, 0.0f, 1, 0, 0, 0);
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
         vec_random_direction(buffer, 0.040000003f, 0.10000001f);
-        FastVecAdd(buffer, buffer, (char *)state + 0xE0);
+        FastVecAdd(buffer, buffer, state->reaction.velocity);
         part_spawn_masked_debris_pal(moby, 0x7F, buffer, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 
 typedef struct {
     short ids[4];
@@ -9,7 +10,7 @@ typedef struct {
     short stats[4];
 } Item;
 
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern int g_screen_width;
 extern int g_item_list_cursor __attribute__((sda));
 extern int g_item_list_next_row __attribute__((sda));
@@ -22,7 +23,7 @@ extern int g_hud_mode;
 extern char g_str_menu_line_fmt[], g_str_menu_plain_text[], g_str_count_fmt[];
 extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern void SetupGifPaging(long), DoGifPaging(void);
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern char *GetLocalizedString(int);
 extern void text_draw_medium(int, int, u64, char *, int);
@@ -34,7 +35,7 @@ extern void AppendScreenRectPacket(int, int, int, int, u64, int);
 extern void gfx_disable_screen_flag(void), gfx_enable_screen_flag(void);
 
 /* Draws the item details page: its name, description, four stat bars and the previous and next buttons. */
-int DrawItemStatsMenu(void)
+int monsterpedia_page_draw(void)
 {
     char text[64];
     int dim_color, button_color, bar_width, center_x, count;
@@ -44,10 +45,10 @@ int DrawItemStatsMenu(void)
 
     dim_color = math_ping_pong_blend_values(0x60442D00, 0x80FFDE8D, 25, 0, 0);
     SetupGifPaging(0);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base + 0x8710, 0xAE), 0x60442D00, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base + 0x8710, 0xAF), 0x60241700, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base + 0x8710, 0xB0), 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base + 0x8710, 0xB1), 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAE), 0x60442D00, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xAF), 0x60241700, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xB0), 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
+    gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0xB1), 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_a, 1.0f, g_menu_alpha_scale, zero);
     text_draw_medium(31, 62, 0x80F0F0F0ULL, GetLocalizedString(0x31F3), -1);
     text_draw_medium(31, 92, 0x80F0F0F0ULL, GetLocalizedString(0x31F4), -1);
     text_draw_medium(31, 122, 0x80F0F0F0ULL, GetLocalizedString(0x31F2), -1);
@@ -83,7 +84,7 @@ int DrawItemStatsMenu(void)
         if (g_item_list_cursor < g_item_list_next_row) {
             button_color = (g_pad_menu_flags & 0x2000) ? 0x80F0F0F0 : dim_color;
             {
-                char *sprite = table_find_by_id(g_resident_data_base + 0x8710, 0x4A);
+                char *sprite = image_table_find(g_ui->images, 0x4A);
                 {
                     float factor = 0.8f;
                     alpha = g_menu_alpha_scale * factor;
@@ -97,7 +98,7 @@ int DrawItemStatsMenu(void)
         if (g_item_list_cursor >= 2) {
             button_color = (g_pad_menu_flags & 0x8000) ? 0x80F0F0F0 : dim_color;
             {
-                char *sprite = table_find_by_id(g_resident_data_base + 0x8710, 0x4B);
+                char *sprite = image_table_find(g_ui->images, 0x4B);
                 {
                     float factor = 0.8f;
                     alpha = g_menu_alpha_scale * factor;

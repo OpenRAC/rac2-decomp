@@ -1,10 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
-struct SolIds {
+typedef struct SolIds {
     int ids[2];
-};
-extern struct SolIds g_on_off_text_ids;
+} SolIds;
+extern SolIds g_on_off_text_ids;
 extern char g_str_menu_option_format[];
 extern int g_screen_width __attribute__((sda));
 extern int g_widescreen_flag __attribute__((sda));
@@ -17,10 +17,10 @@ extern void FontSetWindow(void *, int, int, int, int, int, int, int, int);
 extern void text_draw_window_small(void *, unsigned long, char *, int);
 
 /* Draws the on/off option menu: the prompt bar, the widescreen option line and the help text. (USA v2.00) */
-void onoff_menu_draw_with_help_us2(char *object)
+void progressive_scan_screen_draw_us2(UiToggleScreen *object)
 {
     char buffer[64];
-    struct SolIds pair;
+    SolIds pair;
     char scratch[32];
     char *format;
     char *first;
@@ -28,7 +28,7 @@ void onoff_menu_draw_with_help_us2(char *object)
     float x;
     int w, h;
 
-    prompt_bar_draw_us2(object + 8);
+    prompt_bar_draw_us2(&object->prompts);
     pair = g_on_off_text_ids;
     format = g_str_menu_option_format;
     first = GetLocalizedString(0x307B);

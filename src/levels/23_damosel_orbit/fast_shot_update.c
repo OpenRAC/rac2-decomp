@@ -1,25 +1,14 @@
 #include "common.h"
+#include "pvars/fast_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct FastShotVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0xC];
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 counter;
-} FastShotVars;
-
 /* func_L23_00428CF8 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it;
    -frac2-no-annulled-wide-stores keeps its 16-byte clear out of a branch-likely's annulled slot. */
-
-
 
 typedef struct Hit {
     u8 pad00[0x18];
@@ -32,7 +21,6 @@ typedef struct Hit {
 extern float g_fast_shot_spin_degrees __attribute__((sda));
 
 extern u8 g_last_ray_hit[];
-
 
 extern void moby_set_state(u8 *, s32, s32);
 
@@ -84,7 +72,7 @@ void fast_shot_update(Moby *moby) {
         switch (moby->state) {
         case 0:
             FastVecAdd(move, moby->position, vars);
-            make_hit_descriptor(&hit1, moby, 0x80003, vars, vars->unk_14);
+            make_hit_descriptor(&hit1, moby, 0x80003, vars, vars->radius);
             hit1.f1A = (u16)moby->oclass;
             if (CollLine(moby->position, move, 0, moby, 0) != 0 || coll_test_point(moby->position, 0, moby, 0.3f) != 0) {
                 u8 *base = g_last_ray_hit;
@@ -93,11 +81,11 @@ void fast_shot_update(Moby *moby) {
                     s16 hitClass = *(s16 *)(*(u8 **)(base + 0x18) + 0xAA);
 
                     if (hitClass != 0x7E5 /* moby class 2021 */ && hitClass != MOBY_CLASS_MOTHERSHIP_BOSS_PART && hitClass != 0xF7E /* moby class 3966 */) {
-                        *(VecQuad *)vec = *(VecQuad *)vars;
+                        *(VecQuad *)vec = *(VecQuad *)vars->unk_00;
                         FastVecScale(vec, vec, 1.5f);
                         vec[2] = 1.0f;
                         vec[3] = HIT_PUSH_MARK;
-                        make_hit_descriptor(&hit2, moby, 0x90003, vec, vars->unk_14);
+                        make_hit_descriptor(&hit2, moby, 0x90003, vec, vars->radius);
                         hit2.f19 = 1;
                         hit2.f1A = (u16)moby->oclass;
                         hit2.f18 = 0;
@@ -111,11 +99,11 @@ void fast_shot_update(Moby *moby) {
                         return;
                     }
                 } else {
-                    *(VecQuad *)vec = *(VecQuad *)vars;
+                    *(VecQuad *)vec = *(VecQuad *)vars->unk_00;
                     FastVecScale(vec, vec, 3.0f);
                     vec[2] = 1.0f;
                     vec[3] = HIT_PUSH_MARK;
-                    make_hit_descriptor(&hit2, moby, 0x90003, vec, vars->unk_14);
+                    make_hit_descriptor(&hit2, moby, 0x90003, vec, vars->radius);
                     hit2.f19 = 1;
                     hit2.f1A = (u16)moby->oclass;
                     hit2.f18 = 0;

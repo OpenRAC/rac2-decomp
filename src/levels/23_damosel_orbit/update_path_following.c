@@ -1,32 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdatePathFollowingVars {
-    /* 0x00 */ u8 pad_00[0x26C];
-    /* 0x26C */ s16 unk_26C;
-    /* 0x26E */ s16 timer;
-    /* 0x270 */ u8 pad_270[0x38];
-    /* 0x2A8 */ f32 unk_2A8;
-    /* 0x2AC */ u8 pad_2AC[0x4];
-    /* 0x2B0 */ s16 allow_mode;
-    /* 0x2B2 */ s16 unk_2B2;
-    /* 0x2B4 */ s16 unk_2B4;
-    /* 0x2B6 */ s16 initial_index;
-    /* 0x2B8 */ u8 pad_2B8[0x8];
-    /* 0x2C0 */ f32 unk_2C0[4];
-    /* 0x2D0 */ f32 unk_2D0[4];
-    /* 0x2E0 */ f32 unk_2E0[4];
-    /* 0x2F0 */ u8 pad_2F0[0x10];
-    /* 0x300 */ f32 unk_300[4];
-    /* 0x310 */ u8 pad_310[0x10];
-    /* 0x320 */ void *target;
-    /* 0x324 */ s16 unk_324;
-    /* 0x326 */ s16 unk_326;
-} UpdatePathFollowingVars;
 
 /* func_L23_003C02C8 is a unit of its own: it reads $gp data (D_L23_001AFA50, D_L23_001AFA54).
  * The probe's 0x326 store is a struct member at a varying address, which alias analysis keeps
@@ -63,18 +40,18 @@ void UpdatePathFollowing(Moby *object)
 {
     float destination[4] __attribute__((aligned(16))),reference[4] __attribute__((aligned(16))),node[4] __attribute__((aligned(16))),direction[4] __attribute__((aligned(16)));
     float *target;
-    UpdatePathFollowingVars *state=object->pvars;
+    DamoselEnemy2Vars *state=object->pvars;
     u8 *path;
     int arrived,allow,mode,choice,index,pathIndex,next,base;
     unsigned short allowMode;
     float side,first,second;
     {
-        float *copyTarget=state->target;
+        float *copyTarget=(void *)state->target;
         qcopy(destination, copyTarget);
         qcopy(reference, copyTarget);
     }
     mothership_project_point_onto_surface((char *)reference,0.0f);
-    target=state->target;
+    target=(void *)state->target;
     arrived=target==(&g_hero.motion) ? state->unk_324 : IsPathClear(object,object->position,target);
     if (arrived==0 && state->allow_mode==0 && state->unk_26C==0) state->allow_mode=1;
     if (state->unk_26C!=0) goto timer;
@@ -82,7 +59,7 @@ void UpdatePathFollowing(Moby *object)
     allowMode=(u16)state->allow_mode;
     if (state->allow_mode==2) allow=0;
     else if (state->allow_mode==4) { if (arrived) allow=0; }
-    else if (state->target==(&g_hero.motion) && state->unk_324!=0) allow=0;
+    else if ((void *)state->target==(&g_hero.motion) && state->unk_324!=0) allow=0;
     else {
         if (allowMode==0 && arrived!=0) allow=0;
         else allow = state->allow_mode==3 ? 0 : allow;
@@ -91,7 +68,7 @@ void UpdatePathFollowing(Moby *object)
         if (enemy_probe_ahead_point(object)) {
             qcopy(destination, state->unk_2D0);
             qcopy(state->unk_2E0, object->position);
-            state->timer=math_random_int_range(-g_enemy_timer_base/2,g_enemy_timer_base/2)+g_enemy_timer_base;
+            state->timer_26E=math_random_int_range(-g_enemy_timer_base/2,g_enemy_timer_base/2)+g_enemy_timer_base;
             goto follow;
         }
         goto follow;
@@ -122,14 +99,14 @@ void UpdatePathFollowing(Moby *object)
         base=g_enemy_timer_base;
         state->allow_mode=0;
         state->unk_326=1;
-        state->timer=math_random_int_range(-base/2,base/2)+g_enemy_timer_base;
+        state->timer_26E=math_random_int_range(-base/2,base/2)+g_enemy_timer_base;
         goto follow;
     }
     }
     goto follow;
 timer:
-    if (state->timer) FastDecTimer((s16 *)&state->timer);
-    if (!state->timer) state->unk_26C=0;
+    if (state->timer_26E) FastDecTimer((s16 *)&state->timer_26E);
+    if (!state->timer_26E) state->unk_26C=0;
     if (state->unk_26C==-1) return;
     qcopy(destination, state->unk_2D0);
 follow:
@@ -151,32 +128,32 @@ follow:
             second=fast_vec_dist(path+0x20,reference);
             if (second<first) {
                 state->unk_2B2=1;
-                coll_project_point_on_segment(state->unk_2C0,node,(float *)(path+0x20+state->initial_index*16),object->position);
-            } else { VecQuad savedNode=*(VecQuad *)node; state->unk_2B2=-1; *(VecQuad *)state->unk_2C0=savedNode; }
+                coll_project_point_on_segment(state->saved_node,node,(float *)(path+0x20+state->initial_index*16),object->position);
+            } else { VecQuad savedNode=*(VecQuad *)node; state->unk_2B2=-1; *(VecQuad *)state->saved_node=savedNode; }
         } else if (index==*(int *)((u8 *)path + 0)-1) {
             second=fast_vec_dist(path+(*(int *)((u8 *)path + 0)*16-4*4),reference);
             if (second<first) {
                 state->unk_2B2=-1;
-                coll_project_point_on_segment(state->unk_2C0,node,(float *)(path+state->initial_index*16),object->position);
-            } else { VecQuad savedNode=*(VecQuad *)node; state->unk_2B2=1; *(VecQuad *)state->unk_2C0=savedNode; }
+                coll_project_point_on_segment(state->saved_node,node,(float *)(path+state->initial_index*16),object->position);
+            } else { VecQuad savedNode=*(VecQuad *)node; state->unk_2B2=1; *(VecQuad *)state->saved_node=savedNode; }
         } else {
             direction[0]=fast_vec_dist(path+index*16,reference);
             direction[1]=fast_vec_dist(path+0x20+state->initial_index*16,reference);
             if (direction[0]<direction[1]) state->unk_2B2=-1; else state->unk_2B2=1;
-            coll_project_point_on_segment(state->unk_2C0,node,(float *)(path+0x10+state->unk_2B2*16),object->position);
+            coll_project_point_on_segment(state->saved_node,node,(float *)(path+0x10+state->unk_2B2*16),object->position);
         }
-        mothership_project_point_onto_surface(state->unk_2C0,0.0f);
+        mothership_project_point_onto_surface(state->saved_node,0.0f);
         goto update;
     }
     case 2: {
-        float *pathTarget=state->unk_2C0;
+        float *pathTarget=state->saved_node;
         if (fast_vec_dist(object->position,pathTarget)<2.0f) { state->allow_mode=3; goto update; }
         qcopy(destination,pathTarget);
         goto update;
     }
     case 3: {
         if (fast_vec_dist(state->unk_300,reference)<20.0f && arrived) { state->allow_mode=4; goto update; }
-        if (fast_vec_dist(object->position,state->unk_2C0)<2.0f) {
+        if (fast_vec_dist(object->position,state->saved_node)<2.0f) {
             next=state->initial_index+state->unk_2B2;
             if (next<0) path_choose_next_piece((char *)object,g_path_end_masks[g_path_piece_table[state->unk_2B4]].first,1,1);
             else {
@@ -189,10 +166,10 @@ follow:
             }
 loadPath:
             path=g_path_lists[g_path_piece_table[state->unk_2B4]];
-            qcopy(state->unk_2C0, (path+0x10+state->initial_index*16));
-            mothership_project_point_onto_surface(state->unk_2C0,0.0f);
+            qcopy(state->saved_node, (path+0x10+state->initial_index*16));
+            mothership_project_point_onto_surface(state->saved_node,0.0f);
         }
-        qcopy(destination,state->unk_2C0);
+        qcopy(destination,state->saved_node);
         goto update;
     }
     case 4: state->allow_mode=0; goto update;

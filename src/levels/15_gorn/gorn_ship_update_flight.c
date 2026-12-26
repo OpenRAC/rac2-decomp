@@ -120,13 +120,13 @@ void gorn_ship_update_flight(Moby *object, int flag) {
         mat_get_euler_angles(matrix, vars->angles);
     }
     if ((unsigned char)(s8)object->state == 4) {
-        if (vars->unk_180 <= 400.0f) {
+        if (vars->info.health <= 400.0f) {
             vars->unk_268 = 0;
             if (!vars->unk_45C) {
                 PlayMobySound(4, 0, object);
                 vars->unk_45C = 1;
             }
-            parts_left = FloatToInt(vars->unk_180 * 0.02f);
+            parts_left = FloatToInt(vars->info.health * 0.02f);
             if (parts_left < 7 && parts_left != vars->parts_left) {
                 part_spawn_shockwave_burst(object->position, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 moby_transform_joint_to_world(object, g_gorn_ship_part_joints[7-parts_left], matrix);
@@ -140,13 +140,13 @@ void gorn_ship_update_flight(Moby *object, int flag) {
         }
     }
     else {
-        if (vars->unk_180 <= 100.0f) {
+        if (vars->info.health <= 100.0f) {
             vars->unk_268 = 0;
             if (!vars->unk_45C) {
                 PlayMobySound(4, 0, object);
                 vars->unk_45C = 1;
             }
-            parts_left = FloatToInt(vars->unk_180 * 0.08f);
+            parts_left = FloatToInt(vars->info.health * 0.08f);
             if (parts_left < 7 && parts_left != vars->parts_left) {
                 part_spawn_shockwave_burst(object->position, 0, 50, 2.5f, 30, 30, 30, 40, 1, 1, 0, 0);
                 moby_transform_joint_to_world(object, g_gorn_ship_part_joints[7-parts_left], matrix);

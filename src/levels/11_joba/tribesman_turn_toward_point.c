@@ -1,19 +1,7 @@
 #include "common.h"
+#include "pvars/joba_tribesman.h"
+#include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TribesmanVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x258];
-    /* 0x27C */ f32 brake;
-    /* 0x280 */ void *unk_280;
-    /* 0x284 */ u8 pad_284[0x29C];
-    /* 0x520 */ s32 node_index;
-    /* 0x524 */ u8 pad_524[0x14];
-    /* 0x538 */ f32 unk_538;
-    /* 0x53C */ s32 unk_53C;
-} TribesmanVars;
 
 extern void FastVecSub(f32 *, f32 *, f32 *);
 extern f32 FastVecLength(f32 *);
@@ -31,7 +19,7 @@ extern int ComputeRegionRouteHeading(char *, int, f32 *, char *, int, char *, ch
    reports whether the state changed. */
 int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, f32 limit, f32 extra)
 {
-    TribesmanVars *vars = object->pvars;
+    JobaTribesmanVars *vars = object->pvars;
     f32 toTarget[4];
     f32 scaled[4];
     f32 nextPos[4];
@@ -93,15 +81,15 @@ extern void func_00338398(char *object, char *p, int kind, int a3, float f12);
 /* re-arms the object's two guard nodes and restarts its measurement window */
 void tribesman_rearm_guard_nodes(Moby *object)
 {
-    char *vars = object->pvars;
+    JobaTribesmanVars *vars = object->pvars;
 
-    func_003315A0(object, vars + 0x50);
-    func_00300180(vars + 0x260);
-    func_00300180(vars + 0x26);
+    func_003315A0(object, (char *)vars + 0x50);
+    func_00300180(&vars->unk_260);
+    func_00300180(&vars->info.hit_timer);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
-    func_003357E0(object, vars + 0x2A0, 4, 0.03f, 0.3f);
-    func_00338398(object, vars + 0x2A0, 4, 1, 3.5f);
+    func_003357E0(object, (char *)vars + 0x2A0, 4, 0.03f, 0.3f);
+    func_00338398(object, (char *)vars + 0x2A0, 4, 1, 3.5f);
 }
 
 extern s16 *g_group_id_lists[];
@@ -151,11 +139,11 @@ extern char *func_0032F000(char *cursor, int a1, int a2);
 /* ticks the object's clock down by the rate the linked node states */
 int tribesman_tick_linked_clock(Moby *object)
 {
-    TribesmanVars *vars = object->pvars;
-    char *node = func_0032F000(vars->unk_280, 0x10000, 0);
+    TribeFighterVars *vars = object->pvars;
+    char *node = func_0032F000((void *)vars->child_280, 0x10000, 0);
 
     if (node != 0) {
-        vars->unk_20 = vars->unk_20 - *(float *)(node + 0x2C);
+        vars->info.health = vars->info.health - *(float *)(node + 0x2C);
         return 1;
     }
     return 0;

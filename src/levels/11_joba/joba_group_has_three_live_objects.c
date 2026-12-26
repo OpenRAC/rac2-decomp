@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -11,59 +12,7 @@ typedef struct SceneEffectVars {
     /* 0x4B8 */ f32 unk_4B8;
 } SceneEffectVars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaTurretEnemyVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x4];
-    /* 0x28 */ u8 unk_28;
-    /* 0x29 */ u8 pad_29[0x5];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x19];
-    /* 0x48 */ u8 unk_48;
-    /* 0x49 */ u8 pad_49[0x1];
-    /* 0x4A */ u8 unk_4A;
-    /* 0x4B */ u8 pad_4B[0x15];
-    /* 0x60 */ u8 unk_60;
-    /* 0x61 */ u8 pad_61[0x1F];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ u8 pad_88[0x4];
-    /* 0x8C */ f32 unk_8C;
-    /* 0x90 */ u8 pad_90[0x8];
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ u8 pad_9C[0x44];
-    /* 0xE0 */ s32 unk_E0;
-    /* 0xE4 */ f32 unk_E4;
-    /* 0xE8 */ u8 pad_E8[0x18];
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ f32 unk_104;
-    /* 0x108 */ f32 unk_108;
-    /* 0x10C */ f32 unk_10C;
-    /* 0x110 */ f32 unk_110;
-    /* 0x114 */ u8 pad_114[0x18];
-    /* 0x12C */ f32 unk_12C;
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ u8 pad_138[0xE8];
-    /* 0x220 */ s32 unk_220;
-    /* 0x224 */ u8 pad_224[0x6C];
-    /* 0x290 */ f32 unk_290;
-    /* 0x294 */ u8 pad_294[0x4];
-    /* 0x298 */ s32 unk_298;
-    /* 0x29C */ u8 pad_29C[0x28];
-    /* 0x2C4 */ s32 unk_2C4;
-    /* 0x2C8 */ f32 unk_2C8;
-    /* 0x2CC */ s32 unk_2CC;
-    /* 0x2D0 */ s16 unk_2D0;
-    /* 0x2D2 */ u8 pad_2D2[0x6];
-    /* 0x2D8 */ s16 unk_2D8;
-} JobaTurretEnemyVars;
-
 /* Bodies of L11_004465F8.c whose globals the compiler reaches through $gp (-G8). */
-
 
 extern float math_random_float_range(float, float);
 extern s32 math_random_int_below(s32);
@@ -227,7 +176,6 @@ typedef struct {
     u8 pad366[0x36E - 0x366];
     s16 f36E;
 } JobState;
-
 
 /* Spawns the effect at a random point around the object's anchor when its timer runs out. */
 void part_spawn_timed_effect_near_anchor(Moby *object)
@@ -394,30 +342,30 @@ void turret_enemy_update_b(Moby *object)
     s16 kind;
 
     if (object->state == 0) {
-        state->unk_18 = &state->unk_100;
+        state->blocks.move = &state->move.radius;
         turnRate = math_random_float_range(15.0f, 40.0f) * 0.017453294f;
         if (math_random_int_below(2) != 0)
             turnRate = -turnRate;
         state->unk_2C8 = turnRate;
         if (math_random_int_below(2) == 1)
             object->flags |= 0x8000;
-        state->unk_48 = FloatToInt(15.0f);
-        state->unk_4A = FloatToInt(12.0f);
-        state->unk_60 = 0xB;
-        state->unk_98 = 4;
-        state->unk_100 = 0.8f;
-        state->unk_104 = state->unk_84 = state->unk_80 = 0.5f;
-        state->unk_10C = state->unk_108 = state->unk_8C = 0.4f;
-        state->unk_110 = 1.5707965f;
-        state->unk_130 = 0.52359885f;
-        state->unk_12C = 0.0055555557f;
-        state->unk_134 = 2.8f;
+        state->info.look_range = FloatToInt(15.0f);
+        state->info.look_height = FloatToInt(12.0f);
+        state->reaction.state = 0xB;
+        state->reaction.behavior = 4;
+        state->move.radius = 0.8f;
+        state->move.clearance = state->reaction.height = state->reaction.radius = 0.5f;
+        state->move.max_step_down = state->move.max_step_up = state->reaction.bounce = 0.4f;
+        state->move.max_slope = 1.5707965f;
+        state->move.walk_angle = 0.52359885f;
+        state->move.gravity = 0.0055555557f;
+        state->move.arrive_distance = 2.8f;
         moby_set_controller_speed_limits(object, 0.004444444552063942f, 0.13333334028720856f,
                       0.0011635529808700085f, 0.10471977293491364f);
-        state->unk_28 = 3;
+        state->info.weight = 3;
         flamethrower_robot_deactivate(object);
     }
-    if (state->unk_2D8 == 0 && object->state != 0xC && g_enemy_ai_frozen == 0) {
+    if (state->active == 0 && object->state != 0xC && g_enemy_ai_frozen == 0) {
         object->flags |= 0x400;
         if (object->in_view != 0 && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
@@ -445,23 +393,23 @@ void turret_enemy_update_b(Moby *object)
                     *(s32 *)(hit + 0x2C) = 0;
             }
         }
-        if (moby_apply_damage_to_object(object, (char *)state + 0x50, 0) == 5) {
-            state->unk_E0 = 0;
-            state->unk_E4 = 0.8377582f;
+        if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0) == 5) {
+            *(s32 *)state->reaction.spin = 0;
+            state->reaction.spin[1] = 0.8377582f;
         }
-        if (state->unk_2D8 != 0) {
+        if (state->active != 0) {
             char *pos;
-            matrix_from_basis_rows((char *)state + 0x230, object->rot_rows);
+            matrix_from_basis_rows(state->unk_230, object->rot_rows);
             pos = object->position;
             gravity_get_up_direction(pos, (char *)state + 0x260, 0);
             if (arena_is_point_in_inner_zone((s32)object->parent, pos) == 0) {
-                state->unk_20 = 0;
+                *(s32 *)&state->info.health = 0;
                 moby_set_state(object, 0xC, 4);
             }
         }
-        if (object->state >= 2 && state->unk_2E == 2)
+        if (object->state >= 2 && state->info.morph == 2)
             flamethrower_robot_deactivate(object);
         state->unk_2D0 = weapon_select_aim_target(object, state->unk_2CC, 0, 0, 100.0f, 100.0f);
-        state->unk_2C4 = state->unk_220;
+        *(s32 *)&state->unk_2C4 = (s32)state->aim.moby;
     }
 }

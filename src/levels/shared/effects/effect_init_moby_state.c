@@ -1,39 +1,13 @@
 #include "common.h"
+#include "pvars/timed_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EffectInitVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ u8 pad_70[0x10];
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ u8 pad_84[0x10];
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ u8 pad_98[0x4];
-    /* 0x9C */ s32 unk_9C;
-    /* 0xA0 */ f32 unk_A0;
-    /* 0xA4 */ f32 unk_A4;
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ u8 pad_AC[0x10];
-    /* 0xBC */ s32 unk_BC;
-    /* 0xC0 */ s32 unk_C0;
-    /* 0xC4 */ u8 pad_C4[0x14];
-    /* 0xD8 */ s32 unk_D8;
-    /* 0xDC */ s32 unk_DC;
-    /* 0xE0 */ u8 pad_E0[0x8];
-    /* 0xE8 */ f32 unk_E8;
-} EffectInitVars;
-
 
 extern int g_effect_init_flag __attribute__((sda));
 
 /* Sets the starting values (colors, sizes, timers and position) of an effect moby when it is created. */
 void effect_init_moby_state(Moby *object) {
-    EffectInitVars *state = object->pvars;
+    TimedEffectVars *state = object->pvars;
     unsigned char *source = object;
     int value;
 
@@ -54,9 +28,9 @@ void effect_init_moby_state(Moby *object) {
     state->unk_68 = 0x807F0000;
     state->unk_6C = 0x8000007F;
     source += 0x10;
-    *(VecQuad *)((unsigned char *)state + 0xE0) = *(VecQuad *)source;
-    state->unk_D8 = -1;
+    *(VecQuad *)state->unk_E0 = *(VecQuad *)source;
+    state->handle = -1;
     state->unk_DC = state->unk_DC << 3;
-    state->unk_E8 = state->unk_E8 + 1.1f;
+    state->unk_E0[2] = state->unk_E0[2] + 1.1f;
     g_effect_init_flag = 0;
 }

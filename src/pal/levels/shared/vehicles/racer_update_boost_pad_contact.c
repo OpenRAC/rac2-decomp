@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -80,15 +81,15 @@ extern float ApproachValue(float *, float, float);
 extern int FastDecTimer(short *);
 
 /* Blend the nearby pressure-surface contact using a full64-byte inverse matrix. */
-void racer_update_boost_pad_contact_pal(unsigned char *object, unsigned char *state) {
+void racer_update_boost_pad_contact_pal(unsigned char *object, EnemyHoverbikeVars *state) {
     Vec4 delta;
     EffectMatrix4 inverse;
     Moby *nearby;
     unsigned char *contact;
     int kind;
     float distance;
-    if (*(int *)(state + 0x80) == -1) return;
-    GetFirstMobyInGroup(&nearby, *(int *)(state + 0x80), 0, 0);
+    if (state->group == -1) return;
+    GetFirstMobyInGroup(&nearby, state->group, 0, 0);
     while (nearby) {
         kind = nearby->oclass;
         if (kind == 0x474 || kind == 0xCEF) {
@@ -100,21 +101,21 @@ void racer_update_boost_pad_contact_pal(unsigned char *object, unsigned char *st
                 transform_vector(&delta, &delta, &inverse);
                 if (math_fabs(delta.f[0]) < 2.8f && math_fabs(delta.f[1]) < 1.25f && math_fabs(delta.f[2]) < 1.5f) {
                     contact = nearby->pvars;
-                    if (*(short *)(state + 0x140) == 0 && (*(unsigned char **)(state + 0x164))[0x20] != 3)
+                    if (state->unk_140 == 0 && ((unsigned char *)state->target)[0x20] != 3)
                         PlayMobySound(0, 0, (char *)nearby);
-                    *(unsigned short *)(state + 0x140) = *(unsigned short *)contact;
+                    state->unk_140 = *(unsigned short *)contact;
                 }
             }
         }
         GetNextMobyInGroup(&nearby, nearby, 0, 0);
     }
-    if (*(short *)(state + 0x140) != 0) {
-        *(short *)(state + 0x142) = 1;
-        ApproachValue((float *)(state + 0x13C), 0.120000005f, 0.008f);
-        if (*(short *)(state + 0x140)) FastDecTimer((short *)(state + 0x140));
+    if (state->unk_140 != 0) {
+        state->unk_142 = 1;
+        ApproachValue((float *)&state->unk_13C, 0.120000005f, 0.008f);
+        if (state->unk_140) FastDecTimer((short *)&state->unk_140);
     } else {
-        *(short *)(state + 0x142) = 0;
-        ApproachValue((float *)(state + 0x13C), 0.0f, 0.004f);
+        state->unk_142 = 0;
+        ApproachValue((float *)&state->unk_13C, 0.0f, 0.004f);
     }
 }
 

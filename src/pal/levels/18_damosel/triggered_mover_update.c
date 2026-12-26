@@ -1,32 +1,14 @@
 #include "names.h"
 /* func_PAL_L18_0043ECA0, the PAL copy of func_L18_00439960: the same C, where rename func_002ABBB8 becomes func_PAL_002AC718; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L18_002CFF48 becomes func_PAL_L18_002CFE30; expr 0.083333336f becomes 0.10000001f; wrap F(state,0x84) (({e}) * 5.0f + 2.0f) * 0.16666667f; wrap ((F(state,0x84)) * 5.0f + 2.0f) * 0.16666667f (({e}) * . */
 #include "common.h"
+#include "pvars/damosel_triggered_mover.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselTriggeredMoverVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 angle_70;
-    /* 0x74 */ f32 angle_74;
-    /* 0x78 */ f32 angle_78;
-    /* 0x7C */ u8 pad_7C[0x4];
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ u8 pad_90[0x4];
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ s32 unk_98;
-} DamoselTriggeredMoverVars;
-
 #define B(p,o) (*((u8 *)(p)+(o)))
 /* A rotation component written through its int/float union: such a store may alias any later load. */
 typedef union { int i; float f; } Word;
-#define R(p,o) (((Word *)((u8 *)(p)+(o)))->f)
 extern int g_current_map_index;
 extern u8 g_moby_group_flags[];
 typedef struct { u8 prefix[0x464]; u8 flags[0]; } FlagTable;
@@ -69,7 +51,7 @@ void triggered_l18_mover_update_pal(Moby *obj)
         state->unk_88=0;
         state->unk_5C|=1;
         *(VecQuad *)state->unk_60 = *(VecQuad *)obj->position;
-        *(VecQuad *)&state->angle_70 = *(VecQuad *)obj->rot;
+        *(VecQuad *)state->unk_70 = *(VecQuad *)obj->rot;
         if (g_trigger_l18_flags.flags[state->unk_8C] ||
             (B((u8 *)obj,0xB0)!=255 && B((u8 *)state,0x92) && (g_moby_group_flags[B((u8 *)obj,0xB0)+g_current_map_index*16]&128)) ||
             (state->unk_98!=-1 && coll_point_inside_region(&g_hero.motion,state->unk_98))) {
@@ -115,9 +97,9 @@ void triggered_l18_mover_update_pal(Moby *obj)
         FastVecSub(delta,g_waypoint_table[state->unk_80].position,state->unk_60);
         FastVecScale(delta,delta,ease);
         FastVecAdd(obj->position,state->unk_60,delta);
-        R((u8 *)obj,0xF8)=math_move_angle_toward_target(state->angle_78,g_waypoint_table[state->unk_80].rotation[2],ease);
-        R((u8 *)obj,0xF4)=math_move_angle_toward_target(state->angle_74,g_waypoint_table[state->unk_80].rotation[1],ease);
-        R((u8 *)obj,0xF0)=math_move_angle_toward_target(state->angle_70,g_waypoint_table[state->unk_80].rotation[0],ease);
+        (((Word *)((u8 *)((u8 *)obj)+0xF8))->f)=math_move_angle_toward_target(state->unk_70[2],g_waypoint_table[state->unk_80].rotation[2],ease);
+        (((Word *)((u8 *)((u8 *)obj)+0xF4))->f)=math_move_angle_toward_target(state->unk_70[1],g_waypoint_table[state->unk_80].rotation[1],ease);
+        (((Word *)((u8 *)((u8 *)obj)+0xF0))->f)=math_move_angle_toward_target(state->unk_70[0],g_waypoint_table[state->unk_80].rotation[0],ease);
         if (state->unk_88>=1) moby_set_state(obj,3,-1);
         break;
     case 3:

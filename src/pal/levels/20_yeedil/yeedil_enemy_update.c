@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/yeedil_enemy.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilEnemyVars {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ u8 unk_34;
-} YeedilEnemyVars;
 
 extern void moby_set_state(char *, int, int);
 extern void object_life_timer_update_pal(char *);
@@ -57,7 +52,7 @@ void yeedil_enemy_update_pal(Moby *moby)
             moby_transform_joint_to_world(moby, 2, buf_a);
             moby_transform_joint_point(moby, 2, buf_b);
             vec_scale_to_length(buf_c, buf_b, g_yeedil_enemy_speed * 0.020000001f);
-            projectile_l09_spawn_pal(buf_a, moby, buf_c, 1, 1, (float)state->unk_34,
+            projectile_l09_spawn_pal(buf_a, moby, buf_c, 1, 1, (float)state->info.damage,
                               g_yeedil_enemy_scale, 1.0f, 1.0f);
         }
         if (moby->in_view == 0 || moby->state_time >= 0x97)

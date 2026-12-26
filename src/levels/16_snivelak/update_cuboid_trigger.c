@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/cuboid_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -10,27 +11,27 @@ extern int moby_count_group_not_in_state(int, int);
 
 /* Waits for its linked object or trigger, then wakes the eight targets it lists. */
 void UpdateCuboidTrigger(Moby *obj) {
-    int *vars = obj->pvars;
+    CuboidTriggerVars *vars = obj->pvars;
     int i;
     char *linked_moby;
 
     switch (obj->state) {
     case 0:
-        if (vars[1] == -1 && vars[2] == -1) {
+        if (vars->cuboid_index == -1 && vars->unk_08 == -1) {
             moby_set_state(obj, 4, -1);
-        } else if (vars[1] != -1) {
+        } else if (vars->cuboid_index != -1) {
             moby_set_state(obj, 1, -1);
         } else {
             moby_set_state(obj, 2, -1);
         }
         break;
     case 1:
-        linked_moby = g_moby_instance_table + (vars[0] << 8);
+        linked_moby = g_moby_instance_table + (vars->unk_00 << 8);
         if (linked_moby == 0 || *(u8 *)(linked_moby + 0x20) == 0xFE || *(u8 *)(linked_moby + 0x20) == 0xFD) {
-            if (IsPointInCuboid(&g_hero.motion, vars[1]) != 0) {
+            if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
                 for (i = 0; i < 8; i++) {
-                    if (vars[4 + i] != -1) {
-                        Moby *entry = g_moby_instance_table + (vars[4 + i] << 8);
+                    if (((int *)vars)[4 + i] != -1) {
+                        Moby *entry = g_moby_instance_table + (((int *)vars)[4 + i] << 8);
                         if (entry->oclass == 0xEA3) {
                             *(int *)(((char *)entry->pvars) + 0x24C) = 1;
                         } else {
@@ -43,10 +44,10 @@ void UpdateCuboidTrigger(Moby *obj) {
         }
         break;
     case 2:
-        if (moby_count_group_not_in_state(vars[2], -1) == 0) {
+        if (moby_count_group_not_in_state(vars->unk_08, -1) == 0) {
             for (i = 0; i < 8; i++) {
-                if (vars[4 + i] != -1) {
-                    Moby *entry = g_moby_instance_table + (vars[4] << 8);
+                if (((int *)vars)[4 + i] != -1) {
+                    Moby *entry = g_moby_instance_table + (vars->unk_10 << 8);
                     if (entry->oclass == 0xEA3) {
                         *(int *)(((char *)entry->pvars) + 0x24C) = 1;
                     } else {

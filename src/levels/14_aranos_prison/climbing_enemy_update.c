@@ -1,28 +1,7 @@
 #include "common.h"
+#include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ClimbingEnemyVars {
-    /* 0x00 */ u8 pad_00[0x210];
-    /* 0x210 */ f32 unk_210;
-    /* 0x214 */ f32 unk_214;
-    /* 0x218 */ u8 pad_218[0xA0];
-    /* 0x2B8 */ s32 unk_2B8;
-    /* 0x2BC */ s32 unk_2BC;
-    /* 0x2C0 */ u8 pad_2C0[0x30];
-    /* 0x2F0 */ s32 unk_2F0;
-    /* 0x2F4 */ u8 pad_2F4[0xC];
-    /* 0x300 */ void *unk_300;
-    /* 0x304 */ void *unk_304;
-    /* 0x308 */ u8 pad_308[0x4];
-    /* 0x30C */ s32 unk_30C;
-    /* 0x310 */ u8 pad_310[0xC];
-    /* 0x31C */ s32 unk_31C;
-    /* 0x320 */ s32 unk_320;
-} ClimbingEnemyVars;
-
-
 
 extern int enemy_update_common(void *);
 extern int flag_set_second_pending(void *);
@@ -56,7 +35,6 @@ extern int g_frame_tick_counter;
 extern u8 *g_moby_l14_pool;
 extern int g_climbing_enemy_choices[4];
 extern char *g_climbing_enemy_moby_list[];
-
 
 /* Updates the prison enemy that walks, climbs up and down to ledges and attacks the player, and is removed when destroyed. */
 void climbing_enemy_update(Moby *self)
@@ -92,7 +70,7 @@ void climbing_enemy_update(Moby *self)
             }
             break;
         case 2:
-            result = moby_dispatch_action_by_kind(self, (char *)vars + 0x140);
+            result = moby_dispatch_action_by_kind(self, &vars->reaction.fade.timer);
             if (result & 1) {
                 moby_explode_into_parts(self);
                 DeleteMoby(self);
@@ -166,7 +144,7 @@ void climbing_enemy_update(Moby *self)
                 anim_start_blended(self, 8, 0, 20);
             moby_l14_set_state_value(g_moby_l14_pool + vars->unk_2B8 * 256, 0);
         }
-        if (moby_l01_turn_toward_target(self, (char *)vars + 0x2E0) & 128) {
+        if (moby_l01_turn_toward_target(self, vars->unk_2E0) & 128) {
             vars->unk_31C = 1;
             moby_set_state(self, 1, -1);
         }
@@ -176,8 +154,8 @@ void climbing_enemy_update(Moby *self)
             anim_start_blended(self, 16, 7, 7);
         anim_time = moby_get_anim_value(self);
         if (anim_time < 19.0f) {
-            angle = fast_arc_tan(vars->unk_210 - *(float *)((u8 *)self + 0x10),
-                                 vars->unk_214 - *(float *)((u8 *)self + 0x14));
+            angle = fast_arc_tan(vars->aim.position[0] - *(float *)((u8 *)self + 0x10),
+                                 vars->aim.position[1] - *(float *)((u8 *)self + 0x14));
             moby_start_effect_from_entry(self, angle);
             vars->unk_320 = 1;
         } else if (anim_time <= 22.0f && vars->unk_320) {

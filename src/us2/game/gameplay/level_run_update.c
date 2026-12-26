@@ -1,12 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern void hud_update_subobject_primary(void *);
 
 void level_run_update_us2(void) {
-    if (g_resident_data_base[0] != 0)
-        hud_update_subobject_primary(g_resident_data_base[0] + 0x36F28);
+    if (g_ui[0] != 0)
+        hud_update_subobject_primary(&g_ui[0]->hud);
 }
 
 extern int D_L00_001A904C_6 __attribute__((sda));
@@ -32,8 +32,8 @@ extern void hud_update_subsystems_us2(void *);
 
 /* Updates the HUD subsystems, if the resident data exists. */
 void hud_update_subsystems_call_us2(void) {
-    if (g_resident_data_base[0] != 0)
-        hud_update_subsystems_us2(g_resident_data_base[0] + 0x36F28);
+    if (g_ui[0] != 0)
+        hud_update_subsystems_us2(&g_ui[0]->hud);
 }
 
 
@@ -41,36 +41,36 @@ extern void hud_item_bolt_draw_us2(void *);
 
 /* Draws the HUD bolt counter, if the resident data exists. */
 void hud_item_bolt_draw_call_us2(void) {
-    if (g_resident_data_base[0] != 0)
-        hud_item_bolt_draw_us2(g_resident_data_base[0] + 0x36F28);
+    if (g_ui[0] != 0)
+        hud_item_bolt_draw_us2(&g_ui[0]->hud);
 }
 
 
-extern void list_menu_draw_centered_rows_us2(void *);
+extern void choice_list_draw_us2(void *);
 
 /* Calls a resident menu panel function, if the resident data exists. */
 void resident_panel_call_a_us2(void) {
-    if (g_resident_data_base[0] != 0)
-        list_menu_draw_centered_rows_us2(g_resident_data_base[0] + 0x39160);
+    if (g_ui[0] != 0)
+        choice_list_draw_us2(&g_ui[0]->choice_list);
 }
 
 
 
-extern void item_grid_menu_draw_us2(void *);
+extern void weapon_screen_draw_us2(void *);
 
 /* Calls a resident menu panel function, if the resident data exists. */
 void resident_panel_call_b_us2(void) {
-    if (g_resident_data_base[0] != 0)
-        item_grid_menu_draw_us2(g_resident_data_base[0] + 0x39620);
+    if (g_ui[0] != 0)
+        weapon_screen_draw_us2(&g_ui[0]->weapon_screen);
 }
 
 
-extern void menu_screen_large_draw_parts_us2(void *);
+extern void gadget_screen_draw_us2(void *);
 
 /* Calls a resident menu panel function, if the resident data exists. */
 void resident_panel_call_c_us2(void) {
-    if (g_resident_data_base[0] != 0)
-        menu_screen_large_draw_parts_us2(g_resident_data_base[0] + 0x39AF0);
+    if (g_ui[0] != 0)
+        gadget_screen_draw_us2(&g_ui[0]->gadget_screen);
 }
 
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/triggered2759.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -30,26 +31,26 @@ extern int cam_is_trigger_ready(int);
 /* Turns the object by a set angle when triggered, with a sound and an optional camera cut, then settles at the final angle. */
 void triggered_turn_update(Moby *obj) {
     union { VecQuad q; float f[4]; } first,second;
-    int *ctx=obj->pvars;
+    Triggered2759Vars *ctx=obj->pvars;
     if(!ctx) return;
     if((unsigned char)obj->state==0) {
-        if(g_turn_state_table[ctx[0]]==0) {
-            if(ctx[2]) { obj->state=3; return; }
-            if(!ctx[5]) { obj->state=2; return; }
-            *(float *)(ctx+6)=obj->rot[1];
+        if(g_turn_state_table[ctx->unk_00]==0) {
+            if(ctx->unk_08) { obj->state=3; return; }
+            if(!ctx->unk_14) { obj->state=2; return; }
+            ctx->unk_18=obj->rot[1];
             obj->rot[1]=FastAddRotations(obj->rot[1],-1.5707965f);
             moby_set_state(obj,4,-1);
             return;
         }
-        if(moby_count_group_not_in_state(ctx[0],-1)==0) {
+        if(moby_count_group_not_in_state(ctx->unk_00,-1)==0) {
             if((g_moby_group_flags[(unsigned char)obj->mission+g_current_map_index*16]&0x80)==0) {
                 obj->state=1;
-                if(!ctx[2]) return;
+                if(!ctx->unk_08) return;
                 g_game_flag_table=1;
-                cam_lock_entry(ctx[4]);
+                cam_lock_entry(ctx->unk_10);
                 moby_mark_table_entry_flagged((unsigned char)obj->mission);
-                first.q=*(VecQuad *)(g_aranos_launch_poses+ctx[3]*128+0x30);
-                second.q=*(VecQuad *)(g_aranos_launch_poses+ctx[3]*128+0x70);
+                first.q=*(VecQuad *)(g_aranos_launch_poses+ctx->unk_0C*128+0x30);
+                second.q=*(VecQuad *)(g_aranos_launch_poses+ctx->unk_0C*128+0x70);
                 level_capture_checkpoint_state(&first,&second);
                 return;
             }
@@ -57,9 +58,9 @@ void triggered_turn_update(Moby *obj) {
         } else if(g_moby_group_flags[(unsigned char)obj->mission+g_current_map_index*16]&0x80) obj->state=3;
     }
     if((unsigned char)obj->state==1) {
-        if(ctx[4]) {
-            if(cam_is_trigger_ready(ctx[4])) {
-                char *bank=g_aranos_launch_poses+ctx[3]*128;
+        if(ctx->unk_10) {
+            if(cam_is_trigger_ready(ctx->unk_10)) {
+                char *bank=g_aranos_launch_poses+ctx->unk_0C*128;
                 qcopy_nc(g_hero.motion.pos,bank+0x30);
                 qcopy_nc(g_hero.motion.rot,bank+0x70);
                 obj->state=3;
@@ -68,11 +69,11 @@ void triggered_turn_update(Moby *obj) {
         }
     }
     if((unsigned char)obj->state==3) {
-        if(*(float *)(ctx+1)==0.0f) PlayMobySound(0,0,obj);
+        if(ctx->unk_04==0.0f) PlayMobySound(0,0,obj);
         obj->rot[1]+=-0.017453294f;
         euler_rotation_basis(obj->rot_rows,obj->rot);
-        *(float *)(ctx+1)+=1.0f;
-        if(*(float *)(ctx+1)>135.0f) { PlayMobySound(1,0,obj); obj->state=2; }
+        ctx->unk_04+=1.0f;
+        if(ctx->unk_04>135.0f) { PlayMobySound(1,0,obj); obj->state=2; }
     }
     if((unsigned char)obj->state!=4) return;
     if(g_game_l00_mode) return;
@@ -85,6 +86,6 @@ void triggered_turn_update(Moby *obj) {
         hero_reset_position_and_direction(&first,g_hero.motion.rot,0,1);
         hero_start_target_state(&second,1,g_hero.motion.rot[2]);
     }
-    StepAngleTowardTarget(&obj->rot[1],0,*(float *)(ctx+6),0.02617994323372841f);
-    if(FastDiffRots(obj->rot[1],*(float *)(ctx+6))<0.001f) obj->state=2;
+    StepAngleTowardTarget(&obj->rot[1],0,ctx->unk_18,0.02617994323372841f);
+    if(FastDiffRots(obj->rot[1],ctx->unk_18)<0.001f) obj->state=2;
 }

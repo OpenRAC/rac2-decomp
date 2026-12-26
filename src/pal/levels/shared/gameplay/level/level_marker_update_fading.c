@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/level_marker.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LevelMarkerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ u8 pad_10[0x4];
-    /* 0x14 */ s32 sound;
-} LevelMarkerVars;
 
 #define MACRO_ADDR __attribute__((section(".sdata")))
 extern SoundVoices g_sound_state;
@@ -63,7 +53,7 @@ void level_marker_update_fading_pal(Moby *moby)
         int index;
         if ((u8 *)link->voice.moby != moby || link->voice.state == VOICE_FREE)
             vars->sound = PlayMobySound(0, 4, (char *)moby);
-        index = *(int *)vars;
+        index = vars->unk_00;
         if (index != -1) {
             u8 *entry = g_moby_l19_array + index * 0x100;
             if (entry && entry[0x20] != 0xfe && entry[0x20] != 0xfd) {

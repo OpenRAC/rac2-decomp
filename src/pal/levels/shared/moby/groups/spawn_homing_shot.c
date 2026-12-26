@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -39,7 +40,8 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
     HitInfo probe;
     float start[4], temp[4], random[4];
     Moby *moby;
-    unsigned char *vars, *particle;
+    HomingShot2748Vars *vars;
+    unsigned char *particle;
     int i, j;
     unsigned short kind;
     float t, alpha, numerator, denominator;
@@ -48,7 +50,7 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
     moby = CreateMoby(0xABC);
     if (moby) {
         vars = moby->pvars;
-        *(void **)(vars + 0x18) = (void *)owner;
+        vars->owner = (void *)owner;
         moby->update_dist = 0x7F;
         moby->draw_dist = 0x7F;
         moby->in_view = 1;
@@ -58,13 +60,13 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
         moby->rot[2] = fast_arc_tan(direction[0], direction[1]);
         qcopy(moby->position, origin);
         qcopy(vars, direction);
-        *(int *)(vars + 0x10) = life;
-        *(int *)(vars + 0x14) = life;
-        probe.source = *(void **)(vars + 0x18);
+        vars->timer = life;
+        vars->shot_age = life;
+        probe.source = (void *)vars->owner;
         probe.flags = 0x30000;
         probe.damage = 13.0f;
         probe.has_push = 1;
-        *(VecQuad *)probe.push.f = *(VecQuad *)vars;
+        *(VecQuad *)probe.push.f = *(VecQuad *)vars->unk_00;
         vec_set_length_xy(&probe, &probe, 1.0f);
         probe.push.f[2] = 1;
         probe.push.f[3] = HIT_PUSH_MARK;
@@ -92,7 +94,7 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
             DeleteMoby(moby);
             return 0;
         }
-        SpawnJointFollowParticle(moby, 0x2F4F7F7F, *(int *)(vars + 0x10), -1, 100000);
+        SpawnJointFollowParticle(moby, 0x2F4F7F7F, vars->timer, -1, 100000);
         for (j = 0; j < 17; j++) {
             particle = part_spawn_random_effect_record(moby->position, g_effect_default_params, 1, 0);
             if (particle) {
@@ -103,8 +105,8 @@ unsigned char *SpawnHomingShot_pal(int owner, float *pos, float *velocity, int l
                 *(float *)(particle + 0xC) += (8000.0f - *(float *)(particle + 0xC)) * t;
                 alpha = t * -64.0f + 128.0f;
                 *(unsigned int *)(particle + 4) = (FloatToInt(alpha) << 24) | 0xFFFFFF;
-                *(void **)(vars + 0x1C + j * 4) = particle;
-            } else *(void **)(vars + 0x1C + j * 4) = 0;
+                *(void **)(((unsigned char *)&vars->target) + j * 4) = particle;
+            } else *(void **)(((unsigned char *)&vars->target) + j * 4) = 0;
         }
     }
     return moby;

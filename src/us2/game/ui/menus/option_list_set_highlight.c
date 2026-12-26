@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
+
 /* func_US2_00348E20, the USA v2.00 copy of func_L00_0043DA18: the same C. */
 
 void* menu_init_two_sub_objects(void* param_1);
@@ -24,9 +26,9 @@ void* menu_init_two_sub_objects(void* param_1);
 /* Calls a fixed chain of sub-object initialisers at 76-byte steps and returns the base pointer. */
 /* Store the supplied unsigned 32-bit word at owner byte offset 0xB 8. */
 /* Sets the option list's highlight flag (the word at +0xC8), which draws a box around the selected row. */
-void option_list_set_highlight_us2(int param_1, unsigned int param_2)
+void option_list_set_highlight_us2(UiOptionList *param_1, unsigned int param_2)
 {
-  *(unsigned int *)(param_1 + 0xc8) = param_2;
+  param_1->marks_selected = param_2;
   return;
 }
 

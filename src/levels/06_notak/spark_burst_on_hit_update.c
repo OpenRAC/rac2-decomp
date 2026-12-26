@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pvars/group_switch.h"
+#include "pvars/parent_linked_sound.h"
+#include "pvars/spark_burst_on.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -33,20 +36,20 @@ extern char *g_moby_l06_table[] __attribute__((sda));
 void spark_burst_on_hit_update(char *moby_in)
 {
     Moby *moby = moby_in;
-    char *vars;
+    SparkBurstOnVars *vars;
     float scratch[4];
 
     vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
-        if (*(int *)(vars + 4) != 0)
+        if (vars->unk_04 != 0)
             moby->flags |= MOBY_MIRRORED;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) != 0) {
-            if (*(int *)vars == 0)
+            if (vars->unk_00 == 0)
                 moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;
@@ -75,7 +78,7 @@ extern void snd_stop_voice(int);
 void parent_linked_sound_update(char *moby_in)
 {
     Moby *moby = moby_in;
-    char *vars;
+    ParentLinkedSoundVars *vars;
     char *parent_vars;
     char *parent_moby;
     VoicePoolRow *sound_slot;
@@ -89,26 +92,26 @@ void parent_linked_sound_update(char *moby_in)
 
     switch (moby->state) {
     case 0:
-        *(float *)(vars + 8) = moby->position[2];
+        vars->unk_08 = moby->position[2];
         saved_value = *(long long *)(*(char **)((char * *)&g_hero.moby) + 0x38);
         moby->state = 1;
         *(long long *)&moby->light = saved_value;
-        *(int *)(vars + 0x10) = 0;
+        *(int *)&vars->unk_10 = 0;
         break;
     case 1:
-        parent_index = *(int *)vars;
+        parent_index = vars->parent_index;
         if (parent_index == -1)
             break;
         parent_moby = g_moby_l06_table[0] + (parent_index << 8);
         if (parent_moby == 0)
             break;
         parent_vars = *(char **)(parent_moby + 0x68);
-        moby->position[2] = *(float *)(parent_vars + 0) * *(float *)(vars + 4)
-                               + *(float *)(vars + 8);
-        if (*(float *)(parent_vars + 0) != *(float *)(vars + 0x10)) {
+        moby->position[2] = *(float *)(parent_vars + 0) * vars->unk_04
+                               + vars->unk_08;
+        if (*(float *)(parent_vars + 0) != vars->unk_10) {
             if (*(float *)(parent_vars + 0) == 1.0f || *(float *)(parent_vars + 0) == 0.0f) {
-                if (snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0xC)) != 0) {
-                    sound_handle = *(int *)(vars + 0xC);
+                if (snd_is_voice_playing_for_owner(moby, vars->sound_handle) != 0) {
+                    sound_handle = vars->sound_handle;
                     if (sound_handle != -1) {
                         sound_slot = VOICE_ROW(sound_handle);
                         if ((int)sound_slot->voice.moby == (int)moby) {
@@ -116,16 +119,16 @@ void parent_linked_sound_update(char *moby_in)
                                 snd_stop_voice(sound_handle);
                         }
                     }
-                    *(int *)(vars + 0xC) = -1;
+                    vars->sound_handle = -1;
                 }
                 PlayMobySound(1, 0, moby);
             } else {
-                if (snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0xC)) == 0)
-                    *(int *)(vars + 0xC) = PlayMobySound(0, 4, moby);
+                if (snd_is_voice_playing_for_owner(moby, vars->sound_handle) == 0)
+                    vars->sound_handle = PlayMobySound(0, 4, moby);
             }
         } else {
-            if (snd_is_voice_playing_for_owner(moby, *(int *)(vars + 0xC)) != 0) {
-                sound_handle = *(int *)(vars + 0xC);
+            if (snd_is_voice_playing_for_owner(moby, vars->sound_handle) != 0) {
+                sound_handle = vars->sound_handle;
                 if (sound_handle != -1) {
                     sound_slot = VOICE_ROW(sound_handle);
                     if ((int)sound_slot->voice.moby == (int)moby) {
@@ -133,10 +136,10 @@ void parent_linked_sound_update(char *moby_in)
                             snd_stop_voice(sound_handle);
                     }
                 }
-                *(int *)(vars + 0xC) = -1;
+                vars->sound_handle = -1;
             }
         }
-        *(float *)(vars + 0x10) = *(float *)(parent_vars + 0);
+        vars->unk_10 = *(float *)(parent_vars + 0);
         break;
     }
 }
@@ -175,7 +178,7 @@ void group_switch_update(char *moby_in)
 {
     static void *cases[5] = {&&state_init, &&state_armed, &&state_broken, &&done, &&state_wait_exit};
     Moby *s1 = moby_in;
-    char *vars;
+    GroupSwitchVars *vars;
     unsigned short *member_id;
     char *member;
     VoicePoolRow *sound_slot;
@@ -196,7 +199,7 @@ state_init:
     InitializePathMobyGroup(s1->group);
     goto done;
 state_armed:
-    if (*(int *)(vars + 0x64) != -1 && coll_point_inside_region(g_hero_l06_position, *(int *)(vars + 0x64)) != 0) {
+    if (vars->unk_64 != -1 && coll_point_inside_region(g_hero_l06_position, vars->unk_64) != 0) {
         FOR_EACH_ID(member_id) {
             member = D_L06_001B281C_abs[0] + ((*member_id & 0x7FFF) << 8);
             if (member == 0)
@@ -207,18 +210,18 @@ state_armed:
         moby_set_state(s1, 4, -1);
     }
     UpdatePathMobySpacing(s1);
-    sound_slot = VOICE_ROW(*(int *)(vars + 0x54));
+    sound_slot = VOICE_ROW(vars->sound);
     if ((int)sound_slot->voice.moby != (int)s1 || sound_slot->voice.state == VOICE_FREE)
-        *(int *)(vars + 0x54) = PlayMobySound(0, 4, s1);
+        vars->sound = PlayMobySound(0, 4, s1);
     if (s1->in_view == 0)
         goto done;
-    if (fast_dec_word_timer(vars + 0x44)) {
+    if (fast_dec_word_timer(&vars->unk_44)) {
         if (s1->flags & MOBY_GLOWS) {
             s1->flags &= ~MOBY_GLOWS;
-            *(int *)(vars + 0x44) = *(int *)(vars + 0x48);
+            vars->unk_44 = vars->unk_48;
         } else {
             s1->flags |= MOBY_GLOWS;
-            *(int *)(vars + 0x44) = 5;
+            vars->unk_44 = 5;
         }
     }
     if (moby_get_hit(s1, 0x4010000, 0)) {
@@ -228,9 +231,9 @@ state_armed:
         s1->parts_left = (1 << variant) - 0x8000;
         SpawnExplosion(s1->position, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1.0f, 20.0f, 1, 0, 0, 0);
         moby_set_state(s1, 2, -1);
-        *(int *)(vars + 0x38) = 0;
-        *(int *)(vars + 0x14) = 0;
-        *(int *)(vars + 0x58) = 0xB4;
+        *(int *)&vars->next_speed = 0;
+        *(int *)&vars->unk_14 = 0;
+        vars->unk_58 = 0xB4;
         s1->collision = 0;
     }
     s1->hit_slot = MOBY_NO_HIT;
@@ -238,7 +241,7 @@ state_armed:
     euler_rotation_basis(s1->rot_rows, s1->rot);
     goto done;
 state_wait_exit:
-    if (coll_point_inside_region(g_hero_l06_position, *(int *)(vars + 0x64)) == 0) {
+    if (coll_point_inside_region(g_hero_l06_position, vars->unk_64) == 0) {
         FOR_EACH_ID(member_id2) {
             member2 = D_L06_001B281C_abs[0] + ((*member_id2 & 0x7FFF) << 8);
             if (member2 == 0)
@@ -259,7 +262,7 @@ state_broken:
         moby_compute_local_point(s1, spray_position, -1.5f, 0.0f, 1.0f);
         part_l01_spawn_spark_burst(spray_position, spray_velocity, 1, 0x40F0E0D0, 0, 0.041666668f, 2.0f, 1.02f);
     }
-    if (fast_dec_word_timer(vars + 0x58)) {
+    if (fast_dec_word_timer(&vars->unk_58)) {
         s1->in_view = 0;
         s1->flags |= MOBY_HIDDEN;
         moby_set_state(s1, 3, -1);

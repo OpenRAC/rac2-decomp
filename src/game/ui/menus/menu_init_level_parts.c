@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/moby.h"
 
 
@@ -65,71 +66,71 @@ extern volatile unsigned int g_mpeg_field_flag __attribute__((sda));
 typedef struct { int pos; int used; int size; } Ring;
 
 extern void *ui_return_self(void *);
-extern void table_relocate_entries(void *);
+extern void image_table_relocate(void *);
 extern void pool_init_cells(void *, int, void *, int);
 extern int load_read_disc_with_pause(void *, void *, int);
 extern void *memset(void *, int, int);
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 typedef struct { char pad0[0x36C]; int offset; char pad370[0x1348]; char *data; int size; } InitData;
 extern InitData g_copy_setup_data;
-extern char *menu_init_seven_labels(void *);
-extern void *menu_screen_large_init_parts(void *);
-extern char *menu_screen_init_parts(void *);
-extern char *grid_menu_init_widgets(void *);
-extern char *radial_menu_construct(void *);
-extern char *list_screen_destroy(void *);
-extern void *mission_screen_init_parts(void *);
-extern char *map_screen_destroy(void *);
-extern char *frame_text_page_destroy(void *);
-extern u8 *tab_menu_construct(void *);
-extern u8 *menu_init_widgets(void *);
-extern char *simple_list_page_destroy(void *);
-extern u8 *small_menu_construct(void *);
-extern void *menu_return_object(void *);
-extern char *mission_screen_shutdown(void *);
-extern char *single_toggle_b_destroy(void *);
-extern char *onoff_menu_destroy(void *);
-extern char *four_option_menu_destroy(void *);
-extern char *two_toggle_a_destroy(void *);
-extern char *single_toggle_a_destroy(void *);
-extern char *map_screen_destroy_prompt_bar(void *);
-extern char *screen_adjust_menu_destroy(void *);
-extern unsigned long long menu_pass_through_handle(void *);
-extern char *list_menu_construct_parts(void *);
+extern char *choice_list_construct(void *);
+extern void *weapon_screen_construct(void *);
+extern char *gadget_screen_construct(void *);
+extern char *item_screen_construct(void *);
+extern char *quick_select_screen_construct(void *);
+extern char *list_screen_construct(void *);
+extern void *mission_screen_construct(void *);
+extern char *map_screen_construct(void *);
+extern char *planet_screen_construct(void *);
+extern u8 *tab_screen_construct(void *);
+extern u8 *item_list_screen_construct(void *);
+extern char *help_log_screen_construct(void *);
+extern u8 *small_grid_construct(void *);
+extern void *direction_list_construct(void *);
+extern char *popup_construct(void *);
+extern char *controls_screen_construct(void *);
+extern char *camera_screen_construct(void *);
+extern char *helpdesk_screen_construct(void *);
+extern char *sound_screen_construct(void *);
+extern char *subtitles_screen_construct(void *);
+extern char *progressive_scan_screen_construct(void *);
+extern char *widescreen_screen_construct(void *);
+extern unsigned long long option_list_construct(void *);
+extern char *list_menu_construct(void *);
 extern char *small_list_menu_construct(void *);
-extern char *two_toggle_b_destroy(void *);
-extern char *single_toggle_c_destroy(void *);
-extern char *single_toggle_d_destroy(void *);
-extern void *list_page_destroy(void *);
-extern void *title_screen_destroy(void *);
-extern void records_screen_init(void *, void *, void *);
-extern void menu_page_construct_with_rows(void *, void *);
-extern void item_grid_menu_init(void *, void *);
-extern void selection_menu_init(void *, void *);
-extern void grid_menu_construct(void *, void *);
-extern void InitRadialMenu(void *, void *);
+extern char *vibration_screen_construct(void *);
+extern char *single_toggle_d_construct(void *);
+extern char *single_toggle_e_construct(void *);
+extern void *list_page_construct(void *);
+extern void *circle_menu_construct(void *);
+extern void hud_parts_init(void *, void *, void *);
+extern void choice_list_init(void *, void *);
+extern void weapon_screen_init(void *, void *);
+extern void gadget_screen_init(void *, void *);
+extern void item_screen_init(void *, void *);
+extern void quick_select_screen_init(void *, void *);
 extern void list_screen_init(void *, void *);
-extern void grid_menu_init(void *, void *);
+extern void small_grid_init(void *, void *);
 extern void mission_screen_init(void *, void *);
-extern void tab_menu_init(void *, void *);
-extern void item_menu_construct(void *, void *);
+extern void tab_screen_init(void *, void *);
+extern void item_list_screen_init(void *, void *);
 extern void map_screen_init(void *, void *);
-extern void info_panel_init(void *, void *);
-extern void simple_page_init(void *, void *);
-extern void menu_clear_entries(void *);
-extern void title_screen_init_labels(void *, void *);
-extern void two_toggle_b_init(void *, void *);
-extern void four_option_menu_init(void *, void *);
+extern void planet_screen_init(void *, void *);
+extern void help_log_screen_init(void *, void *);
+extern void direction_list_init(void *);
+extern void circle_menu_init(void *, void *);
+extern void controls_screen_init(void *, void *);
+extern void camera_screen_init(void *, void *);
 extern void popup_init(void *, void *);
-extern void prompt_menu_init(void *, void *);
-extern void audio_menu_init(void *, void *);
-extern void single_toggle_a_init(void *, void *);
-extern void screen_adjust_menu_init(void *, void *);
-extern void onoff_menu_init(void *, void *);
-extern void list_menu_reset_attach_items(void *, void *);
+extern void helpdesk_screen_init(void *, void *);
+extern void sound_screen_init(void *, void *);
+extern void subtitles_screen_init(void *, void *);
+extern void progressive_scan_screen_init(void *, void *);
+extern void widescreen_screen_init(void *, void *);
+extern void option_list_init(void *, void *);
 extern void small_list_menu_init(void *, void *);
 extern void list_menu_init(void *, void *);
-extern void single_toggle_c_init(void *, void *);
+extern void vibration_screen_init(void *, void *);
 extern void single_toggle_d_init(void *, void *);
 extern void single_toggle_e_init(void *, void *);
 extern void list_page_init(void *, void *);
@@ -142,7 +143,7 @@ extern void list_page_init(void *, void *);
 
 /* Initializes 26 consecutive item records and the trailing menu components, then returns the
    original buffer. */
-unsigned char *menu_init_level_parts(unsigned char *parts)
+unsigned char *hud_parts_construct(UiHudParts *parts)
 {
     unsigned char *item;
     int i;
@@ -151,11 +152,11 @@ unsigned char *menu_init_level_parts(unsigned char *parts)
         func_L00_0042BCF8_1(item);
         item += 72;
     }
-    func_L00_0042BCF8_1(parts + 1872);
-    hud_construct(parts + 1952);
-    func_L00_0042BFF8_7(parts + 7472);
-    text_panel_shutdown(parts + 7532);
-    text_panel_shutdown(parts + 8124);
+    func_L00_0042BCF8_1(&parts->extra_bar);
+    hud_construct(&parts->hud);
+    func_L00_0042BFF8_7(&parts->icon);
+    text_panel_shutdown(&parts->help_box);
+    text_panel_shutdown(&parts->message_box);
     return parts;
 }
 
@@ -166,9 +167,9 @@ void menu_noop_hook(void)
 }
 
 /* Moves one radial menu item to a screen position, sets its alpha and draws it. */
-void radial_menu_place_item(char *menu, int index, int x, int y, int alpha)
+void radial_menu_place_item(UiHudParts *menu, int index, int x, int y, int alpha)
 {
-    char *item = menu + index * 72;
+    UiBar *item = &menu->bars[index];
     float *position;
     char *vtable;
 
@@ -179,8 +180,8 @@ void radial_menu_place_item(char *menu, int index, int x, int y, int alpha)
     F476e86a4_FUN_003364C8(item, alpha, alpha);
     F476e86a4_FUN_00336508(item, alpha, alpha);
     F476e86a4_FUN_00336CE0(item, alpha << 24);
-    vtable = *(char **)(item + 48);
-    (*(void (**)(char *))(vtable + 12))(item + *(short *)(vtable + 8));
+    vtable = item->base.vtable;
+    (*(void (**)(char *))(vtable + 12))((char *)item + *(short *)(vtable + 8));
 }
 
 
@@ -189,180 +190,180 @@ void radial_menu_place_item(char *menu, int index, int x, int y, int alpha)
 /* Updates a part of the HUD stored inside this object. */
 void hud_update_subobject_primary(int hud)
 {
-  text_panel_update_mode(hud + 0x1d6c);
+  text_panel_update_mode(&((UiHudParts *)hud)->help_box);
 }
 
 /* Draws the text panel at +0x1D6C scaled. */
-void hud_update_subobject_alt(int hud)
+void hud_update_subobject_alt(UiHudParts *hud)
 {
-  text_panel_draw_scaled(hud + 0x1d6c);
+  text_panel_draw_scaled(&hud->help_box);
   return;
 }
 
 
 
 /* Returns the object it was given, unchanged. */
-void *menu_return_object_unchanged(void *object) {
+void *menu_return_object_unchanged(UiHudParts *object) {
     return object;
 }
 
 /* Clears the menu memory block and sets up every menu screen inside it. */
-char *menu_system_init(char *menu_block)
+char *ui_init(UiState *menu_block)
 {
     int i;
     int used_size;
     char *block_end;
-    int *words = (int *)(menu_block + 4);
-    char *pool;
-    char *level_parts;
-    char *page_menu;
-    char *item_grid_menu;
-    char *selection_menu;
-    char *grid_menu;
-    char *radial_menu;
-    char *list_screen;
-    char *mission_screen;
-    char *map_screen;
-    char *info_panel;
-    char *tab_menu;
-    char *item_menu;
-    char *simple_page;
-    char *small_grid_menu;
-    char *entry_list;
-    char *popup;
-    char *two_toggle_menu;
-    char *four_option_menu;
-    char *prompt_menu;
-    char *audio_menu;
-    char *single_toggle_a;
-    char *screen_adjust_menu;
-    char *onoff_menu;
-    char *attach_list_menu;
-    char *list_menu;
-    char *small_list_menu;
-    char *single_toggle_c;
-    char *single_toggle_d;
-    char *single_toggle_e;
-    char *list_page;
-    char *title_screen;
+    int *words = (int *)menu_block->cells;
+    UiPool *pool;
+    UiHudParts *level_parts;
+    UiChoiceList *page_menu;
+    UiWeaponScreen *item_grid_menu;
+    UiGadgetScreen *selection_menu;
+    UiItemScreen *grid_menu;
+    UiQuickSelectScreen *radial_menu;
+    UiListScreen *list_screen;
+    UiMissionScreen *mission_screen;
+    UiMapScreen *map_screen;
+    UiPlanetScreen *info_panel;
+    UiTabScreen *tab_menu;
+    UiItemListScreen *item_menu;
+    UiHelpLogScreen *simple_page;
+    UiSmallGrid *small_grid_menu;
+    UiDirectionList *entry_list;
+    UiPopup *popup;
+    UiToggleScreen *two_toggle_menu;
+    UiToggleScreen *four_option_menu;
+    UiToggleScreen *prompt_menu;
+    UiSoundScreen *audio_menu;
+    UiToggleScreen *single_toggle_a;
+    UiToggleScreen *screen_adjust_menu;
+    UiToggleScreen *onoff_menu;
+    UiOptionList *attach_list_menu;
+    UiListMenu *list_menu;
+    UiSmallListMenu *small_list_menu;
+    UiToggleScreen *single_toggle_c;
+    UiToggleScreen *single_toggle_d;
+    UiToggleScreen *single_toggle_e;
+    UiListPage *list_page;
+    UiCircleMenu *title_screen;
     for (i = 0x86F; i != -1; i--) {
         words[0] = 0; words[1] = 0; words[2] = 0; words[3] = 0;
         words += 4;
     }
-    pool = menu_block + 0x36F10;
+    pool = &menu_block->pool;
     ui_return_self(pool);
-    level_parts = menu_block + 0x36F28;
-    menu_init_level_parts(level_parts);
-    page_menu = menu_block + 0x39140;
-    menu_init_seven_labels(page_menu);
-    item_grid_menu = menu_block + 0x39590;
-    menu_screen_large_init_parts(item_grid_menu);
-    selection_menu = menu_block + 0x39A98;
-    menu_screen_init_parts(selection_menu);
-    grid_menu = menu_block + 0x39F38;
-    grid_menu_init_widgets(grid_menu);
-    radial_menu = menu_block + 0x3A388;
-    radial_menu_construct(radial_menu);
-    list_screen = menu_block + 0x3ADE8;
-    list_screen_destroy(list_screen);
-    mission_screen = menu_block + 0x3B1F0;
-    mission_screen_init_parts(mission_screen);
-    map_screen = menu_block + 0x3B490;
-    map_screen_destroy(map_screen);
-    info_panel = menu_block + 0x3B7C0;
-    frame_text_page_destroy(info_panel);
-    tab_menu = menu_block + 0x3BE08;
-    tab_menu_construct(tab_menu);
-    item_menu = menu_block + 0x3C108;
-    menu_init_widgets(item_menu);
-    simple_page = menu_block + 0x3C440;
-    simple_list_page_destroy(simple_page);
-    small_grid_menu = menu_block + 0x3C738;
-    small_menu_construct(small_grid_menu);
-    entry_list = menu_block + 0x3C950;
-    menu_return_object(entry_list);
-    popup = menu_block + 0x3CAA8;
-    mission_screen_shutdown(popup);
-    two_toggle_menu = menu_block + 0x3CDB0;
-    single_toggle_b_destroy(two_toggle_menu);
-    four_option_menu = menu_block + 0x3D060;
-    onoff_menu_destroy(four_option_menu);
-    prompt_menu = menu_block + 0x3D310;
-    four_option_menu_destroy(prompt_menu);
-    audio_menu = menu_block + 0x3D5C0;
-    two_toggle_a_destroy(audio_menu);
-    single_toggle_a = menu_block + 0x3D900;
-    single_toggle_a_destroy(single_toggle_a);
-    screen_adjust_menu = menu_block + 0x3DBB0;
-    map_screen_destroy_prompt_bar(screen_adjust_menu);
-    onoff_menu = menu_block + 0x3DE60;
-    screen_adjust_menu_destroy(onoff_menu);
-    attach_list_menu = menu_block + 0x3E110;
-    menu_pass_through_handle(attach_list_menu);
-    list_menu = menu_block + 0x3E1D8;
-    list_menu_construct_parts(list_menu);
-    small_list_menu = menu_block + 0x3E430;
+    level_parts = &menu_block->hud;
+    hud_parts_construct(level_parts);
+    page_menu = &menu_block->choice_list;
+    choice_list_construct(page_menu);
+    item_grid_menu = &menu_block->weapon_screen;
+    weapon_screen_construct(item_grid_menu);
+    selection_menu = &menu_block->gadget_screen;
+    gadget_screen_construct(selection_menu);
+    grid_menu = &menu_block->item_screen;
+    item_screen_construct(grid_menu);
+    radial_menu = &menu_block->quick_select_screen;
+    quick_select_screen_construct(radial_menu);
+    list_screen = &menu_block->list_screen;
+    list_screen_construct(list_screen);
+    mission_screen = &menu_block->mission_screen;
+    mission_screen_construct(mission_screen);
+    map_screen = &menu_block->map_screen;
+    map_screen_construct(map_screen);
+    info_panel = &menu_block->planet_screen;
+    planet_screen_construct(info_panel);
+    tab_menu = &menu_block->tab_screen;
+    tab_screen_construct(tab_menu);
+    item_menu = &menu_block->item_list_screen;
+    item_list_screen_construct(item_menu);
+    simple_page = &menu_block->help_log_screen;
+    help_log_screen_construct(simple_page);
+    small_grid_menu = &menu_block->small_grid;
+    small_grid_construct(small_grid_menu);
+    entry_list = &menu_block->direction_list;
+    direction_list_construct(entry_list);
+    popup = &menu_block->popup;
+    popup_construct(popup);
+    two_toggle_menu = &menu_block->controls_screen;
+    controls_screen_construct(two_toggle_menu);
+    four_option_menu = &menu_block->camera_screen;
+    camera_screen_construct(four_option_menu);
+    prompt_menu = &menu_block->helpdesk_screen;
+    helpdesk_screen_construct(prompt_menu);
+    audio_menu = &menu_block->sound_screen;
+    sound_screen_construct(audio_menu);
+    single_toggle_a = &menu_block->subtitles_screen;
+    subtitles_screen_construct(single_toggle_a);
+    screen_adjust_menu = &menu_block->progressive_scan_screen;
+    progressive_scan_screen_construct(screen_adjust_menu);
+    onoff_menu = &menu_block->widescreen_screen;
+    widescreen_screen_construct(onoff_menu);
+    attach_list_menu = &menu_block->option_list;
+    option_list_construct(attach_list_menu);
+    list_menu = &menu_block->list_menu;
+    list_menu_construct(list_menu);
+    small_list_menu = &menu_block->small_list_menu;
     small_list_menu_construct(small_list_menu);
-    single_toggle_c = menu_block + 0x3E5A8;
-    two_toggle_b_destroy(single_toggle_c);
-    single_toggle_d = menu_block + 0x3E858;
-    single_toggle_c_destroy(single_toggle_d);
-    single_toggle_e = menu_block + 0x3EB08;
-    single_toggle_d_destroy(single_toggle_e);
-    list_page = menu_block + 0x3EDB8;
-    list_page_destroy(list_page);
-    title_screen = menu_block + 0x3F138;
-    title_screen_destroy(title_screen);
+    single_toggle_c = &menu_block->vibration_screen;
+    vibration_screen_construct(single_toggle_c);
+    single_toggle_d = &menu_block->toggle_screen_d;
+    single_toggle_d_construct(single_toggle_d);
+    single_toggle_e = &menu_block->toggle_screen_e;
+    single_toggle_e_construct(single_toggle_e);
+    list_page = &menu_block->list_page;
+    list_page_construct(list_page);
+    title_screen = &menu_block->circle_menu;
+    circle_menu_construct(title_screen);
     used_size = 0x3F490;
-    block_end = menu_block + used_size;
-    g_resident_data_base[0] = menu_block;
-    *(char **)menu_block = (char *)(((int)block_end + 3) & -4);
-    *(int *)(menu_block + 0x3F348) = used_size;
-    load_read_disc_with_pause(menu_block + 0x8710, g_copy_setup_data.data + g_copy_setup_data.offset, g_copy_setup_data.size);
-    table_relocate_entries(menu_block + 0x8710);
-    pool_init_cells(pool, 16, menu_block + 4, 0x8700);
-    records_screen_init(level_parts, menu_block, pool);
-    *(int *)(menu_block + 0x3F34C) = 0;
-    *(int *)(menu_block + 0x3F350) = 0;
-    *(int *)(menu_block + 0x3F354) = 0;
-    *(int *)(menu_block + 0x3F358) = 0;
-    menu_page_construct_with_rows(page_menu, pool);
-    item_grid_menu_init(item_grid_menu, pool);
-    selection_menu_init(selection_menu, pool);
-    grid_menu_construct(grid_menu, pool);
-    InitRadialMenu(radial_menu, pool);
+    block_end = (char *)menu_block + used_size;
+    g_ui[0] = menu_block;
+    *(char **)&menu_block->end = (char *)(((int)block_end + 3) & -4);
+    menu_block->size = used_size;
+    load_read_disc_with_pause(menu_block->images, g_copy_setup_data.data + g_copy_setup_data.offset, g_copy_setup_data.size);
+    image_table_relocate(menu_block->images);
+    pool_init_cells(pool, 16, menu_block->cells, 0x8700);
+    hud_parts_init(level_parts, menu_block, pool);
+    menu_block->draw = 0;
+    menu_block->update = 0;
+    menu_block->wheel_alpha = 0;
+    menu_block->unk_3F358 = 0;
+    choice_list_init(page_menu, pool);
+    weapon_screen_init(item_grid_menu, pool);
+    gadget_screen_init(selection_menu, pool);
+    item_screen_init(grid_menu, pool);
+    quick_select_screen_init(radial_menu, pool);
     list_screen_init(list_screen, pool);
-    grid_menu_init(small_grid_menu, pool);
+    small_grid_init(small_grid_menu, pool);
     mission_screen_init(mission_screen, pool);
-    tab_menu_init(tab_menu, pool);
-    item_menu_construct(item_menu, pool);
+    tab_screen_init(tab_menu, pool);
+    item_list_screen_init(item_menu, pool);
     map_screen_init(map_screen, pool);
-    info_panel_init(info_panel, pool);
-    simple_page_init(simple_page, pool);
-    menu_clear_entries(entry_list);
-    title_screen_init_labels(title_screen, pool);
-    two_toggle_b_init(two_toggle_menu, pool);
-    four_option_menu_init(four_option_menu, pool);
+    planet_screen_init(info_panel, pool);
+    help_log_screen_init(simple_page, pool);
+    direction_list_init(entry_list);
+    circle_menu_init(title_screen, pool);
+    controls_screen_init(two_toggle_menu, pool);
+    camera_screen_init(four_option_menu, pool);
     popup_init(popup, pool);
-    two_toggle_b_init(two_toggle_menu, pool);
-    four_option_menu_init(four_option_menu, pool);
-    prompt_menu_init(prompt_menu, pool);
-    audio_menu_init(audio_menu, pool);
-    single_toggle_a_init(single_toggle_a, pool);
-    screen_adjust_menu_init(screen_adjust_menu, pool);
-    onoff_menu_init(onoff_menu, pool);
-    list_menu_reset_attach_items(attach_list_menu, pool);
+    controls_screen_init(two_toggle_menu, pool);
+    camera_screen_init(four_option_menu, pool);
+    helpdesk_screen_init(prompt_menu, pool);
+    sound_screen_init(audio_menu, pool);
+    subtitles_screen_init(single_toggle_a, pool);
+    progressive_scan_screen_init(screen_adjust_menu, pool);
+    widescreen_screen_init(onoff_menu, pool);
+    option_list_init(attach_list_menu, pool);
     small_list_menu_init(small_list_menu, pool);
     list_menu_init(list_menu, pool);
-    single_toggle_c_init(single_toggle_c, pool);
+    vibration_screen_init(single_toggle_c, pool);
     single_toggle_d_init(single_toggle_d, pool);
     single_toggle_e_init(single_toggle_e, pool);
     list_page_init(list_page, pool);
-    *(int *)(menu_block + 0x3F364) = 0;
-    *(int *)(menu_block + 0x3F368) = 0;
-    *(int *)(menu_block + 0x3F36C) = 0;
-    memset(menu_block + 0x3F370, 0, 32);
-    memset(menu_block + 0x3F390, 0, 256);
+    menu_block->preview = 0;
+    menu_block->update_hook = 0;
+    menu_block->draw_hook = 0;
+    memset(menu_block->hooks, 0, 32);
+    memset(menu_block->late_hooks, 0, 256);
     return menu_block;
 }
 

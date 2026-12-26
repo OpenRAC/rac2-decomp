@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 extern void *moby_get_vars_word_18(unsigned int);
@@ -8,7 +9,7 @@ extern void coll_apply_velocity_and_resolve(void *, void *, void *, void *);
 /* Set the control motion, preserve the starting position for the step helper,
    and return its recorded result (8 when no control is attached). */
 /* Sets the way a controlled object should move this frame and returns the result of the step. */
-int hero_set_control_motion_and_step(char *object, void *motion)
+int hero_set_control_motion_and_step(Moby *object, void *motion)
 {
     float position[4];
     float output[4];
@@ -16,7 +17,7 @@ int hero_set_control_motion_and_step(char *object, void *motion)
     int result;
     if (control) {
         *(VecQuad *)(control + 0xa0) = *(VecQuad *)motion;
-        *(VecQuad *)position = *(VecQuad *)(object + 0x10);
+        *(VecQuad *)position = *(VecQuad *)object->position;
         *(float *)(control + 0xb0) = vec_length_xy(control + 0xa0);
         coll_apply_velocity_and_resolve(object, control, position, output);
         result = *(int *)(control + 0x94);

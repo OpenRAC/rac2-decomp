@@ -1,13 +1,8 @@
 #include "common.h"
+#include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Pickup2Vars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-} Pickup2Vars;
 
 extern char *g_pickup_slot_table[3][60] __attribute__((section(".data")));
 extern int g_pickup_counts[] MACRO_ADDR;
@@ -32,7 +27,7 @@ extern void SpawnRandomKindAt(void *, int);
 /* Every frame, checks the spawned pickups: collects the ones the ship reaches, fades the ones near it, and now and then spawns a new one. */
 void pickup_update_spawned(Moby *obj) {
     struct { VecQuad point, high; } v;
-    Pickup2Vars *st = obj->pvars;
+    SpaceShipVars *st = obj->pvars;
     int i, n;
     int *counts = g_pickup_counts;
     int offset;
@@ -62,7 +57,7 @@ void pickup_update_spawned(Moby *obj) {
                         continue;
                     }
                 } else {
-                    if (!(st->unk_20 > 0.0f) || (unsigned char)(s8)obj->next_seq == 4 || (unsigned char)(s8)obj->next_seq == 8)
+                    if (!(st->info.health > 0.0f) || (unsigned char)(s8)obj->next_seq == 4 || (unsigned char)(s8)obj->next_seq == 8)
                         continue;
                     if (!(fast_vec_dist(*slot + 0x10, obj->position) < g_pickup_pull_distance) || !pickup_apply_to_ship(obj, *slot, i, 0))
                         continue;

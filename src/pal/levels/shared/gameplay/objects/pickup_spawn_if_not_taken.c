@@ -3,6 +3,7 @@
 #include "include_asm.h"
 #include "names.h"
 #include "common.h"
+#include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -21,7 +22,7 @@ extern void set_moby_color(char *a0, s32 a1, s32 a2, s32 a3);
 char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
 {
     Moby *moby;
-    char *vars;
+    SpinningCollectibleVars *vars;
     Moby *p;
     u8 *collected = g_level_progress_flags;
 
@@ -37,9 +38,9 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         moby->draw_dist = 0x40;
         moby->update_dist = 0x40;
         moby->in_view = 1;
-        *(u32 *)vars = kind;
-        qcopy(vars + 0x10, moby->position);
-        *(float *)(vars + 0x1C) = moby->rot[2];
+        vars->unk_00 = kind;
+        qcopy(vars->unk_10, moby->position);
+        vars->unk_10[3] = moby->rot[2];
         moby->rot[0] = math_random_angle();
         moby->rot[1] = math_random_angle();
         moby->rot[2] = math_random_angle();
@@ -48,14 +49,14 @@ char *pickup_spawn_if_not_taken_pal(float *pos, u32 kind, s32 a2, s32 a3)
         y = g_collectible_spin_y;
         z = g_collectible_spin_z;
         moby->rot[3] = r;
-        *(s32 *)(vars + 8) = a3;
-        *(s32 *)(vars + 4) = a2;
+        vars->unk_08 = a3;
+        vars->unk_04 = a2;
         x *= 0.0003490659f;
         y *= 0.0003490659f;
         z *= 0.0003490659f;
-        *(float *)(vars + 0x60) = z;
-        *(float *)(vars + 0x68) = x;
-        *(float *)(vars + 0x64) = y;
+        vars->unk_60 = z;
+        vars->unk_68 = x;
+        vars->unk_64 = y;
         moby->state = 1;
         moby_init_randomized_vars_pal(moby);
         set_moby_color(moby, 0x82, 0x82, 0x82);

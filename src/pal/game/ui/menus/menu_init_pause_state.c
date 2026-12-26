@@ -2,7 +2,7 @@
 
 /* func_PAL_002CAAF0, the PAL copy of func_002C9CF8: the same C, with the flag at 0x1F4 added. */
 
-extern char g_pause_menu_state[];
+extern char g_menu_system[];
 
 extern int g_current_game_mode __attribute__((sda));
 extern int g_challenge_score_words __attribute__((sda));
@@ -52,35 +52,35 @@ typedef struct {
 void menu_init_pause_state_pal(int mode)
 {
     if (get_pal_return_value_a() != 4 || menu_get_mode() != 8)
-        ((State *)g_pause_menu_state)->f1F4 = 0;
-    if (!((State *)g_pause_menu_state)->f1F4) {
+        ((State *)g_menu_system)->f1F4 = 0;
+    if (!((State *)g_menu_system)->f1F4) {
         snd_PauseAllSoundsInGroup(0x5D);
         music_Pause(0);
     }
-    ((State *)g_pause_menu_state)->byteDB = 0;
-    if (!((State *)g_pause_menu_state)->f1F4)
+    ((State *)g_menu_system)->byteDB = 0;
+    if (!((State *)g_menu_system)->f1F4)
         snd_Pump();
-    ((State *)g_pause_menu_state)->f0 = 1;
+    ((State *)g_menu_system)->f0 = 1;
     if (!g_current_game_mode) ConfigureMenuChoiceList_pal();
-    ((State *)g_pause_menu_state)->f144 = 0;
-    ((State *)g_pause_menu_state)->f148 = 0;
-    ((State *)g_pause_menu_state)->fE8 = (g_challenge_score_words & 0xFFFF0000) || ((State *)g_pause_menu_state)->f108 ? 1 : 0;
-    ((Links *)g_pause_link_first)->next = ((State *)g_pause_menu_state)->fE8 ? g_pause_link_third : g_pause_link_second;
-    ((Links *)g_pause_link_second)->previous = ((State *)g_pause_menu_state)->fE8 ? g_pause_link_third : g_pause_link_first;
-    ((State *)g_pause_menu_state)->f8 = ((State *)g_pause_menu_state)->f104 ? (int)((State *)g_pause_menu_state)->f104 : mode;
-    ((State *)g_pause_menu_state)->f1C = 0;
-    ((State *)g_pause_menu_state)->f20 = 0;
-    ((State *)g_pause_menu_state)->f120 = 0;
-    ((State *)g_pause_menu_state)->f1C0 = 0;
-    ((State *)g_pause_menu_state)->f1C4 = 0;
-    ((State *)g_pause_menu_state)->f1C8 = 0;
+    ((State *)g_menu_system)->f144 = 0;
+    ((State *)g_menu_system)->f148 = 0;
+    ((State *)g_menu_system)->fE8 = (g_challenge_score_words & 0xFFFF0000) || ((State *)g_menu_system)->f108 ? 1 : 0;
+    ((Links *)g_pause_link_first)->next = ((State *)g_menu_system)->fE8 ? g_pause_link_third : g_pause_link_second;
+    ((Links *)g_pause_link_second)->previous = ((State *)g_menu_system)->fE8 ? g_pause_link_third : g_pause_link_first;
+    ((State *)g_menu_system)->f8 = ((State *)g_menu_system)->f104 ? (int)((State *)g_menu_system)->f104 : mode;
+    ((State *)g_menu_system)->f1C = 0;
+    ((State *)g_menu_system)->f20 = 0;
+    ((State *)g_menu_system)->f120 = 0;
+    ((State *)g_menu_system)->f1C0 = 0;
+    ((State *)g_menu_system)->f1C4 = 0;
+    ((State *)g_menu_system)->f1C8 = 0;
     if (mode != 6) {
         map_set_current_and_refresh(g_current_map_index);
         menu_update_entry_states();
         g_pause_state_word = 0;
         menu_update_unlock_entries_pal();
     }
-    ((State *)g_pause_menu_state)->f1F4 = 0;
-    ((State *)g_pause_menu_state)->f150 = 0;
-    ((State *)g_pause_menu_state)->f14C = 1;
+    ((State *)g_menu_system)->f1F4 = 0;
+    ((State *)g_menu_system)->f150 = 0;
+    ((State *)g_menu_system)->f14C = 1;
 }

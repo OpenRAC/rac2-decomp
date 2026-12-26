@@ -1,16 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PadClampStickToVarsVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x18];
-    /* 0x30 */ f32 unk_30;
-} PadClampStickToVarsVars;
 
 extern unsigned char g_pal_enable_flag MACRO_ADDR;
 extern void func_00282C88_1(float *buf);
@@ -23,31 +15,31 @@ void pad_clamp_stick_to_vars_pal(Moby *object)
     float buf[2];
     Hero *hero_a;
     Hero *hero_b;
-    PadClampStickToVarsVars *data = object->pvars;
+    SpiderBotVars *data = object->pvars;
 
     if (g_pal_enable_flag != 0) {
         hero_a = &g_hero;
-        data->unk_14 = hero_a->stick_x;
+        data->stick_x = hero_a->stick_x;
     } else {
         hero_a = &g_hero;
-        data->unk_14 = -hero_a->stick_x;
+        data->stick_x = -hero_a->stick_x;
     }
     hero_b = &g_hero;
-    data->unk_10 = -hero_b->stick_y;
+    data->stick_y = -hero_b->stick_y;
 
-    if (data->unk_14 > 1.0f) {
-        data->unk_14 = 1.0f;
-    } else if (data->unk_14 < -1.0f) {
-        data->unk_14 = -1.0f;
+    if (data->stick_x > 1.0f) {
+        data->stick_x = 1.0f;
+    } else if (data->stick_x < -1.0f) {
+        data->stick_x = -1.0f;
     }
 
-    if (data->unk_10 > 1.0f) {
-        data->unk_10 = 1.0f;
-    } else if (data->unk_10 < -1.0f) {
-        data->unk_10 = -1.0f;
+    if (data->stick_y > 1.0f) {
+        data->stick_y = 1.0f;
+    } else if (data->stick_y < -1.0f) {
+        data->stick_y = -1.0f;
     }
     func_00282C88_1(buf);
-    buf[0] = data->unk_10;
-    buf[1] = data->unk_14;
-    data->unk_30 = FastVecLength(buf);
+    buf[0] = data->stick_y;
+    buf[1] = data->stick_x;
+    data->speed = FastVecLength(buf);
 }

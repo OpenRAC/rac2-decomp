@@ -1,20 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EmitScaledParticleBurst2Vars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ u8 pad_30[0xC];
-    /* 0x3C */ s32 unk_3C;
-} EmitScaledParticleBurst2Vars;
 
 /* func_PAL_L05_0039C0D8, the PAL copy of func_L05_00399268: the same C, with the five random
  * lifetimes scaled for 50 Hz and four rates raised to match. */
@@ -47,7 +35,7 @@ void emit_scaled_particle_burst_pal(Moby *obj)
     float pos[4];
     float vel[4];
     ParticleColors99268 colors;
-    EmitScaledParticleBurst2Vars *vars = obj->pvars;
+    PartL16SpawnExplosionBurstVars *vars = obj->pvars;
     int i, j, k, sign;
     float angle;
     char *p, *d;
@@ -82,7 +70,7 @@ void emit_scaled_particle_burst_pal(Moby *obj)
 
     angle = func_306CD0(g_camera_l05_state.pos[0] - obj->position[0], g_camera_l05_state.pos[1] - obj->position[1]);
     sign = 1;
-    for (k = 0; (float)k < (float)vars->unk_2C * 3.0f + (float)(vars->unk_3C * 10); k++) {
+    for (k = 0; (float)k < (float)vars->c2c * 3.0f + (float)(vars->unk_3C * 10); k++) {
         float scale, a, b;
 
         pos[0] = obj->position[0] + func_332BB0(0.0f, 0.5f) * vars->unk_14;

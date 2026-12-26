@@ -1,14 +1,6 @@
 #include "common.h"
+#include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PathPuzzle4Vars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ s16 unk_50;
-    /* 0x52 */ s16 selected;
-    /* 0x54 */ u8 pad_54[0x8];
-    /* 0x5C */ s16 unk_5C;
-} PathPuzzle4Vars;
 
 extern struct { u8 pad[0x148]; f32 x, y; } g_pad_state;
 extern f32 g_puzzle_node_directions[][4];
@@ -20,7 +12,7 @@ extern f32 FastDiffRots(f32, f32);
 /* Reads the stick direction and picks the open node that lies closest to it; returns 1 when one was chosen. */
 int path_puzzle_select_node_from_stick(Moby *moby) {
     f32 node_dir[4] __attribute__((aligned(16)));
-    PathPuzzle4Vars *vars = moby->pvars;
+    TimedPathPuzzleVars *vars = moby->pvars;
     f32 x = -g_pad_state.x;
     f32 y = -g_pad_state.y;
     f32 angle, best, dot_x, dot_y, node_angle, angle_diff;

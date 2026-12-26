@@ -1,23 +1,7 @@
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HoverbikeVars {
-    /* 0x00 */ u8 pad_00[0x25C];
-    /* 0x25C */ s32 group_25C;
-    /* 0x260 */ s32 group_260;
-    /* 0x264 */ u8 pad_264[0x230];
-    /* 0x494 */ s32 unk_494;
-    /* 0x498 */ s32 unk_498;
-    /* 0x49C */ s32 unk_49C;
-    /* 0x4A0 */ s32 unk_4A0;
-    /* 0x4A4 */ f32 unk_4A4;
-    /* 0x4A8 */ s32 unk_4A8;
-    /* 0x4AC */ s32 unk_4AC;
-    /* 0x4B0 */ s32 unk_4B0;
-} HoverbikeVars;
-
 
 typedef struct {
     int v[9];
@@ -45,7 +29,7 @@ extern int GetNextMobyInGroup(char **, char *, int, int);
 void hoverbike_init_race_course(Moby *obj)
 {
     InitValues vals = g_hoverbike_course_init_values;
-    HoverbikeVars *data = obj->pvars;
+    HoverbikeRacerVars *data = obj->pvars;
     Moby *moby;
     Moby *other;
     char *matrix;

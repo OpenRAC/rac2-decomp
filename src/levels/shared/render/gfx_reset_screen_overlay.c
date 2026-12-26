@@ -1,13 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/goal_controller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartSpawn3Vars {
-    /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ s32 unk_68;
-} PartSpawn3Vars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawThreeObjectCountersVars {
@@ -61,7 +56,7 @@ extern char g_default_vector[] MACRO_ADDR;
 void part_l00_spawn_random_burst(Moby *object)
 {
     union { VecQuad q; float f[4]; } vectors[2];
-    PartSpawn3Vars *state=object->pvars;
+    GoalControllerVars *state=object->pvars;
     int saved=func_001163B0();
     int i=0;
     func_001163A0(state->unk_68);
@@ -121,7 +116,6 @@ void DrawThreeObjectCounters(Moby *object)
     sprintf(buffer, g_str_burst_value_format, state->unk_64);
     text_draw_coloured(g_burst_text_params_a[4], g_burst_text_params_a[5], D_L00_001AEEB0_gp, buffer, -1);
 }
-
 
 /* 128-bit stack vectors reach lq/sq only through TImode. */
 typedef struct { char pad[0x20]; unsigned char flags; } FlareTarget;

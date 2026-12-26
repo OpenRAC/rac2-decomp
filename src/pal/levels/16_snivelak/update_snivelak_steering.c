@@ -1,20 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/snivelak_turret.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateSnivelakSteeringVars {
-    /* 0x00 */ u8 pad_00[0x80];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 speed;
-    /* 0x88 */ u8 pad_88[0x8];
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ u8 pad_94[0x10];
-    /* 0xA4 */ s32 handle;
-} UpdateSnivelakSteeringVars;
 
 typedef struct {
     float high, low;
@@ -65,7 +55,7 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 void UpdateSnivelakSteering_pal(Moby *object)
 {
     SteeringWorkspace local;
-    UpdateSnivelakSteeringVars *state = object->pvars;
+    SnivelakTurretVars *state = object->pvars;
     float acceleration, target, deceleration, new_magnitude;
 
     qcopy(&local.position, object->position);
@@ -94,12 +84,12 @@ void UpdateSnivelakSteering_pal(Moby *object)
         target = 0.0f;
     }
     {
-        float old_magnitude = math_fabs(state->unk_80);
+        float old_magnitude = math_fabs(state->unk_080);
         new_magnitude = math_fabs(target);
         if (new_magnitude < old_magnitude)
-            ApproachValue(&state->unk_80, target, deceleration);
+            ApproachValue(&state->unk_080, target, deceleration);
         else
-            ApproachValue(&state->unk_80, target, acceleration);
+            ApproachValue(&state->unk_080, target, acceleration);
     }
     {
         float input_y = g_steering_angle_settings.filtered_y;
@@ -126,24 +116,24 @@ void UpdateSnivelakSteering_pal(Moby *object)
         else
             ApproachValue(&state->speed, target, acceleration);
     }
-    if (state->unk_80 != 0.0f)
-        object->rot[2] = FastAddRotations(object->rot[2], state->unk_80);
+    if (state->unk_080 != 0.0f)
+        object->rot[2] = FastAddRotations(object->rot[2], state->unk_080);
     if (state->speed != 0.0f) {
         local.limits.high = g_steering_limit_high_deg*0.017453294f;
         local.limits.low = g_steering_angle_settings.min_angle*0.017453294f;
         local.work.bounds = local.limits;
-        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.high - state->unk_90, deceleration);
-        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.low - state->unk_90, deceleration);
-        state->unk_90 = FastAddRotations(state->unk_90, state->speed);
-        if (state->unk_90>local.work.bounds.high) {
-            state->unk_90 = local.work.bounds.high;
+        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.high - state->unk_090, deceleration);
+        math_clamp_speed_to_braking_limit(&state->speed, local.work.bounds.low - state->unk_090, deceleration);
+        state->unk_090 = FastAddRotations(state->unk_090, state->speed);
+        if (state->unk_090>local.work.bounds.high) {
+            state->unk_090 = local.work.bounds.high;
             state->speed = 0.0f;
-        } else if (state->unk_90<local.work.bounds.low) {
-            state->unk_90 = local.work.bounds.low;
+        } else if (state->unk_090<local.work.bounds.low) {
+            state->unk_090 = local.work.bounds.low;
             state->speed = 0.0f;
         }
     }
-    if (math_fabs(state->unk_80)>0.0f || math_fabs(state->speed)>0.0f) {
+    if (math_fabs(state->unk_080)>0.0f || math_fabs(state->speed)>0.0f) {
         int handle = state->handle;
         VoicePoolRow *sound = VOICE_ROW(handle);
         if (((char *)sound->voice.moby) != object || (sound->voice.state) == VOICE_FREE)

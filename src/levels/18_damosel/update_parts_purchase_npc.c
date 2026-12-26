@@ -1,29 +1,9 @@
 #include "common.h"
+#include "pvars/parts_purchase_npc.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdatePartsPurchaseNpcVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ u8 pad_11C[0x2];
-    /* 0x11E */ u16 timer_11E;
-    /* 0x120 */ s32 cuboid_index;
-    /* 0x124 */ s32 unk_124;
-} UpdatePartsPurchaseNpcVars;
-
 
 typedef struct { u8 pad[0x84]; u8 first; u8 pad85; u8 second; u8 pad87[2]; u8 third; } PurchaseParts;
 typedef struct { u8 pad[0xE0]; float x; float y; } PurchaseHero;
@@ -69,7 +49,7 @@ void UpdatePartsPurchaseNpc(Moby *obj)
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    UpdatePartsPurchaseNpcVars *state = obj->pvars;
+    PartsPurchaseNpcVars *state = obj->pvars;
     float speed, yaw, pitch, random_yaw;
     float blend = 0.3f;
     int active;
@@ -249,11 +229,11 @@ void UpdatePartsPurchaseNpc(Moby *obj)
         else if (pitch < -0.52359885f)
             pitch = -0.52359885f;
         state->pitch = pitch;
-        state->unk_68 = yaw * 0.6f;
-        state->unk_E8 = yaw * 0.4f;
+        state->unk_068 = yaw * 0.6f;
+        state->unk_0E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
-        state->unk_70 = 2.75f;
+        state->unk_070 = 2.75f;
     moby_update_eased_node(obj, state, 0, speed, blend);
     moby_update_eased_node(obj, (u8 *)state + 0x80, 1, speed, blend);
 }

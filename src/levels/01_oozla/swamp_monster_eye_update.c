@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
-#include "pvars/swamp_monster.h"
 extern void swamp_monster_apply_damage(u8 *);
 extern void swamp_monster_release_timers(u8 *);
 extern void anim_start_blended(void *,int,int,int);
@@ -29,7 +29,7 @@ extern void DeleteMoby(void *);
 /* Updates the Swamp Monster I eye. It moves, plays its animations and is removed when it is finished. */
 void swamp_monster_eye_update(Moby *moby)
 {
-    SwampMonsterVars *state = moby->pvars;
+    SwampMonsterEyeVars *state = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
     float value;
@@ -108,9 +108,9 @@ void swamp_monster_eye_update(Moby *moby)
         value=FastVecLength((u8 *)state+0x90)-0.0030555557f;
         if (value<0.0f) value=0.0f;
         vec_scale_to_length((u8 *)state+0x90,(u8 *)state+0x90,value);
-        if (state->unk_20<=0.0f && !math_random_int_below(4)) swamp_monster_spawn_splash(moby,3,10,1);
+        if (state->info.health<=0.0f && !math_random_int_below(4)) swamp_monster_spawn_splash(moby,3,10,1);
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
-            if (state->unk_20<=0.0f) {
+            if (state->info.health<=0.0f) {
                 moby->flags &= ~MOBY_IS_TARGET;
                 moby_set_state(moby,0,7);
             } else {

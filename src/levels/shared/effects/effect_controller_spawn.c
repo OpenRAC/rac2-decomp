@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hero_lightning_burst.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -14,7 +15,7 @@ extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, floa
    exists. */
 void effect_controller_spawn(void) {
     Moby *object;
-    unsigned char *state;
+    HeroLightningBurstVars *state;
     int i;
     if (g_lightning_burst_object)
         return;
@@ -29,18 +30,18 @@ void effect_controller_spawn(void) {
         g_effect_slot_small_table[i].active = 0;
     for (i = 127; i >= 0; i--)
         g_effect_slot_large_table[i].active = 0;
-    *(int *)(state + 0x10) = part_l00_alloc_effect_slot_2(g_hero.moby->position, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-    *(unsigned char **)(state + 8) = CreateMoby(0xCEB);
-    *(unsigned char **)(state + 12) = CreateMoby(0xCEC);
-    if (*(unsigned char **)(state + 8)) {
-        **(int **)(*(unsigned char **)(state + 8) + 0x68) = 0;
-        (*(unsigned char **)(state + 8))[0x30] = 0xFF;
-        *(short *)(*(unsigned char **)(state + 8) + 0x32) = 0xFF;
+    state->unk_10 = part_l00_alloc_effect_slot_2(g_hero.moby->position, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    state->child_08 = CreateMoby(0xCEB);
+    state->child_0C = CreateMoby(0xCEC);
+    if ((unsigned char *)state->child_08) {
+        **(int **)((unsigned char *)state->child_08 + 0x68) = 0;
+        ((unsigned char *)state->child_08)[0x30] = 0xFF;
+        *(short *)((unsigned char *)state->child_08 + 0x32) = 0xFF;
     }
-    if (*(unsigned char **)(state + 12)) {
-        **(int **)(*(unsigned char **)(state + 12) + 0x68) = 0;
-        (*(unsigned char **)(state + 12))[0x30] = 0xFF;
-        *(short *)(*(unsigned char **)(state + 12) + 0x32) = 0xFF;
+    if ((unsigned char *)state->child_0C) {
+        **(int **)((unsigned char *)state->child_0C + 0x68) = 0;
+        ((unsigned char *)state->child_0C)[0x30] = 0xFF;
+        *(short *)((unsigned char *)state->child_0C + 0x32) = 0xFF;
     }
     g_lightning_burst_object = object;
 }

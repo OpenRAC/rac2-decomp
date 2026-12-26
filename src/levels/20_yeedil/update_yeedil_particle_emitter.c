@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/yeedil_particle_emitter.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -93,7 +94,7 @@ void UpdateYeedilParticleEmitter(Moby *moby)
 {
     Vec4 pos;
     Vec4 vel;
-    u32 vars;
+    YeedilParticleEmitterVars *vars;
     float drift;
     float angle;
     float radius_rand;
@@ -108,7 +109,7 @@ void UpdateYeedilParticleEmitter(Moby *moby)
     float size_rand2;
 
     vars = (u32)moby->pvars;
-    if (fast_dec_word_timer((int *)(vars + 4)) != 0)
+    if (fast_dec_word_timer((int *)&vars->unk_04) != 0)
         goto pathA;
     frame_count = moby->state_time;
     prev_count = frame_count++;
@@ -123,7 +124,7 @@ check:
 pathA:
         zero_target = 0.0f;
         ApproachValue((float *)vars, zero_target, 0.016666667f);
-        if (*(float *)vars == 0.0f) {
+        if (vars->unk_00 == 0.0f) {
             DeleteMoby(moby);
             goto end;
         }
@@ -133,12 +134,12 @@ pathA:
 
     drift = g_glow_trail_drift;
     {
-        float v = *(float *)(vars + 0xC) + drift * 0.016666667f;
-        *(float *)(vars + 0xC) = v;
+        float v = vars->unk_0C + drift * 0.016666667f;
+        vars->unk_0C = v;
         if (v > 1.0f) {
-            *(float *)(vars + 0xC) = v - 1.0f;
+            vars->unk_0C = v - 1.0f;
         } else if (v < -1.0f) {
-            *(float *)(vars + 0xC) = v + 1.0f;
+            vars->unk_0C = v + 1.0f;
         } else {
             goto skip;
         }

@@ -1,4 +1,9 @@
 #include "common.h"
+#include "pvars/effect_with.h"
+#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/parented_explosion.h"
+#include "pvars/spark_records.h"
+#include "pvars/wave_line.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,43 +11,6 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "include_asm.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WaveLineVars {
-    /* 0x00 */ void *unk_00;
-    /* 0x04 */ void *unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s16 unk_1C;
-    /* 0x1E */ u8 pad_1E[0x2];
-    /* 0x20 */ void *child;
-    /* 0x24 */ u8 pad_24[0xC];
-    /* 0x30 */ f32 unk_30[4];
-} WaveLineVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ParentedExplosionVars {
-    /* 0x00 */ u8 pad_00[0x3C];
-    /* 0x3C */ s32 unk_3C;
-} ParentedExplosionVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkRecordsVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ void *unk_08;
-} SparkRecordsVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EffectWithVars {
-    /* 0x00 */ u8 pad_00[0x3C];
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ u8 pad_40[0x4];
-    /* 0x44 */ void *unk_44;
-} EffectWithVars;
 
 typedef struct { Vec4 row[3]; Vec4 position; } Frame;
 typedef struct {
@@ -63,7 +31,6 @@ extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_world_to_screen_unit(int, float *, float *);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
-
 
 extern void draw_world_quad(char *, int, int);
 
@@ -105,8 +72,6 @@ typedef struct AttachedSpawnState {
     int kind;
     char *parent;
 } AttachedSpawnState;
-
-
 
 extern void func_00282CF0_9(char *local, char *first, char *second);
 
@@ -189,7 +154,6 @@ extern void beam_glow_sprites_update_owned(char *);
 extern void spark_records_update(Moby *);
 extern void ref_L00_004170A8_00(void (*)(char *), char *);
 
-
 /* Updates the wave line effect (moby class 4501). It follows the hero and its target, and lets go of its sound when it stops. */
 void wave_line_update(Moby *object)
 {
@@ -198,24 +162,24 @@ void wave_line_update(Moby *object)
     char *child;
     int code, index;
     float *child_data;
-    if (FastDecTimer((char *)state + 0x1E) != 0) {
+    if (FastDecTimer(&state->unk_1E) != 0) {
         DeleteMoby(object);
         return;
     }
     FastVecScale(local, g_hero.moby->rot_rows[2], 0.75f);
     FastVecAdd(object->position, g_hero.motion.pos, local);
-    if (state->child != 0) {
-        code = *(unsigned char *)(((char *)state->child) + 0x20);
+    if ((void *)state->child != 0) {
+        code = *(unsigned char *)(((char *)(void *)state->child) + 0x20);
         if (code == 254)
             state->child = 0;
         else if (code == 253)
             state->child = 0;
-        child = state->child;
+        child = (void *)state->child;
         if (child != 0) {
             qcopy(state->unk_30, child + 0x10);
             child_data = moby_get_private_value_0(child);
             if (child_data != 0) {
-                FastVecScale(local + 16, ((char *)state->child) + 0xE0, child_data[4]);
+                FastVecScale(local + 16, ((char *)(void *)state->child) + 0xE0, child_data[4]);
                 FastVecAdd(state->unk_30, state->unk_30, local + 16);
             }
         }
@@ -358,8 +322,6 @@ void parented_explosion_update(Moby *object)
     }
 }
 
-
-
 /* Draws a flat square sprite that faces the camera, with an optional roll and a random wobble in its texture. */
 void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offset, float roll,
                        float unused, float jitter, int texture, int mode)
@@ -474,7 +436,6 @@ void gfx_l00_draw_jittered_billboard_quad(Vec4 *position, float size, float offs
     VU1_addGSregister(0x47, 0x5360bULL);
 }
 
-
 /* Creates an explosion effect (moby class 5021). It sets up the sizes and timers and shakes the camera when close. */
 char *explosion_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
@@ -543,21 +504,18 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
     return object;
 }
 
-
 /* Releases the object's cached handle pair when free and otherwise re-arms the module's tick callback. */
 void explosion_update(Moby *object)
 {
-    char *handle = object->pvars;
+    PartL16SpawnExplosionBurstVars *handle = object->pvars;
 
     if (func_002EDD78(handle) == 0) {
-        func_002EDD78(handle + 4);
+        func_002EDD78(&handle->unk_04);
         func_002E6EF8(ref_L00_00415A38_00, object);
     } else {
         func_00310440(object);
     }
 }
-
-
 
 /* Draws a flat square sprite that faces the camera, with an optional roll and a random wobble in its texture. */
 void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float offset, float roll,
@@ -673,7 +631,6 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
     VU1_addGSregister(0x47, 0x5360bULL);
 }
 
-
 /* Creates a spark effect object (moby class 5022) that can be attached to a parent. */
 char *spark_effect_spawn(VecQuad *position, int kind, char *parent)
 {
@@ -707,7 +664,6 @@ char *spark_effect_spawn(VecQuad *position, int kind, char *parent)
     return object;
 }
 
-
 /* Spawns 25 particles around the object, each drifting away from the camera at a random angle. */
 void part_spawn_drifting_particles(char *object)
 {
@@ -717,13 +673,13 @@ void part_spawn_drifting_particles(char *object)
     int i;
 
     for (i = 24; i >= 0; i--) {
-        heading = fast_arc_tan(((CameraHead *)g_camera_l00_state)->x - *(float *)(object + 0x10),
-                                ((CameraHead *)g_camera_l00_state)->y - *(float *)(object + 0x14));
+        heading = fast_arc_tan(((CameraHead *)g_camera_l00_state)->x - ((Moby *)object)->position[0],
+                                ((CameraHead *)g_camera_l00_state)->y - ((Moby *)object)->position[1]);
         speed = math_random_signed_float_range(1.0f, 2.0f);
         FloatToInt(speed);
-        spawn[0] = *(float *)(object + 0x10) + math_random_signed_float_range(-0.25f, 0.25f);
-        spawn[1] = *(float *)(object + 0x14) + math_random_signed_float_range(-0.25f, 0.25f);
-        spawn[2] = *(float *)(object + 0x18) + math_random_signed_float_range(-0.25f, 0.25f);
+        spawn[0] = ((Moby *)object)->position[0] + math_random_signed_float_range(-0.25f, 0.25f);
+        spawn[1] = ((Moby *)object)->position[1] + math_random_signed_float_range(-0.25f, 0.25f);
+        spawn[2] = ((Moby *)object)->position[2] + math_random_signed_float_range(-0.25f, 0.25f);
         spread = 0.0f;
         angle = FastAddRotations(heading, math_random_signed_float_range(spread, -1.5707965f));
         speed = 4.0f;
@@ -733,9 +689,6 @@ void part_spawn_drifting_particles(char *object)
         part_l00_spawn_spinning(spawn, g_default_vector, 300);
     }
 }
-
-
-
 
 /* Steps every record the object owns: jitters its start, moves start (and end with it) to the
    object's position or to an offset from its parent, advances the two angle triples (faster
@@ -847,7 +800,6 @@ void effect_init_transform_record(WorldQuad *record)
     record->corners[3][3] = 1.0f;
 }
 
-
 /* Creates a blue explosion effect (moby class 5023). It sets up the sizes and timers and shakes the camera when close. */
 char *blue_explosion_spawn(float size, char *position, int trigger, int kind, int red, int green, int blue, int enabled, int flags, int extra, int control)
 {
@@ -916,7 +868,6 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
     return object;
 }
 
-
 /* Tests the handle cached in the object and, while the handle reports itself already released, drops the next sub-handle, otherwise runs the object's destroy helper. */
 void explosion_release_handle(Moby *object)
 {
@@ -935,9 +886,9 @@ void explosion_release_handle(Moby *object)
 void effect_with_child_update(Moby *object)
 {
     EffectWithVars *handle = object->pvars;
-    char *child = handle->unk_44;
+    Moby *child = (void *)handle->child;
 
-    if (child != 0 && *(signed char *)(child + 0x20) < 0) {
+    if (child != 0 && (signed char)child->state < 0) {
         func_00310440(object);
     } else if (handle->unk_3C == 0.0f ||
                fast_bsphere_check((char *)handle + 0x30, (float)object->draw_dist) != 0) {
@@ -946,7 +897,6 @@ void effect_with_child_update(Moby *object)
 }
 
 /* func_L00_00419668 is in L00_00419668-dbg.c. */
-
 
 /* Marks the object as started and raises the high bit of its flag word, once. */
 void effect_moby_start(Moby *object)

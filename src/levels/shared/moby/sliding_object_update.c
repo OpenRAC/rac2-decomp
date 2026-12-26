@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/sliding_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -9,11 +10,11 @@ extern void *moby_get_hit(char *, int, int);
 
 /* Moves a sliding object between its rest position and its moved position when triggered, and puts it back when its animation ends. */
 void sliding_object_update(Moby *moby) {
-    char *vars = moby->pvars;
+    SlidingObjectVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
-        *(VecQuad *)(vars + 0x100) = *(VecQuad *)moby->position;
+        *(VecQuad *)vars->unk_100 = *(VecQuad *)moby->position;
         moby_set_state(moby, 1, -1);
         if (moby->next_seq != 1) {
             anim_start_blended(moby, 1, 0, 1);
@@ -31,7 +32,7 @@ void sliding_object_update(Moby *moby) {
         break;
     case 2:
         if ((moby->anim_flags & MOBY_ANIM_ENDED) != 0) {
-            *(VecQuad *)moby->position = *(VecQuad *)(vars + 0x100);
+            *(VecQuad *)moby->position = *(VecQuad *)vars->unk_100;
             moby_set_state(moby, 1, -1);
             if (moby->next_seq != 0) {
                 anim_start_blended(moby, 0, 0, 1);

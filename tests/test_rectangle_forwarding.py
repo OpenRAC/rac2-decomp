@@ -12,8 +12,20 @@ SOURCES = (
     ROOT / "src/us2/game/ui/display/hud_draw_box_frame.c",
     ROOT / "src/pal/game/ui/display/hud_draw_box_frame.c",
 )
-# The sources use readable names (include/names.h, as the real common.h does).
-HEADER = "#include <stdint.h>\ntypedef int32_t s32;\n#include \"names.h\"\n"
+# The sources use the types of common.h and readable names (include/names.h, as the real common.h does).
+HEADER = r"""
+#include <stdint.h>
+typedef int8_t s8;
+typedef uint8_t u8;
+typedef int16_t s16;
+typedef uint16_t u16;
+typedef int32_t s32;
+typedef uint32_t u32;
+typedef int64_t s64;
+typedef uint64_t u64;
+typedef float f32;
+#include "names.h"
+"""
 HARNESS = r"""
 #include <stdint.h>
 typedef void (*Forwarder)(int32_t, int32_t, float, float, float, float);
@@ -73,8 +85,9 @@ def compile_and_run(compiler, directory, sources):
     harness = directory / "contract.c"
     harness.write_text(HARNESS, encoding="utf-8")
     executable = directory / "contract"
+    # -malign-double: 64-bit fields lie on 8 bytes, as on the EE. The records check their own size.
     subprocess.run(
-        [compiler, "-m32", "-std=c99", "-O2", "-I", str(directory), "-I", str(ROOT / "include"),
+        [compiler, "-m32", "-malign-double", "-std=c99", "-O2", "-I", str(directory), "-I", str(ROOT / "include"),
          *map(str, sources), str(harness), "-o", str(executable)],
         check=True, capture_output=True, text=True, timeout=30,
     )

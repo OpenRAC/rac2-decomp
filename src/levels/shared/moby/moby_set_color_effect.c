@@ -1,12 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/damosel_group_trigger.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobySet2Vars {
-    /* 0x00 */ u8 pad_00[0x80];
-    /* 0x80 */ void *unk_80;
-} MobySet2Vars;
 
 /* -G8 for the nine $gp constants; -frac2-keep-block-order (config/cflags.txt) keeps the default
    case after the numbered ones, as retail lays the compare chain out. */
@@ -34,32 +29,32 @@ extern void cam_end_override(void *);
 /* Turns a colour effect on the object on or off, and picks one of three colours for it. */
 void moby_set_color_effect(Moby *object, s32 mode)
 {
-    MobySet2Vars *state = object->pvars;
+    DamoselGroupTriggerVars *state = object->pvars;
 
     if (g_color_effect_freed_flag == 0) {
-        if (state->unk_80 == 0) {
-            state->unk_80 = cam_alloc_override_slot(5);
+        if ((void *)state->unk_080 == 0) {
+            state->unk_080 = cam_alloc_override_slot(5);
         } else {
             switch (mode) {
             case 1:
-                (((float *)state->unk_80))[0] = g_color_b_r;
-                (((float *)state->unk_80))[1] = g_color_b_g;
-                (((float *)state->unk_80))[2] = g_color_b_b;
+                (((float *)(void *)state->unk_080))[0] = g_color_b_r;
+                (((float *)(void *)state->unk_080))[1] = g_color_b_g;
+                (((float *)(void *)state->unk_080))[2] = g_color_b_b;
                 break;
             case 2:
-                (((float *)state->unk_80))[0] = g_color_c_r;
-                (((float *)state->unk_80))[1] = g_color_c_g;
-                (((float *)state->unk_80))[2] = g_color_c_b;
+                (((float *)(void *)state->unk_080))[0] = g_color_c_r;
+                (((float *)(void *)state->unk_080))[1] = g_color_c_g;
+                (((float *)(void *)state->unk_080))[2] = g_color_c_b;
                 break;
             default:
-                (((float *)state->unk_80))[0] = g_color_a_r;
-                (((float *)state->unk_80))[1] = g_color_a_g;
-                (((float *)state->unk_80))[2] = g_color_a_b;
+                (((float *)(void *)state->unk_080))[0] = g_color_a_r;
+                (((float *)(void *)state->unk_080))[1] = g_color_a_g;
+                (((float *)(void *)state->unk_080))[2] = g_color_a_b;
                 break;
             }
         }
     } else {
-        cam_end_override(state->unk_80);
-        *(int *)&state->unk_80 = 0;
+        cam_end_override((void *)state->unk_080);
+        *(int *)&state->unk_080 = 0;
     }
 }

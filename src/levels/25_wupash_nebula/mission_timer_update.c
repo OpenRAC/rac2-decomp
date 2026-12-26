@@ -9,22 +9,10 @@
    func_L05_00379B60: retail sets $s2 there (addiu s2,zero,1 at +0x158). The countdown from six is
    in retail too (its backward branch and padding). */
 #include "common.h"
+#include "pvars/mission_timer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionTimerVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 timer_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 timer_34;
-    /* 0x38 */ s32 unk_38;
-} MissionTimerVars;
-
 
 typedef struct MissionContext {
     float *health;
@@ -81,7 +69,6 @@ extern void level_offer_entries_ptr(u8 *);
 extern void level_offer_entries_float(u8 *, f32);
 extern void level_offer_entries_float_alt(u8 *, f32);
 
-
 extern int g_hud_l25_layout_mode;
 
 /* label_y, the HUD label idiom (accepted 7 November 2026; one shared definition, `active` the
@@ -127,7 +114,7 @@ void mission_timer_update(Moby *mission_moby)
         *(unsigned short *)((u8 *)mission_moby + 0x32)=0x1ff; mission_moby->update_dist=0xff; mission_moby->state=1;
         vars->timer_2C=150; vars->unk_30=300;
         vars->unk_38=180; vars->timer_34=720; vars->unk_24=0;
-        ctx->health=*(float **)vars;
+        ctx->health=(float *)vars->unk_00;
         ctx->enabled=1;
         g_mission_timer_reset_value=540;
         ctx->owner=mission_moby;

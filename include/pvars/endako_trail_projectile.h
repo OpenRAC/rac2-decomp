@@ -1,0 +1,19 @@
+#ifndef PVARS_ENDAKO_TRAIL_PROJECTILE_H
+#define PVARS_ENDAKO_TRAIL_PROJECTILE_H
+
+#include "common.h"
+
+/*
+ * Class 2562.
+ * Its update: trail_l03_projectile_update.
+ */
+typedef struct EndakoTrailProjectileVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ f32 unk_10[4];
+    /* 0x20 */ f32 unk_20[4];
+    /* 0x30 */ s32 timer;
+    /* 0x34 */ f32 unk_34;
+    /* 0x38 */ s32 damage;
+} EndakoTrailProjectileVars;
+
+#endif /* PVARS_ENDAKO_TRAIL_PROJECTILE_H */

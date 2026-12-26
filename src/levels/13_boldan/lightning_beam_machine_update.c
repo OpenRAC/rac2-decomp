@@ -1,21 +1,6 @@
 #include "common.h"
+#include "pvars/lightning_beam.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LightningBeamVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ u16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ u16 unk_0C;
-    /* 0x0E */ u8 pad_0E[0x2];
-    /* 0x10 */ u16 timer;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ u8 pad_14[0x610];
-    /* 0x624 */ f32 unk_624;
-    /* 0x628 */ s32 unk_628;
-} LightningBeamVars;
 
 extern s32 g_lightning_beam_countdown __attribute__((sda));
 extern s32 g_lightning_beam_machine_flag __attribute__((sda));
@@ -52,39 +37,39 @@ void lightning_beam_machine_update(Moby *moby)
     switch (moby->state) {
     case 0:
         lightning_beam_build(moby);
-        vars->timer = vars->unk_0C;
+        vars->timer = vars->unk_00C;
         moby->state = 2;
         vars->unk_624 = 2.5f;
-        vars->unk_08 = one;
-        vars->unk_0A = one;
+        vars->unk_008 = one;
+        vars->unk_00A = one;
         break;
     case 1:
-        if (g_lightning_beam_countdown != 0 && vars->unk_12 == 0) {
+        if (g_lightning_beam_countdown != 0 && vars->unk_012 == 0) {
             g_lightning_beam_countdown = g_lightning_beam_countdown - 1;
             lightning_beam_build(moby);
         }
         break;
     case 2:
-        if (FastDecTimer((u8 *)vars + 0x10) != 0) {
+        if (FastDecTimer(&vars->timer) != 0) {
             moby->state = 3;
-            vars->timer = vars->unk_04;
+            vars->timer = vars->unk_004;
             lightning_beam_build(moby);
         }
         break;
     case 3:
-        if (FastDecTimer((u8 *)vars + 0x10) != 0) {
-            if (vars->unk_06 != 0)
+        if (FastDecTimer(&vars->timer) != 0) {
+            if (vars->unk_006 != 0)
                 moby->state = 2;
             vars->timer = 5;
-        } else if (vars->unk_12 == 0) {
+        } else if (vars->unk_012 == 0) {
             lightning_beam_build(moby);
         }
         break;
     }
-    if (vars->unk_12 != 0) {
+    if (vars->unk_012 != 0) {
         if (g_lightning_beam_machine_flag == 0)
             streak_effect_update(moby);
-        if (g_streak_fade_end < vars->unk_12 && g_lightning_beam_machine_blocked == 0)
+        if (g_streak_fade_end < vars->unk_012 && g_lightning_beam_machine_blocked == 0)
             gfx_add_draw_callback_third(gfx_draw_electric_beam, moby);
     }
 }

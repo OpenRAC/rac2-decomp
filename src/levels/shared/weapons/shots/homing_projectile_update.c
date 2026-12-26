@@ -49,7 +49,7 @@ void homing_l16_projectile_update(Moby *object)
     float savedW,speed,angle;
     state->unk_24 += 1;
     if (state->unk_24>240) {
-        coll_sweep_from_object(object,0.6f,object->position,0x10001,state->unk_14,0.0f,0,1,0);
+        coll_sweep_from_object(object,0.6f,object->position,0x10001,state->speed,0.0f,0,1,0);
         moby_set_state(object,1,-1);
     }
     switch (object->state) {
@@ -82,16 +82,16 @@ void homing_l16_projectile_update(Moby *object)
         FastVecScale(normal,normal,-1.0f);
         qcopy(object->rot_rows[2],normal);
         FastVecAdd(destination,object->position,state);
-        make_hit_descriptor((char *)&hit,(int)object,1,state->unk_14,(Quad16 *)state);
+        make_hit_descriptor((char *)&hit,(int)object,1,state->speed,(Quad16 *)state);
         hit.oclass=(u16)object->oclass;
         if (CollLine(object->position,destination,0,object,&hit) || coll_test_point(object->position,0,object,0.3f)) {
             if (g_aim_target_moby) {
-                if (g_aim_target_moby != state->unk_10) {
+                if (g_aim_target_moby != (void *)state->owner) {
                     qcopy(impact,state);
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
                     impact[3]=HIT_PUSH_MARK;
-                    make_hit_descriptor((char *)&blast,(int)object,0x10001,state->unk_14,(Quad16 *)impact);
+                    make_hit_descriptor((char *)&blast,(int)object,0x10001,state->speed,(Quad16 *)impact);
                     blast.active=1;
                     blast.oclass=(u16)object->oclass;
                     blast.kind=0;
@@ -104,7 +104,7 @@ void homing_l16_projectile_update(Moby *object)
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
                 impact[3]=HIT_PUSH_MARK;
-                make_hit_descriptor((char *)&blast,(int)object,0x10001,state->unk_14,(Quad16 *)impact);
+                make_hit_descriptor((char *)&blast,(int)object,0x10001,state->speed,(Quad16 *)impact);
                 blast.active=1;
                 blast.oclass=(u16)object->oclass;
                 blast.kind=0;

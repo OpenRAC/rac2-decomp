@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/spark_records.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkEffectVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} SparkEffectVars;
 
 extern char g_spark_l00_records[];
 extern VecQuad g_hero_l00_position;
@@ -26,7 +21,7 @@ extern void ref_L00_004170A8_00(void (*)(char *), char *);
 /* Updates the spark effect object (moby class 5022). Each frame it picks a random spot nearby for a new spark, and when its time is up it frees all the sparks and removes itself. */
 void spark_l00_effect_update(Moby *object)
 {
-    SparkEffectVars *state = object->pvars;
+    SparkRecordsVars *state = object->pvars;
     VecQuad target;
     float randA, randB;
     int i;

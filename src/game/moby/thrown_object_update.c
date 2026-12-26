@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -22,7 +23,7 @@ extern int g_surface_probe_skip;
 extern float g_thrown_object_speed __attribute__((sda)), g_vehicle_probe_lift __attribute__((sda)), g_vehicle_probe_radius __attribute__((sda));
 extern int g_hud_timer_a_state __attribute__((sda)), g_thrown_object_timer_init __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
-extern int g_resident_data_base[] MACRO_ADDR;
+extern UiState *g_ui[] MACRO_ADDR;
 extern int g_pad_held_flags[];
 extern char *g_turret_target_moby[] MACRO_ADDR;
 extern char *g_camera_state_ptr[];
@@ -110,7 +111,7 @@ void thrown_object_update(Moby *object)
             (*randoms)[1] = math_random_signed_float_range(720.0f, 2160.0f) * 0.0002908882452175021f;
             randoms++;
         } while (i >= 0);
-        if (g_resident_data_base[0]) level_store_value_pair(0, hud_draw_timer_a);
+        if (g_ui[0]) level_store_value_pair(0, hud_draw_timer_a);
     }
         /* fall through */
     case 1: {

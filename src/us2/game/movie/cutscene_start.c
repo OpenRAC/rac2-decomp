@@ -29,7 +29,7 @@ typedef struct { int unk0; char *moby; void *data; } CutsceneTalk;
 typedef struct { char pad[0xC]; int baseC, base10; } CutsceneResources;
 extern CutsceneState g_scene_playback_state;
 extern MusicStreamState g_music_state;
-extern CutsceneMenu g_pause_menu_state;
+extern CutsceneMenu g_menu_system;
 extern CutsceneTalk g_dialogue_talk_state MACRO_ADDR;
 extern CutsceneResources g_loader_memory;
 extern float g_cutscene_camera_scale, g_cutscene_camera_blend, g_mode_fade_scale, g_screen_fade;
@@ -107,8 +107,8 @@ void cutscene_start_us2(int n)
     }
     if (g_dialogue_talk_state.moby)
         *(unsigned short *)(g_dialogue_talk_state.moby + 0x34) |= 1;
-    if (g_pause_menu_state.moby)
-        *(unsigned short *)(g_pause_menu_state.moby + 0x34) |= 1;
+    if (g_menu_system.moby)
+        *(unsigned short *)(g_menu_system.moby + 0x34) |= 1;
     g_cutscene_active_flag = 1;
     g_cutscene_letterbox_progress = 52;
     if (g_music_state.read_state) {
@@ -217,9 +217,9 @@ void cutscene_end_us2(void)
     }
     if (g_dialogue_talk_state.moby)
         *(unsigned short *)(g_dialogue_talk_state.moby + 0x34) &= 0xFFFE;
-    if (g_pause_menu_state.moby) {
-        *(unsigned short *)(g_pause_menu_state.moby + 0x34) &= 0xFFFE;
-        g_pause_menu_state.moby = 0;
+    if (g_menu_system.moby) {
+        *(unsigned short *)(g_menu_system.moby + 0x34) &= 0xFFFE;
+        g_menu_system.moby = 0;
     }
     if (g_dialogue_talk_state.moby) {
         char *moby = g_dialogue_talk_state.moby;

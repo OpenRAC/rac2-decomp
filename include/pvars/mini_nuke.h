@@ -3,7 +3,10 @@
 
 #include "common.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
+/*
+ * Class 2650 (MOBY_CLASS_MINI_NUKE).
+ * Its update: mini_l00_nuke_update, mini_l04_nuke_update.
+ */
 typedef struct MiniNukeVars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ f32 normal[4];
@@ -11,8 +14,6 @@ typedef struct MiniNukeVars {
     /* 0x24 */ s32 unk_24;
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
 } MiniNukeVars;
 
 #endif /* PVARS_MINI_NUKE_H */

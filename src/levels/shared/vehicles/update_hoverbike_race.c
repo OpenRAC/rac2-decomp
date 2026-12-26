@@ -2,6 +2,7 @@
 /* func_L04_00419918, the hoverbike race controller of Barlow and Joba. Its own -G8 unit,
  * built with -g (config/cflags.txt): the line notes give retail's nop pair before case 2's div.s. */
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -175,13 +176,13 @@ void UpdateHoverbikeRace(Moby *self)
     }
     switch (self->state) {
     case 0:
-        I(pvars, 0x748) = -1;
-        I(pvars, 0x74C) = -1;
-        I(pvars, 0x714) = -1;
-        I(pvars, 0x3BC) = -1;
-        I(pvars, 0x328) = -1;
-        I(pvars, 0x330) = -1;
-        I(pvars, 0x334) = -1;
+        ((HoverbikeRacerVars *)pvars)->unk_748 = -1;
+        ((HoverbikeRacerVars *)pvars)->unk_74C = -1;
+        ((HoverbikeRacerVars *)pvars)->unk_714 = -1;
+        ((HoverbikeRacerVars *)pvars)->unk_3BC = -1;
+        ((HoverbikeRacerVars *)pvars)->unk_328 = -1;
+        ((HoverbikeRacerVars *)pvars)->sound = -1;
+        ((HoverbikeRacerVars *)pvars)->unk_334 = -1;
         g_race_callback_a = race_set_state_flags_a;
         g_race_callback_b = ref_L04_00419918_00;
         g_race_callback_c = race_set_state_flags_c;
@@ -202,28 +203,28 @@ void UpdateHoverbikeRace(Moby *self)
         } else {
             g_race_voice_busy_flag = 0;
         }
-        Q(pvars, 0x2D0) = Q(self, 0x10);
-        Q(pvars, 0x2E0) = Q(self, 0xF0);
+        *(Quad *)((HoverbikeRacerVars *)pvars)->unk_2D0 = Q(self, 0x10);
+        *(Quad *)((HoverbikeRacerVars *)pvars)->unk_2E0 = Q(self, 0xF0);
         qzero(pvars + 0x290);
         qzero(pvars + 0x2A0);
-        I(pvars, 0x314) = -1;
-        I(pvars, 0x494) = -1;
-        F(pvars, 0x660) = 0.01f;
-        F(pvars, 0x664) = 0.02f;
-        F(pvars, 0x668) = 0.03f;
-        F(pvars, 0x66C) = 0.04f;
-        I(pvars, 0x318) = 0;
-        I(pvars, 0x498) = 0;
-        I(pvars, 0x640) = 0;
+        ((HoverbikeRacerVars *)pvars)->anim_id = -1;
+        ((HoverbikeRacerVars *)pvars)->unk_494 = -1;
+        ((HoverbikeRacerVars *)pvars)->unk_660 = 0.01f;
+        ((HoverbikeRacerVars *)pvars)->unk_664 = 0.02f;
+        ((HoverbikeRacerVars *)pvars)->unk_668 = 0.03f;
+        ((HoverbikeRacerVars *)pvars)->unk_66C = 0.04f;
+        ((HoverbikeRacerVars *)pvars)->anim_frame = 0;
+        ((HoverbikeRacerVars *)pvars)->unk_498 = 0;
+        ((HoverbikeRacerVars *)pvars)->unk_640 = 0;
         if (g_current_map_index == 4) {
-            I(pvars, 0x648) = 0x48;
-            I(pvars, 0x644) = 0x4D;
+            ((HoverbikeRacerVars *)pvars)->unk_648 = 0x48;
+            ((HoverbikeRacerVars *)pvars)->unk_644 = 0x4D;
         } else {
-            I(pvars, 0x648) = 0x41;
-            I(pvars, 0x644) = 0x42;
+            ((HoverbikeRacerVars *)pvars)->unk_648 = 0x41;
+            ((HoverbikeRacerVars *)pvars)->unk_644 = 0x42;
         }
-        I(pvars, 0x768) = 0;
-        I(pvars, 0x764) = 40;
+        ((HoverbikeRacerVars *)pvars)->unk_768 = 0;
+        ((HoverbikeRacerVars *)pvars)->unk_764 = 40;
         random_values = (float *)(pvars + 0x370);
         for (k = 0; k < 21; k++) {
             int index = ((int *)(pvars + 0x1E4))[k];
@@ -237,11 +238,11 @@ void UpdateHoverbikeRace(Moby *self)
                 I(rider, 0x1C8) = 0;
             }
         }
-        I(pvars, 0x340) = 0;
-        I(pvars, 0x344) = 0;
+        ((HoverbikeRacerVars *)pvars)->unk_340 = 0;
+        ((HoverbikeRacerVars *)pvars)->unk_344 = 0;
         for (k = 0; k < 5; k++) {
-            I(pvars, 0x344) += race_get_course_win_count(k);
-            I(pvars, 0x340) += race_get_course_finish_count(k);
+            ((HoverbikeRacerVars *)pvars)->unk_344 += race_get_course_win_count(k);
+            ((HoverbikeRacerVars *)pvars)->unk_340 += race_get_course_finish_count(k);
         }
         for (k = 0; k < 6; k++) {
             random_values[k] = math_random_float_range(0.0f, 1.0f);
@@ -251,25 +252,25 @@ void UpdateHoverbikeRace(Moby *self)
         } else if (g_current_map_index == 4 && race_get_course_win_count(0) > 0) {
             moby_mark_flag_and_append_to_list(5);
         }
-        if (pvars[0x441] == 0) {
+        if (((HoverbikeRacerVars *)pvars)->unk_441 == 0) {
             AttachManipulator(self, 5, pvars + 0x440);
         }
         return;
     case 1:
         ready = g_race_voice_busy_flag != 0;
-        if (I(pvars, 0x238) == -1 || flag_is_third_pending_set(MOBY(I(pvars, 0x238))) != 0) {
+        if (((HoverbikeRacerVars *)pvars)->unk_238 == -1 || flag_is_third_pending_set(MOBY(I(pvars, 0x238))) != 0) {
             math_step_angle_offset(self, pvars, 0.02f, 0.00029f);
             ready = 1;
-            F(self, 0x18) = F(pvars, 0x2D8) + FastSin(F(pvars, 0x38C)) * 0.04f;
+            F(self, 0x18) = ((HoverbikeRacerVars *)pvars)->unk_2D0[2] + FastSin(((HoverbikeRacerVars *)pvars)->angle) * 0.04f;
             qzero_nc(temp_position);
-            temp_position[0] = F(pvars, 0x38C);
+            temp_position[0] = ((HoverbikeRacerVars *)pvars)->angle;
             mat_build_rotation_from_angles(pvars + 0x450, temp_position);
-            if (I(pvars, 0x238) != -1) {
+            if (((HoverbikeRacerVars *)pvars)->unk_238 != -1) {
                 u8 *m = MOBY(I(pvars, 0x238));
 
                 I(m, 0x98) = 0;
                 H(m, 0x34) |= 0x43;
-                if (I(pvars, 0x1E0) != -1) {
+                if (((HoverbikeRacerVars *)pvars)->unk_1E0 != -1) {
                     m = MOBY(I(pvars, 0x1E0));
                     I(m, 0x98) = 0;
                     H(m, 0x34) |= 0x43;
@@ -286,9 +287,9 @@ void UpdateHoverbikeRace(Moby *self)
                 || g_game_l04_mode == 2 || g_game_mode_alt == 2) {
                 return;
             }
-            if (g_race_voice_pending == 0 && snd_is_voice_playing_for_owner(self, I(pvars, 0x330)) == 0) {
-                I(pvars, 0x330) = snd_start_in_slot(g_current_map_index == 4 ? 0x16 : 0x1A, 5, self);
-                snd_set_slot_field(I(pvars, 0x330), FloatToInt(IntToFloat(0x400) * 0.75f));
+            if (g_race_voice_pending == 0 && snd_is_voice_playing_for_owner(self, ((HoverbikeRacerVars *)pvars)->sound) == 0) {
+                ((HoverbikeRacerVars *)pvars)->sound = snd_start_in_slot(g_current_map_index == 4 ? 0x16 : 0x1A, 5, self);
+                snd_set_slot_field(((HoverbikeRacerVars *)pvars)->sound, FloatToInt(IntToFloat(0x400) * 0.75f));
             }
         }
         TryClaimNotice(4, 0x27A1, 1);
@@ -296,7 +297,7 @@ void UpdateHoverbikeRace(Moby *self)
             return;
         }
         {
-            int sound = I(pvars, 0x330);
+            int sound = ((HoverbikeRacerVars *)pvars)->sound;
 
             if (sound != -1) {
                 VoicePoolRow *slot = VOICE_ROW(sound);
@@ -305,13 +306,13 @@ void UpdateHoverbikeRace(Moby *self)
                     snd_stop_voice(sound);
                 }
             }
-            I(pvars, 0x330) = -1;
+            ((HoverbikeRacerVars *)pvars)->sound = -1;
         }
         if (g_current_map_index == 0xCE) {
             hero_l04_set_move_state(HERO_STATE_BIKE_RACE, 1);
         } else {
-            if (I(pvars, 0x198) != -1) {
-                if (I(pvars, 0x19C) != -1) {
+            if (((HoverbikeRacerVars *)pvars)->unk_198 != -1) {
+                if (((HoverbikeRacerVars *)pvars)->unk_19C != -1) {
                     level_capture_checkpoint_state(NODE(I(pvars, 0x19C)) + 0x30, NODE(I(pvars, 0x19C)) + 0x70);
                 } else {
                     level_capture_checkpoint_state(self->position, self->rot);
@@ -322,30 +323,30 @@ void UpdateHoverbikeRace(Moby *self)
                 Q(self, 0xF0) = Q(NODE(I(pvars, 0x198)), 0x70);
             }
             hero_l04_set_move_state(HERO_STATE_RIDE, 1);
-            load_scene_chunk(1, I(pvars, 0x488));
-            I(pvars, 0x58) |= 1;
-            I(pvars, 0x340) = 0;
-            F(pvars, 0x28) = 2.0f;
-            I(pvars, 0x54) = 0;
-            F(pvars, 0x40) = 0.008333334f;
-            F(pvars, 0x24) = 0.1f;
-            F(pvars, 0x20) = 0.25f;
-            F(pvars, 0x2C) = 2.0f;
-            F(pvars, 0x30) = 1.0f;
-            F(pvars, 0x44) = 0.008333334f;
-            F(pvars, 0x48) = 0.5f;
-            F(pvars, 0x4C) = 0.0033333334f;
-            I(pvars, 0x270) = 0;
+            load_scene_chunk(1, ((HoverbikeRacerVars *)pvars)->request_key);
+            ((HoverbikeRacerVars *)pvars)->move.flags |= 1;
+            ((HoverbikeRacerVars *)pvars)->unk_340 = 0;
+            ((HoverbikeRacerVars *)pvars)->move.max_step_up = 2.0f;
+            *(int *)&((HoverbikeRacerVars *)pvars)->move.arrive_distance = 0;
+            ((HoverbikeRacerVars *)pvars)->move.accel = 0.008333334f;
+            ((HoverbikeRacerVars *)pvars)->move.clearance = 0.1f;
+            ((HoverbikeRacerVars *)pvars)->move.radius = 0.25f;
+            ((HoverbikeRacerVars *)pvars)->move.max_step_down = 2.0f;
+            ((HoverbikeRacerVars *)pvars)->move.max_slope = 1.0f;
+            ((HoverbikeRacerVars *)pvars)->move.braking = 0.008333334f;
+            ((HoverbikeRacerVars *)pvars)->move.max_speed = 0.5f;
+            ((HoverbikeRacerVars *)pvars)->move.gravity = 0.0033333334f;
+            ((HoverbikeRacerVars *)pvars)->unk_270 = 0;
             g_current_lap = 0;
             g_race_time_ticks = 0;
             g_race_progress_counter = 0;
-            I(pvars, 0x31C) = 0;
+            ((HoverbikeRacerVars *)pvars)->unk_31C = 0;
         }
         H(self, 0x34) |= 0x41;
         {
             u8 *m = 0;
 
-            if (I(pvars, 0x1DC) != -1) {
+            if (((HoverbikeRacerVars *)pvars)->unk_1DC != -1) {
                 m = MOBY(I(pvars, 0x1DC));
             }
             if (m != 0) {
@@ -363,12 +364,12 @@ void UpdateHoverbikeRace(Moby *self)
             self->unk_BC = 0;
         }
         g_race_voice_busy_flag = 0;
-        I(pvars, 0x394) = 150;
+        ((HoverbikeRacerVars *)pvars)->unk_394 = 150;
         self->update_dist = 0xFF;
         level_release_matching_resource(4);
         g_hero.hide_hero = 1;
         I(P((char *)&g_hero, 0x2290), 0x98) = 0;
-        script_queue_keyed_request(I(pvars, 0x488), -1);
+        script_queue_keyed_request(((HoverbikeRacerVars *)pvars)->request_key, -1);
         return;
     case 2:
         if (I((char *)&g_hero, 0x2294) == 0x86) {
@@ -394,7 +395,7 @@ void UpdateHoverbikeRace(Moby *self)
             g_race_state_flags = 1;
             H(self, 0x34) &= ~0x41;
             racer_release_link_state(self, pvars);
-            I(pvars, 0x320) = -1;
+            ((HoverbikeRacerVars *)pvars)->unk_320 = -1;
             self->state = 4;
             g_race_end_request = 0;
             return;
@@ -415,7 +416,7 @@ void UpdateHoverbikeRace(Moby *self)
         case 2:
             g_race_state_flags = 0;
             bike_moby = 0;
-            if (I(pvars, 0x1DC) != -1) {
+            if (((HoverbikeRacerVars *)pvars)->unk_1DC != -1) {
                 bike_moby = MOBY(I(pvars, 0x1DC));
             }
             if (bike_moby != 0) {
@@ -455,21 +456,21 @@ void UpdateHoverbikeRace(Moby *self)
             self->unk_BC = 4;
         case 4:
             hoverbike_update_rider_entry_state(self, pvars);
-            if (I(pvars, 0x394) < 120 && g_race_warning_stage == 0) {
+            if (((HoverbikeRacerVars *)pvars)->unk_394 < 120 && g_race_warning_stage == 0) {
                 PlayMobySound(0xD, 0, self);
                 g_race_warning_stage++;
-            } else if (I(pvars, 0x394) < 90 && g_race_warning_stage == 1) {
+            } else if (((HoverbikeRacerVars *)pvars)->unk_394 < 90 && g_race_warning_stage == 1) {
                 PlayMobySound(0xD, 0, self);
                 g_race_warning_stage++;
-            } else if (I(pvars, 0x394) < 60 && g_race_warning_stage == 2) {
+            } else if (((HoverbikeRacerVars *)pvars)->unk_394 < 60 && g_race_warning_stage == 2) {
                 PlayMobySound(0xD, 0, self);
                 g_race_warning_stage++;
-            } else if (I(pvars, 0x394) < 30 && g_race_warning_stage == 3) {
+            } else if (((HoverbikeRacerVars *)pvars)->unk_394 < 30 && g_race_warning_stage == 3) {
                 PlayMobySound(0xD, 0, self);
                 g_race_warning_stage++;
             }
-            fast_dec_word_timer(pvars + 0x394);
-            if (I(pvars, 0x394) != 0) {
+            fast_dec_word_timer(&((HoverbikeRacerVars *)pvars)->unk_394);
+            if (((HoverbikeRacerVars *)pvars)->unk_394 != 0) {
                 return;
             }
             PlayMobySound(0xE, 0, self);
@@ -491,7 +492,7 @@ void UpdateHoverbikeRace(Moby *self)
             }
             hoverbike_update_rail_grind_trick(self, pvars);
             gfx_add_draw_callback_third(racer_draw_glow_effects, self);
-            if (F(self, 0x18) < F(pvars, 0x26C) || racer_is_in_jump_window(I(pvars, 0x314), I(pvars, 0x318), F(self, 0x18)) != 0) {
+            if (F(self, 0x18) < ((HoverbikeRacerVars *)pvars)->unk_26C || racer_is_in_jump_window(((HoverbikeRacerVars *)pvars)->anim_id, ((HoverbikeRacerVars *)pvars)->anim_frame, F(self, 0x18)) != 0) {
                 racer_release_sound_handles(self, pvars);
                 self->unk_BC = 6;
                 H(self, 0x96) = 1;
@@ -501,23 +502,23 @@ void UpdateHoverbikeRace(Moby *self)
             }
             FadeToBlack(0x10);
             race_reset_controller(self, 1);
-            I(pvars, 0x340) = 0;
+            ((HoverbikeRacerVars *)pvars)->unk_340 = 0;
             g_race_voice_state = 0;
             return;
         case 6:
-            if (P(pvars, 0x4C4) != 0) {
+            if (((HoverbikeRacerVars *)pvars)->unk_4C4 != 0) {
                 I(P(P(pvars, 0x4C4), 0x68), 0x1C0) = 0;
-                P(pvars, 0x4C4) = 0;
+                ((HoverbikeRacerVars *)pvars)->unk_4C4 = 0;
             }
-            if (I(pvars, 0x724) != 0) {
-                I(pvars, 0x724) = 0;
+            if (((HoverbikeRacerVars *)pvars)->unk_724 != 0) {
+                ((HoverbikeRacerVars *)pvars)->unk_724 = 0;
             }
-            I(pvars, 0x720) = 0;
+            ((HoverbikeRacerVars *)pvars)->unk_720 = 0;
             gfx_add_draw_callback_third(racer_draw_glow_effects, self);
             bike_moby = 0;
-            I(pvars, 0x30C) = 0;
-            I(pvars, 0x27C) = 0;
-            if (I(pvars, 0x1DC) != -1) {
+            ((HoverbikeRacerVars *)pvars)->unk_30C = 0;
+            ((HoverbikeRacerVars *)pvars)->unk_27C = 0;
+            if (((HoverbikeRacerVars *)pvars)->unk_1DC != -1) {
                 bike_moby = MOBY(I(pvars, 0x1DC));
             }
             racer_release_sound_handles(self, pvars);
@@ -541,11 +542,11 @@ void UpdateHoverbikeRace(Moby *self)
             }
             FadeToBlack(0x10);
             node_ids = (IdList *)(pvars + 0x110);
-            index = node_ids->v[I(pvars, 0x270)];
+            index = node_ids->v[((HoverbikeRacerVars *)pvars)->unk_270];
             if (index != -1) {
                 Q(temp_position, 0) = Q(NODE(index), 0x30);
                 Q(temp_rotation, 0) = Q(NODE(node_ids->v[I(pvars, 0x270)]), 0x70);
-            } else if (I(pvars, 0x198) == -1) {
+            } else if (((HoverbikeRacerVars *)pvars)->unk_198 == -1) {
                 hero_record_play_counters();
                 return;
             } else {
@@ -554,7 +555,7 @@ void UpdateHoverbikeRace(Moby *self)
             }
             g_level_float_setting = 1.0f;
             cam_set_transition_frames(10.0f);
-            if (coll_test_point(temp_position, 4, self, F(pvars, 0x20)) != 0) {
+            if (coll_test_point(temp_position, 4, self, ((HoverbikeRacerVars *)pvars)->move.radius) != 0) {
                 Q(temp_position, 0) = g_collision_quad;
             }
             racer_reset_state(self, 1);
@@ -562,15 +563,15 @@ void UpdateHoverbikeRace(Moby *self)
             hero_reset_position_and_direction(temp_position, temp_rotation, 0x31, 1);
             g_hero.item_select_blocked = 1;
             g_hero.hide_hero = 1;
-            I(pvars, 0x49C) = -1;
-            I(pvars, 0x4A0) = -1;
-            F(pvars, 0x4A4) = -1.0f;
-            I(pvars, 0x4B0) = 0;
-            I(pvars, 0x4A8) = 0;
-            I(pvars, 0x4AC) = 0;
+            ((HoverbikeRacerVars *)pvars)->unk_49C = -1;
+            ((HoverbikeRacerVars *)pvars)->unk_4A0 = -1;
+            ((HoverbikeRacerVars *)pvars)->unk_4A4 = -1.0f;
+            ((HoverbikeRacerVars *)pvars)->unk_4B0 = 0;
+            ((HoverbikeRacerVars *)pvars)->unk_4A8 = 0;
+            ((HoverbikeRacerVars *)pvars)->unk_4AC = 0;
             Q(self, 0x10) = Q(temp_position, 0);
             Q(self, 0xF0) = Q(temp_rotation, 0);
-            FindNearestRoutePoint(self, pvars, pvars + 0x314, pvars + 0x318, pvars + 0x310, g_current_lap);
+            FindNearestRoutePoint(self, pvars, &((HoverbikeRacerVars *)pvars)->anim_id, &((HoverbikeRacerVars *)pvars)->anim_frame, &((HoverbikeRacerVars *)pvars)->unk_310, g_current_lap);
             H(self, 0x34) &= ~0x41;
             if (bike_moby != 0) {
                 Q(bike_moby, 0x10) = Q(self, 0x10);
@@ -593,9 +594,9 @@ void UpdateHoverbikeRace(Moby *self)
         g_race_state_flags = 1;
         hoverbike_update_rider_entry_state(self, pvars);
         g_race_extra_ticks++;
-        if (F(self, 0x18) < F(pvars, 0x26C) || racer_is_in_jump_window(I(pvars, 0x314), I(pvars, 0x318), F(self, 0x18)) != 0) {
+        if (F(self, 0x18) < ((HoverbikeRacerVars *)pvars)->unk_26C || racer_is_in_jump_window(((HoverbikeRacerVars *)pvars)->anim_id, ((HoverbikeRacerVars *)pvars)->anim_frame, F(self, 0x18)) != 0) {
             float ahead, along;
-            int node = FindNearestRoutePointIndex(self, P(pvars, 0x6D0), 1);
+            int node = FindNearestRoutePointIndex(self, ((HoverbikeRacerVars *)pvars)->path, 1);
 
             /* The path's points are 16-byte records from +0x10. */
             Q(self, 0x10) = Q(((Vector *)P(pvars, 0x6D0))[node], 0x10);
@@ -605,14 +606,14 @@ void UpdateHoverbikeRace(Moby *self)
             } else {
                 ahead = along + 5.0f;
             }
-            F(pvars, 0x6D8) = ahead;
-            anim_sample_key_track(ahead, F(P(pvars, 0x6D0), 0x1C), P(pvars, 0x6D0), pvars + 0x654, pvars + 0x6D4, pvars + 0x6A0);
-            FindNearestRoutePoint(self, pvars, pvars + 0x314, pvars + 0x318, pvars + 0x310, g_current_lap);
+            ((HoverbikeRacerVars *)pvars)->ahead = ahead;
+            anim_sample_key_track(ahead, F(P(pvars, 0x6D0), 0x1C), ((HoverbikeRacerVars *)pvars)->path, pvars + 0x654, pvars + 0x6D4, &((HoverbikeRacerVars *)pvars)->lean);
+            FindNearestRoutePoint(self, pvars, &((HoverbikeRacerVars *)pvars)->anim_id, &((HoverbikeRacerVars *)pvars)->anim_frame, &((HoverbikeRacerVars *)pvars)->unk_310, g_current_lap);
         }
         level_store_value_pair(0, DrawRaceStandingsHud);
-        fast_dec_word_timer(pvars + 0x398);
+        fast_dec_word_timer(&((HoverbikeRacerVars *)pvars)->unk_398);
         if (g_race_init_flag == 0) {
-            if (I(pvars, 0x398) > 0 || !(g_pad_held_flags & 0x10)) {
+            if (((HoverbikeRacerVars *)pvars)->unk_398 > 0 || !(g_pad_held_flags & 0x10)) {
                 return;
             }
             g_race_init_flag = 1;
@@ -627,7 +628,7 @@ void UpdateHoverbikeRace(Moby *self)
         D_L04_001A8ED0_flags[5] = 0;
         racer_release_link_state(self, pvars);
         self->state = 4;
-        script_queue_keyed_request(I(pvars, 0x488), -1);
+        script_queue_keyed_request(((HoverbikeRacerVars *)pvars)->request_key, -1);
         return;
     case 4:
         g_race_state_flags = 1;
@@ -648,13 +649,13 @@ void UpdateHoverbikeRace(Moby *self)
         g_race_state_flags = 0;
         H(self, 0x34) &= ~0x41;
         level_store_value_pair(0, 0);
-        if (I(pvars, 0x19C) != -1) {
-            if (I(pvars, 0x320) == -1 || (g_current_race_index == 0 && race_get_course_win_count(0) == 1)) {
+        if (((HoverbikeRacerVars *)pvars)->unk_19C != -1) {
+            if (((HoverbikeRacerVars *)pvars)->unk_320 == -1 || (g_current_race_index == 0 && race_get_course_win_count(0) == 1)) {
                 u8 *bike;
 
-                scene_chunk = I(pvars, 0x480);
+                scene_chunk = ((HoverbikeRacerVars *)pvars)->scene_chunk_480;
                 if (g_current_map_index == 11) {
-                    scene_chunk = I(pvars, 0x484);
+                    scene_chunk = ((HoverbikeRacerVars *)pvars)->scene_chunk_484;
                 }
                 Q(temp_position, 0) = Q(NODE(I(pvars, 0x19C)), 0x70);
                 if (g_level_l04_event_flag != 0) {

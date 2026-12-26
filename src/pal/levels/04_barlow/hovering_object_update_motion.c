@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/flying_vehicle.h"
 #include "structs/hero.h"
 typedef union {
     char b[0x400];
@@ -33,9 +34,9 @@ void hovering_object_update_motion_pal(char *moby)
     float step_rate[4], base_speed[4], target_speed[4], input_vec[4], basis_matrix[16], hero_delta[4];
     float speed_scale, angle;
     int active, i;
-    char *state = *(char **)(moby + 0x68);
+    FlyingVehicleVars *state = *(char **)(moby + 0x68);
 
-    qcopy(moby + 0x10, state + 0x1b0);
+    qcopy(moby + 0x10, state->unk_1B0);
     memset(input_vec, 0, 12);
     speed_scale = 1.0f;
     active = 0;
@@ -43,9 +44,9 @@ void hovering_object_update_motion_pal(char *moby)
         active = 1;
         if (g_hero.grounded_frames == 1) {
             speed_scale = g_hover_motion_scale;
-            *(int *)(state + 0x1d0) = 0;
-            *(int *)(state + 0x1d4) = 0;
-            *(int *)(state + 0x1d8) = 0;
+            state->unk_1D0 = 0;
+            state->unk_1D4 = 0;
+            state->unk_1D8 = 0;
         }
         matrix_from_basis_rows(basis_matrix, moby + 0xc0);
         FastVecSub(hero_delta, ((Player *)&g_hero)->b + 0x80, moby + 0x10);
@@ -57,22 +58,22 @@ void hovering_object_update_motion_pal(char *moby)
         base_speed[i] = g_hover_base_speed_scale[i] * ((math_fabs(input_vec[i]) + 1.0f) * 0.00040000002f);
         step_rate[i] = base_speed[i] * speed_scale;
         target_speed[i] = active ? g_hover_input_speed_scale[i] * input_vec[i] : 0;
-        math_step_value_toward_target(state + 0x1c4 + i * 4, state + 0x1d0 + i * 4, target_speed[i], step_rate[i], base_speed[i], 0.1f);
+        math_step_value_toward_target(((char *)&state->unk_1C4) + i * 4, ((char *)&state->unk_1D0) + i * 4, target_speed[i], step_rate[i], base_speed[i], 0.1f);
     }
     base_speed[2] = g_hover_base_z_speed[0] * 0.00040000002f;
     step_rate[2] = base_speed[2] * speed_scale;
     target_speed[2] = active ? g_hover_desired_z_speed[0] : 0;
-    math_step_value_toward_target(state + 0x1cc, state + 0x1d8, target_speed[2], step_rate[2], base_speed[2], 0.1f);
-    *(float *)(moby + 0xf0) = *(float *)(state + 0x1c4);
-    *(float *)(moby + 0xf4) = *(float *)(state + 0x1c8);
-    *(float *)(moby + 0x18) += *(float *)(state + 0x1cc);
-    angle = FastAddRotations(*(float *)(state + 0x1a8), g_hover_phase_rate_a * 0.0003490659f);
-    *(float *)(state + 0x1a8) = angle;
+    math_step_value_toward_target(&state->unk_1CC, &state->unk_1D8, target_speed[2], step_rate[2], base_speed[2], 0.1f);
+    *(float *)(moby + 0xf0) = state->unk_1C4;
+    *(float *)(moby + 0xf4) = state->unk_1C8;
+    *(float *)(moby + 0x18) += state->unk_1CC;
+    angle = FastAddRotations(state->angle_1A8, g_hover_phase_rate_a * 0.0003490659f);
+    state->angle_1A8 = angle;
     *(float *)(moby + 0xf0) += g_hover_sway_amp_x * (FastSin(angle) * 0.017453294f);
-    angle = FastAddRotations(*(float *)(state + 0x1ac), g_hover_phase_rate_b[0] * 0.0003490659f);
-    *(float *)(state + 0x1ac) = angle;
+    angle = FastAddRotations(state->angle_1AC, g_hover_phase_rate_b[0] * 0.0003490659f);
+    state->angle_1AC = angle;
     *(float *)(moby + 0xf4) += g_hover_sway_amp_y[0] * (FastSin(angle) * 0.017453294f);
-    angle = FastAddRotations(*(float *)(state + 0x1c0), g_hover_phase_rate_c[0] * 0.0003490659f);
-    *(float *)(state + 0x1c0) = angle;
+    angle = FastAddRotations(state->angle_1C0, g_hover_phase_rate_c[0] * 0.0003490659f);
+    state->angle_1C0 = angle;
     *(float *)(moby + 0x18) += g_hover_bob_amp_z[0] * FastSin(angle);
 }

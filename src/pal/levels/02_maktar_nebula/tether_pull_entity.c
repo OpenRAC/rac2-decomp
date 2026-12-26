@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/tether.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -23,8 +24,8 @@ extern float ApproachValue(float *, float, float);
 
 /* Pulls the tethered entity toward the actor with a spring and damping (PAL timings). */
 void tether_pull_entity_pal(Moby *moby) {
-    char *state = moby->pvars;
-    char *target = g_moby_l02_pool[0] + (*(int *)state << 8);
+    TetherVars *state = moby->pvars;
+    char *target = g_moby_l02_pool[0] + (state->unk_00 << 8);
     float point[4];
     float hero_dir[4];
     float diff[4];
@@ -49,12 +50,12 @@ void tether_pull_entity_pal(Moby *moby) {
     aim_point = hero_dir;
     FastVecSub(diff, target + 0x10, aim_point);
     spring_len = FastVecLength(diff);
-    damp_len = FastVecLength(state + 0x10);
+    damp_len = FastVecLength(state->unk_10);
     spring_len = spring_len * 0.00040000002f;
     damp_len = damp_len / ((g_tether_pull_damping * 5.0f + 2.0f) * 0.16666667f);
     vec_scale_to_length(spring, diff, -(g_tether_spring_stiffness * spring_len));
-    vec_scale_to_length(damp, state + 0x10, -damp_len);
-    FastVecAdd(state + 0x10, state + 0x10, spring);
-    FastVecAdd(state + 0x10, state + 0x10, damp);
-    FastVecAdd(target + 0x10, target + 0x10, state + 0x10);
+    vec_scale_to_length(damp, state->unk_10, -damp_len);
+    FastVecAdd(state->unk_10, state->unk_10, spring);
+    FastVecAdd(state->unk_10, state->unk_10, damp);
+    FastVecAdd(target + 0x10, target + 0x10, state->unk_10);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/triggered_flash.h"
 #include "structs/moby.h"
 
 extern double g_fade_in_param_c __attribute__((sda));
@@ -13,7 +14,7 @@ extern int ref_L01_00412E00_00 __attribute__((sda));
 
 /* Breakable flash object: waits for a hit, then bursts into pieces and removes itself (PAL copy). */
 void triggered_flash_update_pal(Moby *moby) {
-    unsigned char *vars = moby->pvars;
+    TriggeredFlashVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -21,7 +22,7 @@ void triggered_flash_update_pal(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x04010000, 0) != 0 && *(int *)vars == 0) {
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->unk_00 == 0) {
             ref_L01_00412E00_00 = g_oozla_intro_timer - 1;
             moby_set_state(moby, 2, -1);
         }

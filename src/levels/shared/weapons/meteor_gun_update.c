@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/meteor_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,7 +37,7 @@ void meteor_gun_update(Moby *self)
 {
     float v[4];
     int tmp[4];
-    char *vars = self->pvars;
+    MeteorGunVars *vars = self->pvars;
     int ready = 1;
     char *shot;
 
@@ -55,10 +56,10 @@ void meteor_gun_update(Moby *self)
     switch (self->state) {
     case 0:
         self->state = 1;
-        *(int *)(vars + 0xC) = 0;
-        *(int *)vars = 0;
-        *(int *)(vars + 4) = AcquireEntitySlot(self, 0, tmp);
-        *(int *)(vars + 8) = level_get_slot_body(self->oclass, *(int *)(vars + 4));
+        vars->unk_0C = 0;
+        vars->unk_00 = 0;
+        vars->unk_04 = AcquireEntitySlot(self, 0, tmp);
+        *(int *)&vars->buffer = level_get_slot_body(self->oclass, vars->unk_04);
         /* Fall through. */
     case 1:
         if (fast_dec_float_timer(vars) && ready && g_hero.items[0].ready_frames >= 23 &&
@@ -68,7 +69,7 @@ void meteor_gun_update(Moby *self)
             v[1] = -1.0f;
             matrix_mul_vec3(v, v, self->rot_rows);
             moby_transform_joint_to_world(self, 0, g_meteor_gun_muzzle);
-            shot = projectile_spawn_small(self, *(int *)(vars + 4), g_meteor_gun_muzzle, v);
+            shot = projectile_spawn_small(self, vars->unk_04, g_meteor_gun_muzzle, v);
             PlayMobySound(0, 0, self);
             if (self->next_seq != 2)
                 anim_start_blended(self, 2, 0, 0);
@@ -78,7 +79,7 @@ void meteor_gun_update(Moby *self)
             {
                 int selected = g_item_slot_to_record[ITEM_LAVA_GUN];
                 Entry *entry = (Entry *)&g_weapon_l00_table[selected].is_weapon;
-                *(float *)vars = 1.0f / entry->rate;
+                *(float *)&vars->unk_00 = 1.0f / entry->rate;
             }
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) &&
                    !get_ammo(-1) && !g_hero.item_use_locked) {

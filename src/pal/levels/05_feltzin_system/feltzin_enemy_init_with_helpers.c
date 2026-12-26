@@ -1,18 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/feltzin_enemy_b.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinEnemyInitWithHelpersVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0xE4];
-    /* 0x268 */ s32 unk_268;
-    /* 0x26C */ s32 unk_26C;
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ s32 unk_274;
-} FeltzinEnemyInitWithHelpersVars;
 
 extern void func_306630(char *dst, char *src, char *src2);
 extern char *feltzin_helper_create(char *a0, int a1);
@@ -27,7 +17,7 @@ extern char *g_feltzin_enemy_table __attribute__((sda));
 /* Sets up a new enemy: starts it at a random spot around its spawn point and creates its two helper objects when needed. */
 void feltzin_enemy_init_with_helpers_pal(Moby *obj)
 {
-    FeltzinEnemyInitWithHelpersVars *state = obj->pvars;
+    FeltzinEnemyBVars *state = obj->pvars;
     char *effect_rec;
     char *table;
     float radius, angle_a, angle_b;
@@ -38,8 +28,8 @@ void feltzin_enemy_init_with_helpers_pal(Moby *obj)
     *(int *)(effect_rec + 0x148) = 5;
     func_37AEC0(obj, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    state->unk_274 = -1;
-    state->unk_180 = 5.0f;
+    state->sound = -1;
+    state->info.health = 5.0f;
     state->unk_268 = 0;
     radius = func_332B50(0.0f, *(float *)table);
     angle_a = func_332C18();

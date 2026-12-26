@@ -5,20 +5,9 @@
    (func_US2_L01_002BEEA8 in level 1, func_US2_L08_002D31F8 in level 8). */
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ActivationTriggerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 request;
-    /* 0x14 */ s32 request_key;
-    /* 0x18 */ s32 unk_18;
-} ActivationTriggerVars;
 
 extern int g_current_map_index __attribute__((sda));
 
@@ -62,7 +51,7 @@ void activation_trigger_update_us2(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (*(int *)vars == -1)
+        if (vars->unk_00 == -1)
             STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (vars->unk_04 == -1)
             STUB_printf(ref_L01_003FFFE8_02, moby->uid);
@@ -80,7 +69,7 @@ void activation_trigger_update_us2(Moby *moby)
     case 1:
         active = 0;
         if (moby->unk_BC ||
-            (*(int *)vars != -1 && coll_point_inside_region(&g_hero.motion, *(int *)vars) &&
+            (vars->unk_00 != -1 && coll_point_inside_region(&g_hero.motion, vars->unk_00) &&
              (vars->unk_18 || g_hero.grounded_frames)))
             active = 1;
         if (active) {

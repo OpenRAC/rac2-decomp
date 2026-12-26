@@ -29,7 +29,7 @@ extern void hero_clear_queued_anim(void);
 extern s32 anim_copy_entry_data(char *, s32, s32, s32);
 
 /* Puts the hero under control of another object (for example a vehicle) and saves the hero position. */
-void hero_attach_to_object_pal(s32 mode, s32 index, u8 *object)
+void hero_attach_to_object_pal(s32 mode, s32 index, Moby *object)
 {
     Hero *base = &g_hero;
     Moby *current;
@@ -57,8 +57,8 @@ void hero_attach_to_object_pal(s32 mode, s32 index, u8 *object)
     func_002A677C(g_hero.moby);
     g_hero.condition_anim = index;
     if (mode == 4) {
-        *(VecQuad *)&g_hero.motion = *(VecQuad *)(object + 0x10);
-        *(VecQuad *)g_hero.motion.rot = *(VecQuad *)(object + 0xF0);
+        *(VecQuad *)&g_hero.motion = *(VecQuad *)object->position;
+        *(VecQuad *)g_hero.motion.rot = *(VecQuad *)object->rot;
         g_hero.health.saved_hp = *(u16 *)&g_hero.health.hp;
         g_hero.health.hp = 3;
     }

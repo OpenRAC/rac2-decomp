@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 extern int g_trace_current_game_mode[] __attribute__((sda));
@@ -19,7 +20,7 @@ extern void vec_scale_to_length(float *, float *, float);
 extern void table_clear_entry_flag(int);
 /* Flies a small test effect from the start point along the motion direction until it hits something, then reports the hit spot, surface direction and what was hit. */
 int coll_trace_projectile_to_impact(float *start, float *motion, float *destination, float *normal,
-                 void *owner, int *object_out, int *type_out, float scale)
+                 void *owner, Moby *object_out, int *type_out, float scale)
 {
     float current[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
@@ -63,7 +64,7 @@ int coll_trace_projectile_to_impact(float *start, float *motion, float *destinat
     if (count) {
         FastVecScale(normal, (float *)((char *)&g_trace_collision_hit + 0x40), 0.0009765625f);
         vec_scale_to_length(normal, normal, 1.0f);
-        if (object_out) *object_out = *(int *)((char *)&g_trace_collision_hit + 0x18);
+        if (object_out) *(int *)object_out->bsphere = *(int *)((char *)&g_trace_collision_hit + 0x18);
         result = 1;
         FastVecSub(previous, destination, g_trace_camera_eye_state);
         FastVecScale(previous, previous, 0.94f);

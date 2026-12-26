@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 extern char *moby_get_motion_data(unsigned char *owner);
@@ -41,7 +42,7 @@ extern float math_random_float_range(float a0, float a1);
 extern char *g_follower_tuning_table __attribute__((sda));
 
 /* Gives the follower a random starting push, clamps it, and sets its life timer to 250 (PAL). */
-void follower_start_random_push_pal(unsigned char *owner)
+void follower_start_random_push_pal(Moby *owner)
 {
     char *object;
     char *table;
@@ -58,7 +59,7 @@ void follower_start_random_push_pal(unsigned char *owner)
     *(float *)(object + 0x68) = 0.0f;
     *(float *)(object + 0x64) = push_y;
     func_00282CC0_26(object + 0x60, (VecQuad *)(table + 0x30), object + 0x60);
-    *(float *)(object + 0x68) = math_random_float_range(-64.0f, 64.0f) + *(float *)((char *)owner + 0x18);
+    *(float *)(object + 0x68) = math_random_float_range(-64.0f, 64.0f) + owner->position[2];
     follower_clamp_push_vector((char *)owner);
     *(int *)(object + 0x130) = 250;
 }

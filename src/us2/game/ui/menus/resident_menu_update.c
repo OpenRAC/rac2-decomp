@@ -1,22 +1,22 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern int menu_choice_list_update_widgets_us2(void *, int);
 
 /* Passes a value to a resident menu panel and returns its answer; returns 0 if the resident data does not exist. */
 int resident_menu_update_us2(int value) {
-    if (g_resident_data_base != 0)
-        return menu_choice_list_update_widgets_us2(g_resident_data_base + 0x39160, value);
+    if (g_ui != 0)
+        return menu_choice_list_update_widgets_us2(&g_ui->choice_list, value);
     return 0;
 }
 
-extern int UpdateItemGridMenu_us2(void *, int);
+extern int weapon_screen_update_us2(void *, int);
 
 /* Passes a value to a resident menu panel and returns its answer; returns 0 if the resident data does not exist. */
 int resident_menu_update_2_us2(int value) {
-    if (g_resident_data_base != 0)
-        return UpdateItemGridMenu_us2(g_resident_data_base + 0x39620, value);
+    if (g_ui != 0)
+        return weapon_screen_update_us2(&g_ui->weapon_screen, value);
     return 0;
 }
 
@@ -29,12 +29,12 @@ extern void hud_update_subobject_alt_us2(void *);
 
 void hud_draw_scaled_us2(void)
 {
-    if (g_resident_data_base != 0) {
+    if (g_ui != 0) {
         float saved = ref_L00_0030CFE0_01.scale;
 
         ref_L00_0030CFE0_01.scale = 0.62f;
         UpdateViewContext();
-        hud_update_subobject_alt_us2(g_resident_data_base + 0x36F28);
+        hud_update_subobject_alt_us2(&g_ui->hud);
         ref_L00_0030CFE0_01.scale = saved;
         UpdateViewContext();
     }

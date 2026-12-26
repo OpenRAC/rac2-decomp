@@ -53,7 +53,8 @@ void gate_course_update_us2(Moby *self)
 {
     Vec4 up, camera, from_hero, from_camera;
     GateCourseUpdateVars *state = self->pvars;
-    char *object, *hero;
+    Moby *object;
+    char *hero;
     PathRoute *path;
     char **list;
     float hero_dot, camera_dot;
@@ -81,26 +82,26 @@ void gate_course_update_us2(Moby *self)
         while ((!g_gate_first || !g_gate_second) && g_gate_l10_path_index != path->pointCount) {
             if (path->point[g_gate_l10_path_index].f[3] != -1) {
             object = CreateMoby(0x114A);
-            ((unsigned char *)object)[0x30] = 0xFF;
-            object_flags = *(unsigned short *)(object + 0x34);
+            object->update_dist = 0xFF;
+            object_flags = object->flags;
             old_first = g_gate_first;
-            *(short *)(object + 0x32) = 0x1FF;
-            *(unsigned short *)(object + 0x34) = object_flags | 0x100;
+            object->draw_dist = 0x1FF;
+            object->flags = object_flags | 0x100;
             if (!old_first) g_gate_first = object; else g_gate_second = object;
             if (g_gate_l10_path_index == path->pointCount - 1) {
-                FastVecSub(object + 0xC0, &path->point[g_gate_l10_path_index - 1], &path->point[g_gate_l10_path_index]);
-                *(int *)(object + 0xCC) = 0;
-                vec_scale_to_length(object + 0xC0, object + 0xC0, -1);
+                FastVecSub(object->rot_rows, &path->point[g_gate_l10_path_index - 1], &path->point[g_gate_l10_path_index]);
+                *(int *)&object->rot_rows[0][3] = 0;
+                vec_scale_to_length(object->rot_rows, object->rot_rows, -1);
             } else {
-                FastVecSub(object + 0xC0, &path->point[g_gate_l10_path_index + 1], &path->point[g_gate_l10_path_index]);
-                *(int *)(object + 0xCC) = 0;
-                vec_scale_to_length(object + 0xC0, object + 0xC0, 1);
+                FastVecSub(object->rot_rows, &path->point[g_gate_l10_path_index + 1], &path->point[g_gate_l10_path_index]);
+                *(int *)&object->rot_rows[0][3] = 0;
+                vec_scale_to_length(object->rot_rows, object->rot_rows, 1);
             }
-            FastVecCross(object + 0xD0, object + 0xC0, &up);
-            vec_scale_to_length(object + 0xD0, object + 0xD0, 1);
-            FastVecCross(object + 0xE0, object + 0xD0, object + 0xC0);
-            qcopy(object + 0x10, &path->point[g_gate_l10_path_index]);
-            *(int *)(object + 0x1C) = 0;
+            FastVecCross(object->rot_rows[1], object->rot_rows, &up);
+            vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1);
+            FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
+            qcopy(object->position, &path->point[g_gate_l10_path_index]);
+            *(int *)&object->position[3] = 0;
             }
             g_gate_l10_path_index++;
         }
@@ -135,22 +136,22 @@ void gate_course_update_us2(Moby *self)
         while (!g_gate_second && g_gate_l10_path_index != path->pointCount) {
             if (path->point[g_gate_l10_path_index].f[3] != -1) {
             object = CreateMoby(0x114A);
-            ((Moby *)object)->update_dist = 0xFF; ((Moby *)object)->draw_dist = 0x1FF; ((Moby *)object)->flags |= 0x100;
+            object->update_dist = 0xFF; object->draw_dist = 0x1FF; object->flags |= 0x100;
             g_gate_second = object;
             if (g_gate_l10_path_index == path->pointCount - 1) {
-                FastVecSub(object + 0xC0, &path->point[g_gate_l10_path_index - 1], &path->point[g_gate_l10_path_index]);
-                *(int *)(object + 0xCC) = 0;
-                vec_scale_to_length(object + 0xC0, object + 0xC0, -1);
+                FastVecSub(object->rot_rows, &path->point[g_gate_l10_path_index - 1], &path->point[g_gate_l10_path_index]);
+                *(int *)&object->rot_rows[0][3] = 0;
+                vec_scale_to_length(object->rot_rows, object->rot_rows, -1);
             } else {
-                FastVecSub(object + 0xC0, &path->point[g_gate_l10_path_index + 1], &path->point[g_gate_l10_path_index]);
-                *(int *)(object + 0xCC) = 0;
-                vec_scale_to_length(object + 0xC0, object + 0xC0, 1);
+                FastVecSub(object->rot_rows, &path->point[g_gate_l10_path_index + 1], &path->point[g_gate_l10_path_index]);
+                *(int *)&object->rot_rows[0][3] = 0;
+                vec_scale_to_length(object->rot_rows, object->rot_rows, 1);
             }
-            FastVecCross(object + 0xD0, object + 0xC0, &up);
-            vec_scale_to_length(object + 0xD0, object + 0xD0, 1);
-            FastVecCross(object + 0xE0, object + 0xD0, object + 0xC0);
-            qcopy(object + 0x10, &path->point[g_gate_l10_path_index]);
-            *(int *)(object + 0x1C) = 0;
+            FastVecCross(object->rot_rows[1], object->rot_rows, &up);
+            vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1);
+            FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
+            qcopy(object->position, &path->point[g_gate_l10_path_index]);
+            *(int *)&object->position[3] = 0;
             }
             g_gate_l10_path_index++;
         }

@@ -1,15 +1,7 @@
 #include "common.h"
+#include "pvars/impact_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateImpactProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0xC];
-    /* 0x24 */ s32 unk_24;
-} UpdateImpactProjectileVars;
 
 extern float g_rotation_step_degrees __attribute__((sda));
 extern int g_ground_effect_texture_a __attribute__((sda));
@@ -39,7 +31,7 @@ void UpdateImpactProjectile(Moby *object)
     char collision[48];
     float velocity[4];
     float direction[4];
-    UpdateImpactProjectileVars *state = object->pvars;
+    ImpactProjectileVars *state = object->pvars;
     float size;
     if (++state->unk_24 > 240) {
         coll_sweep_from_object(0.6f, state->unk_14, 0.0f, object, object->position, 0x10001, 0, 1, 0);

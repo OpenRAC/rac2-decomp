@@ -3,6 +3,7 @@
  * the three 16-byte copies are qcopy(), and the head stores are in the order whose
  * schedule loads the descriptor pointer after the flag stores, as retail does. */
 #include "common.h"
+#include "pvars/animated_point_light.h"
 #include "structs/moby.h"
 
 
@@ -13,7 +14,7 @@ extern void hero_copy_field_to_moby(char *);
 char *moby_spawn_template_effect(char *tmpl, void *pos, int value, void *origin)
 {
     Moby *obj = CreateMoby(0x27F /* moby class 639 */);
-    char *d;
+    AnimatedPointLightVars *d;
 
     if (obj != 0) {
         obj->update_dist = 0xFF;
@@ -27,41 +28,41 @@ char *moby_spawn_template_effect(char *tmpl, void *pos, int value, void *origin)
             qcopy(d, origin);
         else
             qcopy(d, tmpl);
-        *(int *)(d + 0x20) = value;
+        d->unk_20 = value;
         obj->draw_dist = *(unsigned char *)(tmpl + 0x3C);
-        *(unsigned char *)(d + 0x24) = *(unsigned char *)(tmpl + 0x10);
-        *(unsigned char *)(d + 0x25) = *(unsigned char *)(tmpl + 0x11);
-        *(unsigned char *)(d + 0x26) = *(unsigned char *)(tmpl + 0x12);
-        *(unsigned char *)(d + 0x27) = *(unsigned char *)(tmpl + 0x13);
-        *(unsigned char *)(d + 0x28) = *(unsigned char *)(tmpl + 0x14);
-        *(unsigned char *)(d + 0x29) = *(unsigned char *)(tmpl + 0x15);
-        *(unsigned char *)(d + 0x68) = *(unsigned char *)(tmpl + 0x3D);
-        *(unsigned short *)(d + 0x6C) = *(unsigned short *)(tmpl + 0x40);
-        *(unsigned char *)(d + 0x2A) = *(unsigned char *)(tmpl + 0x16);
-        *(unsigned char *)(d + 0x2B) = *(unsigned char *)(tmpl + 0x17);
-        *(unsigned char *)(d + 0x2C) = *(unsigned char *)(tmpl + 0x18);
-        *(unsigned char *)(d + 0x2D) = *(unsigned char *)(tmpl + 0x19);
-        *(unsigned char *)(d + 0x2E) = *(unsigned char *)(tmpl + 0x1A);
-        *(unsigned char *)(d + 0x69) = *(unsigned char *)(tmpl + 0x3E);
-        *(unsigned short *)(d + 0x6E) = *(unsigned short *)(tmpl + 0x42);
-        *(unsigned char *)(d + 0x2F) = *(unsigned char *)(tmpl + 0x1B);
-        *(unsigned char *)(d + 0x30) = *(unsigned char *)(tmpl + 0x1C);
-        *(unsigned char *)(d + 0x31) = *(unsigned char *)(tmpl + 0x1D);
-        *(unsigned char *)(d + 0x32) = *(unsigned char *)(tmpl + 0x1E);
-        *(unsigned char *)(d + 0x33) = *(unsigned char *)(tmpl + 0x1F);
-        *(unsigned char *)(d + 0x6A) = *(unsigned char *)(tmpl + 0x3F);
-        *(unsigned short *)(d + 0x70) = *(unsigned short *)(tmpl + 0x44);
-        *(float *)(d + 0x34) = *(float *)(tmpl + 0x20);
-        *(float *)(d + 0x38) = *(float *)(tmpl + 0x24);
-        *(float *)(d + 0x3C) = *(float *)(tmpl + 0x28);
-        *(float *)(d + 0x40) = *(float *)(tmpl + 0x2C);
-        *(float *)(d + 0x44) = *(float *)(tmpl + 0x30);
-        *(unsigned char *)(d + 0x6B) = *(unsigned char *)(tmpl + 0x48);
-        *(unsigned short *)(d + 0x72) = *(unsigned short *)(tmpl + 0x46);
-        *(int *)(d + 0x48) = *(int *)(tmpl + 0x34);
-        *(int *)(d + 0x4C) = *(int *)(tmpl + 0x38);
-        *(unsigned char *)(d + 0x1C) = *(unsigned char *)(tmpl + 0x49);
-        *(int *)(d + 0x64) = -1;
+        d->unk_24 = *(unsigned char *)(tmpl + 0x10);
+        d->unk_25 = *(unsigned char *)(tmpl + 0x11);
+        d->unk_26 = *(unsigned char *)(tmpl + 0x12);
+        d->unk_27 = *(unsigned char *)(tmpl + 0x13);
+        d->unk_28 = *(unsigned char *)(tmpl + 0x14);
+        d->unk_29 = *(unsigned char *)(tmpl + 0x15);
+        d->unk_68 = *(unsigned char *)(tmpl + 0x3D);
+        d->unk_6C = *(unsigned short *)(tmpl + 0x40);
+        d->unk_2A = *(unsigned char *)(tmpl + 0x16);
+        d->unk_2B = *(unsigned char *)(tmpl + 0x17);
+        d->unk_2C = *(unsigned char *)(tmpl + 0x18);
+        d->unk_2D = *(unsigned char *)(tmpl + 0x19);
+        d->unk_2E = *(unsigned char *)(tmpl + 0x1A);
+        d->unk_69 = *(unsigned char *)(tmpl + 0x3E);
+        d->unk_6E = *(unsigned short *)(tmpl + 0x42);
+        d->unk_2F = *(unsigned char *)(tmpl + 0x1B);
+        d->unk_30 = *(unsigned char *)(tmpl + 0x1C);
+        d->unk_31 = *(unsigned char *)(tmpl + 0x1D);
+        d->unk_32 = *(unsigned char *)(tmpl + 0x1E);
+        d->unk_33 = *(unsigned char *)(tmpl + 0x1F);
+        d->unk_6A = *(unsigned char *)(tmpl + 0x3F);
+        d->unk_70 = *(unsigned short *)(tmpl + 0x44);
+        d->unk_34 = *(float *)(tmpl + 0x20);
+        d->unk_38 = *(float *)(tmpl + 0x24);
+        d->unk_3C = *(float *)(tmpl + 0x28);
+        d->unk_40 = *(float *)(tmpl + 0x2C);
+        d->unk_44 = *(float *)(tmpl + 0x30);
+        d->unk_6B = *(unsigned char *)(tmpl + 0x48);
+        d->unk_72 = *(unsigned short *)(tmpl + 0x46);
+        d->unk_48 = *(int *)(tmpl + 0x34);
+        d->unk_4C = *(int *)(tmpl + 0x38);
+        d->unk_1C = *(unsigned char *)(tmpl + 0x49);
+        d->unk_64 = -1;
         func_002A0F48(obj);
         hero_copy_field_to_moby(obj);
     }

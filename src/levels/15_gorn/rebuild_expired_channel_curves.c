@@ -1,15 +1,7 @@
 #include "common.h"
+#include "pvars/gorn_armed_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RebuildExpiredChannelCurvesVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ f32 unk_40[4];
-} RebuildExpiredChannelCurvesVars;
 
 extern short g_part_channel_timers[] MACRO_ADDR, g_part_channel_counters[] MACRO_ADDR, g_part_channel_reload_values[] MACRO_ADDR;
 extern Vec4 g_part_channel_points[4][10] NOT_SDA;
@@ -22,7 +14,7 @@ extern void math_l00_interpolate_cubic_vector(void *, void *, void *, void *, vo
 void RebuildExpiredChannelCurves(Moby *moby)
 {
     Vec4 origin, tangent, point;
-    RebuildExpiredChannelCurvesVars *vars = moby->pvars;
+    GornArmedEnemyVars *vars = moby->pvars;
     int channel;
     for (channel = 0; channel < 4; channel++) {
         if (!FastDecTimer(&g_part_channel_timers[channel]))

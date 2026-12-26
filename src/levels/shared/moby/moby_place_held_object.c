@@ -57,14 +57,14 @@ typedef struct InfiltratorBallVars {
 } InfiltratorBallVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct Gadget2Vars {
+typedef struct InfiltratorLockVars {
     /* 0x00 */ u8 pad_00[0x58];
     /* 0x58 */ void *unk_58;
     /* 0x5C */ u8 pad_5C[0x8];
     /* 0x64 */ s32 active_gadget_item;
     /* 0x68 */ u8 pad_68[0x4];
     /* 0x6C */ f32 unk_6C;
-} Gadget2Vars;
+} InfiltratorLockVars;
 
 
 
@@ -386,7 +386,7 @@ extern s32 ref_L03_003E3750_00(u8 *, u32);
    record's list, skipping the ones the record does not take, and ends the list
    with 255. */
 void choice_list_build(u8 *a0) {
-    u32 rec = *(u32 *)(a0 + 0x68);
+    u32 rec = (u32)((Moby *)a0)->pvars;
     u32 v = *(u32 *)((u8 *)&g_path_puzzle_adjacency + *(short *)(rec + 0x50) * 24);
     s32 count = 0;
     u32 n = 0;
@@ -470,7 +470,7 @@ extern f32 g_gadget_approach_value __attribute__((sda));
 /* Hands the entity's gadget class id to the active-gadget global, clears the entity's
  * gadget state and releases the resident class it was holding. */
 void gadget_reset_state(Moby *moby) {
-    Gadget2Vars *vars = moby->pvars;
+    InfiltratorLockVars *vars = moby->pvars;
     f32 zero = 0.0f;
     f32 scale = 1.12434113f;    /* bits 0x3F8FEA69 (0x3F8FEA69 != 1.12434f) */
 

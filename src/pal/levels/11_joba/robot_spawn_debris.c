@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float math_random_float_range(float a, float b);
@@ -11,31 +12,31 @@ extern char g_identity_l11_matrix[] __attribute__((sda));
 /* func_L11_0044C850 is defined in L11_004465F8-aim-0044C850-g8.c. */
 
 /* Spawns a spinning debris moby from a robot at a position, with a ground dust effect; returns it. */
-char *robot_spawn_debris_pal(char *robot, VecQuad *velocity, VecQuad *position, float scale)
+char *robot_spawn_debris_pal(Moby *robot, VecQuad *velocity, VecQuad *position, float scale)
 {
     Moby *debris = CreateMoby(0xDD9);
 
     if (debris != 0) {
-        char *vars;
+        ShotVars *vars;
         float size;
 
         debris->update_dist = 0xFF;
         debris->draw_dist = 0xFF;
         debris->in_view = 1;
         debris->state = 0;
-        debris->light = *(long long *)(robot + 0x38);
+        debris->light = (long long)robot->light;
         qcopy(debris->position, position);
         vars = debris->pvars;
         qcopy(vars, velocity);
-        *(float *)(vars + 0x14) = scale;
-        *(char **)(vars + 0x10) = robot;
-        *(float *)(vars + 0x18) = math_random_angle();
-        *(float *)(vars + 0x1C) = math_random_float_range(0.25132746f, 0.75398237f);
-        *(float *)(vars + 0x20) = 0.15f;
+        vars->life_scale = scale;
+        vars->owner = robot;
+        vars->unk_18 = math_random_angle();
+        vars->unk_1C = math_random_float_range(0.25132746f, 0.75398237f);
+        vars->unk_20 = 0.15f;
         debris->alpha = 0x80;
         debris->flags |= 0x100;
         debris->scale = math_random_float_range(0.005f, 0.00625f);
-        *(int *)(vars + 0x24) = 0;
+        vars->unk_24 = 0;
         debris->flags |= 0x200;
         size = math_random_float_range(2.0f, 4.0f);
         debris->flags |= 0x41;

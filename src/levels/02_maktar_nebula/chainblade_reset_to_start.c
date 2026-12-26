@@ -32,18 +32,18 @@ void chainblade_reset_to_start(Moby *self, int hitCooldown) {
     float randomAngle;
     Hero *hero;
 
-    state->unk_20 = (float)state->unk_24;
+    state->info.health = (float)state->info.max_health;
     randomAngle = math_random_float_range(0.0f, 1.5707965f);
     state->unk_304 = 0.0f;
     state->unk_32C = 0;
     *(int *)&state->child = 0;
     state->unk_32A = 0;
-    state->unk_98 = 0;
+    state->reaction.flags = 0;
     state->random_angle = randomAngle;
     moby_set_state(self, 2, 1);
     chainblade_pick_idle_anim(self, 1);
-    state->unk_7A = 0;
-    state->unk_2E = 1;
+    state->reaction.phase = 0;
+    state->info.morph = 1;
     self->in_view = 1;
     self->flags = self->flags & ~MOBY_HIDDEN;
     self->collision = self->pclass->collision;
@@ -64,12 +64,12 @@ void chainblade_reset_to_start(Moby *self, int hitCooldown) {
     state->unk_318 = 0;
     state->unk_31A = 0;
     chainblade_spawn_chain_links(self);
-    if (state->unk_60 != 0) {
-        state->unk_60 = 0;
-        set_moby_color(self, state->unk_64,
-                      state->unk_65,
-                      state->unk_66);
-        state->unk_62 = 1;
+    if (state->reaction.fade.timer != 0) {
+        state->reaction.fade.timer = 0;
+        set_moby_color(self, state->reaction.fade.normal[0],
+                      state->reaction.fade.normal[1],
+                      state->reaction.fade.normal[2]);
+        state->reaction.fade.goes_back = 1;
     }
-    state->hit_cooldown = hitCooldown;
+    *(s16 *)&state->hit_cooldown = hitCooldown;
 }

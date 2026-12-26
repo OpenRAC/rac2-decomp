@@ -1,23 +1,8 @@
 #include "include_asm.h"
 
-
-
 #include "common.h"
+#include "pvars/spinning_target.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinningTargetVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x31];
-    /* 0x57 */ u8 unk_57;
-    /* 0x58 */ u8 unk_58;
-    /* 0x59 */ u8 unk_59;
-    /* 0x5A */ u8 pad_5A[0xA];
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ s32 sound;
-} SpinningTargetVars;
 
 extern float FastAddRotations(float, float);
 extern int g_color_effect_freed_flag;
@@ -49,8 +34,8 @@ void spinning_target_update_pal(Moby *obj) {
     state = obj->pvars;
     switch (obj->state) {
     case 0:
-        state->unk_24 = 0x12;
-        state->unk_20 = 18.0f;
+        state->info.max_health = 0x12;
+        state->info.health = 18.0f;
         moby_set_state(obj, 1, -1);
         return;
     case 1:
@@ -66,14 +51,11 @@ void spinning_target_update_pal(Moby *obj) {
             state->unk_58 = 0x40;
             state->unk_59 = 0;
             gfx_start_color_fade_pal(obj, hit_flash);
-            state->unk_20 = state->unk_20 - damage;
+            state->info.health = state->info.health - damage;
         }
         gfx_update_color_fade_pal(obj, hit_flash);
         obj->hit_slot = MOBY_NO_HIT;
         return;
     }
 }
-
-
-
 

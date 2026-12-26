@@ -3,6 +3,7 @@
    each make the calls: jump2 merges them from the first jal, which leaves the arguments
    before the completion-byte store and the jal's slot empty. */
 #include "common.h"
+#include "structs/moby.h"
 
 extern int g_current_map_index[] __attribute__((sda));
 extern char *g_moby_l02_list_head[] __attribute__((sda));
@@ -16,13 +17,13 @@ extern int snd_play_from_global_bank(int, int, int);
 extern void value_set_entry_by_index(int, int);
 
 /* Update for the moby class 4815 trigger. It counts certain enemies in the level, then fires a one-time event when the count drops low enough. */
-void enemy_count_trigger_update(unsigned char *object) {
-    int state = object[0x20];
+void enemy_count_trigger_update(Moby *object) {
+    int state = object->state;
     switch (state) {
     case 2:
         break;
     case 0:
-        object[0x30] = 0xFF;
+        object->update_dist = 0xFF;
         if (g_current_map_index[0] == 2) {
             char *entry;
             int kind;

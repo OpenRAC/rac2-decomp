@@ -120,18 +120,18 @@ void armed_enemy_update_combat_pal(Moby *self) {
         break;
     case 6: moby_step_at_own_position_factor_pal((u8 *)self, heading); break;
     case 7:
-        flags = moby_dispatch_action_by_kind(self, &state->unk_50);
-        if (state->unk_20 <= 1 && state->child) {
-            scratch.q = *(VecQuad *)(((char *)state->child) + 0x10); armed_enemy_release_held_object_pal(self, &scratch.q);
+        flags = moby_dispatch_action_by_kind(self, &state->reaction.fade.timer);
+        if (state->info.health <= 1 && (void *)state->child) {
+            scratch.q = *(VecQuad *)(((char *)(void *)state->child) + 0x10); armed_enemy_release_held_object_pal(self, &scratch.q);
         }
-        if (state->unk_20 <= 0 && !state->unk_291) {
+        if (state->info.health <= 0 && !state->unk_291) {
             FastMemSet((char *)state + 0x290, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)((char *)state + 0x290));
             state->unk_2B8 = 0.0001f; state->unk_2B4 = 0.0001f; state->unk_2B0 = 0.0001f; state->unk_292 = 1;
             vec_random_direction(scratch.f, 0.020000001416f, 0.060000002384f);
             part_spawn_masked_debris_pal(self, 0x20, scratch.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         }
         if (!(flags & 1UL)) {
-            if (!(state->unk_20 <= 0 && self->state_time > 50)) break;
+            if (!(state->info.health <= 0 && self->state_time > 50)) break;
         }
         self->collision = 0; moby_set_anim_type_three_pal(self, 0, -1); part_queue_moby_for_glow(self, 0, enemy_release_effect_record);
         break;
@@ -139,26 +139,26 @@ void armed_enemy_update_combat_pal(Moby *self) {
     switch ((u8)(s8)self->state) {
     case 3:
         if (flag_set_first_pending((u8 *)self)) {
-            self->unk_BC = 0; if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0); state->unk_13C = -1;
+            self->unk_BC = 0; if (self->next_seq) anim_start_blended_pal(self, 0, 0, 0); state->move.area_path = -1;
         }
         if (!self->unk_BC && (int)self->state_time > (int)state->delay) {
             if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, 8); self->unk_BC = 1;
         } else if ((u8)(s8)self->unk_BC == 1) {
             owner = self->parent;
             if (coll_point_inside_record_volume(self->position, arena_get_state_word(owner))) {
-                moby_set_state((u8 *)self, 4, 2); state->unk_13C = cam_hook_return_minus_one(self->parent);
+                moby_set_state((u8 *)self, 4, 2); state->move.area_path = cam_hook_return_minus_one(self->parent);
             }
             point = arena_get_camera_point(self->parent); moby_l01_turn_toward_target_pal(self, point);
         }
         break;
     case 7:
-        if (distance < 4 || self->state_time > 375 || state->unk_180 > 25) moby_start_anim_fast_pal(self);
+        if (distance < 4 || self->state_time > 375 || state->move.blocked_frames > 25) moby_start_anim_fast_pal(self);
         break;
     case 6:
         if (distance > 14) {
             moby_set_controller_speed_limits((u8 *)self, 0.00800000038f, 0.1240000054f, 0.0050265491f, 0.50265491f);
             moby_set_state((u8 *)self, 7, 3); if ((u8)(s8)self->next_seq != 3) anim_start_blended_pal(self, 3, 0, 8);
-        } else if (distance < 4 || state->unk_180 > 25) moby_start_anim_slow_pal(self);
+        } else if (distance < 4 || state->move.blocked_frames > 25) moby_start_anim_slow_pal(self);
         break;
     case 10:
         time = moby_get_anim_value(self); turn = vec_normalized_direction_dot(self, (char *)&target);
@@ -176,16 +176,16 @@ face_target:
         if (vec_normalized_direction_dot(self, (char *)&target) > -0.01f) {
             moby_set_state((u8 *)self, 10, -1); if ((u8)(s8)self->next_seq != 6) anim_start_blended_pal(self, 6, 0, 8); moby_step_at_own_position_pal(self);
         } else if (moby_get_anim_value(self) > 5) {
-            saved = state->unk_130; state->unk_130 = 0.01745329424738884f;
-            moby_step_at_own_position_factor_pal((u8 *)self, heading); state->unk_130 = saved;
+            saved = state->move.walk_angle; state->move.walk_angle = 0.01745329424738884f;
+            moby_step_at_own_position_factor_pal((u8 *)self, heading); state->move.walk_angle = saved;
         }
         break;
     case 9:
         if (vec_normalized_direction_dot(self, (char *)&target) < 0.01f) {
             moby_set_state((u8 *)self, 10, -1); if ((u8)(s8)self->next_seq != 6) anim_start_blended_pal(self, 6, 0, 8); moby_step_at_own_position_pal(self);
         } else if (moby_get_anim_value(self) > 5) {
-            saved = state->unk_130; state->unk_130 = 0.01745329424738884f;
-            moby_step_at_own_position_factor_pal((u8 *)self, heading); state->unk_130 = saved;
+            saved = state->move.walk_angle; state->move.walk_angle = 0.01745329424738884f;
+            moby_step_at_own_position_factor_pal((u8 *)self, heading); state->move.walk_angle = saved;
         }
         break;
     case 11:

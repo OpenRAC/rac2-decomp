@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/pulsing_glow.h"
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 extern float ref_L04_00432258_00(float);
 extern int ref_L04_00432258_01(int, float);
@@ -14,7 +15,7 @@ extern void ref_L04_00432258_07(float *, float, char *, int, float, int, int, in
 /* Pulsing glow marker: spins a phase stored in its record, derives a pulsing alpha from it and, while the distance test passes, spawns a 0xC0-tick light effect with that colour. */
 void pulsing_glow_update_pal(char *obj) {
     float v[8];
-    float *p = FLD(obj, float *, 0x68);
+    PulsingGlowVars *p = FLD(obj, float *, 0x68);
     float f;
     float sum;
     float one;
@@ -26,8 +27,8 @@ void pulsing_glow_update_pal(char *obj) {
     switch (FLD(obj, u8, 0x20)) {
     case 0:
         FLD(obj, u8, 0x30) = 0xFF;
-        p[1] = 0.04188791f;
-        p[0] = 0;
+        p->unk_04 = 0.04188791f;
+        p->sum = 0;
         FLD(obj, u8, 0x20) = 1;
         return;
     case 1:
@@ -35,13 +36,13 @@ void pulsing_glow_update_pal(char *obj) {
     default:
         return;
     }
-    sum = p[0] + p[1];
-    p[0] = sum;
+    sum = p->sum + p->unk_04;
+    p->sum = sum;
     if (sum >= 6.2831855f) {
-        p[0] = sum - 6.2831855f;
+        p->sum = sum - 6.2831855f;
     }
     one = 1.0f;
-    FLD(obj, int, 0x78) = ref_L04_00432258_01(0x7F, ref_L04_00432258_00(p[0]) * 0.5235987901687622f + 0.5235987901687622f);
+    FLD(obj, int, 0x78) = ref_L04_00432258_01(0x7F, ref_L04_00432258_00(p->sum) * 0.5235987901687622f + 0.5235987901687622f);
     ref_L04_00432258_02(v, g_pulsing_glow_view_origin, obj + 0x10);
     ref_L04_00432258_04(v, v, one);
     f = ref_L04_00432258_05(obj + 0xC0, v);

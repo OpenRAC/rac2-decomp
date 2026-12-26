@@ -2,14 +2,8 @@
    step 2*pi/60 becomes 2*pi/50 (0.12566373f); the callee is PAL's func_PAL_L10_00423BE0, and the
    8-byte callback is catalogued in PAL as func_L00_00410D18. */
 #include "common.h"
+#include "pvars/pulsing_light4362.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PulsingL10LightUpdateVars {
-    /* 0x00 */ u8 pad_00[0x264];
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ f32 phase;
-} PulsingL10LightUpdateVars;
 
 extern u32 *func_0037BA88(u8 *arg0);
 extern f32 func_00335320(void);
@@ -29,7 +23,7 @@ extern void pulsing_light_init_pal(u8 *arg0);
 
 /* Pulsing light: sets itself up in state 0, then steps its glow phase each frame and tints itself with it (PAL copy of pulsing_l10_light_update, 50 Hz phase step). */
 void pulsing_l10_light_update_pal(Moby *moby) {
-    PulsingL10LightUpdateVars *vars = moby->pvars;
+    PulsingLight4362Vars *vars = moby->pvars;
     f32 phase;
     u8 *motion;
     s32 mode;

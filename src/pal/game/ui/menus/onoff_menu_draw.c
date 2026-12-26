@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "names.h"
+#include "structs/ui_pal.h"
 
 typedef struct { int ids[2]; } SolTextPair;
 extern SolTextPair g_toggle_menu_text_pair;
@@ -10,14 +11,14 @@ extern int sprintf(char *, const char *, ...);
 extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the on/off option page: the prompt bar and a centred line with the option's current state. */
-void onoff_menu_draw_pal(char *object)
+void widescreen_screen_draw_pal(UiToggleScreen *object)
 {
     char buffer[128];
     SolTextPair pair;
     char *first;
     char *second;
     char *format;
-    prompt_bar_draw_pal(object + 8);
+    prompt_bar_draw_pal(&object->prompts);
     pair = g_toggle_menu_text_pair;
     format = g_str_toggle_menu_format;
     first = GetLocalizedString(0x10FC);
@@ -27,14 +28,14 @@ void onoff_menu_draw_pal(char *object)
 }
 
 /* Draws a single-toggle option page: the prompt bar and a centred line with the option's current state. */
-void single_toggle_c_draw_pal(char *object)
+void vibration_screen_draw_pal(UiToggleScreen *object)
 {
     char buffer[128];
     SolTextPair pair;
     char *first;
     char *second;
     char *format;
-    prompt_bar_draw_pal(object + 8);
+    prompt_bar_draw_pal(&object->prompts);
     pair = g_toggle_menu_text_pair;
     format = g_str_toggle_menu_format;
     first = GetLocalizedString(0xBAB);
@@ -43,46 +44,46 @@ void single_toggle_c_draw_pal(char *object)
     text_draw_centered_small(0x100, 0xAA, 0x80F0F0F0UL, buffer, -1);
 }
 
-extern void *prompt_bar_destroy_pal(void *);
-extern unsigned long long menu_pass_through_handle(void *);
+extern void *prompt_bar_construct_pal(void *);
+extern unsigned long long option_list_construct(void *);
 
 /* Destroys the list page's prompt bar and menu, and returns the page. */
-void *list_page_destroy_pal(char *object) {
-    prompt_bar_destroy_pal(object + 0x8);
-    menu_pass_through_handle(object + 0x2E0);
+void *list_page_construct_pal(UiListPage *object) {
+    prompt_bar_construct_pal(&object->prompts);
+    option_list_construct(&object->list);
     return object;
 }
 
-extern void *hud_construct_widget_base(void *);
+extern void *label_construct(void *);
 
 /* Destroys the list page's prompt bar and base widget, and returns the page. */
-void *simple_list_page_destroy_pal(char *object) {
-    prompt_bar_destroy_pal(object + 0x8);
-    hud_construct_widget_base(object + 0x2E0);
+void *help_log_screen_construct_pal(UiHelpLogScreen *object) {
+    prompt_bar_construct_pal(&object->prompts);
+    label_construct(&object->label);
     return object;
 }
 
 /* Hands the record table to the list menu and keeps a pointer to it in the page. */
-void list_page_set_records_pal(unsigned char *owner, float *records)
+void list_page_set_records_pal(UiListPage *owner, float *records)
 {
-    extern void menu_set_entry_table_pal(unsigned char *, float *);
-    menu_set_entry_table_pal(owner + 0x2E0, records);
-    *(float **)(owner + 0x3B8) = records;
+    extern void option_list_set_rows_pal(unsigned char *, float *);
+    option_list_set_rows_pal(&owner->list, records);
+    owner->rows = records;
 }
 
 extern void prompt_bar_update_pal(char *);
-extern void menu_set_anchor_pos(char *, float, float);
+extern void prompt_bar_set_position(char *, float, float);
 extern void prompt_bar_update_pal(char *p);
-extern void menu_set_anchor_pos(char *p, float x, float y);
+extern void prompt_bar_set_position(char *p, float x, float y);
 
 /* Updates the page's prompt bar at the stored anchor and returns whether the flags have bit 6 set. */
-int simple_page_update_pal(char *object, int flags)
+int help_log_screen_update_pal(UiHelpLogScreen *object, int flags)
 {
-    char *prompt_bar = object + 8;
+    UiPromptBar *prompt_bar = &object->prompts;
     float *anchor;
     prompt_bar_update_pal(prompt_bar);
-    anchor = *(float **)(object + 0x2D8);
-    menu_set_anchor_pos(prompt_bar, anchor[0], anchor[1]);
+    anchor = object->position;
+    prompt_bar_set_position(prompt_bar, anchor[0], anchor[1]);
     return (flags >> 6) & 1;
 }
 
@@ -94,55 +95,55 @@ typedef struct {
     int text;
     float scale;
 } Row;
-extern void gfx_draw_screen_element_stored(char *);
-extern void text_label_draw_pal(char *);
-extern void hud_draw_colored_quad_widget(char *);
-extern void object_set_first_float4(void *, float, float, float, float);
-extern void hud_set_widget_value_pair(char *, int, int);
-extern void object_set_second_float4(void *, float, float, float, float);
-extern int *object_get_fourth_field(char *);
-extern float *object_get_first_field(char *);
+extern void sprite_draw(char *);
+extern void label_draw_pal(char *);
+extern void icon_draw(char *);
+extern void widget_set_position(void *, float, float, float, float);
+extern void icon_set(char *, int, int);
+extern void widget_set_scale(void *, float, float, float, float);
+extern int *widget_get_colors(char *);
+extern float *widget_get_position(char *);
 extern void gfx_draw_screen_line(int, int, int, int, unsigned long long, int);
 extern Row g_map_spot_table[];
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern unsigned char g_map_unlocked_flags[] MACRO_ADDR;
 extern char g_map_overlay_state[];
-static __inline__ void SetColor_0033B910(char *w, int c)
+static __inline__ void SetColor_0033B910(UiIcon *w, int c)
 {
-    *object_get_fourth_field(w) = c;
+    *widget_get_colors(w) = c;
 }
 
 /* Draws the map screen: its panels, the 21 spot markers (coloured by unlocked, drawn when visited) and, while a spot is selected, its highlight and frame lines. */
-void map_screen_draw_pal(char *screen)
+void map_screen_draw_pal(UiMapScreen *screen)
 {
     int i;
     char *overlay;
 
-    gfx_draw_screen_element_stored(screen);
-    gfx_draw_screen_element_stored(screen + 0x4C);
-    gfx_draw_screen_element_stored(screen + 0x98);
-    text_label_draw_pal(screen + 0x1D8);
-    text_label_draw_pal(screen + 0x230);
-    text_label_draw_pal(screen + 0x288);
-    hud_draw_colored_quad_widget(screen + 0x2E0);
+    sprite_draw(&screen->back);
+    sprite_draw(&screen->inner);
+    sprite_draw(&screen->frame);
+    label_draw_pal(&screen->title);
+    label_draw_pal(&screen->left_hint);
+    label_draw_pal(&screen->right_hint);
+    icon_draw(&screen->map);
     for (i = 0; i < 21; i++) {
-        object_set_first_float4(screen + 0x31C, (float)g_map_spot_table[i].x + (*(float **)(screen + 0x1C8))[0],
-                      (float)g_map_spot_table[i].y + (*(float **)(screen + 0x1C8))[1], 0.0f, 0.0f);
-        hud_set_widget_value_pair(screen + 0x31C, 0xE99E, g_map_spot_table[i].text);
-        object_set_second_float4(screen + 0x31C, g_map_spot_table[i].scale, g_map_spot_table[i].scale, 0.0f, 0.0f);
+        widget_set_position(&screen->arrow, (float)g_map_spot_table[i].x + (screen->position)[0],
+                      (float)g_map_spot_table[i].y + (screen->position)[1], 0.0f, 0.0f);
+        icon_set(&screen->arrow, 0xE99E, g_map_spot_table[i].text);
+        widget_set_scale(&screen->arrow, g_map_spot_table[i].scale, g_map_spot_table[i].scale, 0.0f, 0.0f);
         if (g_map_unlocked_flags[i] == 0)
-            SetColor_0033B910(screen + 0x31C, 0x70A0C0C0);
+            SetColor_0033B910(&screen->arrow, 0x70A0C0C0);
         else
-            SetColor_0033B910(screen + 0x31C, 0x7029A1FF);
+            SetColor_0033B910(&screen->arrow, 0x7029A1FF);
         if (g_map_visited_flags[i] != 0)
-            hud_draw_colored_quad_widget(screen + 0x31C);
+            icon_draw(&screen->arrow);
     }
     overlay = g_map_overlay_state;
     if (*(int *)(overlay + 0x230) < 21) {
-        char *first = screen + 0xE4;
-        char *mid = screen + 0x130;
-        char *bar = screen + 0x17C;
-        char *vtables = screen + 0x114;
+        UiSprite *first = screen->marks;
+        UiSprite *mid = &screen->marks[1];
+        UiSprite *bar = &screen->marks[2];
+        char *vtables = (char *)&screen->marks[0].base.vtable;
         char *sprite = first;
         int k;
 
@@ -152,21 +153,21 @@ void map_screen_draw_pal(char *screen)
             sprite += 76;
             vtables += 76;
         }
-        gfx_draw_screen_line((int)(object_get_first_field(first)[0] + 1.0f),
-                      (int)(object_get_first_field(mid)[1] + 6.0f),
-                      (int)(object_get_first_field(first)[0] + 1.0f),
-                      (int)(object_get_first_field(first)[1] - 4.0f), 0x180000FF, 0);
-        gfx_draw_screen_line((int)(object_get_first_field(bar)[0] + 8.0f),
-                      (int)(object_get_first_field(bar)[1] + 2.0f),
-                      (int)(object_get_first_field(bar)[0] + 304.0f),
-                      (int)(object_get_first_field(bar)[1] + 2.0f), 0x180000FF, 0);
-        gfx_draw_screen_line((int)(object_get_first_field(first)[0] + 1.0f),
-                      (int)(object_get_first_field(mid)[1] + 6.0f),
-                      (int)(object_get_first_field(first)[0] + 1.0f),
-                      (int)(object_get_first_field(first)[1] - 4.0f), 0x180000FF, 0);
-        gfx_draw_screen_line((int)(object_get_first_field(bar)[0] + 8.0f),
-                      (int)(object_get_first_field(bar)[1] + 2.0f),
-                      (int)(object_get_first_field(bar)[0] + 304.0f),
-                      (int)(object_get_first_field(bar)[1] + 2.0f), 0x180000FF, 0);
+        gfx_draw_screen_line((int)(widget_get_position(first)[0] + 1.0f),
+                      (int)(widget_get_position(mid)[1] + 6.0f),
+                      (int)(widget_get_position(first)[0] + 1.0f),
+                      (int)(widget_get_position(first)[1] - 4.0f), 0x180000FF, 0);
+        gfx_draw_screen_line((int)(widget_get_position(bar)[0] + 8.0f),
+                      (int)(widget_get_position(bar)[1] + 2.0f),
+                      (int)(widget_get_position(bar)[0] + 304.0f),
+                      (int)(widget_get_position(bar)[1] + 2.0f), 0x180000FF, 0);
+        gfx_draw_screen_line((int)(widget_get_position(first)[0] + 1.0f),
+                      (int)(widget_get_position(mid)[1] + 6.0f),
+                      (int)(widget_get_position(first)[0] + 1.0f),
+                      (int)(widget_get_position(first)[1] - 4.0f), 0x180000FF, 0);
+        gfx_draw_screen_line((int)(widget_get_position(bar)[0] + 8.0f),
+                      (int)(widget_get_position(bar)[1] + 2.0f),
+                      (int)(widget_get_position(bar)[0] + 304.0f),
+                      (int)(widget_get_position(bar)[1] + 2.0f), 0x180000FF, 0);
     }
 }

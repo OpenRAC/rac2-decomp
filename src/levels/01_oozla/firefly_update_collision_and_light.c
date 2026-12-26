@@ -1,28 +1,6 @@
 #include "common.h"
+#include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FireflyVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0xA8];
-    /* 0xCC */ s32 unk_CC;
-    /* 0xD0 */ u8 pad_D0[0x132];
-    /* 0x202 */ s16 unk_202;
-    /* 0x204 */ f32 unk_204;
-    /* 0x208 */ u8 pad_208[0x24];
-    /* 0x22C */ f32 range;
-    /* 0x230 */ u8 pad_230[0x1C];
-    /* 0x24C */ f32 unk_24C;
-    /* 0x250 */ u8 pad_250[0x8];
-    /* 0x258 */ s32 timer_258;
-    /* 0x25C */ s32 timer_25C;
-    /* 0x260 */ u8 pad_260[0x2C];
-    /* 0x28C */ f32 unk_28C;
-    /* 0x290 */ void *unk_290;
-    /* 0x294 */ u8 pad_294[0x8];
-    /* 0x29C */ s32 unk_29C;
-} FireflyVars;
 
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 extern void moby_update_floor_and_ceiling_heights(void *);
@@ -40,7 +18,7 @@ extern int math_random_int_range(int, int);
 /* Per-frame upkeep for the Mutant Firefly: handles hits, its glow light, glow effect and the timers that change its speed. */
 void firefly_update_collision_and_light(Moby *moby)
 {
-    FireflyVars *vars = moby->pvars;
+    MutantFireflyVars *vars = moby->pvars;
     u8 *effect, *entry;
     float sphere[4] __attribute__((aligned(16)));
     float effect_position[4] __attribute__((aligned(16)));
@@ -49,9 +27,9 @@ void firefly_update_collision_and_light(Moby *moby)
     weapon_select_aim_target(moby, vars->unk_29C, 0, 0, vars->range, 0.0f);
     moby_update_floor_and_ceiling_heights(moby);
     moby->scale = moby->pclass->scale * 1.25f;
-    contact = moby_apply_damage_to_object(moby, (u8 *)vars + 0x50, 0);
+    contact = moby_apply_damage_to_object(moby, &vars->reaction.fade.timer, 0);
     if (contact) {
-        if (vars->unk_20 <= 0.0f) vars->unk_CC = -1;
+        if (vars->info.health <= 0.0f) vars->reaction.area_path = -1;
         moby_release_attack_slot(moby);
         moby_trigger_linked_groups(moby);
         effect = vars->unk_290;

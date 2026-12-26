@@ -1,15 +1,8 @@
 #include "common.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarActorVars {
-    /* 0x00 */ u8 pad_00[0xC0];
-    /* 0xC0 */ void *unk_C0;
-    /* 0xC4 */ u8 pad_C4[0xC];
-    /* 0xD0 */ void *unk_D0;
-} MaktarActorVars;
 
 extern s32 g_group_max_index[] __attribute__((sda));
 extern f32 g_cutscene_camera_time __attribute__((sda));
@@ -55,34 +48,34 @@ extern f32 g_helper_offset_c_z __attribute__((sda));
    through cross-jumping after reload, which is why z keeps its own register ($f2). The stores
    are struct fields so the sda loads are not ordered behind them. */
 void actor_update_helper_offsets_pal(Moby *moby) {
-    MaktarActorVars *vars = moby->pvars;
+    MaktarNebulaArenaVars *vars = moby->pvars;
 
     if (moby->state == 8) {
-        Vec3f *cam_slot = vars->unk_C0;
+        Vec3f *cam_slot = vars->unk_0C0;
 
         if (cam_slot == 0) {
-            vars->unk_C0 = cam_alloc_override_slot_pal(5);
+            vars->unk_0C0 = cam_alloc_override_slot_pal(5);
         } else {
-            u8 *target_moby = vars->unk_D0;
+            u8 *target_moby = (void *)vars->boss;
 
             if (target_moby != 0) {
                 if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_CHAINBLADE) {
                     cam_slot->x = g_helper_offset_b_x;
-                    (((Vec3f *)vars->unk_C0))->y = g_helper_offset_b_y;
-                    (((Vec3f *)vars->unk_C0))->z = g_helper_offset_b_z;
+                    (((Vec3f *)vars->unk_0C0))->y = g_helper_offset_b_y;
+                    (((Vec3f *)vars->unk_0C0))->z = g_helper_offset_b_z;
                 } else if (*(s16 *)(target_moby + 0xAA) == MOBY_CLASS_B2_BRAWLER_LEGS) {
                     cam_slot->x = g_helper_offset_c_x;
-                    (((Vec3f *)vars->unk_C0))->y = g_helper_offset_c_y;
-                    (((Vec3f *)vars->unk_C0))->z = g_helper_offset_c_z;
+                    (((Vec3f *)vars->unk_0C0))->y = g_helper_offset_c_y;
+                    (((Vec3f *)vars->unk_0C0))->z = g_helper_offset_c_z;
                 }
             } else {
                 cam_slot->x = g_helper_offset_a_x;
-                (((Vec3f *)vars->unk_C0))->y = g_helper_offset_a_y;
-                (((Vec3f *)vars->unk_C0))->z = g_helper_offset_a_z;
+                (((Vec3f *)vars->unk_0C0))->y = g_helper_offset_a_y;
+                (((Vec3f *)vars->unk_0C0))->z = g_helper_offset_a_z;
             }
         }
     } else {
-        cam_end_override(vars->unk_C0);
-        vars->unk_C0 = 0;
+        cam_end_override(vars->unk_0C0);
+        vars->unk_0C0 = 0;
     }
 }

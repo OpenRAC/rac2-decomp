@@ -1,15 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spinning_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyTiltVars {
-    /* 0x00 */ u8 pad_00[0x38];
-    /* 0x38 */ f32 unk_38;
-} MobyTiltVars;
 
 typedef struct { VecQuad normal, quaternion, matrix[3]; } GroundRotation;
 extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
@@ -25,7 +20,7 @@ extern void multiply_matrix3x3(void *,void *,void *);
 void moby_tilt_to_ground_slope_pal(Moby *object)
 {
     GroundRotation local;
-    MobyTiltVars *vars=object->pvars;
+    SpinningObjectVars *vars=object->pvars;
     vec_transform_by_object_or_given(object,(char *)&local.normal,&g_hero,0);
     vars->unk_38=-fast_arc_tan(((float *)&local.normal)[0],((float *)&local.normal)[1]);
     if (vars->unk_38>0.25132746f) {

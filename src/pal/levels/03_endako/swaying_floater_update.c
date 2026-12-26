@@ -2,6 +2,7 @@
 /* func_PAL_L03_003E61B0, the PAL copy of func_L03_003E1C88: the same C, where rename func_L01_002E1680 becomes func_PAL_L01_002E2968; rename func_L00_0032A258 becomes func_PAL_L00_0032C328; rename func_002ABBB8 becomes func_PAL_002AC718; expr 0.16666667f becomes 0.20000002f; expr 0.06666667f becomes 0.080000006f; scale func_002A7820(20, 30); lit 0xf4 becomes 0xcb. */
 
 #include "common.h"
+#include "pvars/swaying_floater.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -57,7 +58,7 @@ void swaying_floater_update_pal(Moby *obj)
     float vec[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
     char basis[0x30] __attribute__((aligned(16)));
-    char *vars = obj->pvars;
+    SwayingFloaterVars *vars = obj->pvars;
     float angle;
     int mode;
 
@@ -69,35 +70,35 @@ void swaying_floater_update_pal(Moby *obj)
         obj->seq = 0;
         *(int *)&obj->anim_time = 0;
         obj->next_seq = 1;
-        *(float *)(vars + 0x10) = math_random_angle();
-        *(float *)(vars + 0x14) = math_random_angle();
-        *(float *)(vars + 0x18) =
+        vars->unk_10 = math_random_angle();
+        vars->unk_14 = math_random_angle();
+        *(float *)((char *)vars + 0x18) =
             math_random_signed_float_range(g_floater_sway_range_a, D_L03_001B0AE0_1[1]) * 0.0003490659f;
-        *(float *)(vars + 0x1C) =
+        vars->unk_1C =
             math_random_signed_float_range(g_floater_sway_range_b, D_L03_001B0AE8_1[1]) * 0.0003490659f;
-        *(float *)(vars + 0x3C) = 0.12566373f;
-        *(float *)(vars + 0x38) = 0.0025132746f;
+        vars->max_speed = 0.12566373f;
+        vars->accel = 0.0025132746f;
         moby_set_state(obj, 1, -1);
         break;
 
     case 1:
         if (!obj->in_view)
             break;
-        *(float *)(vars + 0x10) = FastAddRotations(*(float *)(vars + 0x10), *(float *)(vars + 0x18));
-        *(float *)(vars + 0x14) = FastAddRotations(*(float *)(vars + 0x14), *(float *)(vars + 0x1C));
-        obj->rot[0] = g_floater_tilt_amount_x * FastSin(*(float *)(vars + 0x10));
-        obj->rot[1] = g_floater_tilt_amount_y * FastSin(*(float *)(vars + 0x14));
+        vars->unk_10 = FastAddRotations(vars->unk_10, vars->unk_18);
+        vars->unk_14 = FastAddRotations(vars->unk_14, vars->unk_1C);
+        obj->rot[0] = g_floater_tilt_amount_x * FastSin(vars->unk_10);
+        obj->rot[1] = g_floater_tilt_amount_y * FastSin(vars->unk_14);
         *(VecQuad *)angles = 0;
-        angles[0] = *(float *)(vars + 0x10);
-        angles[2] = *(float *)(vars + 0x14);
+        angles[0] = vars->unk_10;
+        angles[2] = vars->unk_14;
         *(VecQuad *)vec = *(VecQuad *)angles;
         euler_rotation_basis(basis, vec);
         FastVecScale(obj->position, basis + 0x10, g_floater_matrix_scale);
         FastVecAdd(obj->position, obj->position, vars);
-        if (!*(int *)(vars + 0x30)) {
+        if (!vars->unk_30) {
             char *effect = moby_get_hit(obj, 0x4010000, 0);
             if (effect) {
-                qcopy(vars + 0x20, effect + 0x10);
+                qcopy(vars->unk_20, effect + 0x10);
                 moby_set_state(obj, 2, -1);
             }
         }
@@ -106,8 +107,8 @@ void swaying_floater_update_pal(Moby *obj)
             angle = FastAddRotations(fast_arc_tan(*(float *)(hero_base + 0x80) - obj->position[0],
                                             *(float *)(hero_base + 0x84) - obj->position[1]),
                               1.5707964f);
-            math_approach_target_with_direction_mode(&obj->rot[2], vars + 0x34, 0, angle, *(float *)(vars + 0x38),
-                          *(float *)(vars + 0x38), *(float *)(vars + 0x3C));
+            math_approach_target_with_direction_mode(&obj->rot[2], (char *)vars + 0x34, 0, angle, vars->accel,
+                          vars->accel, vars->max_speed);
             angle = fast_arc_tan(vec_distance_xy(g_hero.motion.pos, obj->position),
                               obj->position[2] - *(float *)(hero_base + 0x88)) * 0.63661975f;
             if (angle > 1.0f)
@@ -124,14 +125,14 @@ void swaying_floater_update_pal(Moby *obj)
             obj->state_time = (((int)(math_random_int_range(20, 30)) * 5 + 2) / 6);
             obj->rot[0] *= 4.0f;
             obj->rot[1] *= 4.0f;
-            vec_scale_to_length(vars + 0x20, vars + 0x20, 0.20000002f);
+            vec_scale_to_length(vars->unk_20, vars->unk_20, 0.20000002f);
         }
         *(VecQuad *)vec = 0;
         vec[2] = 0.080000006f;
         if (!math_random_int_below(2))
             part_l01_spawn_spark_burst_pal(obj->position, vec, 1, 0x40202020, 1, 0.008f, 0.9f, 1.02f);
         obj->rot[2] = FastAddRotations(obj->rot[2], 0.25132746f);
-        FastVecAdd(obj->position, obj->position, vars + 0x20);
+        FastVecAdd(obj->position, obj->position, vars->unk_20);
         {
             int timer = obj->state_time;
 

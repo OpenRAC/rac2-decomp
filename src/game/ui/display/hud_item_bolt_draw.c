@@ -1,19 +1,20 @@
-#include "ps2_hw.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
+
 extern char g_hud_float_params[];
 extern int g_input_block_flag;
 extern char *g_bolt_counter_base;
 extern int g_radial_menu_layout_x __attribute__((sda));
 extern int g_radial_menu_layout_y __attribute__((sda));
 extern void UpdateViewContext(void);
-extern unsigned int menu_get_label_color_alpha(void *);
+extern unsigned int hud_get_ring_icon_alpha(void *);
 extern void radial_menu_layout_items(void *, int, int, int);
 extern void menu_noop_hook(void *);
 extern void DrawBoltCounterPanel(void *);
 extern void text_panel_draw_scaled(void *);
 extern void resident_draw_bolt_counter_deltas(void);
 /* Draws the item and bolt HUD once, using a temporary setting that is put back afterwards. */
-void hud_item_bolt_draw(char *hud)
+void hud_item_bolt_draw(UiHudParts *hud)
 {
     float saved_scale;
     char *camera;
@@ -22,13 +23,13 @@ void hud_item_bolt_draw(char *hud)
     *(float *)(hud_params + 0xB0) = 0.62f;
     UpdateViewContext();
     if (g_input_block_flag == 0)
-        radial_menu_layout_items(hud, g_radial_menu_layout_x, g_radial_menu_layout_y, menu_get_label_color_alpha(hud + 0x7A0) >> 24);
+        radial_menu_layout_items(hud, g_radial_menu_layout_x, g_radial_menu_layout_y, hud_get_ring_icon_alpha(&hud->hud) >> 24);
     menu_noop_hook(hud);
-    DrawBoltCounterPanel(hud + 0x7A0);
+    DrawBoltCounterPanel(&hud->hud);
     camera = g_bolt_counter_base + 0x38000;
     *(int *)(camera + 0x7354) = 0;
     *(int *)(camera + 0x7358) = 0;
-    text_panel_draw_scaled(hud + 0x1FBC);
+    text_panel_draw_scaled(&hud->message_box);
     resident_draw_bolt_counter_deltas();
     *(float *)(hud_params + 0xB0) = saved_scale;
     UpdateViewContext();
@@ -95,10 +96,7 @@ int mpeg_play_movie_2(void *streamSource, void *sourceMode, char *pool, char *st
     return result;
 }
 
-typedef unsigned long long u64;
 typedef long long ll;
-typedef unsigned int u32;
-typedef unsigned char u8;
 
 extern int g_vram_display_address;
 extern int g_movie_buffer_base;
@@ -198,13 +196,13 @@ int mpeg_feed_decoder_callback(u8 *unused, char *packet, char *read_buffer)
     return result > 0;
 }
 
-extern void gfx_draw_screen_element_stored(void *);
-extern void hud_draw_colored_quad_widget(void *);
-extern void text_label_draw(void *);
-extern float *object_get_second_field(void *);
-extern float *object_get_first_field(void *);
-extern unsigned int *object_get_fourth_field(void *);
-extern void DrawSegmentedRingMeter(void *);
+extern void sprite_draw(void *);
+extern void icon_draw(void *);
+extern void label_draw(void *);
+extern float *widget_get_scale(void *);
+extern float *widget_get_position(void *);
+extern unsigned int *widget_get_colors(void *);
+extern void meter_draw(void *);
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void FontPrintScaled(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
 extern int text_draw_centered_large(int, int, unsigned long, char *, int);
@@ -276,22 +274,22 @@ void DrawBoltCounterPanel(void *panel)
     int foreground, shadow;
     int i, j, digit_count, remaining_bolts, apostrophe, y_offset, x_offset;
 
-    gfx_draw_screen_element_stored(&hud->top[0]);
-    gfx_draw_screen_element_stored(&hud->top[1]);
-    gfx_draw_screen_element_stored(&hud->top[2]);
-    hud_draw_colored_quad_widget(hud->panel148);
-    text_label_draw(hud->panel100);
+    sprite_draw(hud->top);
+    sprite_draw(&hud->top[1]);
+    sprite_draw(&hud->top[2]);
+    icon_draw(hud->panel148);
+    label_draw(hud->panel100);
     if (!g_notice_owner[0]) {
-        HudElem4C *left = &hud->side[0];
+        HudElem4C *left = hud->side;
         HudElem4C *right = &hud->side[1];
-        gfx_draw_screen_element_stored(left);
-        gfx_draw_screen_element_stored(right);
-        { float *value = object_get_second_field(left); *value = -*value; }
-        { float *value = object_get_second_field(right); *value = -*value; }
-        gfx_draw_screen_element_stored(left);
-        gfx_draw_screen_element_stored(right);
-        { float *value = object_get_second_field(left); *value = -*value; }
-        { float *value = object_get_second_field(right); *value = -*value; }
+        sprite_draw(left);
+        sprite_draw(right);
+        { float *value = widget_get_scale(left); *value = -*value; }
+        { float *value = widget_get_scale(right); *value = -*value; }
+        sprite_draw(left);
+        sprite_draw(right);
+        { float *value = widget_get_scale(left); *value = -*value; }
+        { float *value = widget_get_scale(right); *value = -*value; }
         for (i = 0; i < 8; i++) {
             HudVEntry *vtable = *(HudVEntry **)((char *)&hud->a[i] + 0x30);
             vtable[1].fn((char *)&hud->a[i] + vtable[1].delta);
@@ -300,18 +298,18 @@ void DrawBoltCounterPanel(void *panel)
             HudVEntry *vtable = *(HudVEntry **)((char *)&hud->c[j] + 0x30);
             vtable[1].fn((char *)&hud->c[j] + vtable[1].delta);
         }
-        gfx_draw_screen_element_stored(&hud->b);
-        *object_get_fourth_field(&hud->b) = 0x70FFFEED;
+        sprite_draw(&hud->b);
+        *widget_get_colors(&hud->b) = 0x70FFFEED;
     }
-    gfx_draw_screen_element_stored(&hud->mid[0]);
-    gfx_draw_screen_element_stored(&hud->mid[1]);
-    text_label_draw(&hud->text);
-    hud_draw_colored_quad_widget(hud->panel280);
-    x = object_get_first_field(&hud->text)[0];
-    y = object_get_first_field(&hud->text)[1];
+    sprite_draw(hud->mid);
+    sprite_draw(&hud->mid[1]);
+    label_draw(&hud->text);
+    icon_draw(hud->panel280);
+    x = widget_get_position(&hud->text)[0];
+    y = widget_get_position(&hud->text)[1];
     x += 32.0f;
     y += -10.0f;
-    color = *object_get_fourth_field(&hud->text);
+    color = *widget_get_colors(&hud->text);
     digit_count = 1;
     remaining_bolts = g_player_bolts[0];
     while (remaining_bolts >= 10) { remaining_bolts /= 10; digit_count++; }
@@ -328,7 +326,7 @@ void DrawBoltCounterPanel(void *panel)
             long long style;
             unsigned long texture;
             step += 3.0f;
-            scale = object_get_second_field(t);
+            scale = widget_get_scale(t);
             style = t->style;
             texture = GetEffectTextureDescriptor((int)style);
             FontPrintScaled(drawX, y + (float)y_offset, color, separator, -1, *scale, texture, t->metrics);
@@ -343,5 +341,5 @@ void DrawBoltCounterPanel(void *panel)
         text_draw_centered_large(g_movie_text_x + 2, g_movie_text_y + 2, shadow, multiplier_text, -1);
         text_draw_centered_large(g_movie_text_x, g_movie_text_y, foreground, multiplier_text, -1);
     }
-    DrawSegmentedRingMeter(hud->final);
+    meter_draw(hud->final);
 }

@@ -1,7 +1,7 @@
 /* func_L00_003E7270: func_L00_003EE920's bounce step without the aim query (-O2 -G8). */
 #include "common.h"
+#include "pvars/mini_nuke_projectile.h"
 #include "structs/moby.h"
-#include "pvars/mini_nuke.h"
 #include "structs/vector.h"
 
 typedef struct {
@@ -48,7 +48,7 @@ typedef struct {
 
 /* Updates the Mini Nuke projectile: it flies and bounces, then explodes and removes itself when it lands or leaves the map. */
 void mini_nuke_projectile_update(Moby *object) {
-    MiniNukeVars *state = object->pvars;
+    MiniNukeProjectileVars *state = object->pvars;
     BounceWorkspace work;
     int collision;
     char *info, *spawn;
@@ -80,7 +80,7 @@ void mini_nuke_projectile_update(Moby *object) {
         collision = CollideSweptSphere(&work.query);
         qcopy(object->position, &work.query.position);
         qcopy(state, &work.query.velocity);
-        qcopy(&state->timer, &work.query.previous);
+        qcopy(state->timer, &work.query.previous);
         if (collision == 2)
             object->state = 2;
         if (work.query.hit) {
@@ -97,26 +97,26 @@ void mini_nuke_projectile_update(Moby *object) {
                 FastVecAdd(&work.normal, &work.normal, &work.point);
                 object->state = 2;
                 qcopy(object->position, g_hero_l00_position);
-                qcopy(&state->timer, g_hero_l00_position + 0x20);
-                vec_scale_to_length(&state->timer, &state->timer, 1.0f);
+                qcopy(state->timer, g_hero_l00_position + 0x20);
+                vec_scale_to_length(state->timer, state->timer, 1.0f);
                 if (CollLine(&work.point, &work.normal, 2, work.query.hit, 0)) {
                     qcopy(object->position, g_hero_l00_position);
-                    qcopy(&state->timer, g_hero_l00_position + 0x20);
-                    vec_scale_to_length(&state->timer, &state->timer, 1.0f);
+                    qcopy(state->timer, g_hero_l00_position + 0x20);
+                    vec_scale_to_length(state->timer, state->timer, 1.0f);
                 }
             }
         }
         break;
     case 2:
         PlayMobySound(0, 0, (char *)object);
-        spawn = ref_L00_003E7270_00((VecQuad *)object->position, (VecQuad *)&state->timer);
-        *(int *)(spawn + 0xB8) = state->unk_30;
+        spawn = ref_L00_003E7270_00((VecQuad *)object->position, (VecQuad *)state->timer);
+        *(int *)(spawn + 0xB8) = state->shooter;
         table_clear_entry_flag(state->unk_34);
         DeleteMoby(object);
         return;
     }
-    object->rot[0] = FastAddRotations(object->rot[0], state->normal[0]);
-    object->rot[1] = FastAddRotations(object->rot[1], state->normal[1]);
+    object->rot[0] = FastAddRotations(object->rot[0], state->spin_10);
+    object->rot[1] = FastAddRotations(object->rot[1], state->spin_14);
     part_queue_ground_shadow(object, 0.2f);
     if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
         object->position[1] < 2.0f || object->position[1] > 1021.0f ||

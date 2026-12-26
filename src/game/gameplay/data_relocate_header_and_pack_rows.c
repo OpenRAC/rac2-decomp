@@ -1,44 +1,13 @@
 #include "common.h"
+#include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct SurfaceGridVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ u8 pad_08[0x2C];
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ u8 pad_38[0x8];
-    /* 0x40 */ s32 surface;
-    /* 0x44 */ s32 cuboid;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ u32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x1C];
-    /* 0x90 */ s32 unk_90;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ s32 unk_98;
-} SurfaceGridVars;
-
 #define RAC2_T_V4_F213135AA
 #define RAC2_T_WORKER_F9E2CD219
 #define RAC2_T_OWNER_F9E2CD219
-
-
-
-
-
-
 
 typedef unsigned long long NativeCompactU64;
 
@@ -64,7 +33,6 @@ typedef struct {
     u32 field1C;
     u32 field20;
 } NativeCompactHeader;
-
 
 typedef struct {
     unsigned char pad00[76];
@@ -148,7 +116,6 @@ extern void F9e2cd219_FUN_00305310(void *owner, void *out);
 
 extern void F9e2cd219_FUN_00307AD0(void *owner, void *out);
 
-
     extern int coll_test_point(void *, int, void *, float);
 
     extern int g_hit_break_count;
@@ -183,7 +150,6 @@ extern int fast_dec_word_timer(void *);
 extern void gfx_draw_twin_beam_strips(void *);
 
 extern void projectile_move_owner_entries(void *);
-
 
 extern int coll_test_point(void *, int, void *, float);
 
@@ -318,7 +284,6 @@ void anim_build_bone_pose(NativeSpawnHeader *anim, char *bones, float frame)
     }
 }
 
-
 /* Draws an object's quads at (x, y) with a uniform scale times the object's own scale. Nothing
    is drawn when the alpha byte of `color` is zero. */
 void gfx_draw_scaled_object (char *object, int color, float x, float y, float scale, float frame)
@@ -350,7 +315,6 @@ void gfx_draw_scaled_object_two_axes(char *object, int color, float x, float y, 
 /* func_00300AA8 is defined in 00300618-draw-g8.c. */
 
 /* func_00300F58 is defined in 00300F58-g8.c. */
-
 
 /* func_00301F18 is defined in 00301F18-qcopy.c. */
 
@@ -400,22 +364,16 @@ int pickup_start_fly_if_idle(Moby *moby, char *target)
     return pickup_start_fly_to_target(moby, target, 0.0f, 0.0f);
 }
 
-
-
-
-
 /* func_00302848 uses the $gp profile in 00300618-g8.c. */
 
 /* func_00302A20 uses the quadword-copy profile in 00300618-qcopy.c. */
 
 /* func_00302A88 uses the debug profile in 00300618-state.c. */
 
-
-
 /* Resolve the player onto the surface grid and blend their height into it. */
 void surface_grid_update(Moby *moby)
 {
-    SurfaceGridVars *vars=moby->pvars;
+    RiseFallMobyVars *vars=moby->pvars;
     float center, ceiling, blend;
     int index;
     if (vars->unk_98==-1) {
@@ -460,7 +418,6 @@ void surface_grid_update(Moby *moby)
     }
 }
 
-
 typedef struct {
     u8 pad00[0x40];
     u32 w40;
@@ -489,10 +446,10 @@ extern void draw_world_quad(void *, void *, int);
 /* Draws the 7 by 7 grid of squares that make up a water-like surface. */
 void surface_grid_draw(Moby *moby)
 {
-    SurfaceGridVars *vars = moby->pvars;
+    RiseFallMobyVars *vars = moby->pvars;
     int cuboid = vars->cuboid;
 
-    if (cuboid != -1 && IsPointInCuboid(&g_hero.motion, cuboid) != 0 && (vars->unk_4C & 4) == 0) {
+    if (cuboid != -1 && IsPointInCuboid(&g_hero.motion, cuboid) != 0 && ((u32)vars->unk_4C & 4) == 0) {
         Pkt packet;
         int i = 0;
         int j;
@@ -509,7 +466,7 @@ void surface_grid_draw(Moby *moby)
         packet.w64 = 0;
         packet.f68 = 1.0f;
         packet.f6c = 1.0f;
-        packet.l78 = GetEffectTextureDescriptor(vars->unk_48 + 0x3F);
+        packet.l78 = GetEffectTextureDescriptor(*(s32 *)((u8 *)vars + 0x48) + 0x3F);
         packet.l80 = 0xFF9000000260ULL;
         packet.l88 = 0x8000000088ULL;
         packet.l70 = 0;
@@ -531,7 +488,7 @@ void surface_grid_draw(Moby *moby)
 /* Regenerate the 8 by 8 mesh from four surface control points. */
 void surface_grid_build_control(Moby *moby)
 {
-    SurfaceGridVars *state=moby->pvars;
+    RiseFallMobyVars *state=moby->pvars;
     unsigned short *entry;
     Moby *control;
     SurfaceControlSettings *settings;
@@ -587,11 +544,7 @@ void surface_grid_build_control(Moby *moby)
     }
 }
 
-
 /* func_00303568 is defined in 00303568.c. */
-
-
-
 
 /* func_00303E20 is defined in 00303E20.c. */
 
@@ -616,11 +569,11 @@ void projectile_apply_random_push(Moby *moby)
 }
 
 /* Checks if a thrown object has hit something and, if so, switches it to its break state. */
-void projectile_check_hit_break(void *object) {
+void projectile_check_hit_break(Moby *object) {
     char local[16];
     moby_transform_joint_to_world(object, 0, local);
     if (coll_test_point(local, 2, object, 0.2f) && g_hit_break_count > 0)
-        *((unsigned char *)object + 0x20) = 8;
+        object->state = 8;
 }
 
 /* Takes the position of the owner's child, and lets the child's motion take it over
@@ -651,7 +604,6 @@ void moby_follow_attached_motion(Moby *object)
 
 /* func_00304D38 is defined in 00304D38-g8.c. */
 
-
 /* func_00305058 is defined in 00305058-qcopy.c. */
 
 /* Advances a growing effect each frame and marks it finished when it reaches full size. */
@@ -675,8 +627,6 @@ void part_advance_grow_effect(Owner *self)
         child->field4C = 1;
     }
 }
-
-
 
 /* Runs the shared cleanup routine for the thrown-object table. */
 void projectile_cleanup_table(void) {
@@ -813,9 +763,6 @@ void gfx_draw_facing_glow(void *owner, float *position)
     draw_world_quad(&packet,matrix,0);
 }
 
-
-
-
 extern EffectCameraView g_small_glow_camera;
 /* Packet initialization has distinct boot and level catalogue identities. */
 extern void ref_00306040_01(void *packet);
@@ -869,11 +816,6 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
     draw_world_quad(&packet,matrix,0);
 }
 
-
-
-
-
-
 /* func_00307298 uses the profile in 00307298-g8-qcopy.c. */
 
 /* Gives a nearby object a small random push each frame, unless a random check says to skip it. */
@@ -891,12 +833,12 @@ void projectile_apply_random_push_2(Moby *moby)
 }
 
 /* Checks if a thrown object has hit something and, if so, switches it to its break state. */
-void projectile_check_hit_break_2(void *owner)
+void projectile_check_hit_break_2(Moby *owner)
 {
     char local[16];
     moby_transform_joint_to_world(owner, 0, local);
     if (coll_test_point(local, 2, owner, 0.25f) && g_hit_break_count > 0)
-        *((unsigned char *)owner + 0x20) = 8;
+        owner->state = 8;
 }
 
 /* The same as func_00304C78: the retail holds the two copies byte for byte the same. */
@@ -926,8 +868,6 @@ void moby_follow_attached_motion_2(Moby *object)
 
 /* func_00307500 is defined in 00307500-g8.c. */
 
-
-
 /* Advances a growing effect each frame and marks it finished when it reaches full size. */
 void part_advance_grow_effect_2(Owner *self)
 {
@@ -949,7 +889,6 @@ void part_advance_grow_effect_2(Owner *self)
         child->field4C = 1;
     }
 }
-
 
 /* Runs the shared cleanup routine for the thrown-object table. */
 void projectile_cleanup_table_2(void) {
@@ -1040,8 +979,4 @@ void gfx_draw_facing_glow_2(void *owner, float *position)
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
     draw_world_quad(&packet,matrix,0);
 }
-
-
-
-
 

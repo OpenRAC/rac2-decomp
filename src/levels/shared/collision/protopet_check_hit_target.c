@@ -25,23 +25,23 @@ void protopet_check_hit_target(Moby *object)
         return;
     }
     saved = object->prev_state;
-    if (moby_apply_damage_to_object(object, (u8 *)state + 0x50, 0)) {
+    if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0)) {
         if (object->prev_state == 17 || object->prev_state == 8 || object->prev_state == 9 || object->prev_state == 16 || object->prev_state == 10 || object->prev_state == 7) object->prev_state = saved;
         if (object->prev_state != 14) group_update_members(object);
     }
     object->hit_slot = MOBY_NO_HIT;
     if (object->position[2] < 90.0f || (state->unk_2A0 != -1.0f && object->position[2] < state->unk_2A0)) protopet_end_action(object, 0);
-    if (((u8 *)state)[0x2E] == 2) {
+    if (state->info.morph == 2) {
         protopet_end_action(object, 1);
         return;
     }
-    contact = state->contact;
+    contact = (void *)state->move.ground_moby;
     if (contact && *(s16 *)(contact + 0xAA) == 0xF59 /* moby class 3929 */) {
         SetDeathBits(object, 0, 1);
         goto stop;
     }
     mode = object->state;
-    if (state->unk_180 > 300 && mode != 2) goto stop;
+    if (state->move.blocked_frames > 300 && mode != 2) goto stop;
     if ((u8)mode >= 6 && state->configuration != -1 && !point_in_path_xy_by_id((s32)object->position, state->configuration, 0)) {
 stop:
         protopet_end_action(object, 0);

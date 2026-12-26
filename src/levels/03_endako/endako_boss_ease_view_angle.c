@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/endako_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EndakoBossEaseVars {
-    /* 0x00 */ u8 pad_00[0xCC];
-    /* 0xCC */ f32 unk_CC;
-    /* 0xD0 */ u8 pad_D0[0x1F8];
-    /* 0x2C8 */ void *camera_override;
-} EndakoBossEaseVars;
 
 extern u8 *cam_alloc_override_slot(s32 a0);
 extern f32 fast_arc_tan(f32 a, f32 b);
@@ -24,7 +17,7 @@ extern u8 *g_endako_boss_state_ptr __attribute__((nosda));
 
 /* Eases a view angle toward the boss relative to the hero while the boss is awake. */
 void endako_boss_ease_view_angle(Moby *moby) {
-    EndakoBossEaseVars *vars;
+    EndakoBossVars *vars;
     u8 *camera_override;
     u8 *s0;
     f32 angle;
@@ -66,8 +59,8 @@ void endako_boss_ease_view_angle(Moby *moby) {
     f15 = 0.20943954586982727f;
     angle_offset = angle;
     f12 = 0.0f;
-    math_approach_target_with_direction_mode(&angle_offset, &vars->unk_CC, f12, f13, f14, f15, 0);
+    math_approach_target_with_direction_mode(&angle_offset, &vars->unk_0CC, f12, f13, f14, f15, 0);
 
     *(f32 *)(s0 + 0x1C) = 1.0f;
-    *(f32 *)(s0 + 0x14) = -vars->unk_CC;
+    *(f32 *)(s0 + 0x14) = -vars->unk_0CC;
 }

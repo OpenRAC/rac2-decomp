@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
 extern void text_panel_update_fade(char *a0);
 
@@ -17,12 +17,12 @@ extern void func_00336A78_1(char *a);
 
 /* Returns early when a float field reached through a two-level pointer chain is exactly zero; otherwise dispatches on an integer state (0 or 2 selects one of two callees) and then always calls a third callee with the same object pointer. */
 /* Updates a text panel each frame according to its mode, unless it is hidden. */
-void text_panel_update_mode(char *panel)
+void text_panel_update_mode(UiTextBox *panel)
 {
-    if (*(float *)(*(int *)(panel + 4)) == 0.0f)
+    if (*(float *)((int)panel->fade) == 0.0f)
         return;
 
-    switch (*(int *)(panel + 456))
+    switch (panel->mode)
     {
     case 0:
         text_panel_update_fade(panel);
@@ -37,7 +37,7 @@ void text_panel_update_mode(char *panel)
 
 
 /* Does nothing. */
-void ui_nop_d(char *object)
+void ui_nop_d(UiTextBox *object)
 {
 }
 
@@ -45,16 +45,16 @@ void ui_nop_d(char *object)
 
 /* Initialises eight sub-objects at byte offsets 8, 84, 160, 236 (step 76) and 312, 384, 456, 528 (step 72) of the argument with two different helpers and returns the argument. */
 /* Sets up the eight text parts of the mission screen and returns the screen. */
-void *mission_screen_init_parts(char *screen)
+void *mission_screen_construct(UiMissionScreen *screen)
 {
-    func_L00_0042BAD0_10(screen + 8);
-    func_L00_0042BAD0_10(screen + 84);
-    func_L00_0042BAD0_10(screen + 160);
-    func_L00_0042BAD0_10(screen + 236);
-    func_L00_0042C290_10(screen + 312);
-    func_L00_0042C290_10(screen + 384);
-    func_L00_0042C290_10(screen + 456);
-    func_L00_0042C290_10(screen + 528);
+    func_L00_0042BAD0_10(screen->sprites);
+    func_L00_0042BAD0_10(&screen->sprites[1]);
+    func_L00_0042BAD0_10(&screen->sprites[2]);
+    func_L00_0042BAD0_10(&screen->sprites[3]);
+    func_L00_0042C290_10(screen->labels);
+    func_L00_0042C290_10(&screen->labels[1]);
+    func_L00_0042C290_10(&screen->labels[2]);
+    func_L00_0042C290_10(&screen->labels[3]);
     return screen;
 }
 
@@ -71,7 +71,7 @@ typedef struct {
     unsigned int levels;
 } Statistics;
 
-extern void object_set_first_float4(void *, float, float, float, float);
+extern void widget_set_position(void *, float, float, float, float);
 /* The retail callee hands a value back in v0; the declaration says so because v0
    then stays the call's return register and is not handed to the tail's reloads. */
 extern char *text_format_location_name(void *, int);
@@ -92,7 +92,7 @@ extern Statistics g_progress_statistics;
    current level to the one at +0x258, and updates the statistics block: the visit
    count once the game time has reached 11, the highest level number seen and the
    bit of the level that was reached. */
-int mission_screen_place_parts(char *screen)
+int mission_screen_place_parts(UiMissionScreen *screen)
 {
     Float2 picture0_offset = {0.0f, 0.0f};
     Float2 picture2_offset = {0.0f, 0.0f};
@@ -102,14 +102,14 @@ int mission_screen_place_parts(char *screen)
     Float2 text1_offset = g_mission_screen_second_text_offset;
     Float2 text2_offset = g_mission_screen_third_text_offset;
 
-    object_set_first_float4(screen + 8, picture0_offset.x + (*(float **)(screen + 4))[0], picture0_offset.y + (*(float **)(screen + 4))[1], 0.0f, 0.0f);
-    object_set_first_float4(screen + 0x54, picture1_offset.x + (*(float **)(screen + 4))[0], picture1_offset.y + (*(float **)(screen + 4))[1], 0.0f, 0.0f);
-    object_set_first_float4(screen + 0xA0, picture2_offset.x + (*(float **)(screen + 4))[0], picture2_offset.y + (*(float **)(screen + 4))[1], 0.0f, 0.0f);
-    object_set_first_float4(screen + 0xEC, picture3_offset.x + (*(float **)(screen + 4))[0], picture3_offset.y + (*(float **)(screen + 4))[1], 0.0f, 0.0f);
-    object_set_first_float4(screen + 0x138, text0_offset.x + (*(float **)(screen + 4))[0], text0_offset.y + (*(float **)(screen + 4))[1], 0.0f, 0.0f);
-    object_set_first_float4(screen + 0x180, text1_offset.x + (*(float **)(screen + 4))[0], text1_offset.y + (*(float **)(screen + 4))[1], 0.0f, 0.0f);
-    object_set_first_float4(screen + 0x1C8, text2_offset.x + (*(float **)(screen + 4))[0], text2_offset.y + (*(float **)(screen + 4))[1], 0.0f, 0.0f);
-    text_format_location_name(screen + 0x258, g_selected_map_index);
+    widget_set_position(screen->sprites, picture0_offset.x + (screen->position)[0], picture0_offset.y + (screen->position)[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[1], picture1_offset.x + (screen->position)[0], picture1_offset.y + (screen->position)[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[2], picture2_offset.x + (screen->position)[0], picture2_offset.y + (screen->position)[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[3], picture3_offset.x + (screen->position)[0], picture3_offset.y + (screen->position)[1], 0.0f, 0.0f);
+    widget_set_position(screen->labels, text0_offset.x + (screen->position)[0], text0_offset.y + (screen->position)[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[1], text1_offset.x + (screen->position)[0], text1_offset.y + (screen->position)[1], 0.0f, 0.0f);
+    widget_set_position(&screen->labels[2], text2_offset.x + (screen->position)[0], text2_offset.y + (screen->position)[1], 0.0f, 0.0f);
+    text_format_location_name(screen->name, g_selected_map_index);
     if (g_game_time >= 11) {
         if (g_progress_statistics.count < 0xffff) g_progress_statistics.count++;
     }
@@ -120,25 +120,25 @@ int mission_screen_place_parts(char *screen)
 
 /* early-returns when a 32-bit field is zero, otherwise calls one helper four times and another three times with fixed byte offsets off the argument pointer. */
 /* Draws the seven text parts of the mission screen, if it is visible. */
-void mission_screen_draw_parts(char *screen)
+void mission_screen_draw_parts(UiMissionScreen *screen)
 {
-    if (*(int *)(screen + 664) == 0)
+    if (screen->enabled == 0)
         return;
-    func_00336320_1(screen + 8);
-    func_00336320_1(screen + 84);
-    func_00336320_1(screen + 160);
-    func_00336320_1(screen + 236);
-    func_00336A78_1(screen + 312);
-    func_00336A78_1(screen + 384);
-    func_00336A78_1(screen + 456);
+    func_00336320_1(screen->sprites);
+    func_00336320_1(&screen->sprites[1]);
+    func_00336320_1(&screen->sprites[2]);
+    func_00336320_1(&screen->sprites[3]);
+    func_00336A78_1(screen->labels);
+    func_00336A78_1(&screen->labels[1]);
+    func_00336A78_1(&screen->labels[2]);
 }
 
 /* Shuts down the mission screen's parts and returns the screen. */
-char *mission_screen_shutdown(char *screen)
+char *popup_construct(UiPopup *screen)
 {
-    extern int prompt_bar_destroy(void *);
-    extern void *object_construct_derived_a(void *);
-    prompt_bar_destroy(screen + 8);
-    object_construct_derived_a(screen + 0x2A8);
+    extern int prompt_bar_construct(void *);
+    extern void *sprite_construct(void *);
+    prompt_bar_construct(&screen->prompts);
+    sprite_construct(&screen->highlight);
     return screen;
 }

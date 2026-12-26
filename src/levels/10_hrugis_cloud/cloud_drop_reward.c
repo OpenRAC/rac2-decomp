@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/cloud_object.h"
 #include "structs/moby.h"
 
 typedef struct { char pad[16]; int limit, value; char tail[16]; } RewardSlot;
@@ -23,7 +24,7 @@ void cloud_drop_reward(Moby *object, int bonus)
     int slot;
     int chance;
 
-    if (math_random_int_below(*(int *)(object->pvars + 0x14)) == 0 || !g_cloud_reward_dropped) {
+    if (math_random_int_below(((CloudObjectVars *)object->pvars)->unk_14) == 0 || !g_cloud_reward_dropped) {
         slot = math_random_int_below(48);
         g_cloud_reward_dropped = 1;
         switch (slot) {

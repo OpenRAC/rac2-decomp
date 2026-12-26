@@ -1,15 +1,8 @@
 #include "common.h"
+#include "pvars/swingshot_node.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwingshotNodeVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ u8 pad_34[0x8];
-    /* 0x3C */ s32 unk_3C;
-} SwingshotNodeVars;
 
 /* func_L03_003A40A0 (716 bytes, 12 places). The turn call uses func_002AAA00's real prototype,
  * float (void *out, float, float, float, float, void *in, int), and func_L03_0043AC40 takes the

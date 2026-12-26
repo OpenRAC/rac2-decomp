@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/particle_burst_emitter.h"
 #include "structs/moby.h"
 
 /* func_PAL_L00_003EEF94, the PAL copy of func_L00_003EACC0: the same C, where the frame counts
@@ -20,25 +21,25 @@ extern void *aranos_spark_spawn(void *, void *, int, float, int, int);
 void particle_burst_emitter_update_pal(Moby *p) {
     float v[4], pos[4];
     float radius, second_radius, z;
-    int *vars = p->pvars;
+    ParticleBurstEmitterVars *vars = p->pvars;
     unsigned char *base;
 
     if (p->state == 0) {
         p->update_dist = 0x80;
         p->state = 1;
-        vars[1] = 17;
-        vars[0] = 0;
+        vars->unk_04 = 17;
+        vars->unk_00 = 0;
     }
     if (p->state == 1) {
         if (fast_dec_word_timer(vars)) {
             p->state = 2;
-            vars[0] = ((s32)math_random_int_range(50, 120) * 5 + 2) / 6;
+            vars->unk_00 = ((s32)math_random_int_range(50, 120) * 5 + 2) / 6;
         }
     }
     if (p->state == 2) {
-        if (fast_dec_word_timer(vars + 1)) {
+        if (fast_dec_word_timer((int *)&vars->unk_04)) {
             p->state = 1;
-            vars[1] = ((s32)math_random_int_range(10, 25) * 5 + 2) / 6;
+            vars->unk_04 = ((s32)math_random_int_range(10, 25) * 5 + 2) / 6;
         } else {
             v[0] = FastCos(p->rot[2] - 1.570796489715576171875f)
                    * 0.50000006f;

@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/projectile_launcher.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateProjectileLauncherVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ s32 timer;
-    /* 0x24 */ s32 unk_24;
-} UpdateProjectileLauncherVars;
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -26,11 +19,10 @@ extern void decoy_glove_draw_projectile_pal(AnalysisOwner *);
 
 /* func_L00_0039B288 is defined in L00_0039B288-g8.c. */
 
-
 /* Aims and launches the actor's projectile in response to the shared input gate. */
 void UpdateProjectileLauncher_pal(Moby *actor)
 {
-    UpdateProjectileLauncherVars *state = actor->pvars;
+    ProjectileLauncherVars *state = actor->pvars;
     char position[16], direction[16];
     int ready;
     moby_transform_joint_to_world(actor, 0, position);

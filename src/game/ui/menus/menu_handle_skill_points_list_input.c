@@ -2,14 +2,14 @@
    file is compiled at -G32 (config/cflags.txt). The unlock table's address is built by one
    lui/addiu pair in one register, the assembler's la macro, so it is declared MACRO_ADDR. */
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 
-typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 typedef struct { char reserved00[0x10]; int flags; } FlagTarget;
 typedef struct { char reserved00[0x44]; int f44; int f48; int f4c; int f50; int f54; int f58; } MenuFields;
 typedef struct { short f0; short text; short f4; } TextEntry;
 
-extern SelectionCallback g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern int g_skill_points_cursor __attribute__((sda));
@@ -21,26 +21,15 @@ extern int g_skill_menu_text_slot[];
 extern TextEntry g_skill_text_entries[];
 
 /* Handles input on the skill points list: moves the cursor through the 30 entries and shows the earned entry text. */
-int menu_handle_skill_points_list_input(void)
+int skill_points_page_update(void)
 {
     int result = 0;
     int flags = (int)g_pad_state.pressed_unmasked;
     int old_cursor = g_skill_points_cursor;
 
-    if (flags & 0x10) {
-        int value;
-        int return_code;
+    if (flags & PAD_TRIANGLE) {
         g_skill_points_cursor = 0;
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            return_code = -1;
-            goto finish;
-        }
-        return_code = 0;
-finish:
-        return return_code;
+        return menu_go_back();
     }
     if (flags & 0x900) {
         g_skill_points_cursor = 0;

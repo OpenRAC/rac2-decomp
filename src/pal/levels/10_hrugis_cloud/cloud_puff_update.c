@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/cloud_puff.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 
@@ -31,7 +32,7 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 extern void moby_handler_empty(void);
 void cloud_puff_update_pal(u8 *moby) {
     Moby *self = moby;
-    u8 *vars = self->pvars;
+    CloudPuffVars *vars = self->pvars;
     u8 state = self->state;
     VoicePoolRow *sound;
 
@@ -41,7 +42,7 @@ void cloud_puff_update_pal(u8 *moby) {
         if (state_get_stored_pointer_value() == 0)
             return;
         cloud_puff_init(self);
-        if (*(s32 *)(vars + 0x264) != 0)
+        if (vars->unk_264 != 0)
             level_append_object(self, (s32)moby_handler_empty, 0, 0);
         break;
     case 1:
@@ -49,8 +50,8 @@ void cloud_puff_update_pal(u8 *moby) {
         part_spawn_large_tail_trail(self);
         break;
     }
-    sound = VOICE_ROW(*(s32 *)(vars + 0x268));
+    sound = VOICE_ROW(vars->sound);
     if ((u8 *)sound->voice.moby == self && sound->voice.state != VOICE_FREE)
         return;
-    *(s32 *)(vars + 0x268) = snd_play_from_class_bank(0, 6, self, 0xF8D);
+    vars->sound = snd_play_from_class_bank(0, 6, self, 0xF8D);
 }

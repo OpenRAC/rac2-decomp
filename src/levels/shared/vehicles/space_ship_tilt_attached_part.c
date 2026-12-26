@@ -36,26 +36,26 @@ void space_ship_tilt_attached_part(Moby *moby) {
     float brake;
     float max_speed;
 
-    if ((unsigned)(*(unsigned char *)(((char *)pvars->unk_440) + 0x43) - 1) < 3) {
+    if ((unsigned)(*(unsigned char *)(((char *)(void *)pvars->child) + 0x43) - 1) < 3) {
         if (pvars->space_ship_tilt == 0)
-            pvars->brake_458 = 0;
-        FastVecSub(direction, g_hero.motion.pos, ((char *)pvars->unk_440) + 0x10);
-        target_angle = vec_get_heading_angle(pvars->unk_440, direction, 0);
-        brake = pvars->brake_128 + pvars->brake_128;
-        accel = pvars->accel;
-        max_speed = pvars->max_speed;
+            pvars->brake = 0;
+        FastVecSub(direction, g_hero.motion.pos, ((char *)(void *)pvars->child) + 0x10);
+        target_angle = vec_get_heading_angle((void *)pvars->child, direction, 0);
+        brake = pvars->move.turn_braking + pvars->move.turn_braking;
+        accel = pvars->move.turn_accel;
+        max_speed = pvars->move.max_turn_speed;
         angle = 0;
         /* The turn speed kept at pvars+0x458 is what gets applied as the rotation about z. */
-        math_approach_target_with_direction_mode(&angle, target_angle, accel, brake, max_speed, &pvars->brake_458, 0);
+        math_approach_target_with_direction_mode(&angle, target_angle, accel, brake, max_speed, &pvars->brake, 0);
         qzero_nc(angles);
-        ((float *)angles)[2] = *(float *)&pvars->brake_458;
+        ((float *)angles)[2] = *(float *)&pvars->brake;
         euler_rotation_basis(matrix, angles);
-        multiply_matrix3x3(((char *)pvars->unk_440) + 0xC0, ((char *)pvars->unk_440) + 0xC0, matrix);
-        func_002A05A8(pvars->unk_440);
-        *(unsigned short *)(((char *)pvars->unk_440) + 0x34) |= 0x106;
-        func_002A0F48(pvars->unk_440);
+        multiply_matrix3x3(((char *)(void *)pvars->child) + 0xC0, ((char *)(void *)pvars->child) + 0xC0, matrix);
+        func_002A05A8((void *)pvars->child);
+        *(unsigned short *)(((char *)(void *)pvars->child) + 0x34) |= 0x106;
+        func_002A0F48((void *)pvars->child);
         FastVecScale(scratch, pvars->unk_200, -1.0f);
-        mat_align_to_dir(((char *)pvars->unk_440) + 0xC0, scratch, 0);
+        mat_align_to_dir(((char *)(void *)pvars->child) + 0xC0, scratch, 0);
         pvars->space_ship_tilt = g_space_ship_tilt_value;
         return;
     }
@@ -64,28 +64,28 @@ void space_ship_tilt_attached_part(Moby *moby) {
 
         if (return_timer != 0) {
             if (return_timer == g_space_ship_tilt_value)
-                pvars->brake_458 = 0;
+                pvars->brake = 0;
             *direction = 0;
             ((float *)direction)[0] = 1.0f;
             ((float *)direction)[3] = 1.0f;
             moby_transform_joint_point(moby, 1, matrix);
             qzero_nc(angles);
             matrix_mul_vec3(direction, direction, matrix);
-            target_angle = vec_get_heading_angle(pvars->unk_440, direction, 0);
-            accel = pvars->accel + pvars->accel;
-            max_speed = pvars->max_speed;
-            brake = pvars->brake_128 * 4.0f;
+            target_angle = vec_get_heading_angle((void *)pvars->child, direction, 0);
+            accel = pvars->move.turn_accel + pvars->move.turn_accel;
+            max_speed = pvars->move.max_turn_speed;
+            brake = pvars->move.turn_braking * 4.0f;
             return_angle = 0;
-            math_approach_target_with_direction_mode(&return_angle, target_angle, accel, brake, max_speed, &pvars->brake_458, 0);
+            math_approach_target_with_direction_mode(&return_angle, target_angle, accel, brake, max_speed, &pvars->brake, 0);
             qzero_nc(scratch);
-            ((float *)scratch)[2] = *(float *)&pvars->brake_458;
+            ((float *)scratch)[2] = *(float *)&pvars->brake;
             euler_rotation_basis(rotation, scratch);
-            multiply_matrix3x3(((char *)pvars->unk_440) + 0xC0, ((char *)pvars->unk_440) + 0xC0, rotation);
-            func_002A05A8(pvars->unk_440);
-            *(unsigned short *)(((char *)pvars->unk_440) + 0x34) |= 0x106;
-            func_002A0F48(pvars->unk_440);
+            multiply_matrix3x3(((char *)(void *)pvars->child) + 0xC0, ((char *)(void *)pvars->child) + 0xC0, rotation);
+            func_002A05A8((void *)pvars->child);
+            *(unsigned short *)(((char *)(void *)pvars->child) + 0x34) |= 0x106;
+            func_002A0F48((void *)pvars->child);
             FastVecScale(align_dir, pvars->unk_200, -1.0f);
-            mat_align_to_dir(((char *)pvars->unk_440) + 0xC0, align_dir, 0);
+            mat_align_to_dir(((char *)(void *)pvars->child) + 0xC0, align_dir, 0);
             FastDecTimer((short *)&pvars->space_ship_tilt);
         }
     }

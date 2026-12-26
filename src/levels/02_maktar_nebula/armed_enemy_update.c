@@ -40,37 +40,37 @@ void armed_enemy_update(Moby *self) {
     char *found_target;
 
     if (self->state == 0) {
-        state->unk_18 = &state->unk_100;
-        state->unk_48 = FloatToInt(15.0f);
-        state->unk_4A = FloatToInt(16.0f);
+        state->blocks.move = &state->move.radius;
+        state->info.look_range = FloatToInt(15.0f);
+        state->info.look_height = FloatToInt(16.0f);
         ang = math_random_float_range(10.0f, 30.0f) * 0.017453294f;
         if (math_random_int_below(2) != 0)
             dir = -ang;
         else
             dir = ang;
         state->unk_2E8 = dir;
-        state->unk_60 = 0x14;
-        state->unk_98 = 7;
-        state->unk_80 = 1.3f;
-        state->unk_84 = 1.3f;
-        state->unk_69 = 2;
-        state->unk_1E9 = 3;
-        state->unk_8C = 0.4f;
-        state->unk_1E6 = 5;
-        state->unk_108 = 0.3f;
-        state->unk_1E8 = 2;
-        state->unk_1D4 = 0.5f;
-        state->unk_100 = 1.0f;
-        state->unk_104 = 0.2f;
-        state->unk_10C = 0.3f;
-        state->unk_110 = 1.5707965f;
-        state->unk_130 = 0.52359885f;
+        state->reaction.state = 0x14;
+        state->reaction.behavior = 7;
+        state->reaction.radius = 1.3f;
+        state->reaction.height = 1.3f;
+        state->reaction.burn_particles = 2;
+        state->move.run_anim = 3;
+        state->reaction.bounce = 0.4f;
+        state->move.turn_left_anim = 5;
+        state->move.max_step_up = 0.3f;
+        state->move.walk_anim = 2;
+        state->move.max_anim_speed = 0.5f;
+        state->move.radius = 1.0f;
+        state->move.clearance = 0.2f;
+        state->move.max_step_down = 0.3f;
+        state->move.max_slope = 1.5707965f;
+        state->move.walk_angle = 0.52359885f;
         state->timer = 0;
-        state->unk_134 = 0.01f;
-        state->unk_12C = 0.0055555557f;
-        state->unk_28 = 3;
-        state->unk_29 = 1;
-        state->unk_30 = 0.75f;
+        state->move.arrive_distance = 0.01f;
+        state->move.gravity = 0.0055555557f;
+        state->info.weight = 3;
+        state->info.unk_09 = 1;
+        state->info.aim_height = 0.75f;
         if (math_random_int_below(2) == 0)
             self->flags |= MOBY_MIRRORED;
         *(int *)&state->child = 0;
@@ -82,31 +82,31 @@ void armed_enemy_update(Moby *self) {
             self->shadow_range = 0x16;
         }
         if (self->in_view != 0 && self->state >= 3) {
-            state->unk_FC = 1.0f;
+            state->reaction.special_damage = 1.0f;
             found_target = moby_get_hit(self, 0x10000, 1);
             if (found_target != 0) {
-                state->unk_FC = 1.0f;
+                state->reaction.special_damage = 1.0f;
                 if (armed_enemy_is_holding_in_attack(self, found_target) != 0) {
-                    state->unk_60 = 0x13;
-                    moby_apply_damage_to_object(self, &state->unk_50, 1);
-                    state->unk_60 = 0x14;
-                    if ((int)state->child != 0 && state->timer == 0 &&
+                    state->reaction.state = 0x13;
+                    moby_apply_damage_to_object(self, &state->reaction.fade.timer, 1);
+                    state->reaction.state = 0x14;
+                    if ((int)(void *)state->child != 0 && state->timer == 0 &&
                         self->in_view != 0) {
-                        part_spawn_dust_pairs(((char *)state->child) + 0x10, 2);
+                        part_spawn_dust_pairs(((char *)(void *)state->child) + 0x10, 2);
                         state->timer = 0x3C;
                     }
                 } else {
-                    moby_apply_damage_to_object(self, &state->unk_50, 0);
+                    moby_apply_damage_to_object(self, &state->reaction.fade.timer, 0);
                 }
             } else {
-                moby_apply_damage_to_object(self, &state->unk_50, 0);
+                moby_apply_damage_to_object(self, &state->reaction.fade.timer, 0);
             }
-            if (state->unk_20 <= 0.0f && self->state != 0x15) {
+            if (state->info.health <= 0.0f && self->state != 0x15) {
                 moby_set_state(self, 0x15, 7);
                 if (self->next_seq != 0x10)
                     anim_start_blended(self, 0x10, 0, 0);
             }
-            if (self->state >= 2 && state->unk_2E == 2)
+            if (self->state >= 2 && state->info.morph == 2)
                 armed_enemy_drop_held_and_reset(self, 1, 1);
             armed_enemy_find_partner(self);
         }

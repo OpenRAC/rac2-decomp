@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/joba_purchase.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -60,7 +61,7 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
     float destination[4] __attribute__((aligned(16)));
     float origin[4] __attribute__((aligned(16)));
     float difference[4] __attribute__((aligned(16)));
-    u8 *vars = *(u8 **)(object + 0x68);
+    JobaPurchaseVars *vars = *(u8 **)(object + 0x68);
     int index, tracking;
     float rate;
     float yaw, pitch, distance, a, b, heading;
@@ -73,7 +74,7 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
         moby_reset_vars_defaults((char *)object);
         break;
     case 1:
-        if (IsPointInCuboid((char *)(&g_hero.motion), *(int *)(vars + 0x120)) && req_push_queue(g_request_l11_queue, 0x6B)) {
+        if (IsPointInCuboid((char *)(&g_hero.motion), vars->cuboid_index) && req_push_queue(g_request_l11_queue, 0x6B)) {
             level_apply_index_for_key((int)object);
             req_launch_queued((BarlowUtilityQueueView *)g_request_l11_queue);
             moby_set_state(object, 2, -1);
@@ -88,7 +89,7 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
         if (!game_is_either_mode_two()) {
             VendorRecord *record;
             g_arena_script_flags[0] = 0;
-            record = (VendorRecord *)((u32)g_arena_camera_table[0] + *(int *)(vars + 0x120) * sizeof(VendorRecord));
+            record = (VendorRecord *)((u32)g_arena_camera_table[0] + vars->cuboid_index * sizeof(VendorRecord));
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             object[0x31] = 1;
             *(u16 *)(object + 0x34) &= 0xFFFE;
@@ -135,7 +136,7 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
                 module_call_table_handler(180);
                 help_unlock_entry(8);
             }
-            index = *(int *)(vars + 0x124);
+            index = vars->unk_124;
             if (index != -1) {
                 VendorRecord *record = (VendorRecord *)((u32)g_arena_camera_table[0] + index * sizeof(VendorRecord));
                 hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
@@ -148,8 +149,8 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
         break;
     }
     if (object[0x20] != 0) {
-        if (object[0x43] == 0 && FastDecTimer(vars + 0x11E)) {
-            *(short *)(vars + 0x11E) = FloatToInt(math_random_float_range(1200.0f, 2400.0f));
+        if (object[0x43] == 0 && FastDecTimer(&vars->timer_11E)) {
+            vars->timer_11E = FloatToInt(math_random_float_range(1200.0f, 2400.0f));
             if (object[0x43] != 1) anim_start_blended(object, 1, 0, 10);
         } else if ((object[0x60] & 2) && object[0x43] != 0) {
             anim_start_blended(object, 0, 0, 10);
@@ -161,24 +162,24 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
         tracking = 1;
         distance = vec_distance_xy(object + 0x10, (&g_hero.motion));
         if (distance < 8.0f && FastDiffRots(*(float *)(object + 0xF8), fast_arc_tan(g_hero.motion.body_center[0] - *(float *)(object + 0x10), g_hero.motion.body_center[1] - *(float *)(object + 0x14))) < 1.5707965f) {
-            if (FastVecLength((g_hero.motion.displacement)) > 0.01f) *(int *)(vars + 0x114) = 120;
-            else fast_dec_word_timer(vars + 0x114);
-        } else if (*(int *)(vars + 0x114)) {
-            *(int *)(vars + 0x114) = 0;
-            qcopy(vars + 0x100, g_hero.motion.body_center);
+            if (FastVecLength((g_hero.motion.displacement)) > 0.01f) vars->timer_114 = 120;
+            else fast_dec_word_timer(&vars->timer_114);
+        } else if (vars->timer_114) {
+            vars->timer_114 = 0;
+            qcopy(vars->unk_100, g_hero.motion.body_center);
         }
-        if (fast_dec_word_timer(vars + 0x118)) {
-            *(int *)(vars + 0x118) = FloatToInt(math_random_float_range(180.0f, 300.0f));
+        if (fast_dec_word_timer(&vars->timer_118)) {
+            vars->timer_118 = FloatToInt(math_random_float_range(180.0f, 300.0f));
             a = math_random_float_range(-90.0f, 90.0f);
             heading = FastAddRotations(*(float *)(object + 0xF8), a * 0.017453294f);
             b = math_random_float_range(0, 30.0f);
-            vec_build_spherical_offset((float *)(vars + 0x100), 6.0f, heading, b * 0.017453294f);
-            FastVecAdd((float *)(vars + 0x100), (float *)(vars + 0x100), (float *)(object + 0x10));
+            vec_build_spherical_offset((float *)vars->unk_100, 6.0f, heading, b * 0.017453294f);
+            FastVecAdd((float *)vars->unk_100, (float *)vars->unk_100, (float *)(object + 0x10));
         }
-        if (*(int *)(vars + 0x114)) {
+        if (vars->timer_114) {
             qcopy(destination, g_hero.motion.body_center);
             rate = 0.04f;
-        } else qcopy(destination, vars + 0x100);
+        } else qcopy(destination, vars->unk_100);
     }
     if (tracking) {
         qcopy(origin, object + 0x10);
@@ -190,12 +191,12 @@ void UpdateJobaPurchaseController_us2(u8 *object) {
         else if (yaw < -1.5707965f) yaw = -1.5707965f;
         if (pitch > 0.52359885f) pitch = 0.52359885f;
         else if (pitch < -0.52359885f) pitch = -0.52359885f;
-        *(float *)(vars + 0x64) = pitch;
-        *(float *)(vars + 0x68) = yaw * 0.6f;
-        *(float *)(vars + 0xE8) = yaw * 0.4f;
+        vars->pitch = pitch;
+        vars->unk_068 = yaw * 0.6f;
+        vars->unk_0E8 = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags) *(float *)(vars + 0x70) = 2.75f;
+    if (g_unlocked_item_flags) vars->unk_070 = 2.75f;
     for (index = 0; index < 2; index++)
-        moby_update_eased_node((char *)object, vars + index * 0x80, (char *)index, rate, 0.3f);
+        moby_update_eased_node((char *)object, (u8 *)vars + index * 0x80, (char *)index, rate, 0.3f);
     return;
 }

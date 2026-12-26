@@ -1,17 +1,10 @@
 #include "common.h"
+#include "pvars/snapper.h"
+#include "pvars/fan.h"
+#include "pvars/grulch.h"
+#include "pvars/proximity_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ClaimNearestObjectSlotVars {
-    /* 0x00 */ u8 pad_00[0x240];
-    /* 0x240 */ f32 unk_240[4];
-    /* 0x250 */ u8 pad_250[0x4D0];
-    /* 0x720 */ s32 *unk_720;
-    /* 0x724 */ u8 pad_724[0x24];
-    /* 0x748 */ s32 *unk_748;
-    /* 0x74C */ void *nearest;
-} ClaimNearestObjectSlotVars;
 
 extern s32 g_path_l17_table[];
 
@@ -34,14 +27,14 @@ extern s32 func_2DF570(s32, s32, s32, s32, s32);
 /* func_L17_003C7C70 is defined in L17_003C7C70-tilt-g8.c. */
 
 /* Slowly pulses the object between two colours (moby class 2363). */
-void color_pulse_update(s32 moby)
+void color_pulse_update(Moby *moby)
 {
     f32 t = (f32)(g_flash_frame_counter % 150) * (1.0f / 150.0f);
     f32 ang = (t + t) * 3.1415927f;
 
     if (ang > 3.1415927f)
         ang = ang - 6.2831855f;
-    *(s32 *)(moby + 0x78) = func_2F0108(0x80464646u, 0x80828282u,
+    moby->glow_color = func_2F0108(0x80464646u, 0x80828282u,
                                       (FastSin(ang) + 1.0f) * 0.5f);
 }
 
@@ -85,7 +78,6 @@ s32 coll_is_point_inside_bounds(u8 *moby, TI128 *point, f32 limit_y, f32 limit_x
     return 0;
 }
 
-
 extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
 extern f32 fast_arc_tan(f32, f32);
 extern f32 FastDiffRots(f32, f32);
@@ -97,11 +89,11 @@ extern void add_vectors(void *, void *, void *);
    front of it (moby class 2478). */
 void fan_l17_update(Moby *moby)
 {
-    f32 *vars = moby->pvars;
+    FanVars *vars = moby->pvars;
     TI128 here __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
 
-    vars[2] = g_fan_var_value;
+    vars->unk_08 = g_fan_var_value;
     switch (moby->state) {
     case 0:
         moby->position[2] = moby->position[2] - 0.05f;
@@ -123,7 +115,7 @@ void fan_l17_update(Moby *moby)
             break;
         }
         moby->state = 3;
-        vars[3] = 0;
+        vars->unk_0C = 0;
         /* fall through */
     case 3:
         if (g_hero.grounded_frames != 0) {
@@ -132,12 +124,12 @@ void fan_l17_update(Moby *moby)
         }
         here = *(TI128 *)&g_hero.motion;
         if (coll_is_point_inside_bounds(moby, &here, 60.0f, 2.5f)) {
-            ApproachValue(vars + 3, vars[2] * (1.0f / 60.0f), vars[2] * 0.0011111112544313073f);
+            ApproachValue(&vars->unk_0C, vars->unk_08 * (1.0f / 60.0f), vars->unk_08 * 0.0011111112544313073f);
         } else {
-            ApproachValue(vars + 3, 0.0f, vars[2] * 0.0005555556272156537f);
+            ApproachValue(&vars->unk_0C, 0.0f, vars->unk_08 * 0.0005555556272156537f);
         }
-        dir[0] = FastCos(moby->rot[2]) * vars[3];
-        dir[1] = FastSin(moby->rot[2]) * vars[3];
+        dir[0] = FastCos(moby->rot[2]) * vars->unk_0C;
+        dir[1] = FastSin(moby->rot[2]) * vars->unk_0C;
         dir[2] = 0;
         add_vectors(&here, g_hero.motion.platform_delta, dir);
         break;
@@ -145,7 +137,7 @@ void fan_l17_update(Moby *moby)
     if (moby->state != 3) {
         if (moby->position[2] <= g_hero.motion.pos[2]) {
             *(TI128 *)dir = *(TI128 *)&g_hero.motion;
-            if (coll_is_point_inside_bounds(moby, (TI128 *)dir, vars[0], vars[1])) {
+            if (coll_is_point_inside_bounds(moby, (TI128 *)dir, vars->limit_y, vars->limit_x)) {
                 moby->state = 2;
                 return;
             }
@@ -155,8 +147,6 @@ void fan_l17_update(Moby *moby)
         }
     }
 }
-
-
 
 extern u16 *g_group_l17_member_table[];
 
@@ -194,25 +184,18 @@ void grulch_activate_group_members(Moby *moby)
     }
 }
 
-
-
-
-
 /* Updates the creature's animation and counts up a frame counter. */
 void grulch_update_animation(Moby *moby) {
-    s32 vars = (s32)moby->pvars;
+    GrulchVars *vars = (s32)moby->pvars;
 
-    func_320B58(moby, vars + 0x50);
-    func_2EEAF8(vars + 0x3FC);
-    func_2EEB28(vars + 0x402);
+    func_320B58(moby, (s32)vars + 0x50);
+    func_2EEAF8((int)&vars->unk_3FC);
+    func_2EEB28((s32)vars + 0x402);
     if (moby->state_time < 0xFFFF) {
         moby->state_time = moby->state_time + 1;
     }
-    func_327E68(moby, vars + 0x350, 1, 1, 2.5f);
+    func_327E68(moby, (s32)vars + 0x350, 1, 1, 2.5f);
 }
-
-
-
 
 /* Claims the shared slot at state+0x720 for this object (index into the object array):
    taken when free or when its holder is in state 0xFE/0xFD, then in mode 1 handed to the
@@ -224,7 +207,7 @@ int ClaimNearestObjectSlot(Moby *object)
 {
     char *base = (char *)g_moby_l17_pool;
     int index = ((char *)object - base) >> 8;
-    ClaimNearestObjectSlotVars *state = object->pvars;
+    SnapperVars *state = object->pvars;
     int other;
     char *target;
     float *nearest;
@@ -236,21 +219,21 @@ int ClaimNearestObjectSlot(Moby *object)
     other = *((int *)state->unk_720);
     if (other == -1 || (target = base + (other << 8)) == 0
         || *(u8 *)(target + 0x20) == 0xFE || *(u8 *)(target + 0x20) == 0xFD) {
-        *state->unk_720 = index;
-        *state->unk_748 = 1;
+        *(s32 *)state->unk_720 = index;
+        *(s32 *)state->unk_748 = 1;
         nearest = state->nearest;
-        *nearest = fast_vec_dist(object->position, state->unk_240);
+        *nearest = fast_vec_dist(object->position, state->aim.position);
         return 0;
     }
     if (*((int *)state->unk_748) == 1) {
         if (index == other) {
-            *state->unk_748 = 2;
+            *(s32 *)state->unk_748 = 2;
             return 1;
         }
-        distance = fast_vec_dist(object->position, state->unk_240);
+        distance = fast_vec_dist(object->position, state->aim.position);
         best = state->nearest;
         if (distance < *best) {
-            *state->unk_720 = index;
+            *(s32 *)state->unk_720 = index;
             *best = distance;
             return 0;
         }
@@ -263,19 +246,19 @@ int ClaimNearestObjectSlot(Moby *object)
 /* Gives up the shared slot if this object is the one holding it. */
 void grulch_release_slot(Moby *moby)
 {
-    s32 vars = (s32)moby->pvars;
-    s32 *slot = *(s32 **)(vars + 0x720);
+    SnapperVars *vars = (s32)moby->pvars;
+    s32 *slot = vars->unk_720;
 
     if (*slot == ((s32)moby - g_moby_l17_pool) >> 8) {
         *slot = -1;
-        *(s32 *)(*(s32 *)(vars + 0x748)) = 0;
+        *(s32 *)((s32)vars->unk_748) = 0;
     }
 }
 
 /* Picks a random point on the object's path that is more than 3 units away from it. */
 s32 grulch_pick_random_path_point(Moby *moby) {
     s32 point_index;
-    s32 path = g_path_l17_table[*(s32 *)((s32)moby->pvars + 0x684)];
+    s32 path = g_path_l17_table[((SnapperVars *)moby->pvars)->path];
     s32 point_count = *(s32 *)path;
     s32 attempts = 0;
 
@@ -293,18 +276,16 @@ s32 grulch_pick_random_path_point(Moby *moby) {
 
 /* Tells whether the way to the target is clear (1 if nothing blocks it). */
 s32 grulch_is_target_reachable(Moby *moby) {
-    s32 vars = (s32)moby->pvars;
+    SnapperVars *vars = (s32)moby->pvars;
 
-    if (func_2DF570((int)moby->position, vars + 0x240, 0, moby, 0) == 0)
+    if (func_2DF570((int)moby->position, (int)vars->aim.position, 0, moby, 0) == 0)
         return 1;
-    return g_aim_hit_result == *(s32 *)(vars + 0x250);
+    return g_aim_hit_result == (s32)vars->aim.moby;
 }
 
 /* func_L17_003E8A58 is defined in L17_003E8A58-fighter-g8.c. */
 
 /* func_L17_00417DB0 is in L17_003C7C70-f7-g8.c. */
-
-
 
 /* func_L17_0041E208 is defined in L17_0041E208-g8.c. */
 
@@ -329,7 +310,7 @@ extern int subtitle_request_voice_line(int,int);
    that entity dies. */
 void UpdateProximityPickup(Moby *moby)
 {
-    int *vars=moby->pvars;
+    ProximityPickupVars *vars=moby->pvars;
     unsigned short id;
     unsigned char *position;
     int pass,sign,count;
@@ -374,10 +355,10 @@ void UpdateProximityPickup(Moby *moby)
                     counter=(((short)pickupId>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
                     if((*counter&7)!=7)++*counter;
                 }
-                if(*(int *)vars!=-1) {
+                if(vars->unk_00!=-1) {
                     ((unsigned short *)moby)[0x1a]|=1;
                     moby->in_view=0;
-                    moby_set_flag_bit(&entity_base_ptr[*vars],1);
+                    moby_set_flag_bit(&entity_base_ptr[vars->unk_00],1);
                     moby_set_state(moby,1,-1);
                 } else goto remove_self;
             }
@@ -388,9 +369,9 @@ remove_self:
     DeleteMoby(moby);
     return;
 inactive:
-    if(*(int *)vars!=-1) {
+    if(vars->unk_00!=-1) {
         int state;
-        state=entity_base_gp[*vars].state;
+        state=entity_base_gp[vars->unk_00].state;
         if(state==0xfe)goto dead;
         if(state!=0xfd)goto done;
     }
@@ -408,7 +389,6 @@ done:;
 /* func_L17_0041F180 is defined in L17_collision.c. */
 
 /* func_L17_0041F478 is defined in L17_003C7C70-link.c. */
-
 
 /* func_L17_00420758 is defined in L17_collision.c. */
 

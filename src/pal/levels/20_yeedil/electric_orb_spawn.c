@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/electric_orb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void set_identity_rotation_rows(void *);
@@ -20,7 +21,7 @@ extern Vec4 g_electric_orb_basis_vectors[8];
 /* Creates the electric orb at a position and sets up the directions of its eight arms. */
 unsigned char *electric_orb_spawn_pal(unsigned char *owner, const Vec4 *position) {
     Moby *object = CreateMoby(0x1316);
-    unsigned char *state;
+    ElectricOrbVars *state;
     Vec4 *x, *y, *z;
     int i, j, k;
     if (object) {
@@ -29,10 +30,10 @@ unsigned char *electric_orb_spawn_pal(unsigned char *owner, const Vec4 *position
         state = object->pvars;
         object->update_dist = 255;
         object->parent = owner;
-        *(int *)state = 4;
-        *(unsigned int *)(state + 4) = g_electric_orb_state_color[0] & 0xFFFFFF;
-        *(int *)(state + 0x10) = 0;
-        *(int *)(state + 0x14) = 0;
+        state->unk_00 = 4;
+        state->rgb = g_electric_orb_state_color[0] & 0xFFFFFF;
+        state->alpha_bits = 0;
+        state->unk_14 = 0;
         for (i = 7; i >= 0; --i) g_orb_trail_counts[i] = 0;
         x = (Vec4 *)object->rot_rows;
         z = (Vec4 *)object->rot_rows[2];

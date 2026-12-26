@@ -1,22 +1,10 @@
 #include "common.h"
+#include "pvars/flying_boss.h"
+#include "pvars/todano_path_wandering.h"
+#include "pvars/zone_event_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TodanoPathFindVars {
-    /* 0x00 */ u8 pad_00[0x298];
-    /* 0x298 */ s32 unk_298;
-    /* 0x29C */ u8 pad_29C[0x14];
-    /* 0x2B0 */ s32 unk_2B0;
-    /* 0x2B4 */ s32 unk_2B4;
-} TodanoPathFindVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TodanoPartSpawnVars {
-    /* 0x00 */ u8 pad_00[0x7C];
-    /* 0x7C */ f32 unk_7C;
-} TodanoPartSpawnVars;
 
 /* func_L12_0041E3E8 is defined in L12_0041E3E8-update-g8.c. */
 
@@ -90,21 +78,21 @@ s32 path_find_visible_point(Moby *object)
 {
     f32 from[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
-    TodanoPathFindVars *state = object->pvars;
+    TodanoPathWanderingVars *state = object->pvars;
     s32 *list = g_path_zone_table[state->unk_298];
     s32 i;
 
     qcopy(from, object->position);
     from[2] += 0.5f;
     for (i = 0; i < list[0]; i++) {
-        if (i == state->unk_2B0)
+        if (i == state->number)
             continue;
         qcopy(to, (VecQuad *)list + i + 1);
         to[2] += 0.5f;
         if (CollLine(from, to, 2, object, 0) == 0)
             return i;
     }
-    return state->unk_2B0;
+    return state->number;
 }
 
 /* func_L12_00425178 is defined in L12_00425178-g8.c. */
@@ -115,14 +103,14 @@ extern f32 vec_distance_xy(void *, void *);
 
 /* Looks along the path for a point at the hero's height that the hero is close to, and remembers it as the target point. */
 void path_find_nearby_point_at_hero_height(Moby *self) {
-    TodanoPathFindVars *state = self->pvars;
-    s32 i = state->unk_2B4 + 1;
+    TodanoPathWanderingVars *state = self->pvars;
+    s32 i = state->target + 1;
     u32 *entry = g_path_zone_table[state->unk_298];
 
     while (i < *(s32 *)entry) {
         if (math_fabs(*(f32 *)((u8 *)entry + (i * 16 + 0x18)) - *(f32 *)((u8 *)entry + 0x18)) < 2.0f) {
             if (vec_distance_xy(g_hero.motion.pos, (u8 *)entry + (i * 16 + 0x10)) < 6.0f)
-                state->unk_2B4 = i;
+                state->target = i;
         }
         i++;
     }
@@ -140,12 +128,12 @@ extern void func_L12_0031E1D0(u8 *, s32, s32);
 /* Waits for the hero to enter its zone, then marks the level event and moves on. */
 void zone_event_trigger_update(u8 *moby) {
     Moby *self = moby;
-    s32 *vars;
+    ZoneEventTriggerVars *vars;
 
     if (self->state == 0) {
         vars = self->pvars;
-        if (*vars != -1) {
-            if (IsPointInCuboid(&g_hero.motion, *vars) != 0) {
+        if (vars->cuboid_index != -1) {
+            if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
                 g_zone_event_flag = 1;
                 func_L12_0031E1D0(self, 1, -1);
             }
@@ -165,7 +153,7 @@ extern u8 *SpawnSpinningSparkParticle(void *, f32, f32, f32, s32, void *, f32, u
 /* Sprays three small spark particles upward from the object. */
 void part_spawn_three_sparks(Moby *self)
 {
-    TodanoPartSpawnVars *state = self->pvars;
+    FlyingBossVars *state = self->pvars;
     f32 pos[4];
     f32 velocity[4];
     u8 *spark1;

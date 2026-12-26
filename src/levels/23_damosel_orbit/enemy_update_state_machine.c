@@ -1,49 +1,9 @@
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselEnemy2Vars {
-    /* 0x00 */ u8 pad_00[0x26];
-    /* 0x26 */ s16 unk_26;
-    /* 0x28 */ u8 pad_28[0x10];
-    /* 0x38 */ void *unk_38;
-    /* 0x3C */ u8 pad_3C[0xD4];
-    /* 0x110 */ s16 unk_110;
-    /* 0x112 */ u8 pad_112[0x62];
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ u16 unk_178;
-    /* 0x17A */ u8 pad_17A[0x46];
-    /* 0x1C0 */ f32 unk_1C0[4];
-    /* 0x1D0 */ u8 pad_1D0[0x80];
-    /* 0x250 */ s32 unk_250;
-    /* 0x254 */ u8 pad_254[0x1C];
-    /* 0x270 */ f32 unk_270;
-    /* 0x274 */ u8 pad_274[0x8];
-    /* 0x27C */ f32 distance;
-    /* 0x280 */ u8 pad_280[0x20];
-    /* 0x2A0 */ void *unk_2A0;
-    /* 0x2A4 */ s16 unk_2A4;
-    /* 0x2A6 */ s16 unk_2A6;
-    /* 0x2A8 */ f32 unk_2A8;
-    /* 0x2AC */ u8 pad_2AC[0x54];
-    /* 0x300 */ f32 unk_300[4];
-    /* 0x310 */ u8 pad_310[0x10];
-    /* 0x320 */ void *unk_320;
-    /* 0x324 */ s16 unk_324;
-    /* 0x326 */ s16 unk_326;
-    /* 0x328 */ void *unk_328;
-    /* 0x32C */ void *unk_32C;
-    /* 0x330 */ f32 start_pos[4];
-    /* 0x340 */ f32 target_pos[4];
-    /* 0x350 */ u8 pad_350[0x64];
-    /* 0x3B4 */ s32 sound;
-    /* 0x3B8 */ f32 unk_3B8;
-    /* 0x3BC */ s16 unk_3BC;
-    /* 0x3BE */ s16 unk_3BE;
-} DamoselEnemy2Vars;
 
 /* func_L23_003BEA00 is a unit of its own: it reads $gp (hence -g8) and has a switch.
    Two return types decide its bytes, and both are the callees' real ones:
@@ -149,25 +109,25 @@ void enemy_update_state_machine(Moby *object)
         mothership_project_point_onto_surface(state->unk_300,0.0f);
     }
     if (object->behavior==3) {
-        flags=moby_dispatch_action_by_kind(object,(SDataCallDispatchContext *)((char *)state+0x140));
+        flags=moby_dispatch_action_by_kind(object,(SDataCallDispatchContext *)&state->reaction.fade.timer);
         if (state->sound!=-1) {
             snd_stop_voice(state->sound); state->sound=-1;
         }
-        if (object->next_seq==8 && FastVecLength((char *)state+0x1C0)>0.0f) {
+        if (object->next_seq==8 && FastVecLength(state->reaction.velocity)>0.0f) {
             if (state->unk_270<g_mothership_surface_radius) mothership_project_point_onto_surface(object->position,0.0f);
-            *(VecQuad *)local=0; local[2]=state->unk_174;
+            *(VecQuad *)local=0; local[2]=state->reaction.height;
             *(VecQuad *)point=*(VecQuad *)local;
             matrix_mul_vec3(point,point,object->rot_rows);
             FastVecAdd(point,point,object->position);
-            vec_scale_to_length(difference,state->unk_1C0,4.0f);
+            vec_scale_to_length(difference,state->reaction.velocity,4.0f);
             FastVecAdd(point,point,difference);
             coll_sweep_from_object(object,point,0x90000,0,1,0,5.0f,100.0f,0.0f);
         }
-        if ((state->unk_178&1) && state->unk_2A4==0) {
+        if ((state->reaction.flags&1) && state->unk_2A4==0) {
             snd_play_from_class_bank(5,0,(char *)object,0x7E5);
             SpawnExplosion(((char *)state->unk_2A0)+0x10,1,35,20,20,20,45,1,2.5f,20.0f,1,0,0,0);
             state->unk_2A4=1;
-            if (state->unk_38==(char *)g_hero.moby) {
+            if ((void *)state->info.attacker==(char *)g_hero.moby) {
                 qcopy(difference, object->position);
                 mothership_project_point_onto_surface((char *)difference,0.0f);
                 index=boss_pick_random_ready_attack();
@@ -180,7 +140,7 @@ void enemy_update_state_machine(Moby *object)
         else if (flag_set_first_pending(object) && object->next_seq==8) {
             snd_start_in_slot(31,0,0);
             moby_play_anim_and_link((char *)object,8,0,4,2,1.0f);
-            state->unk_26=25; state->unk_2A6=0;
+            state->info.hit_timer=25; state->timer_2A6=0;
             SpawnExplosion(((char *)state->unk_2A0)+0x10,0,10,15,15,15,15,0,1.0f,20.0f,0,0,0,0);
         } else if ((flags & 2UL) == 2UL) moby_set_state(object,5,0);
     }
@@ -220,7 +180,7 @@ void enemy_update_state_machine(Moby *object)
         if (flag_set_second_pending(object) && object->next_seq!=1)
             moby_play_anim_and_link((char *)object,1,0,4,3,1.0f);
         moby_call_helper_with_blocks((char *)object);
-        if (state->unk_110) {
+        if (state->move.ground_frames) {
             moby_set_state(object,5,0);
             moby_play_anim_and_link((char *)object,3,0,10,3,1.0f);
         } else {
@@ -245,7 +205,7 @@ void enemy_update_state_machine(Moby *object)
         if (flag_set_second_pending(object)) {
             state->unk_250=200;
             state->unk_2A8=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
-            state->unk_320=(char *)(&g_hero.motion);
+            state->target=(char *)(&g_hero.motion);
         }
         if (!object->in_view) state->unk_2A8=g_enemy_timer_float_idle;
         else if (state->unk_2A8==g_enemy_timer_float_idle)
@@ -265,7 +225,7 @@ void enemy_update_state_machine(Moby *object)
             moby_set_state(object,5,0); state->unk_250=0;
         } else if (state->distance>g_enemy_chase_time_limit ||
                    ((unsigned int)(object->next_seq-5)<2 && state->distance>g_enemy_chase_time_limit-2.0f)) {
-            state->unk_320=(char *)(&g_hero.motion); UpdatePathFollowing(object);
+            state->target=(char *)(&g_hero.motion); UpdatePathFollowing(object);
         } else {
             moby_play_anim_and_link((char *)object,3,0,10,1,1.0f); moby_call_helper_with_blocks((char *)object);
         }
@@ -288,7 +248,7 @@ void enemy_update_state_machine(Moby *object)
         moby_transform_joint_to_world(state->unk_2A0,1,state->start_pos);
         moby_transform_joint_to_world(state->unk_2A0,0,state->target_pos);
         if ((int)object->state_time>g_enemy_high_health_threshold) {
-            state->unk_320=(char *)(&g_hero.motion);
+            state->target=(char *)(&g_hero.motion);
             if (state->distance<g_enemy_min_state_time) moby_set_state(object,10,2);
             UpdatePathFollowing(object);
         }

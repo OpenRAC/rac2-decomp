@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/breakable_debris4483.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float math_random_float_range(float, float);
@@ -86,7 +87,7 @@ extern int g_debris_piece_color __attribute__((sda));
 void breakable_l06_debris_update_pal(Moby *obj)
 {
     float pos[4], a[4], b[4], c[4];
-    char *vars = obj->pvars;
+    BreakableDebris4483Vars *vars = obj->pvars;
     char *hit;
     int state = obj->state;
     int i;
@@ -102,7 +103,7 @@ void breakable_l06_debris_update_pal(Moby *obj)
         break;
     case 1:
         hit = moby_get_hit(obj, 0x4010000, 0);
-        if (hit && !*(int *)vars) {
+        if (hit && !vars->unk_00) {
             *(VecQuad *)a = 0;
             a[1] = a[0] = 3.0f;
             *(float *)(hit + 0x18) = 0.75f;

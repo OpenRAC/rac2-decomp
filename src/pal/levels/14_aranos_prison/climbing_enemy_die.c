@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void group_destroy_attached_parts(char *, char *);
@@ -16,12 +17,12 @@ extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, f
 /* Kills a climbing enemy: detaches its parts, spawns an explosion and a sound, and throws debris. */
 void climbing_enemy_die_pal(Moby *moby)
 {
-    char *vars;
+    ClimbingEnemyVars *vars;
     VecQuad spawn_pos[1];
     VecQuad velocity;
 
     vars = moby->pvars;
-    group_destroy_attached_parts(moby, vars + 0x300);
+    group_destroy_attached_parts(moby, &vars->unk_300);
     SetDeathBits_pal(moby, 0, 3);
     spawn_pos[0] = 0;
     ((float *)spawn_pos)[2] = 0.75f;
@@ -29,6 +30,6 @@ void climbing_enemy_die_pal(Moby *moby)
     FastVecAdd(spawn_pos, spawn_pos, moby->position);
     SpawnExplosion_pal(spawn_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, 0);
     PlayMobySound(6, 0, moby);
-    vec_scale_to_length(&velocity, vars + 0x1C0, 0.060000002f);
+    vec_scale_to_length(&velocity, vars->reaction.velocity, 0.060000002f);
     part_spawn_masked_debris_pal(moby, 1016, &velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
 }

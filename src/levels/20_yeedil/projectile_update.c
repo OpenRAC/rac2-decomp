@@ -1,12 +1,8 @@
 #include "common.h"
+#include "pvars/projectile4850.h"
+#include "pvars/rotating_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilObjectFillVars {
-    /* 0x00 */ u8 pad_00[0x84];
-    /* 0x84 */ void *unk_84;
-} YeedilObjectFillVars;
 
 /* The grouped quadword copy: the R5900 lq/sq pair with both addresses in registers,
    and the copy as the scheduling barrier the retail's inline-asm macro was. */
@@ -36,16 +32,16 @@ extern char g_spark_position[];
 /* Flies a shot forward each frame, checks what it hits, and on a hit makes sparks and removes the shot. */
 void projectile_l20_update(Moby *moby) {
     char *position = moby->position;
-    char *vars = moby->pvars;
+    Projectile4850Vars *vars = moby->pvars;
     char *velocity;
     char hit_info[0x30];
 
-    *(VecQuad *)vars = *(VecQuad *)position;
-    velocity = vars + 0x10;
+    *(VecQuad *)vars->unk_00 = *(VecQuad *)position;
+    velocity = ((char *)vars->unk_10);
     FastVecAdd(position, position, velocity);
-    make_hit_descriptor(hit_info, (int)moby, 0x10001, velocity, *(float *)(vars + 0x2C));
+    make_hit_descriptor(hit_info, (int)moby, 0x10001, velocity, vars->radius);
     if (CollLine(vars, position, 0, (int)moby->parent, hit_info) != 0
-        || fast_dec_word_timer(vars + 0x20) != 0) {
+        || fast_dec_word_timer(&vars->unk_20) != 0) {
         part_l20_spawn_spark_burst(g_spark_position, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
         DeleteMoby((int)moby);
@@ -57,7 +53,7 @@ void projectile_l20_update(Moby *moby) {
 
 /* Fills in the settings block of this object and copies one position vector into it. */
 void object_fill_settings_block(Moby *moby) {
-    YeedilObjectFillVars *state = moby->pvars;
+    RotatingObjectVars *state = moby->pvars;
 
     *(f32 *)(((char *)state->unk_84) + 0x0) = 8.0f;
     *(f32 *)(((char *)state->unk_84) + 0x4) = 2.5f;
@@ -65,5 +61,5 @@ void object_fill_settings_block(Moby *moby) {
     *(u16 *)(((char *)state->unk_84) + 0x1A) = 0;
     *(u8 *)(((char *)state->unk_84) + 0x1E) = 1;
     *(u8 *)(((char *)state->unk_84) + 0x1F) = 0;
-    *(VecQuad *)(((char *)state->unk_84) + 0x20) = *(VecQuad *)((char *)state + 0x60);
+    *(VecQuad *)(((char *)state->unk_84) + 0x20) = *(VecQuad *)&state->unk_60;
 }

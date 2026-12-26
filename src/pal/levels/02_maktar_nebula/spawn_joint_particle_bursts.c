@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/chainblade.h"
 #include "structs/moby.h"
 extern void transform_vector(void *, void *, void *);
 extern void moby_transform_joint_point(char *, int, void *);
@@ -49,7 +50,7 @@ void SpawnJointParticleBursts_pal(Moby *self, int joint, int mirror) {
     moby_transform_joint_to_world(self, joint, origin);
     moby_transform_joint_point(self, joint, matrix);
     qcopy(direction, matrix + 8);
-    strength = FastVecLength(self->pvars + 0x1B0) * 2.7777777f +
+    strength = FastVecLength(((ChainbladeVars *)self->pvars)->move.velocity) * 2.7777777f +
                math_random_float_range(0.0f, 0.1f);
     if (strength > 1.0f) strength = 1.0f;
     else if (strength < 0.0f) strength = 0.0f;

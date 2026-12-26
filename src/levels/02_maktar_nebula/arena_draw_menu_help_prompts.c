@@ -28,7 +28,7 @@ extern WeaponRow g_material_l02_table[];
 extern u8 *g_arena_challenge_table_2[] SDATA(D_L02_001B1190);
 
 extern void gfx_append_draw_list_packet_c(void);
-extern void *table_find_by_id(u8 *, int);
+extern void *image_table_find(u8 *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, float, int, float, float, float, float);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern int arena_get_challenge_save_index(int);
@@ -83,14 +83,14 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     entry = 0x8710;
     state = object->pvars;
     half = 0.5f;
-    label = (char *)table_find_by_id(g_arena_menu_base + entry, 0x49);
+    label = (char *)image_table_find(g_arena_menu_base + entry, 0x49);
     x = (float)g_help_prompt_x;
     one = 1;
     fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, half, one);
     sc = 1.0f;
     z = 0.0f;
     gfx_draw_scaled_object_two_axes(label, x, g_help_l02_prompt_color_b, fy, g_help_prompt_scale, sc, z);
-    label = (char *)table_find_by_id(g_arena_menu_base + entry, 0x48);
+    label = (char *)image_table_find(g_arena_menu_base + entry, 0x48);
     x = (float)g_help_prompt_x;
     fy = (float)label_y(label, (float)g_help_prompt_y, g_hud_label_scale, half, 1);
     gfx_draw_scaled_object_two_axes(label, x, g_help_l02_prompt_color_a, fy, g_help_prompt_scale, sc, z);
@@ -100,7 +100,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
     color = FastTweenColor(g_help_l02_prompt_color_a, g_help_l02_prompt_color_b, pulse);
     if (enabled) {
         if (state->unk_118 != 0) {
-            label = (char *)table_find_by_id(g_arena_menu_base + 0x8710, 0x4b);
+            label = (char *)image_table_find(g_arena_menu_base + 0x8710, 0x4b);
             k3 = 1;
             x3 = (float)g_help_prompt_button_x;
             if (g_pad_state.held & PAD_LEFT) button_color = g_help_prompt_pressed_color; else button_color = color;
@@ -118,7 +118,7 @@ void arena_draw_menu_help_prompts(Moby *object, int enabled)
                 entry_record = (HelpEntry *)&g_material_l02_table[g_item_slot_to_record[ITEM_GRAVITY_BOMB]].is_weapon;
                 if (entry_record->available == 0) continue;
             }
-            label = (char *)table_find_by_id(g_arena_menu_base + 0x8710, 0x4a);
+            label = (char *)image_table_find(g_arena_menu_base + 0x8710, 0x4a);
             one = 1;
             button_color = (g_pad_state.held & PAD_RIGHT) ? g_help_prompt_alt_color : color;
             next_x = (float)g_help_l02_prompt_next_x;

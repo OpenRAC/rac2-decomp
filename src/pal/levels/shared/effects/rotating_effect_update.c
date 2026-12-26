@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/rotating_effect.h"
 #include "structs/vector.h"
 typedef struct { unsigned char b[256]; } EffectSlot;
 extern EffectSlot *g_moby_l04_pool;
@@ -13,45 +15,45 @@ extern int fast_dec_word_timer(void *);
 extern void glow_ring_update_pal(void *);
 
 /* Updates a three-part rotating effect and cycles its highlighted part. */
-void rotating_effect_update_pal(unsigned char *moby) {
-    unsigned char *vars=*(unsigned char **)(moby + 0x68);
+void rotating_effect_update_pal(Moby *moby) {
+    RotatingEffectVars *vars=moby->pvars;
     float delta=0;
     int tick;
-    if(*(int *)(vars + 0x10)!=-1) {
-        if ((unsigned)(g_moby_l04_pool[*(int *)(vars + 0x10)].b[0x20]-2)>=2) return;
+    if(vars->unk_10!=-1) {
+        if ((unsigned)(g_moby_l04_pool[vars->unk_10].b[0x20]-2)>=2) return;
     }
-    if(moby[0x20]==0) {
-        *(float *)(moby + 0x18)+=0.5f; *(float *)(vars + 0x54)=0; *(int *)(vars + 0)=0;
-        *(float *)(vars + 0x58)=*(float *)(moby + 0x18); moby[0x30]=255; *(unsigned short *)(moby + 0x32)=127;
-        *(float *)(moby + 0x2C)=*(float *)(*(unsigned char **)(moby + 0x24) + 0x24);
-        *(int *)(vars + 4)=0; *(int *)(vars + 8)=0; *(int *)(vars + 12)=0;
-        glow_l04_ring_init_pal(moby); moby[0x20]=1;
+    if(moby->state==0) {
+        moby->position[2]+=0.5f; vars->phase=0; vars->unk_00=0;
+        vars->base_height=moby->position[2]; moby->update_dist=255; moby->draw_dist=127;
+        moby->scale=*(float *)((unsigned char *)moby->pclass + 0x24);
+        *(int *)&vars->unk_04=0; *(int *)&vars->unk_08=0; *(int *)&vars->unk_0C=0;
+        glow_l04_ring_init_pal(moby); moby->state=1;
     }
-    if(!*(unsigned char **)(vars + 4))*(unsigned char **)(vars + 4)=moby_create_at_parent_pose(moby,(void *)0xB1C,1.0f);
-    if(!*(unsigned char **)(vars + 8))*(unsigned char **)(vars + 8)=moby_create_at_parent_pose(moby,(void *)0xB1D,1.0f);
-    if(!*(unsigned char **)(vars + 12))*(unsigned char **)(vars + 12)=moby_create_at_parent_pose(moby,(void *)0xB1E,1.0f);
-    if(!*(unsigned char **)(vars + 4)||!*(unsigned char **)(vars + 8)||!*(unsigned char **)(vars + 12))return;
-    *(float *)(moby + 0xF8)=FastAddRotations(*(float *)(moby + 0xF8),0.062831864f);
-    math_update_wrapped_angle_offset(moby,vars+0x54,&delta,0.01f,0.12566373f,*(float *)(vars + 0x58));
+    if(!vars->unk_04)vars->unk_04=moby_create_at_parent_pose(moby,(void *)0xB1C,1.0f);
+    if(!vars->unk_08)vars->unk_08=moby_create_at_parent_pose(moby,(void *)0xB1D,1.0f);
+    if(!vars->unk_0C)vars->unk_0C=moby_create_at_parent_pose(moby,(void *)0xB1E,1.0f);
+    if(!vars->unk_04||!vars->unk_08||!vars->unk_0C)return;
+    moby->rot[2]=FastAddRotations(moby->rot[2],0.062831864f);
+    math_update_wrapped_angle_offset(moby,&vars->phase,&delta,0.01f,0.12566373f,vars->base_height);
     tick=g_game_tick_counter;
-    *(VecQuad *)(*(unsigned char **)(vars + 4) + 0x10)=*(VecQuad *)(moby + 0x10);
-    *(VecQuad *)(*(unsigned char **)(vars + 8) + 0x10)=*(VecQuad *)(moby + 0x10);
-    *(VecQuad *)(*(unsigned char **)(vars + 12) + 0x10)=*(VecQuad *)(moby + 0x10);
-    *(VecQuad *)(*(unsigned char **)(vars + 4) + 0xF0)=*(VecQuad *)(moby + 0xF0);
-    *(VecQuad *)(*(unsigned char **)(vars + 8) + 0xF0)=*(VecQuad *)(moby + 0xF0);
-    *(VecQuad *)(*(unsigned char **)(vars + 12) + 0xF0)=*(VecQuad *)(moby + 0xF0);
+    *(VecQuad *)(vars->unk_04 + 0x10)=*(VecQuad *)moby->position;
+    *(VecQuad *)(vars->unk_08 + 0x10)=*(VecQuad *)moby->position;
+    *(VecQuad *)(vars->unk_0C + 0x10)=*(VecQuad *)moby->position;
+    *(VecQuad *)(vars->unk_04 + 0xF0)=*(VecQuad *)moby->rot;
+    *(VecQuad *)(vars->unk_08 + 0xF0)=*(VecQuad *)moby->rot;
+    *(VecQuad *)(vars->unk_0C + 0xF0)=*(VecQuad *)moby->rot;
     switch((tick%50)/12) {
-    case 0: *(int *)(*(unsigned char **)(vars + 4) + 0x78)=0x804040FF;*(int *)(*(unsigned char **)(vars + 8) + 0x78)=0x80000040;*(int *)(*(unsigned char **)(vars + 12) + 0x78)=0x80000040;break;
-    case 1: *(int *)(*(unsigned char **)(vars + 4) + 0x78)=0x80000040;*(int *)(*(unsigned char **)(vars + 8) + 0x78)=0x804040FF;*(int *)(*(unsigned char **)(vars + 12) + 0x78)=0x80000040;break;
-    case 2: *(int *)(*(unsigned char **)(vars + 4) + 0x78)=0x80000040;*(int *)(*(unsigned char **)(vars + 8) + 0x78)=0x80000040;*(int *)(*(unsigned char **)(vars + 12) + 0x78)=0x804040FF;break;
-    case 3: *(int *)(*(unsigned char **)(vars + 4) + 0x78)=0x80000040;*(int *)(*(unsigned char **)(vars + 8) + 0x78)=0x80000040;*(int *)(*(unsigned char **)(vars + 12) + 0x78)=0x80000040;break;
+    case 0: *(int *)(vars->unk_04 + 0x78)=0x804040FF;*(int *)(vars->unk_08 + 0x78)=0x80000040;*(int *)(vars->unk_0C + 0x78)=0x80000040;break;
+    case 1: *(int *)(vars->unk_04 + 0x78)=0x80000040;*(int *)(vars->unk_08 + 0x78)=0x804040FF;*(int *)(vars->unk_0C + 0x78)=0x80000040;break;
+    case 2: *(int *)(vars->unk_04 + 0x78)=0x80000040;*(int *)(vars->unk_08 + 0x78)=0x80000040;*(int *)(vars->unk_0C + 0x78)=0x804040FF;break;
+    case 3: *(int *)(vars->unk_04 + 0x78)=0x80000040;*(int *)(vars->unk_08 + 0x78)=0x80000040;*(int *)(vars->unk_0C + 0x78)=0x80000040;break;
     }
     if(fast_dec_word_timer(vars)) {
-        *(unsigned short *)(moby + 0x34)&=0xFFBE; *(unsigned short *)(*(unsigned char **)(vars + 4) + 0x34)&=0xFFBE;
-        *(unsigned short *)(*(unsigned char **)(vars + 8) + 0x34)&=0xFFBE; *(unsigned short *)(*(unsigned char **)(vars + 12) + 0x34)&=0xFFBE;
+        moby->flags&=0xFFBE; *(unsigned short *)(vars->unk_04 + 0x34)&=0xFFBE;
+        *(unsigned short *)(vars->unk_08 + 0x34)&=0xFFBE; *(unsigned short *)(vars->unk_0C + 0x34)&=0xFFBE;
         glow_ring_update_pal(moby);
     }else{
-        *(unsigned short *)(moby + 0x34)|=0x41; *(unsigned short *)(*(unsigned char **)(vars + 4) + 0x34)|=0x41;
-        *(unsigned short *)(*(unsigned char **)(vars + 8) + 0x34)|=0x41; *(unsigned short *)(*(unsigned char **)(vars + 12) + 0x34)|=0x41;
+        moby->flags|=0x41; *(unsigned short *)(vars->unk_04 + 0x34)|=0x41;
+        *(unsigned short *)(vars->unk_08 + 0x34)|=0x41; *(unsigned short *)(vars->unk_0C + 0x34)|=0x41;
     }
 }

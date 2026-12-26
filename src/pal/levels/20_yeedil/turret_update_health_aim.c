@@ -28,7 +28,7 @@ void turret_update_health_aim_pal(Moby *moby) {
         qcopy(state->unk_180, moby->position);
         moby->scale =
             *(float *)((u32)((u8 *)moby->pclass) + 0x24) * g_turret_health_aim_scale;
-        state->unk_1B8 = -1;
+        state->voice_index = -1;
     }
     if (moby->state == 1) {
         return;
@@ -44,9 +44,9 @@ void turret_update_health_aim_pal(Moby *moby) {
         }
     }
     f = moby_update_aim_target_strength_pal(moby, p);
-    ApproachValue(&state->unk_20, 0.0f, f);
+    ApproachValue(&state->info.health, 0.0f, f);
     moby->hit_slot = MOBY_NO_HIT;
-    if (state->unk_20 == 0.0f) {
+    if (state->info.health == 0.0f) {
         turret_death_burst_pal(moby);
         moby->hit_slot = MOBY_NO_HIT;
         moby_set_state(moby, 1, -1);
@@ -57,22 +57,22 @@ void turret_update_health_aim_pal(Moby *moby) {
         return;
     }
     {
-    char *owner = state->unk_1B0;
+    char *owner = state->selected;
     if (owner != 0) {
-        state->owner = (u32)owner;
-        qcopy(state->unk_140, (owner + 0x10));
-        state->unk_140[2] = state->unk_140[2] + 0.5f;
+        *(u32 *)&state->aim.moby = (u32)owner;
+        qcopy(state->aim.position, (owner + 0x10));
+        state->aim.position[2] = state->aim.position[2] + 0.5f;
         return;
     }
     }
     weapon_select_aim_target(moby, state->unk_160, 0, 0, 1024.0f, 37.0f);
-    if (state->owner != 0) {
+    if ((u32)state->aim.moby != 0) {
         return;
     }
     {
         u32 *base = (u32 *)((u32 *)&g_hero);
-        state->owner = base[0x8A4];
-        qcopy(state->unk_140, ((char *)base + 0xD0));
+        *(u32 *)&state->aim.moby = base[0x8A4];
+        qcopy(state->aim.position, ((char *)base + 0xD0));
     }
 }
 
@@ -132,16 +132,16 @@ float turret_move_toward_target_pal(Moby *moby) {
     float pitch;
 
     FastVecSub(b0, state->unk_190, state->unk_180);
-    speed = FastVecLength(state->motion);
+    speed = FastVecLength(state->move.velocity);
     f = FastVecLength(b0);
     math_approach_target_with_braking(&speed, f, g_turret_move_accel * 0.00040000002f,
                   g_turret_move_accel * 0.00040000002f,
                   g_turret_move_max_speed * 0.020000001f);
-    vec_scale_to_length(state->motion, b0, speed);
+    vec_scale_to_length(state->move.velocity, b0, speed);
     qcopy(src, v);
-    hero_set_control_motion_and_step(moby, state->motion);
+    hero_set_control_motion_and_step(moby, state->move.velocity);
     qcopy(v, src);
-    vec_transform_by_object_or_given(moby, b1, state->motion, 0);
+    vec_transform_by_object_or_given(moby, b1, state->move.velocity, 0);
     gain = g_turret_turn_gain;
     a = b1[1] * -gain;
     state->yaw = a;

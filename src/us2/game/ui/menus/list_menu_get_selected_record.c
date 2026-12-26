@@ -1,9 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
-typedef int s32;
-typedef unsigned char u8;
 
 /* multiplies the index by 20 and adds it to a base; byte-identical across all 27 levels. */
-s32 list_menu_get_selected_record_us2(u8 *a0) { return *(s32 *)(a0 + 0x260) + *(s32 *)(a0 + 0x16C) * 20; }
+s32 list_menu_get_selected_record_us2(UiListMenu *a0) { return (s32)a0->rows + a0->selected * 20; }
 

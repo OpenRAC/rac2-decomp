@@ -1,14 +1,8 @@
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselHeroLaunchVars {
-    /* 0x00 */ u8 pad_00[0x2A0];
-    /* 0x2A0 */ void *unk_2A0;
-} DamoselHeroLaunchVars;
-
 
 typedef struct Vecs {
     VecQuad a;
@@ -17,7 +11,6 @@ typedef struct Vecs {
     VecQuad c;
     VecQuad d;
 } Vecs;
-
 
 extern float g_mothership_hit_speed __attribute__((sda));
 
@@ -45,7 +38,7 @@ extern int snd_play_from_class_bank(int, int, char *, int);
    `addiu 0x80` share its register. */
 /* Works out a push direction from the hero's position and facing, then launches a hit effect that way and plays its sound. */
 void hero_launch_hit_effect(Moby *moby, float strength, int unused1, int mirror) {
-    DamoselHeroLaunchVars *vars = moby->pvars;
+    DamoselEnemy2Vars *vars = moby->pvars;
     Vecs v;
     Hero *base = &g_hero;
     float one;

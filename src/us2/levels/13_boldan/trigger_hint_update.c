@@ -1,18 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/trigger_hint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TriggerHintVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 cuboid_index_04;
-    /* 0x08 */ s32 cuboid_index_08;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-} TriggerHintVars;
 
 extern u8 g_progress_statistics[];
 extern u8 g_game_flag_table[];
@@ -59,7 +51,7 @@ void trigger_hint_update_us2(Moby *self)
         }
         break;
     }
-    if (IsPointInCuboid(&g_hero.motion, *(s32 *)state) == 0)
+    if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_00) == 0)
         return;
     timers = g_progress_statistics;
     if (*(u16 *)(timers + 0x1BC) != 0 && !(g_frame_counter[0] - *(u32 *)(timers + 0x1C0) > 0x69780))

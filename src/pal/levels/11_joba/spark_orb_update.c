@@ -1,18 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/joba_spark_orb.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaSparkOrbVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 child_04;
-    /* 0x08 */ s32 child_08;
-    /* 0x0C */ s32 timer_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 timer_14;
-    /* 0x18 */ f32 unk_18;
-} JobaSparkOrbVars;
 
 typedef union { struct { float x,y,z,w; } v; unsigned int quad __attribute__((mode(TI))); } V1078;
 typedef struct { unsigned char b[8]; } P1078;
@@ -112,7 +102,7 @@ void spark_orb_update_pal(Moby *moby) {
  case 3: {
  int i,n;
  float radius;
- if(fast_dec_word_timer((char *)data+0xc) || data->timer_0C>=76) {
+ if(fast_dec_word_timer(&data->timer_0C) || data->timer_0C>=76) {
  temp.quad=0;temp.v.x=0.040000003f;temp.v.z=0.040000003f;
  matrix_mul_vec3(&temp,&temp,moby->rot_rows);
  radius=19; if(moby->oclass==0x10ea) radius=17; offset.v.z=radius;

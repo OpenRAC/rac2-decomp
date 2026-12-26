@@ -31,7 +31,8 @@ void cam_swingshot_update(Camera *camera)
  char *cfg=&vars->distance;
  TargetCameraFollow *part=&vars->follow;
  char *angle=&vars->yaw;
- char *swing,*best_node,*node,*turn;
+ Moby *swing;
+ char *best_node,*node,*turn;
  float height,dist,aim_dot,score,closest;
  short *list;
  if(g_hero.swing_target_moby && g_hero.state.current==HERO_STATE_GRAPPLE_SWING) {
@@ -50,11 +51,11 @@ void cam_swingshot_update(Camera *camera)
   } else {
    turn=angle+4; best_node=0; closest=1000.0f;
    swing=g_hero.swing_target_moby;
-   list=g_turn_state_table[*(unsigned char *)(swing+0x21)];
+   list=g_turn_state_table[swing->group];
    if(list) do {
     node=g_moby_array_base+(*list&0x7FFF)*0x100;
     if(node!=swing && (*(short *)(node+0xAA)==MOBY_CLASS_SWINGSHOT_NODE_2 || *(short *)(node+0xAA)==MOBY_CLASS_SWINGSHOT_NODE)) {
-     FastVecSub(diff,node+0x10,swing+0x10);
+     FastVecSub(diff,node+0x10,swing->position);
      vec_scale_to_length(unit,diff,1.0f);
      axis[0]=FastCos(g_hero.motion.rot[2]);
      axis[1]=FastSin(g_hero.motion.rot[2]);axis[2]=0.0f;
@@ -63,7 +64,7 @@ void cam_swingshot_update(Camera *camera)
     }
    } while(*list++>=0);
    if(best_node) {
-    FastVecSub(diff,best_node+0x10,swing+0x10);
+    FastVecSub(diff,best_node+0x10,swing->position);
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,fast_arc_tan(*(float *)diff,*(float *)(diff+4)),turn,0.00125f,0.175f,0.0f);
    } else if(part->use_hero_moby_yaw==1)
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,part->hero_moby->rot[2],turn,0.00125f,0.175f,0.0f);

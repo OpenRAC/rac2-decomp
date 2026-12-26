@@ -1,35 +1,8 @@
 #include "common.h"
+#include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateEndakoPathActorVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ f32 unk_1F0;
-    /* 0x1F4 */ f32 unk_1F4;
-    /* 0x1F8 */ u8 pad_1F8[0xC];
-    /* 0x204 */ s32 unk_204;
-    /* 0x208 */ u8 pad_208[0x78];
-    /* 0x280 */ f32 unk_280;
-    /* 0x284 */ u8 pad_284[0x4];
-    /* 0x288 */ f32 unk_288;
-    /* 0x28C */ u8 pad_28C[0x74];
-    /* 0x300 */ f32 unk_300;
-    /* 0x304 */ u8 pad_304[0x4];
-    /* 0x308 */ f32 unk_308;
-    /* 0x30C */ u8 pad_30C[0x24];
-    /* 0x330 */ s16 unk_330;
-    /* 0x332 */ s16 timer;
-    /* 0x334 */ u8 pad_334[0x2];
-    /* 0x336 */ s16 unk_336;
-    /* 0x338 */ u8 pad_338[0x4];
-    /* 0x33C */ f32 unk_33C;
-    /* 0x340 */ u8 pad_340[0x8];
-    /* 0x348 */ f32 unk_348;
-    /* 0x34C */ s32 unk_34C;
-    /* 0x350 */ s32 voice_index;
-} UpdateEndakoPathActorVars;
 
 extern f32 ApproachValue(void *, float, float);
 extern void rivet_bot_init_check_hit(void *), rivet_bot_move_along_path(void *), part_fire_blend_particles(void *);
@@ -59,7 +32,7 @@ extern u8 g_rivet_bot_spawn_offset[16] __attribute__((sda));
 /* Advance the path actor's behaviour, movement, animation and attack effects. */
 void UpdateEndakoPathActor(Moby *entity)
 {
-    UpdateEndakoPathActorVars *state = entity->pvars;
+    EndakoPathActorVars *state = entity->pvars;
     float spawnPosition[4] __attribute__((aligned(16)));
     float targetPosition[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -72,7 +45,7 @@ void UpdateEndakoPathActor(Moby *entity)
     case 0:
         if (flag_set_second_pending(entity))
             state->timer = math_random_int_range(20, 60);
-        if ((state->unk_204 == 1 || state->unk_336 != 0) && FastDecTimer(&state->timer)) {
+        if ((state->aim.found == 1 || state->unk_336 != 0) && FastDecTimer(&state->timer)) {
             moby_set_state(entity, 3, 2);
             if (entity->next_seq != 1)
                 anim_start_blended(entity, 1, 0, 20);
@@ -82,7 +55,7 @@ void UpdateEndakoPathActor(Moby *entity)
     case 1:
         if (flag_set_second_pending(entity))
             state->unk_330 = math_random_int_range(120, 150);
-        if (state->unk_204 == 1 || state->unk_336) {
+        if (state->aim.found == 1 || state->unk_336) {
             moby_set_state(entity, 5, 2);
             if (entity->next_seq != 4)
                 anim_start_blended(entity, 4, 0, 20);
@@ -102,14 +75,14 @@ void UpdateEndakoPathActor(Moby *entity)
     case 2:
         if (flag_set_second_pending(entity))
             state->unk_34C = math_random_int_range(400, 500);
-        if (state->unk_204 != 1 && entity->state == 5 && !state->unk_34C) {
+        if (state->aim.found != 1 && entity->state == 5 && !state->unk_34C) {
             moby_set_state(entity, 2, 1);
             if (entity->next_seq != 2)
                 anim_start_blended(entity, 2, 0, 20);
         }
         break;
     case 3:
-        flags = moby_dispatch_action_by_kind(entity, (u8 *)state + 0x50);
+        flags = moby_dispatch_action_by_kind(entity, &state->reaction.fade.timer);
         if ((flags & 1) || (entity->next_seq == 8 && math_is_value_within_step(entity, 8.0f))) {
             matrix_mul_vec3(spawnPosition, g_rivet_bot_spawn_offset, entity->rot_rows);
             FastVecAdd(spawnPosition, spawnPosition, entity->position);
@@ -119,12 +92,12 @@ void UpdateEndakoPathActor(Moby *entity)
             vec_scale_to_length(targetPosition, targetPosition, 0.10000001f);
             part_spawn_effect_burst(entity, 0xA0D, 5, 0, 0, 0, 0, g_effect_descriptor_default);
             PlayMobySound(6, 0, entity);
-            if (state->voice_index != -1) {
-                u8 *sound = g_sound_l03_slot_table + state->voice_index * 0x70;
+            if (state->slot != -1) {
+                u8 *sound = g_sound_l03_slot_table + state->slot * 0x70;
                 if (*(u8 **)(sound + 0x88) == entity && sound[0x74])
-                    snd_stop_voice(state->voice_index);
+                    snd_stop_voice(state->slot);
             }
-            state->voice_index = -1;
+            state->slot = -1;
             SetDeathBits(entity, 0, 3);
             DeleteMoby(entity);
             return;
@@ -144,10 +117,10 @@ void UpdateEndakoPathActor(Moby *entity)
     case 3:
         {
             u8 *rotation = &entity->rot[2];
-            float angle = fast_arc_tan(state->unk_1F0 - entity->position[0],
-                                        state->unk_1F4 - entity->position[1]);
+            float angle = fast_arc_tan(state->aim.position[0] - entity->position[0],
+                                        state->aim.position[1] - entity->position[1]);
 
-            math_approach_target_with_direction_mode(rotation, angle, (u8 *)state + 0x1B4,
+            math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
                           0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
         }
         moby_set_state(entity, 4, -1);
@@ -157,10 +130,10 @@ void UpdateEndakoPathActor(Moby *entity)
     case 4:
         {
             u8 *rotation = &entity->rot[2];
-            float angle = fast_arc_tan(state->unk_1F0 - entity->position[0],
-                                        state->unk_1F4 - entity->position[1]);
+            float angle = fast_arc_tan(state->aim.position[0] - entity->position[0],
+                                        state->aim.position[1] - entity->position[1]);
 
-            math_approach_target_with_direction_mode(rotation, angle, (u8 *)state + 0x1B4,
+            math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
                           0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
         }
         rivet_bot_move_along_path(entity);
@@ -177,10 +150,10 @@ void UpdateEndakoPathActor(Moby *entity)
         }
         {
             u8 *rotation = &entity->rot[2];
-            float angle = fast_arc_tan(state->unk_1F0 - entity->position[0],
-                                        state->unk_1F4 - entity->position[1]);
+            float angle = fast_arc_tan(state->aim.position[0] - entity->position[0],
+                                        state->aim.position[1] - entity->position[1]);
 
-            math_approach_target_with_direction_mode(rotation, angle, (u8 *)state + 0x1B4,
+            math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
                           0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
         }
         rivet_bot_move_along_path(entity);
@@ -211,14 +184,14 @@ void UpdateEndakoPathActor(Moby *entity)
             moby_compute_local_point(entity, target, state->unk_33C, spread, 0);
             FastVecSub(direction, targetPosition, spawnPosition);
             vec_scale_to_length(direction, direction, g_rivet_bot_shot_speed * 0.016666668f);
-            coll_sweep_from_object(entity, spawnPosition, 1, 0, 1, 0, 0.6660000085830688f, (float)((u8 *)state)[0x34], 1.0f);
-            trail_projectile_spawn(entity, spawnPosition, direction, ((u8 *)state)[0x34]);
+            coll_sweep_from_object(entity, spawnPosition, 1, 0, 1, 0, 0.6660000085830688f, (float)state->info.damage, 1.0f);
+            trail_projectile_spawn(entity, spawnPosition, direction, state->info.damage);
             *(VecQuad *)effectPosition = 0;
             effectPosition[0] = 2.5f;
             effectPosition[2] = 0.5f;
             matrix_mul_vec3(effectPosition, effectPosition, entity->rot_rows);
             FastVecAdd(effectPosition, effectPosition, entity->position);
-            coll_sweep_from_object(entity, effectPosition, 1, 0, 1, 0, 1.5f, (float)((u8 *)state)[0x34], 3.0f);
+            coll_sweep_from_object(entity, effectPosition, 1, 0, 1, 0, 1.5f, (float)state->info.damage, 3.0f);
         }
         if (state->unk_33C >= 12.0f) {
             moby_set_state(entity, 6, -1);
@@ -229,10 +202,10 @@ void UpdateEndakoPathActor(Moby *entity)
     case 6:
         {
             u8 *rotation = &entity->rot[2];
-            float angle = fast_arc_tan(state->unk_1F0 - entity->position[0],
-                                        state->unk_1F4 - entity->position[1]);
+            float angle = fast_arc_tan(state->aim.position[0] - entity->position[0],
+                                        state->aim.position[1] - entity->position[1]);
 
-            math_approach_target_with_direction_mode(rotation, angle, (u8 *)state + 0x1B4,
+            math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
                           0.0034906589426100254f, 0.0034906589426100254f, 0.20943955f, 0);
         }
         rivet_bot_move_along_path(entity);

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spray_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern s32 g_spray_piece_table_a __attribute__((sda));
@@ -23,7 +24,7 @@ extern void DeleteMoby(char *);
 void spray_effect_update_pal(Moby *obj)
 {
     Vec4 v;
-    s32 *rec = obj->pvars;
+    SprayEffectVars *rec = obj->pvars;
 
     v.q = 0;
     switch (obj->state) {
@@ -33,7 +34,7 @@ void spray_effect_update_pal(Moby *obj)
         moby_set_state(obj, 1, -1);
         return;
     case 1:
-        if (moby_get_hit(obj, 0x04010000, 0) != 0 && *rec == 0)
+        if (moby_get_hit(obj, 0x04010000, 0) != 0 && rec->unk_00 == 0)
             moby_set_state(obj, 2, -1);
         obj->hit_slot = MOBY_NO_HIT;
         return;

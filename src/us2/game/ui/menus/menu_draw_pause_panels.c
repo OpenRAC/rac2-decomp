@@ -25,7 +25,7 @@ typedef struct {
     char pad170[0x50];
     float fade, step, target;
 } StateCCC18;
-extern StateCCC18 g_pause_menu_state;
+extern StateCCC18 g_menu_system;
 extern int g_screen_height, g_vram_display_address;
 extern int g_pause_debug_flag_a __attribute__((sda));
 extern volatile int g_pause_menu_busy_flag __attribute__((sda));
@@ -34,7 +34,7 @@ extern int g_menu_panel_fill_color __attribute__((sda));
 extern int g_pause_debug_flag_b __attribute__((sda));
 extern int g_pause_second_pass_flag __attribute__((sda));
 extern long g_quad_texture __attribute__((sda));
-extern char g_menu_page_pause[], g_pause_page_d[], g_pause_page_c[], g_pause_page_b[], g_pause_page_a[];
+extern char g_page_level_select[], g_page_empty[], g_page_map_missions[], g_page_map[], g_page_quick_select[];
 extern PanelCCC18 g_pause_panel;
 extern char g_str_pause_debug_a[], g_str_pause_debug_b[];
 extern PadState g_pad_state;
@@ -48,8 +48,8 @@ extern void hud_update_record_handlers(void), resident_menus_draw_us2(void), mis
 extern void VU1_addGSregister(int, long);
 extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
 extern void STUB_printf(void *);
-extern int menu_set_clip_rect(PanelCCC18 *), menu_fading_image_draw(PanelCCC18 *);
-extern int menu_text_list_draw_checkboxes_us2(PanelCCC18 *), menu_panel_draw_us2(PanelCCC18 *);
+extern int menu_set_clip_rect(PanelCCC18 *), menu_faded_picture_draw(PanelCCC18 *);
+extern int menu_list_draw_us2(PanelCCC18 *), menu_picture_draw_us2(PanelCCC18 *);
 extern void gfx_setup_screen_copy_draw_state(int,int,int,float);
 extern void gfx_draw_screen_rect_with_depth(int,int,int,int,long,int,int);
 extern void gfx_refresh_engine_and_view_us2(void);
@@ -64,7 +64,7 @@ void menu_draw_pause_panels_us2(int mode)
 {
     PanelCCC18 **panels = 0;
     int none = 0;
-    StateCCC18 *state = &g_pause_menu_state;
+    StateCCC18 *state = &g_menu_system;
     int pass, i, j, x, y, w, h, lw, lh, result;
     int left, top, right, bottom, tw, th;
     float delta;
@@ -73,35 +73,35 @@ void menu_draw_pause_panels_us2(int mode)
     if (!mode) {
     gfx_write_clear_color_packets();
     gfx_set_clear_color_packet(0,0,0,0x38);
-    if (g_pause_menu_state.mode == 4 && state->active) {
+    if (g_menu_system.mode == 4 && state->active) {
     if (g_pause_debug_flag_a) {
         void *page = state->page;
-        if (page == g_menu_page_pause) {
+        if (page == g_page_level_select) {
             SetupGifPaging(0); g_pause_panels_draw_hook(); DoGifPaging(); return;
         }
-        if (page == g_pause_page_d) {
+        if (page == g_page_empty) {
             SetupGifPaging(0); hud_update_record_handlers(); resident_menus_draw_us2(); DoGifPaging(); return;
         }
-        if (page == g_pause_page_c && !g_pause_menu_busy_flag) {
+        if (page == g_page_map_missions && !g_pause_menu_busy_flag) {
             SetupGifPaging(0); mission_screen_draw_parts_call_us2(); DoGifPaging();
-        } else if (g_pause_menu_state.page == (void *)g_pause_page_b && !g_pause_menu_busy_flag) {
+        } else if (g_menu_system.page == (void *)g_page_map && !g_pause_menu_busy_flag) {
             SetupGifPaging(0); list_screen_draw_call_us2(); DoGifPaging(); return;
-        } else if (g_pause_menu_state.page == (void *)g_pause_page_a && !g_pause_menu_busy_flag) {
+        } else if (g_menu_system.page == (void *)g_page_quick_select && !g_pause_menu_busy_flag) {
             ;
         }
     }
     VU1_addGSregister(0x47,0x5360B);
-    if (g_pause_menu_state.field168) {
+    if (g_menu_system.field168) {
         DrawMobysSetup(); mem_fill_scratch_area(); mem_save_scratch_area();
     }
-    if (g_pause_menu_state.page) {
-        panels = g_pause_menu_state.page->panels;
+    if (g_menu_system.page) {
+        panels = g_menu_system.page->panels;
         panels = (PanelCCC18 **)((char *)panels + none);
     }
     if ((g_pad_state.held&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1))==15 && ((int)g_pad_state.pressed_unmasked&(PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)))
         STUB_printf(g_str_pause_debug_a);
     for (j=0;j<14;j++) {
-        StateCCC18 *pause_state = &g_pause_menu_state;
+        StateCCC18 *pause_state = &g_menu_system;
         if (g_pause_panel_enabled_flags[j]) {
             PageCCC18 *pause_page = pause_state->page;
             if (panels && panels[j]) {
@@ -126,8 +126,8 @@ void menu_draw_pause_panels_us2(int mode)
             lw=7; while ((1<<lw)<w) lw++;
             lh=7; while ((1<<lh)<h) lh++;
             while (lw+lh>=18) lh--;
-            if ((panels[i]->draw == menu_set_clip_rect || panels[i]->draw == menu_fading_image_draw ||
-                 panels[i]->draw == menu_text_list_draw_checkboxes_us2 || panels[i]->draw == menu_panel_draw_us2) && !(panels[i]->flags&8)) {
+            if ((panels[i]->draw == menu_set_clip_rect || panels[i]->draw == menu_faded_picture_draw ||
+                 panels[i]->draw == menu_list_draw_us2 || panels[i]->draw == menu_picture_draw_us2) && !(panels[i]->flags&8)) {
                 gfx_setup_screen_copy_draw_state(lw,lh,0,1.0f);
                 gfx_draw_screen_rect_with_depth(0,0,1<<lw,1<<lh,g_menu_panel_fill_color,0,0);
                 result=panels[i]->draw(panels[i]);
@@ -154,20 +154,20 @@ void menu_draw_pause_panels_us2(int mode)
             if (g_pause_debug_flag_b)
                 DrawTexturedQuad(x,y,w,h,left,top,right-left,bottom-top,0x80808080L,g_quad_texture);
         }
-        if (g_pause_second_pass_flag && !pass && g_pause_menu_state.field168) {
+        if (g_pause_second_pass_flag && !pass && g_menu_system.field168) {
             mem_restore_scratch_area(); tex_run_upload_and_setup(); gfx_wait_for_dma_status_bits(16); PatchMobyGifs();
-            g_pause_menu_state.field168=0; g_pause_menu_state.field16C=0;
+            g_menu_system.field168=0; g_menu_system.field16C=0;
         }
     }
     gfx_write_clear_color_packets();
-    if (g_pause_menu_state.fade != g_pause_menu_state.target) {
-        delta=g_pause_menu_state.target-g_pause_menu_state.fade;
-        if (delta>g_pause_menu_state.step) delta=g_pause_menu_state.step;
-        else if (delta < -g_pause_menu_state.step) delta=-g_pause_menu_state.step;
-        g_pause_menu_state.fade+=delta;
+    if (g_menu_system.fade != g_menu_system.target) {
+        delta=g_menu_system.target-g_menu_system.fade;
+        if (delta>g_menu_system.step) delta=g_menu_system.step;
+        else if (delta < -g_menu_system.step) delta=-g_menu_system.step;
+        g_menu_system.fade+=delta;
     }
-    if (g_pause_menu_state.fade != 0.0f)
-        gfx_set_clear_color_packet(0,0,0,FloatToInt(g_pause_menu_state.fade*128.0f));
+    if (g_menu_system.fade != 0.0f)
+        gfx_set_clear_color_packet(0,0,0,FloatToInt(g_menu_system.fade*128.0f));
     VU1_addGSregister(0x42,0x8000000044L);
     VU1_addGSregister(0x47,0x5360B);
     }

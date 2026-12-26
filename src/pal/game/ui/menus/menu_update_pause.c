@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_002CB710, the PAL copy of func_002CA8A8: the same C, where rename func_002DDEC8 becomes func_PAL_002DECA0; rename func_002CAB00 becomes func_PAL_002CB968; rename func_002CADB0 becomes func_PAL_002CBC18; rename func_002E4AC8 becomes func_PAL_002E5898; rename func_002CA5D0 becomes func_PAL_002CB410. */
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/memcard.h"
 #include "structs/hero.h"
 
@@ -59,7 +60,7 @@ extern BatchA_A12_BatchA24 g_pause_menu_batch;
 
 /* func_002C7F78 is defined in 002C7F78.c. */
 
-extern char g_pause_menu_state[];
+extern MenuSystem g_menu_system;
 
 /* func_002C9C60 is matched in 002C9C60.c (built with -g). */
 
@@ -120,21 +121,6 @@ extern ToggleState *g_menu_flag_target;
 
 /* func_002CA790 is defined in 002CA790.c. */
 
-/* Pause-menu state at D_001F2840 (RAC1 update_menu_system: update_count, timer, ...). */
-typedef struct {
-    int mode;
-    char pad04[0x10];
-    int arg;
-    char pad18[4];
-    int pending;
-    char pad20[0x100];
-    int update_count;
-    char pad124[0x34];
-    int timer;
-    char pad15C[8];
-    int card_error_frames;
-    int clear;
-} PauseState;
 extern MemoryCardState g_memcard_state;
 extern int g_save_menu_flags __attribute__((sda));
 extern int g_load_progress_counter __attribute__((sda));
@@ -152,16 +138,16 @@ extern void menu_close_and_save_choices_pal(void);
 /* Per-frame update of the pause menu: counts frames, polls the memory card, runs the handler for the current mode and updates sound (PAL). */
 void menu_update_pause_pal(void)
 {
-    ((PauseState *)g_pause_menu_state)->update_count = ((PauseState *)g_pause_menu_state)->update_count > 31999 ? 32000 : ((PauseState *)g_pause_menu_state)->update_count + 1;
-    ((PauseState *)g_pause_menu_state)->clear = 0;
-    if (((PauseState *)g_pause_menu_state)->timer) --((PauseState *)g_pause_menu_state)->timer;
-    if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) ++((PauseState *)g_pause_menu_state)->card_error_frames;
-    else ((PauseState *)g_pause_menu_state)->card_error_frames = 0;
+    g_menu_system.update_count = g_menu_system.update_count > 31999 ? 32000 : g_menu_system.update_count + 1;
+    g_menu_system.redraws = 0;
+    if (g_menu_system.select_cooldown) --g_menu_system.select_cooldown;
+    if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) ++g_menu_system.card_idle_frames;
+    else g_menu_system.card_idle_frames = 0;
     process_unlock_code_input_pal();
-    if ((g_save_menu_flags & 1) && ((PauseState *)g_pause_menu_state)->mode == 4 && g_load_progress_counter >= 8) {
-        if (!request_begin_slot(4, 1, 1, ((PauseState *)g_pause_menu_state)->arg, 0)) return;
+    if ((g_save_menu_flags & 1) && g_menu_system.state == 4 && g_load_progress_counter >= 8) {
+        if (!request_begin_slot(4, 1, 1, (int)g_menu_system.current, 0)) return;
     }
-    switch (((PauseState *)g_pause_menu_state)->mode) {
+    switch (g_menu_system.state) {
     case 1: menu_enter_pause_mode_two(); break;
     case 2: menu_enter_pause_mode_three(); break;
     case 3: menu_enter_pause_mode_four(); break;
@@ -175,7 +161,7 @@ void menu_update_pause_pal(void)
     }
     moby_update_visible_objects();
     UpdateSoundVoices_pal();
-    if (((PauseState *)g_pause_menu_state)->pending) menu_close_and_save_choices_pal();
+    if (g_menu_system.close_request) menu_close_and_save_choices_pal();
 }
 
 void menu_enter_pause_mode_two(void);

@@ -10,20 +10,10 @@
    load that stays out of the call's delay slot as in retail.
 */
 #include "common.h"
+#include "pvars/companion_carrier.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CompanionCarrierVars {
-    /* 0x00 */ s32 cuboid_index;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ void *child;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-} CompanionCarrierVars;
 
 extern void moby_init_child_from_parent(char *, char *);
 extern void anim_start_blended(char *, int, int, int);
@@ -63,23 +53,23 @@ void companion_carrier_update(Moby *moby)
     case 0:
         vars->child=CreateMoby(0xCF6 /* moby class 3318 */);
         vars->unk_14=0; vars->unk_18=0;
-        if(vars->child) {
-            moby_init_child_from_parent(vars->child,0);
-            *(unsigned short *)((u8 *)((char *)vars->child) + 0x34)|=6;
-            anim_start_blended(vars->child,0x10,0,0);
+        if((void *)vars->child) {
+            moby_init_child_from_parent((void *)vars->child,0);
+            *(unsigned short *)((u8 *)((char *)(void *)vars->child) + 0x34)|=6;
+            anim_start_blended((void *)vars->child,0x10,0,0);
         }
         moby_set_state(moby,1,-1);
         break;
     case 1:
         if ((g_carrier_entry_table[g_l11_companion_record_index[0]].flags&0x10) && !vars->unk_08) {
             moby->flags|=0x41;
-            *(unsigned short *)((u8 *)((char *)vars->child) + 0x34)|=0x41;
+            *(unsigned short *)((u8 *)((char *)(void *)vars->child) + 0x34)|=0x41;
             moby->collision=0;
             return;
         }
         active=1;
         moby->flags&=0xFFBE;
-        *(unsigned short *)((u8 *)((char *)vars->child) + 0x34)&=0xFFBE;
+        *(unsigned short *)((u8 *)((char *)(void *)vars->child) + 0x34)&=0xFFBE;
         moby->collision=moby->pclass->collision;
         ready=1;
         if(vars->unk_0C!=-1) { char *linked=g_moby_l11_table[0]+(vars->unk_0C<<8); ready=0; if((unsigned char)linked[0x20]!=3) ready=active; }
@@ -120,11 +110,11 @@ void companion_carrier_update(Moby *moby)
         moby->position[2]+=vars->unk_18;
         moby->rot[1]+=cosine*0.0015f;
         moby->rot[0]+=sine*0.0015f;
-        *(VecQuad *)(((char *)vars->child)+0xF0)=*(VecQuad *)moby->rot;
+        *(VecQuad *)(((char *)(void *)vars->child)+0xF0)=*(VecQuad *)moby->rot;
         FastVecScale(vec,moby->rot_rows[2],1.46f);
-        FastVecAdd(((char *)vars->child)+0x10,moby->position,vec);
-        func_002A05A8(vars->child);
-        func_002A0F48(vars->child);
+        FastVecAdd(((char *)(void *)vars->child)+0x10,moby->position,vec);
+        func_002A05A8((void *)vars->child);
+        func_002A0F48((void *)vars->child);
         FastVecScale(vec,moby->rot_rows[2],0.59f);
         FastVecAdd(pos,moby->position,vec);
         vec[0]=vec[1]=0.0f;

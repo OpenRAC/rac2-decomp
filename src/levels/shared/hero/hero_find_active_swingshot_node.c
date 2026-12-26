@@ -16,7 +16,7 @@ extern int CollLine(void *, void *, int, void *, int);
 int hero_find_active_swingshot_node(void)
 {
     Moby *node;
-    unsigned char *best;
+    Moby *best;
     float closest;
     float first[4], second[4];
     int blocked[4];
@@ -56,8 +56,8 @@ int hero_find_active_swingshot_node(void)
             g_hero.grapple_target = best;
             *(VecQuad *)first = *(VecQuad *)&g_hero.motion;
             first[2] += 0.5f;
-            *(VecQuad *)second = *(VecQuad *)(best + 0x10);
-            data = *(unsigned char **)(best + 0x68);
+            *(VecQuad *)second = *(VecQuad *)best->position;
+            data = best->pvars;
             g_hero.grapple_hangs = *(int *)(data + 8);
             value = *(float *)(data + 4);
             g_hero.grapple_target_dist = closest;

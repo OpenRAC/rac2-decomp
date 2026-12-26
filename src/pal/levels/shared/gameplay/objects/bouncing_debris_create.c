@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L16_003C7820, the PAL copy of func_L16_003C3A10: the same C, where scale func_002A7820(D_L16_001B0410,D_L16_001B0414). */
 #include "common.h"
+#include "pvars/bouncing_debris2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void moby_init_child_from_parent(void *,void *);
@@ -19,7 +20,7 @@ extern int g_debris_l16_life_max __attribute__((nosda));
 char *bouncing_debris_create_pal(char *parent,char *position,char *rotation)
 {
     Moby *object=CreateMoby(0xa80);
-    char *state;
+    BouncingDebris2Vars *state;
     float factor;
     if (object != 0) {
         state=object->pvars;
@@ -29,9 +30,9 @@ char *bouncing_debris_create_pal(char *parent,char *position,char *rotation)
         *(VecQuad *)object->position=*(VecQuad *)position;
         *(VecQuad *)object->rot=*(VecQuad *)rotation;
         vec_random_direction((float *)state,0.060000002f,0.14000002f);
-        vec_random_direction((float *)(state+0x10),g_debris_l16_angle_min*0.0003490659f,g_debris_l16_angle_max*0.0003490659f);
-        *(float *)(state+0x20)=math_random_float_range(g_debris_spin_min,g_debris_spin_max)*0.00040000002f;
-        *(int *)(state+0x24)=(((int)(math_random_int_range(g_debris_l16_life_min,g_debris_l16_life_max)) * 5 + 2) / 6);
+        vec_random_direction((float *)&state->unk_10,g_debris_l16_angle_min*0.0003490659f,g_debris_l16_angle_max*0.0003490659f);
+        *(float *)((char *)state+0x20)=math_random_float_range(g_debris_spin_min,g_debris_spin_max)*0.00040000002f;
+        state->timer_24=(((int)(math_random_int_range(g_debris_l16_life_min,g_debris_l16_life_max)) * 5 + 2) / 6);
     }
     return object;
 }

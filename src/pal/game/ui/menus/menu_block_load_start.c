@@ -1,8 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/menu.h"
 
-typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State2D6E78;
-extern State2D6E78 g_pause_menu_state;
+extern MenuSystem g_menu_system;
 typedef struct { char pad0[0x36C]; int offset; char pad370[0x16B0 - 0x370]; int start; int length; } Stream;
 typedef struct { unsigned int key; unsigned int flags; } Slot;
 extern Stream g_copy_setup_data;
@@ -12,7 +12,7 @@ extern int load_start_disc_read(int, int, int);
 extern void menu_stream_chunk_table_init(int);
 
 /* func_PAL_002D8DF0, the PAL copy of func_002D81B0: the same C without the stream halving and the read. */
-int menu_block_load_start_pal(char *object)
+int help_log_text_enter_pal(char *object)
 {
     int i;
     unsigned int *key;
@@ -24,7 +24,7 @@ int menu_block_load_start_pal(char *object)
     flags = &g_menu_chunk_table[0].flags;
     key = &g_menu_chunk_table[0].key;
     for (i = 0; i < 5; i++) {
-        if (*key != 0 && *key < g_pause_menu_state.limit)
+        if (*key != 0 && *key < (unsigned int)g_menu_system.picture_buffer)
             *flags |= 2;
         flags += 2;
         key += 2;
@@ -39,7 +39,7 @@ extern int g_subtitle_entries __attribute__((sda));
 extern int g_block_load_object_word;
 
 /* Finishes the loader (PAL): stops a running read, then stores the loaded block values. */
-int menu_block_load_finish_pal(char *object)
+int help_log_text_leave_pal(char *object)
 {
     if (g_sequence_active_flag != 0 && *(int *)(object + 0x50) == 3)
         load_request_disc_read_break();
@@ -75,7 +75,7 @@ typedef struct {
    length of 1 and state 2 a length of 100, at the 2048-byte block that the D_001A7BB4th word of
    the first read names, keeping the remainder as the offset state 3 unpacks from. A failed read
    ends in state 5, a finished load in state 4. */
-int menu_block_loader_update_pal(char *object)
+int help_log_text_update_pal(char *object)
 {
     Loader *loader = (Loader *)object;
 
@@ -110,7 +110,7 @@ int menu_block_loader_update_pal(char *object)
         break;
     case 3:
         if (g_sequence_active_flag == 0) {
-            char *data = g_pause_menu_state.loaded;
+            char *data = (char *)g_menu_system.help_text_buffer;
             int *header = (int *)(data + g_stream_data_offset);
             int count = *header++;
             int size = *header++;
@@ -121,7 +121,7 @@ int menu_block_loader_update_pal(char *object)
             loader->saved_base = g_subtitle_entries;
             loader->saved_count = g_subtitle_state[11];
             g_subtitle_state[11] = count;
-            base = g_pause_menu_state.loaded;
+            base = (char *)g_menu_system.help_text_buffer;
             g_subtitle_entries = (int)base;
             for (i = 0; i < g_subtitle_state[11]; i++) {
                 int reloc = (int)base - 8;
@@ -162,7 +162,7 @@ extern void gfx_draw_screen_line(int, int, int, int, int, int);
    (func_PAL_002804A8 takes the scale between its integer arguments; each register bank keeps its
    order), and scrolling keeps the selected row inside a limit snapped to whole row steps, moving
    at most 4 at a time. */
-int menu_text_list_draw_checkboxes_pal(char *object)
+int menu_list_draw_pal(char *object)
 {
     MenuTextRectangle rectangle, initial;
     short *row;

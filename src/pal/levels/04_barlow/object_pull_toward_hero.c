@@ -1,15 +1,6 @@
 #include "common.h"
+#include "pvars/gadgetron_hound.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ObjectPullTowardHeroVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x1EC];
-    /* 0x220 */ f32 unk_220;
-    /* 0x224 */ u8 pad_224[0xC];
-    /* 0x230 */ f32 unk_230;
-} ObjectPullTowardHeroVars;
 
 /* func_PAL_L04_00453220, the PAL copy of func_L04_0044D860: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L04_001B1898. */
 extern void FastVecSub(char *, char *, char *);
@@ -35,7 +26,7 @@ extern float IntToFloat(int);
 /* Pulls the moby toward the hero while it shrinks. Returns 1 when the hero is gone or can no longer be followed (PAL: 50 Hz timings). */
 int object_pull_toward_hero_pal(Moby *moby) {
     float delta[4];
-    ObjectPullTowardHeroVars *vars = moby->pvars;
+    GadgetronHoundVars *vars = moby->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
@@ -72,7 +63,7 @@ int object_pull_toward_hero_pal(Moby *moby) {
         ratio = moby->scale / vars->unk_230;
         if (ratio > 1.0f)
             ratio = 1.0f;
-        scale = g_pull_base_scale + (vars->unk_30 - g_pull_base_scale) * ratio;
+        scale = g_pull_base_scale + (vars->info.aim_height - g_pull_base_scale) * ratio;
         {
             u8 *hero = g_hero_l04_moby;
             vars->unk_220 = scale;

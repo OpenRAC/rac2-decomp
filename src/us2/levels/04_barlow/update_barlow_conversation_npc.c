@@ -1,25 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/barlow_conversation_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateBarlowConversationNpcVars {
-    /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ s32 timer_11C;
-} UpdateBarlowConversationNpcVars;
 
 extern u8 g_request_l04_queue[];
 extern int g_game_l04_mode;
@@ -67,7 +52,7 @@ extern void DeleteMoby(void *);
  * hero or a periodically chosen idle target. */
 void UpdateBarlowConversationNpc_us2(Moby *moby) {
     Vec4 target, origin, delta;
-    UpdateBarlowConversationNpcVars *vars = moby->pvars;
+    BarlowConversationNpcVars *vars = moby->pvars;
     unsigned int state;
     f32 rate, heading, yaw, pitch;
     f32 blend = 0.3f;
@@ -195,11 +180,11 @@ stateDone:
             pitch = 0.523598849773407f;
         else if (pitch < -0.523598849773407f)
             pitch = -0.523598849773407f;
-        vars->unk_68 = yaw * 0.6f;
-        vars->unk_E8 = yaw * 0.4f;
+        vars->unk_068 = yaw * 0.6f;
+        vars->unk_0E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
-        vars->unk_70 = 2.75f;
+        vars->unk_070 = 2.75f;
     moby_update_eased_node(moby, vars, 0, rate, blend);
     moby_update_eased_node(moby, (u8 *)vars + 0x80, 1, rate, blend);
 }

@@ -1,18 +1,10 @@
 #include "include_asm.h"
 
-
-
 #include "common.h"
+#include "pvars/random_turner.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RandomTurnerUpdateVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ s32 timer;
-} RandomTurnerUpdateVars;
 
 typedef struct {
     char pad00[0x24];
@@ -90,8 +82,6 @@ void aranos_drift_update_pal(AranosMoby *obj) {
     DeleteMoby(obj);
 }
 
-
-
 extern void euler_rotation_basis(void *, void *);
 extern int math_random_int_range(int, int);
 extern int fast_dec_word_timer(void *);
@@ -100,7 +90,7 @@ extern float math_spring_float_to_goal(float *, float *, float, float, float, fl
 
 /* Slowly turns the object to random angles and pauses between turns (PAL copy). */
 void random_turner_update_pal(Moby *obj) {
-    RandomTurnerUpdateVars *ctx;
+    RandomTurnerVars *ctx;
     float limit;
     ctx = obj->pvars;
     if (obj->state == 0) {
@@ -119,13 +109,12 @@ void random_turner_update_pal(Moby *obj) {
     math_spring_float_to_goal(obj->rot, (float *)ctx, limit,
         0.0010471977f, 0.0010471977f, 0.0052359886f);
     euler_rotation_basis(obj->rot_rows, obj->rot);
-    if (fast_dec_word_timer((char *)ctx + 0x0C) != 0) {
+    if (fast_dec_word_timer(&ctx->timer) != 0) {
         obj->state = 0;
     } else if (obj->rot[0] == ctx->unk_08 * 0.017453294f) {
         obj->state = 0;
     }
 }
-
 
 extern float g_effect_fade_value_a __attribute__((sda));
 extern float g_effect_fade_value_b __attribute__((sda));
@@ -260,6 +249,4 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         return;
     }
 }
-
-
 

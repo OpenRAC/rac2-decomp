@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/tribe_fighter.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaSaurBeastVars {
-    /* 0x00 */ u8 pad_00[0x27C];
-    /* 0x27C */ f32 brake;
-    /* 0x280 */ u8 pad_280[0x2A0];
-    /* 0x520 */ s32 collision;
-    /* 0x524 */ u8 pad_524[0x14];
-    /* 0x538 */ f32 unk_538;
-    /* 0x53C */ s32 unk_53C;
-} JobaSaurBeastVars;
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
@@ -80,7 +70,7 @@ extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int
 int saur_beast_walk_to_target_pal(Moby *object, void *target, f32 desired_heading, f32 speed, f32 stop_distance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frame_speed = 0.0f;
-    JobaSaurBeastVars *vars = object->pvars;
+    TribeFighterVars *vars = object->pvars;
     int done = 0;
     f32 distance, acceleration;
     FastVecSub(delta, target, object->position);
@@ -116,7 +106,6 @@ int saur_beast_walk_to_target_pal(Moby *object, void *target, f32 desired_headin
     return done;
 }
 
-
 extern void gfx_update_color_fade_pal(char *object, char *p);
 extern int FastDecTimer(char *p);
 extern void moby_update_eased_node(char *object, char *p, int kind, float f12, float f13);
@@ -125,14 +114,14 @@ extern void value_set_and_smooth_pal(char *object, char *p, int kind, int a3, fl
 /* re-arms the object's two guard nodes and restarts its measurement window */
 void saur_beast_prepare_two_stage_anim_pal(Moby *object)
 {
-    char *vars = object->pvars;
+    TribeFighterVars *vars = object->pvars;
 
-    gfx_update_color_fade_pal(object, vars + 0x50);
-    FastDecTimer(vars + 0x260);
-    FastDecTimer(vars + 0x26);
+    gfx_update_color_fade_pal(object, (char *)vars + 0x50);
+    FastDecTimer(&vars->unk_260);
+    FastDecTimer(&vars->info.hit_timer);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
-    moby_update_eased_node(object, vars + 0x2A0, 4, 0.0432f, 0.43200004f);
-    value_set_and_smooth_pal(object, vars + 0x2A0, 4, 1, 3.5f);
+    moby_update_eased_node(object, (char *)vars + 0x2A0, 4, 0.0432f, 0.43200004f);
+    value_set_and_smooth_pal(object, (char *)vars + 0x2A0, 4, 1, 3.5f);
 }
 

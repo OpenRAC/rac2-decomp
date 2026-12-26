@@ -1,9 +1,10 @@
-#include "include_asm.h"
-#include "names.h"
-extern int list_menu_get_selection(char *);
-extern int menu_get_selected_index(void *);
+#include "common.h"
+#include "structs/ui_pal.h"
+
+extern int small_list_menu_get_selected(char *);
+extern int option_list_get_selected(void *);
 
 /* Returns the selected index of the list menu (PAL). */
-int list_menu_get_selection_pal(char *object) {
-    return menu_get_selected_index(object + 0x10);
+int small_list_menu_get_selected_pal(UiSmallListMenu *object) {
+    return option_list_get_selected(&object->list);
 }

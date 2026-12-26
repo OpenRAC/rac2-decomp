@@ -1,19 +1,20 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/ui_us2.h"
 #include "structs/pad.h"
 extern int g_mission_menu_depth __attribute__((sda)), g_mission_select_enabled __attribute__((sda)), g_mission_menu_result __attribute__((sda));
 extern int g_mission_menu_flag __attribute__((sda));
 extern int g_mission_menu_ids[4] __attribute__((sda));
 extern int g_notice_owner MACRO_ADDR;
-extern char *g_resident_data_base MACRO_ADDR;
+extern UiState *g_ui MACRO_ADDR;
 extern char *D_001A8CFC_gp SDATA(D_001A8CFC);
 typedef struct { char pad[0x1C0]; int flags; int pad2[2]; int state; } MenuInput;
 extern PadState g_pad_state;
 extern void mission_select_refresh_us2(void), mission_menu_refresh_items_us2(void);
 extern void circle_menu_position_label_us2(void *), circle_menu_set_enabled_us2(void *, int), circle_menu_set_selection_us2(void *, int);
-extern int UpdateDirectionSelection(void *, void *), table_find_last_used_entry(int);
-extern void menu_clear_field_150(void *);
+extern int direction_list_update(void *, void *), table_find_last_used_entry(int);
+extern void direction_list_reset(void *);
 
 extern void circle_menu_set_entry_mode_us2(char *, int, int);
 
@@ -49,16 +50,16 @@ extern MissionMenuItem g_mission_menu_items[];
 void mission_menu_refresh_items_us2(void) {
     int i;
     int *ids;
-    if (g_resident_data_base != 0) {
+    if (g_ui != 0) {
         ids = g_mission_menu_ids;
         for (i = 0; i < 4; i++) {
             int idx = table_find_last_used_entry(ids[i]);
             if (idx >= 0) {
                 g_mission_menu_items[i].second = g_mission_records[idx].count;
                 g_mission_menu_items[i].color = g_mission_records[idx].flag >= 1 ? 0x6029A1FF : 0x60F0F0B0;
-                circle_menu_set_entry_mode_us2(g_resident_data_base + 0x3F7B0, i, 0);
+                circle_menu_set_entry_mode_us2(&g_ui->circle_menu, i, 0);
             } else {
-                circle_menu_set_entry_mode_us2(g_resident_data_base + 0x3F7B0, i, 2);
+                circle_menu_set_entry_mode_us2(&g_ui->circle_menu, i, 2);
             }
         }
     }
@@ -85,20 +86,20 @@ int mission_menu_update_us2(void) {
       g_mission_menu_flag = 0;
       changed = 1;
      }
-     circle_menu_position_label_us2(g_resident_data_base + 0x3F7B0);
+     circle_menu_position_label_us2(&g_ui->circle_menu);
      enabled = g_mission_menu_flag;
      break;
     default: changed = 0; break;
    }
-   circle_menu_set_enabled_us2(g_resident_data_base + 0x3F7B0, enabled);
+   circle_menu_set_enabled_us2(&g_ui->circle_menu, enabled);
   }
-  result = UpdateDirectionSelection(g_resident_data_base + 0x3CD48, (MenuInput *)&g_pad_state);
+  result = direction_list_update(&g_ui->direction_list, (MenuInput *)&g_pad_state);
   if (result >= 0 && table_find_last_used_entry(g_mission_menu_ids[result]) < 0) result = -1;
   if (changed) {
-   menu_clear_field_150(D_001A8CFC_gp + 0x3CD48);
+   direction_list_reset(D_001A8CFC_gp + 0x3CD48);
    if (g_mission_menu_result < 0) g_mission_menu_result = result;
   }
-  circle_menu_set_selection_us2(g_resident_data_base + 0x3F7B0, result);
+  circle_menu_set_selection_us2(&g_ui->circle_menu, result);
   return changed ? result : -1;
  }
  g_mission_menu_depth--;

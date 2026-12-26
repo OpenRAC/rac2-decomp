@@ -1,16 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/maktar_path_follower.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarPathVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-} MaktarPathVars;
 
 extern char g_camera_l02_position;
 extern char *g_route_polygons[];
@@ -38,7 +30,7 @@ extern float FastAddRotations(float, float);
    two shared calls run. Nothing happens while the hero's halfword at +0x86 is not 0. */
 void path_update_hero_heading_pal(Moby *moby) {
     char *hero = *(char **)(&g_camera_l02_position + 0x50);
-    MaktarPathVars *state;
+    MaktarPathFollowerVars *state;
     char *hero_state;
     char *cam_state;
     float *hero_dir;
@@ -57,15 +49,15 @@ void path_update_hero_heading_pal(Moby *moby) {
     hero_state = *(char **)(hero + 0x70);
     cam_state = hero_state + 0x1C0;
     hero_dir = (float *)(hero_state + 0x160);
-    path = g_route_polygons[*(int *)state];
-    scale = (state->unk_34 - 6.0f) * 0.125f;
+    path = g_route_polygons[state->unk_000];
+    scale = (*(f32 *)&state->unk_034 - 6.0f) * 0.125f;
     if (scale < 0.0f)
         scale = 0.0f;
     last = *(int *)path - 1;
-    from_index = state->unk_30;
+    from_index = state->from_index;
     if (from_index == last)
         from_index--;
-    to_index = from_index + state->unk_3C;
+    to_index = from_index + state->unk_03C;
     if (to_index > last)
         to_index = last;
     {
@@ -79,14 +71,14 @@ void path_update_hero_heading_pal(Moby *moby) {
     hero_angle = FastAddRotations(hero_angle, 3.1415927f);
     path_angle = fast_subtract_rotations(path_angle, hero_angle);
     if (math_fabs(path_angle) < 0.0017453294713050127f) {
-        state->unk_38 = 0.0f;
+        state->unk_038 = 0.0f;
     } else {
         ease_weight = scale * g_path_heading_easing_scale;
-        math_approach_target_with_braking(&state->unk_38, path_angle, (ease_weight + 0.5f) * 0.00040000002f,
+        math_approach_target_with_braking(&state->unk_038, path_angle, (ease_weight + 0.5f) * 0.00040000002f,
                       (ease_weight + 0.5f) * 0.00040000002f, ease_weight * 0.020000001f);
     }
     *(float *)(cam_state + 0x1C) = 1.0f;
-    *(float *)(cam_state + 0x14) = state->unk_38;
+    *(float *)(cam_state + 0x14) = state->unk_038;
     if (scale >= 0.9f) {
         set_follow_camera_orbit_clamp_mode(0);
         follow_camera_start_slide();

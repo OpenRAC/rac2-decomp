@@ -1,20 +1,12 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SweepMobyArcProbeVars {
-    /* 0x00 */ u8 pad_00[0x58];
-    /* 0x58 */ f32 radius;
-    /* 0x5C */ u8 pad_5C[0x4];
-    /* 0x60 */ s32 unk_60;
-} SweepMobyArcProbeVars;
 
 /* func_US2_00330F90, the v2.00 copy of func_00330150: the same C without the
    24-byte copy of D_001B09B0. It reads two small-data constants $gp-relative,
    so it needs -G8. */
-
 
 extern float g_ridden_vehicle_probe_lift __attribute__((sda));
 extern float g_ridden_vehicle_probe_radius __attribute__((sda));
@@ -54,7 +46,7 @@ void SweepMobyArcProbe_us2(Moby *object)
 {
     float base[4], sum[4], axis[4], first[4], rotated[4], temporary[4], inverse[4];
     float endpoint[4], opposite[4], normal[4], correction[4];
-    SweepMobyArcProbeVars *state = object->pvars;
+    TimedGroundActorVars *state = object->pvars;
     int negative, hits, i, hit, last, type, surface;
     float angle, sine, cosine;
     float speed, threshold, radius, zero, lift, drop;
@@ -63,7 +55,7 @@ void SweepMobyArcProbe_us2(Moby *object)
     Moby *other;
     char *info;
 
-    speed = math_fabs(state->radius);
+    speed = math_fabs(state->radius_58);
     threshold = 0.0001f;
     if (speed < threshold) return;
     {
@@ -72,7 +64,7 @@ void SweepMobyArcProbe_us2(Moby *object)
 
         negative = 1;
         self = moby;
-        radius = state->radius;
+        radius = state->radius_58;
         zero = 0.0f;
         if (!(radius <= zero)) negative = 0;
         vec_clear_128(sum);
@@ -129,7 +121,7 @@ void SweepMobyArcProbe_us2(Moby *object)
                     surface = 5;
                     if (type == surface) {
                         self->state = 9;
-                        state->unk_60 = 10;
+                        state->timer = 10;
                     }
                 }
             }

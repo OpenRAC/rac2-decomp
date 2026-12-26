@@ -43,8 +43,8 @@ void boss_part_init_health_pal(Moby *moby) {
         moby->draw_dist = 0xFF;
         moby->update_dist = 0xFF;
         moby->flags = moby->flags | MOBY_OWN_MATRIX;
-        vars->health_ratio = 2000.0f;
-        vars->unk_24 = 2000;
+        vars->info.health = 2000.0f;
+        vars->info.max_health = 2000;
         moby->parts_left = 0x3FF;
         moby_set_state(moby, 1, 0);
         moby->flags = moby->flags | MOBY_TAKES_HITS;
@@ -52,8 +52,8 @@ void boss_part_init_health_pal(Moby *moby) {
         float t = g_mothership_max_health;
 
         if (t != 0.0f) {
-            vars->health_ratio = t;
-            vars->unk_24 = (s16)t;
+            vars->info.health = t;
+            vars->info.max_health = (s16)t;
         }
         moby_set_state(moby, 2, 0);
     }

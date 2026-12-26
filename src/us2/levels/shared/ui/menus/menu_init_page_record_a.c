@@ -1,35 +1,36 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
+
 extern unsigned char g_option_flag_a __attribute__((sda));
 extern unsigned char g_option_flag_b __attribute__((sda));
 
-extern int prompt_bar_destroy(char *p);
+extern int prompt_bar_construct(char *p);
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_a_us2(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_b_us2(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_c_us2(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_d_us2(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -40,26 +41,26 @@ extern volatile unsigned char g_toggle_option_a __attribute__((sda));
 extern volatile unsigned char g_subtitles_option __attribute__((sda));
 
 /* makes two float-binding calls, then toggles one of two global flag bytes selected by an object field and returns bit 6 of the flag word */
-int menu_handle_page_input_a_us2(char *object, int buttons)
+int menu_handle_page_input_a_us2(UiToggleScreen *object, int buttons)
 {
-    char *bar = object + 8;
+    UiPromptBar *bar = &object->prompts;
     float *vec;
     int value;
 
     func_0033AE28_2(bar);
-    vec = *(float **)(object + 732);
+    vec = object->position;
     func_L00_00430948_3(bar, vec[0], vec[1]);
     if (buttons & 0x1000) {
         func_002E5E58_3(3, 0, 0);
-        value = *(int *)(object + 728);
-        *(int *)(object + 728) = (value + 1) % 2;
+        value = object->selected;
+        object->selected = (value + 1) % 2;
     } else if (buttons & 0x4000) {
         func_002E5E58_3(3, 0, 0);
-        value = *(int *)(object + 728);
-        *(int *)(object + 728) = (value + 1) % 2;
+        value = object->selected;
+        object->selected = (value + 1) % 2;
     } else if (buttons & 0x40) {
         func_002E5E58_3(4, 0, 0);
-        switch (*(int *)(object + 728)) {
+        switch (object->selected) {
         case 0:
             g_toggle_option_a = g_toggle_option_a == 0;
             break;
@@ -74,7 +75,7 @@ int menu_handle_page_input_a_us2(char *object, int buttons)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_e_us2(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -107,7 +108,7 @@ int menu_handle_page_input_b_us2 (char *object, int flags)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_f_us2(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -258,13 +259,13 @@ int menu_handle_page_input_f_us2 (char *object, int flags)
 }
 
 
-extern void *prompt_bar_destroy_us2(void *);
-extern unsigned long long menu_pass_through_handle(void *);
+extern void *prompt_bar_construct_us2(void *);
+extern unsigned long long option_list_construct(void *);
 
 /* Destroys the page record and then its second sub-object; returns the object pointer. */
 void *menu_init_two_sub_objects_us2(char *object) {
-    prompt_bar_destroy_us2(object + 0x8);
-    menu_pass_through_handle(object + 0x2E0);
+    prompt_bar_construct_us2(object + 0x8);
+    option_list_construct(object + 0x2E0);
     return object;
 }
 
@@ -273,7 +274,7 @@ extern void *cam_init_object_table_d(void *);
 
 /* Destroys the page record and initializes its second sub-object; returns the object pointer. */
 void *menu_init_two_sub_objects_b_us2(char *object) {
-    prompt_bar_destroy_us2(object + 0x8);
+    prompt_bar_construct_us2(object + 0x8);
     cam_init_object_table_d(object + 0x2E0);
     return object;
 }

@@ -44,10 +44,10 @@ void UpdateBoldanClock_pal(Moby *moby) {
         }
         part=CreateMoby(0xEA1);
         if(part) {
-            part[0x30]=255; *(u16 *)((u8 *)part + 0x32)=800; part[0x31]=1; part[0x20]=0;
-            *(u64 *)(part+0x38)=moby->light;
-            qcopy_nc(part+0x10,moby->position); qcopy_nc(part+0xF0,moby->rot);
-            euler_rotation_basis(part+0xC0,*(u8 **)((u8 *)vars + 0x14)+0xF0);
+            ((Moby *)part)->update_dist=255; ((Moby *)part)->draw_dist=800; ((Moby *)part)->in_view=1; ((Moby *)part)->state=0;
+            ((Moby *)part)->light=moby->light;
+            qcopy_nc(((Moby *)part)->position,moby->position); qcopy_nc(((Moby *)part)->rot,moby->rot);
+            euler_rotation_basis(((Moby *)part)->rot_rows,*(u8 **)((u8 *)vars + 0x14)+0xF0);
         }
         /* The RTC returns packed BCD hours, minutes and seconds. */
         *(int *)((u8 *)vars + 0)=FloatToInt(time[3]); *(int *)((u8 *)vars + 8)=FloatToInt(time[2]); *(int *)((u8 *)vars + 4)=FloatToInt(time[1]);

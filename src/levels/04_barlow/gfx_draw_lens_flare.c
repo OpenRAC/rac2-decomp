@@ -1,49 +1,12 @@
 #include "common.h"
+#include "pvars/barlow_encounter_trigger.h"
+#include "pvars/gadgetron_hound.h"
+#include "pvars/barlow_item_pickup.h"
+#include "pvars/barlow_lift.h"
+#include "pvars/barlow_tribesman.h"
+#include "pvars/linked_groups_toggle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowEnemyTurnVars {
-    /* 0x00 */ u8 pad_00[0x250];
-    /* 0x250 */ void *target;
-    /* 0x254 */ u8 pad_254[0x74];
-    /* 0x2C8 */ f32 angle;
-} BarlowEnemyTurnVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowLinkedPartVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x26C];
-    /* 0x290 */ void *unk_290;
-} BarlowLinkedPartVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowLinkedChildrenVars {
-    /* 0x00 */ u8 pad_00[0x288];
-    /* 0x288 */ void *child_288;
-    /* 0x28C */ u8 pad_28C[0x4];
-    /* 0x290 */ void *child_290;
-    /* 0x294 */ u8 pad_294[0x18];
-    /* 0x2AC */ void *child_2AC;
-} BarlowLinkedChildrenVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowEnemyWalkVars {
-    /* 0x00 */ u8 pad_00[0x28C];
-    /* 0x28C */ f32 brake;
-    /* 0x290 */ u8 pad_290[0x2B0];
-    /* 0x540 */ s32 collision;
-    /* 0x544 */ u8 pad_544[0x14];
-    /* 0x558 */ f32 unk_558;
-    /* 0x55C */ s32 unk_55C;
-} BarlowEnemyWalkVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowItemPickupVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} BarlowItemPickupVars;
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
@@ -168,7 +131,7 @@ void gfx_l04_draw_lens_flare(Moby *object) {
 /* Counts the object's state up, easing its timer down while it is over the
    limit, and hands the level's recorder the object's channel when it runs out. */
 void barlow_lift_update(Moby *object) {
-    u32 *vars = object->pvars;
+    BarlowLiftVars *vars = object->pvars;
 
     if (object->state == 0)
         object->state = 1;
@@ -185,7 +148,7 @@ void barlow_lift_update(Moby *object) {
                       0.45000001788139343f);
         if (55.0f <= object->position[2]) {
             PlayMobySound(0, 0, (char *)object);
-            vars[1] = 0;
+            vars->unk_04 = 0;
             object->state = 1;
         }
     }
@@ -200,10 +163,10 @@ extern void STUB_printf(const char *, ...);
 
 /* Waits for a trigger, then switches on the linked groups of objects, and switches them back off when the trigger ends. */
 void linked_groups_toggle(Moby *object) {
-    int *data = object->pvars;
+    LinkedGroupsToggleVars *data = object->pvars;
     int i;
     if (object->state == 0) {
-        if (IsPointInCuboid(&g_hero.motion, data[4]))
+        if (IsPointInCuboid(&g_hero.motion, data->cuboid_index))
             object->state = 1;
     }
     if (object->state == 1) {
@@ -225,7 +188,7 @@ void linked_groups_toggle(Moby *object) {
         object->state = 2;
     }
     if (object->state == 2) {
-        if (!IsPointInCuboid(&g_hero.motion, data[4]))
+        if (!IsPointInCuboid(&g_hero.motion, data->cuboid_index))
             object->state = 3;
     }
     if (object->state == 3) {
@@ -305,11 +268,9 @@ void barlow_init_animation_paths(void) {
     path_measure_segments(2, g_barlow_path_points_e, g_barlow_path_vectors_e, g_barlow_path_lengths_g, g_barlow_path_starts_g, g_barlow_path_total_g);
 }
 
-
-
 /* On its first update waits for a go signal, then sets a level flag and moves to the next state. */
-void barlow_start_trigger_update(u8 *object) {
-    if (object[0x20] != 0)
+void barlow_start_trigger_update(Moby *object) {
+    if (object->state != 0)
         return;
     if (func_34C4C8() != 0) {
         func_2CC1F0(&g_barlow_start_trigger_data);
@@ -332,19 +293,19 @@ extern f32 func_30FE40(f32 a, f32 b);
 /* Counts the object up, turns it towards the hero and keeps the turn inside
    a sixty degree limit, then hands the result to the frame helpers. */
 void enemy_turn_toward_hero(Moby *object) {
-    BarlowEnemyTurnVars *vars = object->pvars;
-    u8 *target;
+    GadgetronHoundVars *vars = object->pvars;
+    Moby *target;
     f32 angle, negLimit, deltaX, deltaY, limit;
 
     func_340BB8(object, (u8 *)vars + 0x50);
-    func_30E9D8((u8 *)vars + 0x2FC);
+    func_30E9D8(&vars->unk_2FC);
     func_30EA08((u8 *)vars + 0x302);
     if (object->state_time <= 0xFFFE)
         object->state_time = object->state_time + 1;
     if (object->behavior == 2) {
-        target = vars->target;
-        deltaX = *(f32 *)(target + 0x10) - object->position[0];
-        deltaY = *(f32 *)(target + 0x14) - object->position[1];
+        target = (void *)vars->aim.moby;
+        deltaX = target->position[0] - object->position[0];
+        deltaY = target->position[1] - object->position[1];
         limit = 1.047197699546814f;
         angle = func_30F468(deltaX, deltaY);
         angle = func_30FE88(angle, object->rot[2]);
@@ -373,11 +334,11 @@ void enemy_turn_toward_hero(Moby *object) {
 
 /* subtracts the sub-structure's field from the owner's timer and reports it */
 int linked_part_consume_timer(Moby *object) {
-    BarlowLinkedPartVars *vars = object->pvars;
-    char *part = func_33E6B0(vars->unk_290, 0x10000, 0);
+    BarlowTribesmanVars *vars = object->pvars;
+    char *part = func_33E6B0((void *)vars->child_290, 0x10000, 0);
 
     if (part != 0) {
-        vars->unk_20 -= *(f32 *)(part + 0x2C);
+        vars->info.health -= *(f32 *)(part + 0x2C);
         return 1;
     }
     return 0;
@@ -385,20 +346,20 @@ int linked_part_consume_timer(Moby *object) {
 
 /* Frees up to three linked child objects and clears the links to them. */
 void linked_children_free(Moby *object) {
-    BarlowLinkedChildrenVars *vars = object->pvars;
+    BarlowTribesmanVars *vars = object->pvars;
     void *child;
 
-    child = vars->child_2AC;
+    child = (void *)vars->child_2AC;
     if (child != 0) {
         func_3317E8(child);
         vars->child_2AC = 0;
     }
-    child = vars->child_288;
+    child = (void *)vars->child_288;
     if (child != 0) {
         func_3317E8(child);
         vars->child_288 = 0;
     }
-    child = vars->child_290;
+    child = (void *)vars->child_290;
     if (child != 0) {
         func_3317E8(child);
         vars->child_290 = 0;
@@ -420,7 +381,7 @@ extern int moby_move_over_ground(void *, void *, void *, f32, f32, f32, f32, int
 int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32 speed, f32 stopDistance, f32 margin) {
     f32 delta[4], displacement[4], destination[4];
     f32 angle, frameSpeed = 0.0f;
-    BarlowEnemyWalkVars *data = object->pvars;
+    BarlowTribesmanVars *data = object->pvars;
     int done = 0;
     f32 distance, acceleration;
     FastVecSub(delta, target, object->position);
@@ -456,7 +417,6 @@ int enemy_walk_toward_target(Moby *object, void *target, f32 desiredHeading, f32
     return done;
 }
 
-
 /* Counts down the object's timers, ages the object by one tick and updates its animation blending. */
 void enemy_tick_timers_blend(Moby *object) {
     char *vars = object->pvars;
@@ -477,7 +437,7 @@ void enemy_tick_timers_blend(Moby *object) {
 /* Starts the object's encounter state and, once it is running, hands the level's
    camera table the object's slot and asks the frame helpers to update it. */
 void barlow_encounter_trigger_update(Moby *object) {
-    u32 *links = object->pvars;
+    BarlowEncounterTriggerVars *links = object->pvars;
 
     if (object->state == 0) {
         if (g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) {
@@ -487,7 +447,7 @@ void barlow_encounter_trigger_update(Moby *object) {
         object->state = 1;
     }
     if (object->state == 1) {
-        if (flag_is_third_pending_set((u8 *)(g_moby_l04_pool + (*links << 8)))) {
+        if (flag_is_third_pending_set((u8 *)(g_moby_l04_pool + (links->unk_00 << 8)))) {
             moby_mark_table_entry_flagged(object->mission);
             req_push_queue(g_request_l04_queue, 0x38);
             req_launch_queued(g_request_l04_queue);
@@ -518,7 +478,7 @@ void barlow_item_pickup_trigger_update(Moby *object) {
         object->update_dist = 0xFF;
     }
     if (object->state == 1) {
-        if (func_342228(&g_hero.motion, *(void **)vars) != 0) {
+        if (func_342228(&g_hero.motion, vars->unk_00) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;
                 func_3317E8(object);

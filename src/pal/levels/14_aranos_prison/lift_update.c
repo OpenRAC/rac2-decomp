@@ -1,27 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/aranos_prison_lift.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosPrisonLiftVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ s32 unk_70;
-    /* 0x74 */ s32 sound;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ f32 acceleration;
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ s32 unk_84;
-    /* 0x88 */ s32 cuboid_index;
-} AranosPrisonLiftVars;
 
 extern void FastVecSub(void *dst, void *a, void *b);
 extern SoundVoices g_sound_state;

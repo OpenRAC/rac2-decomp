@@ -1,8 +1,8 @@
 #include "common.h"
+#include "pvars/chainblade.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
-#include "pvars/chainblade_flight.h"
 
 /* func_PAL_L02_003D8D80, the PAL copy of func_L02_003D4D00: the same C, where scale 0x1F4 - *(short *)(state + 0x32A). */
 
@@ -29,7 +29,7 @@ extern void chainblade_draw_blade_flares(char *);
 /* Advances the actor's step counter until the float at +0x20 no longer lies below the share
    (3 - step) / 3 of the count at +0x24, then latches the done flag; once only. */
 int chainblade_should_take_off_pal(Moby *self) {
-    ChainbladeFlightVars *state = self->pvars;
+    ChainbladeVars *state = self->pvars;
     short timer = state->timer;
     int delta;
 

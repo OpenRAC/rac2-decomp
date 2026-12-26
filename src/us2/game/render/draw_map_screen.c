@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/music.h"
 #include "structs/pad.h"
 
@@ -56,12 +57,11 @@ typedef struct {
     MapEntry maps[28];
     MapEntry alt_maps[28];
 } MapDisc;
-extern MapMenu g_pause_menu_state;
 extern MapState g_map_overlay_state;
 extern MusicStreamState g_music_state;
 extern MapDisc g_copy_setup_data;
 extern PadState g_pad_state;
-extern char g_level_page_root[], g_pause_page_c[], g_loader_movie[];
+extern char g_page_planet_missions[], g_page_map_missions[], g_loader_movie[];
 extern int g_request_flag_table[];
 extern int g_vram_frame_base __attribute__((sda));
 extern int g_loader_state_word;
@@ -93,7 +93,7 @@ extern int load_start_disc_read(int, int, int);
    func_00295C50 calls also run when D_001A79F0 is zero, and the last test first asks
    func_00295870 about the current level. */
 /* Updates the map screen: handles the buttons (close, back, switch map, play the map movie), then loads and draws the chosen map image and streams the next map in. */
-int DrawMapScreen_us2(int unused_arg)
+int map_page_update_us2(int unused_arg)
 {
     int previous_level, table_index, cache_id, slot, reuse_slot, stream_buf, pick, next, current_key;
     MapHeader *hdr;
@@ -102,27 +102,18 @@ int DrawMapScreen_us2(int unused_arg)
     char *header_base;
 
     map_update_overlay_pan_zoom();
-    if (g_pause_menu_state.current != (MapPage *)g_level_page_root) {
+    if (g_menu_system.current != (MapPage *)g_page_planet_missions) {
         previous_level = g_map_overlay_state.level;
-        if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !g_pause_menu_state.locked) {
+        if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !g_menu_system.close_locked) {
 close_map:
             return 1;
         }
         if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
-            int result;
-            if (g_pause_menu_state.current->back)
-                g_pause_menu_state.next = g_pause_menu_state.current->back;
-            else if (!g_pause_menu_state.locked) {
-                result = -1;
-                goto back_done;
-            }
-            result = 0;
-back_done:
-            return result;
+            return menu_go_back();
         }
         if (g_pad_state.pressed_unmasked & PAD_CROSS)
-            g_pause_menu_state.next = (int)g_pause_page_c;
-        if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && g_map_overlay_state.level >= 0 && !g_pause_menu_state.pending) {
+            g_menu_system.next = (int)g_page_map_missions;
+        if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && g_map_overlay_state.level >= 0 && !g_menu_system.map_is_read) {
             if (g_map_overlay_state.level == 0)
                 mapped = 21;
             else if (g_map_overlay_state.level == 24)
@@ -135,14 +126,14 @@ back_done:
                 int bit = 1 << (g_map_overlay_state.level & 0x1F);
                 if (!(g_request_flag_table[word] & bit)) goto close_map;
             }
-            g_vram_frame_base = g_pause_menu_state.mode;
+            g_vram_frame_base = g_menu_system.saved_texture_start;
             menu_restore_saved_screen_image(0);
             {
                 int saved_mode = g_loader_state_word;
-                g_pause_menu_state.saved_page = g_pause_menu_state.current;
-                g_pause_menu_state.saved_state = g_pause_menu_state.state;
-                g_pause_menu_state.warp = g_map_overlay_state.level;
-                g_pause_menu_state.saved_mode = saved_mode;
+                g_menu_system.return_page = g_menu_system.current;
+                g_menu_system.return_kind = g_menu_system.opened_as;
+                g_menu_system.action_value = g_map_overlay_state.level;
+                g_menu_system.saved_decode_mode = saved_mode;
             }
             D_001A7478_sda = 2;
             req_push_queue(g_loader_movie, mapped);
@@ -163,7 +154,7 @@ back_done:
             menu_update_entry_states();
         }
     }
-    if (g_pause_menu_state.current == (MapPage *)g_level_page_root)
+    if (g_menu_system.current == (MapPage *)g_page_planet_missions)
         g_map_overlay_state.stream = 1;
     cache_id = g_map_overlay_state.level;
     if (g_map_overlay_flag) cache_id += 256;
@@ -207,7 +198,7 @@ back_done:
         map_layout_markers(g_map_overlay_state.level, 0);
     }
     if (!g_music_state.read_state && g_map_overlay_state.selected != -1) {
-        g_pause_menu_state.pending = 0;
+        g_menu_system.map_is_read = 0;
         g_map_overlay_state.ids[g_map_overlay_state.selected] ^= 0x1000;
         g_map_overlay_state.selected = -1;
     }
@@ -243,7 +234,7 @@ back_done:
                         load_start_disc_read(read_buffer, sector + origin, sectors);
                         g_map_overlay_state.sizes[pick] = (*size << 11) >> 4;
                     }
-                    g_pause_menu_state.pending = 1;
+                    g_menu_system.map_is_read = 1;
                 }
                 g_map_overlay_state.ids[pick] = next | 0x1000;
                 g_map_overlay_state.selected = pick;

@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/chainblade.h"
 #include "structs/moby.h"
-#include "pvars/chainblade_flight.h"
 
 extern float vec_distance_xy(char *, void *);
 
@@ -55,7 +55,7 @@ void chainblade_reset_trail(void) {
 
 /* Decides if the boss should land: only near the arena centre, after a long enough wait, with rising odds. */
 int chainblade_should_land(Moby *self) {
-    ChainbladeFlightVars *state = self->pvars;
+    ChainbladeVars *state = self->pvars;
     short timer;
     int delta;
 
@@ -100,7 +100,7 @@ void SpawnJointParticleBursts(Moby *self, int joint, int mirror) {
     moby_transform_joint_to_world(self, joint, origin);
     moby_transform_joint_point(self, joint, matrix);
     qcopy(direction, matrix + 8);
-    strength = FastVecLength(self->pvars + 0x1B0) * 3.333333f +
+    strength = FastVecLength(((ChainbladeVars *)self->pvars)->move.velocity) * 3.333333f +
                math_random_float_range(0.0f, 0.1f);
     if (strength > 1.0f) strength = 1.0f;
     else if (strength < 0.0f) strength = 0.0f;

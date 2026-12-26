@@ -1,6 +1,6 @@
+#include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 extern s32 g_group_max_index[] __attribute__((sda));
 extern s32 moby_is_state_six(char *);
 extern s32 moby_is_state_one_cleared_vars(char *);
@@ -23,8 +23,8 @@ extern int MemcardSave(int, int);
    -frac2-gcse-unsplit-edges and -frac2-keep-block-order (config/cflags.txt): the high half of
    D_001395B8 is computed in the entry block, and the switch keeps its `b default` with the
    default body last, as in retail. `+= 1` keeps the counter's address out of the call. */
-void scene_start_count_views_us2(char *a0, int a1) {
-    char *state = *(char **)(a0 + 0x68);
+void scene_start_count_views_us2(Moby *a0, int a1) {
+    char *state = a0->pvars;
     int saved;
     Hero *hero;
     int v;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/memcard.h"
 
 
@@ -19,7 +20,7 @@ typedef struct {
 } Chunk;
 
 extern int g_menu_chunk_table[] __attribute__((sda));
-extern s32 g_pause_menu_state[];
+extern MenuSystem g_menu_system;
 
 /* Fills the chunk table at D_001B1F50 with (key, flags) pairs: the keys step
    by 0x11800 for the small chunks and by 0x4F000 for the large ones, and the
@@ -29,9 +30,8 @@ extern s32 g_pause_menu_state[];
    the result). */
 void menu_stream_chunk_table_init(s32 param)
 {
-    s32 *state = g_pause_menu_state;
-    u32 key_a = state[0x118 / 4];
-    u32 key_b = state[0x11C / 4];
+    u32 key_a = g_menu_system.help_text_buffer;
+    u32 key_b = g_menu_system.picture_buffer;
     s32 small_count_a, small_count_b, large_count_a, large_count_b;
     s32 slot, group_end;
 
@@ -100,17 +100,15 @@ extern ChunkSlot D_001B1F50_slots[] __asm__("D_001B1F50") __attribute__((sda));
 int release_menu_stream_buffer(int key)
 {
     int i;
-    unsigned char *state;
 
     for (i = 0; i < 5; i++) {
         if (D_001B1F50_slots[i].key == key) {
             if ((D_001B1F50_slots[i].flags & 2) != 0) {
                 if ((D_001B1F50_slots[i].flags & 4) != 0) {
-                    state = (unsigned char *)g_pause_menu_state;
                     D_001B1F50_slots[i].flags ^= 4;
-                    if (state[0xDB] != 0) {
+                    if (g_menu_system.map_is_read != 0) {
                         load_request_disc_read_break();
-                        state[0xDB] = 0;
+                        g_menu_system.map_is_read = 0;
                     }
                 }
                 D_001B1F50_slots[i].flags &= ~2;
@@ -244,10 +242,9 @@ void save_clear_slot_and_start(int saveName, int slotIndex)
 /* If scoring is switched on, adds an amount to the running total and passes it on. */
 void hud_add_to_active_total(s32 object, s32 amount)
 {
-    extern s32 g_pause_menu_state[];
     extern void tex_upload_object_textures(s32, s32);
-    if (g_pause_menu_state[0x168 / 4] != 0) {
-        g_pause_menu_state[0x16C / 4] += amount;
+    if (g_menu_system.redraws != 0) {
+        g_menu_system.unk_16C += amount;
         tex_upload_object_textures(object, amount);
     }
 }

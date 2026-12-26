@@ -1,25 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/scrolling_ribbon.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ScrollingRibbonVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ s32 timer;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ u8 pad_78[0x4];
-    /* 0x7C */ s32 unk_7C;
-    /* 0x80 */ f32 unk_80[4];
-    /* 0x90 */ s32 unk_90;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ f32 unk_98;
-} ScrollingRibbonVars;
 
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);

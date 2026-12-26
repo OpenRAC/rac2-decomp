@@ -1,21 +1,8 @@
 #include "common.h"
+#include "pvars/ribbon_trail_points.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateRibbonTrailPointsVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-} UpdateRibbonTrailPointsVars;
 
 extern int g_current_map_index;
 extern int g_lightning_point_count __attribute__((sda));
@@ -35,7 +22,7 @@ extern int gfx_add_point_light(void *, int, float, float);
 void UpdateRibbonTrailPoints(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
-    UpdateRibbonTrailPointsVars *state = object->pvars;
+    RibbonTrailPointsVars *state = object->pvars;
     char *source;
     int count;
     int i;

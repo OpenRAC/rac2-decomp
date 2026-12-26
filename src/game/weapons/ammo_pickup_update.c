@@ -1,20 +1,8 @@
 #include "common.h"
+#include "pvars/ammo_pickup.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AmmoPickupVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 pad_04[0x2];
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s32 sound_item;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ s32 timer;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-} AmmoPickupVars;
 
 /* Ammo pickup physics and collection. The corresponding RAC1 body is
  * devestator_ammo_update in trespasser_and_throwing_gloves.c.
@@ -57,7 +45,6 @@ extern s32 CollLine(void *, void *, s32, s32, s32);
 extern s32 FloatToInt(f32);
 extern s32 subtract_integer_with_clamp(s32);
 
-
 /* Updates an ammo pickup. It falls and bounces, fades in when it can be collected, flies to the player when picked up and adds the ammo. */
 void ammo_pickup_update(Moby *object)
 {
@@ -66,7 +53,7 @@ void ammo_pickup_update(Moby *object)
     AmmoPickupVars *vars = object->pvars;
     fast_dec_word_timer((s32 *)&vars->timer);
     if (object->state == 1 || object->state == 4 || object->state == 3) {
-        if (FastVecLength((u8 *)vars+0x10) != 0.0f) {
+        if (FastVecLength(vars->unk_10) != 0.0f) {
             qcopy(start, object->position);
             start[2] += 0.5f;
             if (coll_test_point(start,2,0,0.4f)) {
@@ -98,7 +85,7 @@ void ammo_pickup_update(Moby *object)
         ApproachValue(&alpha,128.0f,4.0f);
         object->alpha = FloatToInt(alpha);
         if (vars->timer>0) break;
-        if (FastVecLength((u8 *)vars+0x10) != 0.0f) break;
+        if (FastVecLength(vars->unk_10) != 0.0f) break;
         eligible=1;
         if (math_fabs(*(f32 *)((u8 *)object + 0x18)-((Hero *)&g_hero)->motion.pos[2]) > ((Hero *)&g_hero)->reach_height) eligible=0;
         else if (vec_distance_xy(object->position,((Hero *)&g_hero)->motion.pos)>((Hero *)&g_hero)->reach_distance) eligible=0;
@@ -147,7 +134,7 @@ void ammo_pickup_update(Moby *object)
         speed=FastVecLength(vars->unk_10);
         ApproachValue(&speed,1.0666667f,0.006666667f);
         FastVecSub(vars->unk_10,((Hero *)&g_hero)->motion.body_center,object->position);
-        if (*(f32 *)((u8 *)object + 0x2C)==0.0f || FastVecLength((u8 *)vars+0x10)<speed) { DeleteMoby(object); break; }
+        if (*(f32 *)((u8 *)object + 0x2C)==0.0f || FastVecLength(vars->unk_10)<speed) { DeleteMoby(object); break; }
         vec_scale_to_length(vars->unk_10,vars->unk_10,speed);
         FastVecAdd(object->position,object->position,vars->unk_10);
         factor=fast_vec_dist(object->position,((Hero *)&g_hero)->motion.body_center)/(speed*30.0f+0.01f);

@@ -2,7 +2,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
-#include "pvars/joba_arena_activate.h"
 
 
 extern u8 *g_moby_l11_table __attribute__((sda));
@@ -13,7 +12,7 @@ extern u8 *g_group_id_lists[];
 /* Counts the arena fighters of the known kinds and adds up their health at the start of a wave. */
 void arena_count_fighters(Moby *obj) {
     JobaArenaVars *state = obj->pvars;
-    s32 index = state->unk_C0;
+    s32 index = state->unk_0C0;
     u16 *cursor;
     u8 *base;
     u8 *list;
@@ -54,8 +53,8 @@ extern s32 arena_add_fighter_to_squad(u8 *obj, u8 *record);
    class list whose identifier matches, and hands it to the class's handler. */
 /* Wakes up the first sleeping fighter of the asked kind and sends it into the arena. */
 s32 arena_activate_fighter_of_class(Moby *obj, s32 id, s32 flag) {
-    JobaArenaActivateVars *state = obj->pvars;
-    s32 index = state->unk_C0;
+    JobaArenaVars *state = obj->pvars;
+    s32 index = state->unk_0C0;
     u16 *cursor;
     Moby *record;
     u8 *base;

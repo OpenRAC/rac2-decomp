@@ -1,13 +1,7 @@
 /* func_L16_00418E38: own -G8 unit (default game profile by name). */
 #include "common.h"
+#include "pvars/curved_projectile.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CurvedProjectileVars {
-    /* 0x00 */ u8 pad_00[0x44];
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-} CurvedProjectileVars;
 
 /* Per-segment tuning tables (three entries each), read $gp-relative through explicit SDATA
    views: the blend limits in degrees and the blend gains per second, then the weight above

@@ -5,7 +5,7 @@
    func_L02_003C43F0. It uses v2.00's text ids, and its two header labels move up one pixel
    when the display mode is 1. */
 
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern void VU1_addGSregister(int, unsigned long);
 extern char *GetLocalizedString(int);
@@ -61,17 +61,17 @@ void menu_draw_challenge_us2(char *menu_moby) {
     base_y = 203.0f;
     half = 0.5f;
     active_mode = 1;
-    sprite = table_find_by_id(g_arena_menu_base + table_offset, 0x70);
+    sprite = image_table_find(g_arena_menu_base + table_offset, 0x70);
     sprite_y = menu_coord(g_hud_label_scale, base_y, half, active_mode);
     one = 1.0f;
     zero = 0.0f;
     scaled_y = (float)sprite_y;
     gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, 258.0f, scaled_y, one, one, zero);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_arena_menu_base + table_offset, 0x6F), 0x60442D00, 258.0f,
+    gfx_draw_scaled_object_two_axes(image_table_find(g_arena_menu_base + table_offset, 0x6F), 0x60442D00, 258.0f,
                   (float)menu_coord(g_hud_label_scale, base_y, half, active_mode), one, one, zero);
-    gfx_draw_scaled_object_two_axes(table_find_by_id(g_arena_menu_base + table_offset, 0x71), 0x55F0C070, 258.0f,
+    gfx_draw_scaled_object_two_axes(image_table_find(g_arena_menu_base + table_offset, 0x71), 0x55F0C070, 258.0f,
                   (float)menu_coord(g_hud_label_scale, base_y, half, active_mode), one, one, zero);
-    sprite = table_find_by_id(g_arena_menu_base + table_offset, 0x72);
+    sprite = image_table_find(g_arena_menu_base + table_offset, 0x72);
     sprite_y = menu_coord(g_hud_label_scale, base_y, half, active_mode);
     scaled_y = one;
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, 258.0f, (float)sprite_y, scaled_y, scaled_y, zero);

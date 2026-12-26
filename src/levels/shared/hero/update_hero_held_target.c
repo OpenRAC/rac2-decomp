@@ -83,7 +83,7 @@ void UpdateHeroHeldTarget(void)
 void hero_set_linked_objects_anim(void)
 {
     Hero *hero = &g_hero;
-    void *firstObj;
+    Moby *firstObj;
     void *secondObj;
     int animIds[2];
 
@@ -95,7 +95,7 @@ void hero_set_linked_objects_anim(void)
     if (secondObj == 0)
         return;
 
-    if (*(unsigned char *)((char *)firstObj + 67) != 1)
+    if (firstObj->next_seq != 1)
         return;
 
     if (func_L00_002D1DA0_1(0, animIds, animIds + 1) == 0)

@@ -1,7 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
-extern void object_set_first_float4(char *p, float x, float y, float zero, float zero2);
+extern void widget_set_position(char *p, float x, float y, float zero, float zero2);
 
 extern float g_grid_menu_first_offset_x __attribute__((sda));
 
@@ -19,24 +19,24 @@ extern float g_grid_menu_third_offset_y;
 
 extern float g_grid_menu_fourth_offset_y;
 
-struct GridMenuPosition {
+typedef struct GridMenuPosition {
     float x;
     float y;
-};
+} GridMenuPosition;
 
 /* Moves four parts of the grid menu to their places next to the menu position. */
-void grid_menu_reposition_widgets(char *menu)
+void item_screen_place_widgets(UiItemScreen *menu)
 {
     float zero = 0.0f;
 
-    object_set_first_float4(menu + 808, g_grid_menu_first_offset_x + (*(struct GridMenuPosition **)(menu + 1072))->x,
-            g_grid_menu_first_offset_y + (*(struct GridMenuPosition **)(menu + 1072))->y, zero, zero);
-    object_set_first_float4(menu + 880, g_grid_menu_second_offset_x + (*(struct GridMenuPosition **)(menu + 1072))->x,
-            g_grid_menu_second_offset_y + (*(struct GridMenuPosition **)(menu + 1072))->y, zero, zero);
-    object_set_first_float4(menu + 952, g_grid_menu_third_offset_x + (*(struct GridMenuPosition **)(menu + 1072))->x,
-            g_grid_menu_third_offset_y + (*(struct GridMenuPosition **)(menu + 1072))->y, zero, zero);
-    object_set_first_float4(menu + 736, g_grid_menu_fourth_offset_x + (*(struct GridMenuPosition **)(menu + 1072))->x,
-            g_grid_menu_fourth_offset_y + (*(struct GridMenuPosition **)(menu + 1072))->y, zero, zero);
+    widget_set_position(menu->counters, g_grid_menu_first_offset_x + ((GridMenuPosition *)menu->position)->x,
+            g_grid_menu_first_offset_y + ((GridMenuPosition *)menu->position)->y, zero, zero);
+    widget_set_position(&menu->counters[1], g_grid_menu_second_offset_x + ((GridMenuPosition *)menu->position)->x,
+            g_grid_menu_second_offset_y + ((GridMenuPosition *)menu->position)->y, zero, zero);
+    widget_set_position(&menu->counters[2], g_grid_menu_third_offset_x + ((GridMenuPosition *)menu->position)->x,
+            g_grid_menu_third_offset_y + ((GridMenuPosition *)menu->position)->y, zero, zero);
+    widget_set_position(&menu->status, g_grid_menu_fourth_offset_x + ((GridMenuPosition *)menu->position)->x,
+            g_grid_menu_fourth_offset_y + ((GridMenuPosition *)menu->position)->y, zero, zero);
 }
 
 /* These four fill func_00337210's 23-word descriptor, defaults first. f[21] defaults to 1
@@ -54,7 +54,7 @@ extern int g_item_grid_third_mode_desc_f __attribute__((sda));
 extern int g_item_grid_third_mode_desc_g __attribute__((sda));
 
 /* Fills in the drawing settings for the item grid in the third mode of the menu and draws it. */
-void item_grid_draw_third_mode(char *menu)
+void item_grid_draw_third_mode(UiItemScreen *menu)
 {
     int f[23];
 
@@ -65,19 +65,19 @@ void item_grid_draw_third_mode(char *menu)
     f[20] = 0;
 
     f[21] = 1;
-    f[19] = *(int *)(menu + 0x444);
-    f[21] = *(int *)(menu + 0x448) == 2;
-    f[3] = *(int *)(menu + 0x43C);
-    f[4] = *(int *)(menu + 0x440);
+    f[19] = menu->selected;
+    f[21] = menu->group == 2;
+    f[3] = menu->column;
+    f[4] = menu->row;
     f[9] = (int)&g_item_grid_third_mode_desc_g;
     f[1] = g_item_grid_third_mode_desc_a;
     f[2] = g_item_grid_third_mode_desc_b;
     f[0] = (int)g_help_pending_entries;
-    f[17] = (int)(menu + 0x210);
-    f[10] = (int)(menu + 0x130);
-    f[12] = (int)(menu + 0x17C);
-    f[15] = (int)(menu + 0x258);
-    f[18] = *(int *)(menu + 0x430);
+    f[17] = (int)&menu->name_label;
+    f[10] = (int)&menu->cursor;
+    f[12] = (int)&menu->cursor_frame;
+    f[15] = (int)&menu->icon;
+    f[18] = (int)menu->position;
     f[8] = (int)&g_item_grid_third_mode_desc_f;
     f[7] = (int)&g_item_grid_third_mode_desc_e;
     f[6] = (int)&g_item_grid_third_mode_desc_d;
@@ -96,7 +96,7 @@ extern int g_item_grid_second_mode_desc_f __attribute__((sda));
 extern int g_item_grid_second_mode_desc_g __attribute__((sda));
 
 /* Fills in the drawing settings for the item grid in the second mode of the menu and draws it. */
-void item_grid_draw_second_mode(char *menu)
+void item_grid_draw_second_mode(UiItemScreen *menu)
 {
     int f[23];
 
@@ -107,19 +107,19 @@ void item_grid_draw_second_mode(char *menu)
     f[20] = 0;
 
     f[21] = 1;
-    f[19] = *(int *)(menu + 0x444);
-    f[21] = *(int *)(menu + 0x448) == 1;
-    f[3] = *(int *)(menu + 0x43C);
-    f[4] = *(int *)(menu + 0x440);
+    f[19] = menu->selected;
+    f[21] = menu->group == 1;
+    f[3] = menu->column;
+    f[4] = menu->row;
     f[9] = (int)&g_item_grid_second_mode_desc_g;
     f[1] = g_item_grid_second_mode_desc_a;
     f[2] = g_item_grid_second_mode_desc_b;
     f[0] = (int)g_item_grid_second_mode_desc;
-    f[17] = (int)(menu + 0x210);
-    f[10] = (int)(menu + 0x130);
-    f[12] = (int)(menu + 0x17C);
-    f[15] = (int)(menu + 0x258);
-    f[18] = *(int *)(menu + 0x430);
+    f[17] = (int)&menu->name_label;
+    f[10] = (int)&menu->cursor;
+    f[12] = (int)&menu->cursor_frame;
+    f[15] = (int)&menu->icon;
+    f[18] = (int)menu->position;
     f[8] = (int)&g_item_grid_second_mode_desc_f;
     f[7] = (int)&g_item_grid_second_mode_desc_e;
     f[6] = (int)&g_item_grid_second_mode_desc_d;
@@ -138,7 +138,7 @@ extern int g_item_grid_fourth_mode_desc_f __attribute__((sda));
 extern int g_item_grid_fourth_mode_desc_g __attribute__((sda));
 
 /* Fills in the drawing settings for the item grid in the fourth mode of the menu and draws it. */
-void item_grid_draw_fourth_mode(char *menu)
+void item_grid_draw_fourth_mode(UiItemScreen *menu)
 {
     int f[23];
 
@@ -149,19 +149,19 @@ void item_grid_draw_fourth_mode(char *menu)
     f[20] = 0;
 
     f[21] = 1;
-    f[19] = *(int *)(menu + 0x444);
-    f[21] = *(int *)(menu + 0x448) == 3;
-    f[3] = *(int *)(menu + 0x43C);
-    f[4] = *(int *)(menu + 0x440);
+    f[19] = menu->selected;
+    f[21] = menu->group == 3;
+    f[3] = menu->column;
+    f[4] = menu->row;
     f[9] = (int)&g_item_grid_fourth_mode_desc_g;
     f[1] = g_item_grid_fourth_mode_desc_a;
     f[2] = g_item_grid_fourth_mode_desc_b;
     f[0] = (int)g_item_grid_fourth_mode_desc;
-    f[17] = (int)(menu + 0x210);
-    f[10] = (int)(menu + 0x130);
-    f[12] = (int)(menu + 0x17C);
-    f[15] = (int)(menu + 0x258);
-    f[18] = *(int *)(menu + 0x430);
+    f[17] = (int)&menu->name_label;
+    f[10] = (int)&menu->cursor;
+    f[12] = (int)&menu->cursor_frame;
+    f[15] = (int)&menu->icon;
+    f[18] = (int)menu->position;
     f[8] = (int)&g_item_grid_fourth_mode_desc_f;
     f[7] = (int)&g_item_grid_fourth_mode_desc_e;
     f[6] = (int)&g_item_grid_fourth_mode_desc_d;
@@ -180,7 +180,7 @@ extern int g_item_grid_first_mode_desc_f __attribute__((sda));
 extern int g_item_grid_first_mode_desc_g __attribute__((sda));
 
 /* Fills in the drawing settings for the item grid in the first mode of the menu and draws it. */
-void item_grid_draw_first_mode(char *menu)
+void item_grid_draw_first_mode(UiItemScreen *menu)
 {
     int f[23];
 
@@ -191,19 +191,19 @@ void item_grid_draw_first_mode(char *menu)
     f[20] = 0;
 
     f[21] = 1;
-    f[19] = *(int *)(menu + 0x444);
-    f[21] = *(int *)(menu + 0x448) == 0;
-    f[3] = *(int *)(menu + 0x43C);
-    f[4] = *(int *)(menu + 0x440);
+    f[19] = menu->selected;
+    f[21] = menu->group == 0;
+    f[3] = menu->column;
+    f[4] = menu->row;
     f[9] = (int)&g_item_grid_first_mode_desc_g;
     f[1] = g_item_grid_first_mode_desc_a;
     f[2] = g_item_grid_first_mode_desc_b;
     f[0] = (int)g_grid_menu_selection_rows;
-    f[17] = (int)(menu + 0x210);
-    f[10] = (int)(menu + 0x130);
-    f[12] = (int)(menu + 0x17C);
-    f[15] = (int)(menu + 0x258);
-    f[18] = *(int *)(menu + 0x430);
+    f[17] = (int)&menu->name_label;
+    f[10] = (int)&menu->cursor;
+    f[12] = (int)&menu->cursor_frame;
+    f[15] = (int)&menu->icon;
+    f[18] = (int)menu->position;
     f[8] = (int)&g_item_grid_first_mode_desc_f;
     f[7] = (int)&g_item_grid_first_mode_desc_e;
     f[6] = (int)&g_item_grid_first_mode_desc_d;

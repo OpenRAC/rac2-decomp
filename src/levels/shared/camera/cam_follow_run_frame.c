@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
@@ -125,7 +126,7 @@ extern void cam_reset_mode_state(Camera *);
 
 extern void func_0035F3A8(int, int, int);
 
-extern void *object_init_base(void *);
+extern void *widget_construct(void *);
 
 extern void cam_build_basis_from_hero(char *);
 
@@ -331,8 +332,8 @@ void cam_init_blend_settings(Camera *camera) {
     unsigned char rotation[0x40];
     PoseCameraTurn *position_settings;
 
-    *(int *)(((unsigned char *)camera->state_buf) + 0xC0) = 4;
-    position_settings = ((unsigned char *)camera->state_buf) + 0x30;
+    *(int *)(camera->state_buf + 0xC0) = 4;
+    position_settings = camera->state_buf + 0x30;
     position_settings->stiffness = 0.05f;
     position_settings->damping = 0.3f;
     position_settings->max_speed = 1.0f;
@@ -450,7 +451,7 @@ unsigned int cam_hook_return_zero(void)
 /* Updates the camera transition and, when it finishes, fades the camera view back in. */
 void cam_update_transition_and_fade(Camera *camera)
 {
-    PoseCameraMove *transition = ((char *)camera->state_buf) + 0xE0;
+    PoseCameraMove *transition = camera->state_buf + 0xE0;
 
     UpdateCameraTransition(camera);
     if (transition->collide) {
@@ -534,10 +535,10 @@ void cam_pick_state_from_hero_turn(Camera *camera)
 {
     CameraSystem *cam_state = D_L00_001B8C80_1;
     Hero *hero = &g_hero;
-    float *hero_pos = hero->moby;
+    Moby *hero_pos = hero->moby;
     float value = FastDiffRots(cam_state->rot[2],
-                      func_00283248_1(hero_pos[4] - cam_state->pos[0],
-                              hero_pos[5] - cam_state->pos[1]));
+                      func_00283248_1(hero_pos->position[0] - cam_state->pos[0],
+                              hero_pos->position[1] - cam_state->pos[1]));
 
     if (value < 0.5585054f) {
         value = fast_vec_dist(hero->motion.pos, cam_state->pos);
@@ -658,7 +659,7 @@ void InitPathMotion(Camera *camera)
     float segment_length;
     VecQuad *view_matrix;
     settings->locked = 1;
-    follow = (MotionPrefix *)(((u8 *)camera->state_buf) + 0x40);
+    follow = (MotionPrefix *)(camera->state_buf + 0x40);
     follow->segment = 0;
     follow->segment_progress = 0;
     follow->path_length = 0;
@@ -666,7 +667,7 @@ void InitPathMotion(Camera *camera)
     follow->travelled = 0;
     follow->phase = 0;
     follow->frames_left = settings->duration;
-    fov_state = ((u8 *)camera->state_buf) + 0x58;
+    fov_state = camera->state_buf + 0x58;
     {
         int i;
         for (i = 0; i < 8; i++) {
@@ -873,10 +874,10 @@ void snd_update_reverb_box(char *moby) {
 
 /* refreshes the object, installs the block at +0x30 and returns the object. */
 /* Sets up the camera object with the first camera data table. */
-char *cam_init_object_table_a(char *object)
+char *cam_init_object_table_a(UiSprite *object)
 {
-    object_init_base(object);
-    *(char **)(object + 0x30) = g_cam_object_table_a;
+    widget_construct(object);
+    object->base.vtable = g_cam_object_table_a;
     return object;
 }
 
@@ -884,25 +885,25 @@ char *cam_init_object_table_a(char *object)
 /* Sets up the camera object with the second camera data table. */
 char *cam_init_object_table_b(char *object)
 {
-    object_init_base(object);
+    widget_construct(object);
     *(char **)(object + 0x30) = g_cam_object_table_b;
     return object;
 }
 
 /* Sets up the camera object with the third camera data table. */
-char *cam_init_object_table_c(char *object)
+char *cam_init_object_table_c(UiIcon *object)
 {
-    object_init_base(object);
-    *(char **)(object + 0x30) = g_cam_object_table_c;
+    widget_construct(object);
+    object->base.vtable = g_cam_object_table_c;
     return object;
 }
 
 
 /* Sets up the camera object with the fourth camera data table. */
-char *cam_init_object_table_d(char *object)
+char *cam_init_object_table_d(UiLabel *object)
 {
-    object_init_base(object);
-    *(char **)(object + 0x30) = g_cam_object_table_d;
+    widget_construct(object);
+    object->base.vtable = g_cam_object_table_d;
     return object;
 }
 

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-#include "pvars/walker_boss.h"
+#include "pvars/brawler_legs.h"
 #include "structs/camera_view.h"
 
 extern int g_moby_l02_pool;
@@ -29,12 +29,12 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     float before[4];
     float after[4];
     float delta[4];
-    WalkerBossVars *state = self->pvars;
+    BrawlerLegsVars *state = self->pvars;
     float *target = state->unk_230;
     float distance = vec_distance_xy(self->position, target);
     float heading = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     float frame = moby_get_anim_value(self);
-    char *part = (char *)((*(int *)(self->pvars + 0x244) << 8) + g_moby_l02_pool);
+    char *part = (char *)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + g_moby_l02_pool);
     int saved = *(int *)(part + 0x98);
     unsigned int mode;
     float speed;
@@ -86,9 +86,9 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
         if (frame < 23.0f)
             break;
     case 4:
-    moby_start_effect_from_entry(self, fast_arc_tan(state->unk_F0[0], state->unk_F0[1]));
-    state->unk_F0[2] -= state->unk_7C;
-    FastVecAdd(self->position, self->position, state->unk_F0);
+    moby_start_effect_from_entry(self, fast_arc_tan(state->move.velocity[0], state->move.velocity[1]));
+    state->move.velocity[2] -= state->move.gravity;
+    FastVecAdd(self->position, self->position, state->move.velocity);
     break;
     case 5:
     if (frame > 3.0f && frame < 5.0f) {
@@ -106,13 +106,13 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     break;
     case 7:
     if ((unsigned int)(self->state - 10) >= 2) {
-        self->rot[2] += ((state->unk_20 / (float)state->unk_24) * -90.0f + 160.0f) * 0.0003490659f;
+        self->rot[2] += ((state->info.health / (float)state->info.max_health) * -90.0f + 160.0f) * 0.0003490659f;
         self->rot[2] = FastNormalizeAngle(self->rot[2]);
         euler_rotation_basis(self->rot_rows, self->rot);
         turret_spawn_beam_hits(self);
         if (distance > 12.0f && self->state != 10) {
             if (coll_point_inside_record_volume(self->position, arena_get_state_word(self->parent))) {
-                speed = ((state->unk_20 / (float)state->unk_24) * -2.2f + 3.0f) * 0.020000001f;
+                speed = ((state->info.health / (float)state->info.max_health) * -2.2f + 3.0f) * 0.020000001f;
                 ApproachValue(self->position, target[0], speed);
                 ApproachValue(&self->position[1], target[1], speed);
             } else {
@@ -133,5 +133,5 @@ void walker_boss_update_movement_shake_pal(Moby *self) {
     }
     if (self->position[2] < arena_get_camera_point(((void *)self->parent))[2])
         self->position[2] = arena_get_camera_point(((void *)self->parent))[2];
-    *(int *)((*(int *)(self->pvars + 0x244) << 8) + g_moby_l02_pool + 0x98) = saved;
+    *(int *)((((BrawlerLegsVars *)self->pvars)->unk_244 << 8) + g_moby_l02_pool + 0x98) = saved;
 }

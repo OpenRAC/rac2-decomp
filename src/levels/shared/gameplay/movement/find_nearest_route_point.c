@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -376,15 +377,15 @@ float FastSin(float);
 float FastAddRotations(float, float);
 
 /* Turns a stored angle by a step and moves the object sideways by a short distance in that direction. */
-void math_step_angle_offset(Moby *moby, void *vars, float angleStep, float radius) {
+void math_step_angle_offset(Moby *moby, HoverbikeRacerVars *vars, float angleStep, float radius) {
     float angle;
     float newY;
     float stepX;
 
-    angle = FastAddRotations((*(float *)((unsigned char *)vars + 0x38C)), angleStep);
-    *(float *)((unsigned char *)vars + 0x38C) = angle;
+    angle = FastAddRotations((vars->angle), angleStep);
+    vars->angle = angle;
     stepX = FastCos(angle) * radius;
-    newY = (moby->rot[1]) + (FastSin((*(float *)((unsigned char *)vars + 0x38C))) * radius);
+    newY = (moby->rot[1]) + (FastSin((vars->angle)) * radius);
     moby->rot[0] = (float) ((moby->rot[0]) + stepX);
     moby->rot[1] = newY;
 }

@@ -1,23 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/meteor_gun.h"
+#include "pvars/small_projectile.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ProjectileSpawnVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ void *unk_08;
-} ProjectileSpawnVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmallProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 owner;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 platform;
-} SmallProjectileVars;
 
 /* func_L00_003DC2D0 is matched in its own unit, src/levels/shared/effects/effect_clear_finished_entry.c (default flags). */
 
@@ -148,10 +133,10 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
         object->glow_color = 0x7f4080ff;
         *(int *)(state + 0x70) = arg;
         {
-            ProjectileSpawnVars *parentState = parent->pvars;
+            MeteorGunVars *parentState = parent->pvars;
 
             if (!g_projectile_buffers_ready) {
-                char *buffer = parentState->unk_08;
+                char *buffer = parentState->buffer;
 
                 g_projectile_effect_buffer_a = buffer;
                 buffer = ref_L00_003DBF50_07(buffer + 0x100);
@@ -184,7 +169,6 @@ char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
     }
     return object;
 }
-
 
 extern float FastAddRotations(float, float);
 extern void vec_clear_128(void *);

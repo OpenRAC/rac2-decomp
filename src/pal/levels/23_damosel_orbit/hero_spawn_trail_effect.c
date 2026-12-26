@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/effect.h"
 #include "structs/moby.h"
 typedef struct Edge {
     s16 a;
@@ -50,7 +51,7 @@ extern void *ribbon_trail_create(void *, u8 *, void *, u8, u8, s16, s16, float, 
 /* Refreshes the sound handle, builds a rotation from the state's matrix rows and the roll angle, picks the next slot of the 15-entry ring, rewrites the slot's
    two edge vectors from the edge table and starts the effect object with them. */
 void hero_spawn_trail_effect_pal(Moby *moby) {
-    u8 *vars;
+    EffectVars *vars;
     float matrix[16] __attribute__((aligned(16)));
     float light_pos[4] __attribute__((aligned(16)));
     float roll_vec[4] __attribute__((aligned(16)));
@@ -101,7 +102,7 @@ void hero_spawn_trail_effect_pal(Moby *moby) {
         matrix[15] = 1.0f;
         matrix_ptr = matrix;
         qzero_nc(roll_vec);
-        roll_vec[2] = *(float *)vars;
+        roll_vec[2] = vars->unk_00;
         euler_rotation_basis(roll_matrix, roll_vec);
         multiply_matrix3x3(matrix_ptr, matrix_ptr, roll_matrix);
         g_trail_spawn_index = g_trail_spawn_index + 1;

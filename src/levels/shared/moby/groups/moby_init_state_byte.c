@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/robot_guard.h"
 #include "structs/moby.h"
 
 
@@ -7,7 +8,7 @@ extern u16 g_moby_init_state_value __attribute__((sda));
 /* Sets the object's byte at +0x95 to 9 and copies a level-wide halfword into its private data. */
 void moby_init_state_byte(Moby *moby) {
     moby->behavior = 9;
-    *(u16 *)((u32)moby->pvars + 0x29E) = g_moby_init_state_value;
+    ((RobotGuardVars *)moby->pvars)->wait_timer = g_moby_init_state_value;
 }
 
 extern float FastAddRotations(float, float);

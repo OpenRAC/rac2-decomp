@@ -6,6 +6,7 @@
  * threshold.  The second loop counts up: loop.c reverses it, and the reversed counter's 9 lands
  * after the hoisted divisor 6, which is retail's order. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct { float x,y,z,w; } BurstVec __attribute__((aligned(16)));
@@ -36,7 +37,7 @@ extern float math_random_signed_float_range(float,float);
 extern int FloatToInt(float);
 extern void FastVecSub(void *,void *,void *);
 extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
-void weapon_spawn_muzzle_burst_pal(char *object)
+void weapon_spawn_muzzle_burst_pal(Moby *object)
 {
     BurstVec matrix, start, saved, position, velocity, local, temp, offset;
     float angle, speed, life;
@@ -46,10 +47,10 @@ void weapon_spawn_muzzle_burst_pal(char *object)
     *(VecQuad *)&saved = 0;
     saved.x=0.3f; saved.y=-1.0f; saved.w=1.0f;
     local.x=0.513f; local.y=-1.0f; local.z=0.183f; local.w=1.0f;
-    matrix_mul_vec3(&local,&local,object+0xC0);
-    FastVecAdd(&position,object+0x10,&local);
+    matrix_mul_vec3(&local,&local,object->rot_rows);
+    FastVecAdd(&position,object->position,&local);
     angle=0.0f;
-    object[0xBC]=5;
+    object->unk_BC=5;
     math_apply_axis_rotation_to_quat(&saved,g_hero.basis,((char *)&g_hero + 0x730)+0x10,0.3490659f);
     qcopy(&start,&saved);
     for(i=0;i<10;i++) {

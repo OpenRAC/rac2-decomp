@@ -1,15 +1,11 @@
 #include "common.h"
+#include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
 
-/* What this file reads of the owner's own data. */
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ s32 unk_30; /* not 0: other speeds */
-} SpriteBurstOwnerVars;
 
 /* The speeds are in units a second. */
 extern float g_sprite_burst_speed_min __attribute__((sda));
@@ -38,7 +34,7 @@ void part_spawn_sprite_pair_burst(float *position, int count, int color, Moby *o
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
-    if (((SpriteBurstOwnerVars *)owner->pvars)->unk_30) {
+    if (((FeltzinProjectileVars *)owner->pvars)->unk_30) {
         /* These stay for later calls too, with any owner. */
         g_sprite_burst_speed_min = 0.1f;
         g_sprite_burst_speed_max = 6.0f;

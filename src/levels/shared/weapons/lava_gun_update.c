@@ -1,9 +1,9 @@
 #include "common.h"
+#include "pvars/damosel_lava_gun.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/lava_gun.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "structs/pad.h"
@@ -63,7 +63,7 @@ void lava_l00_gun_update(Moby *moby)
     union { VecQuad word; float v[4]; } direction;
     struct { union { VecQuad word; float position[4]; } u; char pad[8]; unsigned char a,b; short id; int pad3c; int flags; } hit;
     int unused, i = 0, hit_count, can_fire;
-    LavaGunVars *vars = moby->pvars;
+    DamoselLavaGunVars *vars = moby->pvars;
     char **target;
     if (g_hero.items[0].state==HERO_ITEM_RELEASED && g_lava_gun_ring_entries) {
         for (;i<35;i++) { char *p=g_lava_gun_ring_entries+i*64; if (*(int *)(p+0x38)>=0) { table_clear_entry_flag(*(int *)(p+0x38)); *(int *)(p+0x38)=-1; } }

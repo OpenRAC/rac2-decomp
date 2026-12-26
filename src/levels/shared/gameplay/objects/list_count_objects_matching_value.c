@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 
 extern s32 ref_L05_0037CE08_00(s32);
 extern s32 ref_L05_0037CE08_01(s32);
@@ -30,7 +31,7 @@ extern s32 g_listed_moby_table_base;
 extern u16 *g_listed_moby_group_lists[];
 
 /* Counts the listed objects that match a value and are also marked as set. */
-s32 list_count_objects_matching_value(void *object, s32 value) {
+s32 list_count_objects_matching_value(Moby *object, s32 value) {
     s32 count;
     s32 offset;
     s32 entry_word;
@@ -40,7 +41,7 @@ s32 list_count_objects_matching_value(void *object, s32 value) {
     u16 *entry;
 
     count = 0;
-    list = g_listed_moby_group_lists[*(u8 *)((s8 *)object + 0x21)];
+    list = g_listed_moby_group_lists[object->group];
     if (list == 0) {
         return 0;
     }

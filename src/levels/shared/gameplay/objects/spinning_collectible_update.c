@@ -1,18 +1,8 @@
 #include "common.h"
+#include "pvars/spinning_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinningCollectibleVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 pad_04[0xC];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x40];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ f32 unk_68;
-} SpinningCollectibleVars;
 
 extern int g_current_map_index MACRO_ADDR;
 extern int D_001A79F0_gp SDATA(D_001A79F0);
@@ -71,8 +61,8 @@ void spinning_collectible_update(Moby *actor)
         ((Fields *)actor)->f[0xF4 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xF8 / 4] = math_random_angle();
         ((Fields *)actor)->f[0xFC / 4] = math_random_angle();
-        ((Fields *)state)->f[0x68 / 4] = g_collectible_spin_x * 0.00029088825f;
-        ((Fields *)state)->f[0x64 / 4] = g_collectible_spin_y * 0.00029088825f;
+        state->unk_68 = g_collectible_spin_x * 0.00029088825f;
+        state->unk_64 = g_collectible_spin_y * 0.00029088825f;
         state->unk_60 = g_collectible_spin_z * 0.00029088825f;
         if (((Fields *)actor)->h[0x32 / 2] < 64)
             ((Fields *)actor)->h[0x32 / 2] = 64;

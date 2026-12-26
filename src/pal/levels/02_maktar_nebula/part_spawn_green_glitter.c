@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/brawler_legs.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -36,7 +37,7 @@ void part_spawn_green_glitter_pal(Moby *actor, char *base_velocity) {
     float z;
 
     for (n = 0; n < 30; n++) {
-        moby_transform_joint_to_world(g_moby_l02_pool[0] + (*(int *)(actor->pvars + 0x244) << 8), 4, position);
+        moby_transform_joint_to_world(g_moby_l02_pool[0] + (((BrawlerLegsVars *)actor->pvars)->unk_244 << 8), 4, position);
         vec_add_random_offset(position, 0.5f);
         position[2] += 0.25f;
         angle = math_random_angle();

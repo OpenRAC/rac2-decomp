@@ -1,52 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/saur_beast.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SaurBeastVars {
-    /* 0x00 */ u8 pad_00[0x110];
-    /* 0x110 */ f32 home[4];
-    /* 0x120 */ u8 pad_120[0x4];
-    /* 0x124 */ f32 unk_124;
-    /* 0x128 */ u8 pad_128[0x4];
-    /* 0x12C */ f32 unk_12C;
-    /* 0x130 */ u8 pad_130[0x34];
-    /* 0x164 */ f32 unk_164;
-    /* 0x168 */ u8 pad_168[0xC8];
-    /* 0x230 */ f32 end_size[4];
-    /* 0x240 */ f32 unk_240[4];
-    /* 0x250 */ f32 unk_250[4];
-    /* 0x260 */ u8 pad_260[0x10];
-    /* 0x270 */ s16 unk_270;
-    /* 0x272 */ u8 pad_272[0x2];
-    /* 0x274 */ s16 unk_274;
-    /* 0x276 */ s16 unk_276;
-    /* 0x278 */ u8 pad_278[0x4];
-    /* 0x27C */ void *unk_27C;
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ u8 pad_284[0x4];
-    /* 0x288 */ f32 unk_288;
-    /* 0x28C */ s32 timer;
-    /* 0x290 */ f32 unk_290;
-    /* 0x294 */ s32 unk_294;
-    /* 0x298 */ f32 unk_298;
-    /* 0x29C */ s32 unk_29C;
-    /* 0x2A0 */ s32 unk_2A0;
-    /* 0x2A4 */ s32 unk_2A4;
-    /* 0x2A8 */ s32 unk_2A8;
-    /* 0x2AC */ s32 unk_2AC;
-    /* 0x2B0 */ s32 light_slot;
-    /* 0x2B4 */ f32 unk_2B4;
-    /* 0x2B8 */ f32 unk_2B8;
-    /* 0x2BC */ s32 unk_2BC;
-    /* 0x2C0 */ s32 unk_2C0;
-    /* 0x2C4 */ s32 unk_2C4;
-    /* 0x2C8 */ s32 unk_2C8;
-} SaurBeastVars;
 
 extern s32 g_enemy_freeze_flag[];
 extern s32 *g_path_l11_table[];
@@ -138,7 +97,7 @@ void saur_beast_update_us2(Moby *saur) {
             if (data->unk_294 != -1) {
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
                 moby_set_controller_speed_limits(saur, 0.016666668f, 0.5f, 0.001163553f, 0.10471977f);
-                data->unk_164 = 0.0055555557f;
+                data->move.braking = 0.0055555557f;
                 moby_set_state(saur, 0x11, 2);
             } else if (data->unk_27C != 0) {
                 moby_set_state(saur, 0xE, 2);
@@ -160,7 +119,7 @@ void saur_beast_update_us2(Moby *saur) {
                                  *g_path_l11_table[data->unk_2AC]) != 0) {
             anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
             moby_set_controller_speed_limits(saur, 0.016666668f, 0.5f, 0.001163553f, 0.10471977f);
-            data->unk_164 = 0.0055555557f;
+            data->move.braking = 0.0055555557f;
             moby_set_state(saur, 0x11, 2);
         }
         break;
@@ -173,7 +132,7 @@ void saur_beast_update_us2(Moby *saur) {
             } else if (data->unk_294 != -1) {
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
                 moby_set_controller_speed_limits(saur, 0.016666668f, 0.5f, 0.001163553f, 0.10471977f);
-                data->unk_164 = 0.0055555557f;
+                data->move.braking = 0.0055555557f;
                 moby_set_state(saur, 0x11, 2);
             } else {
                 anim_play_on_self_and_owner(saur, 2, 2, 0, 0xA);
@@ -234,7 +193,7 @@ void saur_beast_update_us2(Moby *saur) {
     case 3: {
         s32 r;
 
-        r = moby_dispatch_action_by_kind(saur, (u8 *)data + 0x60);
+        r = moby_dispatch_action_by_kind(saur, &data->reaction.fade.timer);
         if (r & 1) {
             g_active_rider_count[0] = g_active_rider_count[0] - 1;
             SetDeathBits_us2(saur, 0, 3);
@@ -386,7 +345,7 @@ void saur_beast_update_us2(Moby *saur) {
         }
         break;
     case 19: {
-        data->unk_164 = 0.0069444445f;
+        data->move.braking = 0.0069444445f;
         moby_set_controller_speed_limits(saur, 0.006666667f, 0.20000002f, 0.001163553f, 0.10471977f);
         moby_l01_turn_toward_target(saur, &g_hero.motion);
         moby_turn_toward_position(saur, g_hero.moby, (u8 *)data + 0x284, 0.001f, 0.01f, 0.1f);
@@ -472,7 +431,7 @@ void saur_beast_update_us2(Moby *saur) {
         moby_move_to_target_temp_limits(saur, v, fast_arc_tan(v[0] - saur->position[0], v[1] - saur->position[1]), 0x10, -1.0f, -1.0f);
         }
         if (saur->state_time >= 0x79) {
-            data->unk_164 = 0.00083333335f;
+            data->move.braking = 0.00083333335f;
             if (data->unk_27C != 0) {
                 moby_set_controller_speed_limits(saur, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
                 anim_play_on_self_and_owner(saur, 9, 6, 0, 0xA);
@@ -487,7 +446,7 @@ void saur_beast_update_us2(Moby *saur) {
     }
     case 16:
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
-            data->unk_164 = 0.00083333335f;
+            data->move.braking = 0.00083333335f;
             if (data->unk_27C != 0) {
                 moby_set_controller_speed_limits(saur, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
                 anim_play_on_self_and_owner(saur, 9, 6, 0, 0xA);
@@ -505,7 +464,7 @@ void saur_beast_update_us2(Moby *saur) {
             moby_set_state(saur, 0x18, -1);
             anim_play_on_self_and_owner(saur, 0xF, 4, 0, 0xA);
             moby_set_controller_speed_limits(saur, 0.0033333334f, 0.10000001f, 0.001163553f, 0.10471977f);
-            data->unk_164 = 0.00083333335f;
+            data->move.braking = 0.00083333335f;
             data->unk_294 = -1;
             data->unk_2AC = -1;
             if (data->unk_27C == 0)
@@ -681,7 +640,7 @@ void saur_beast_update_us2(Moby *saur) {
                 data->unk_288 = data->unk_288 + 1.0f;
             }
         }
-        hp = (f32)((u8 *)data)[0x35];
+        hp = (f32)data->info.unk_15[0];
         if (t >= 3.0f) {
             if (t < 9.0f) {
                 if (saur->seq == 0xA) {

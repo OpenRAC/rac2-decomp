@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/lancer.h"
+#include "pvars/minirocket_tube.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -252,14 +254,14 @@ void EmitLayeredSparks(Moby *moby)
 void weapon_spawn_muzzle_effect(Moby *moby)
 {
     int origin[4];
-    int vars;
-    int effect;
+    MinirocketTubeVars *vars;
+    Moby *effect;
 
     vars = (int)moby->pvars;
     func_0029FCC0_1(moby, 0, origin);
-    effect = projectile_spawn_targeted(moby, origin, *(int *)(vars + 16), g_default_vector, *(float *)(vars + 24), 2.0f, 5.0f, 0.6f);
+    effect = projectile_spawn_targeted(moby, origin, vars->target, g_default_vector, vars->unk_18, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
-        *(int *)(effect + 184) = moby;
+        *(int *)&effect->parent = moby;
     }
 }
 
@@ -273,7 +275,7 @@ void weapon_spawn_muzzle_effect(Moby *moby)
 void EmitParticleTrailLayers(Moby *moby)
 {
     float point[4], offset[4], step[4], jitter[4];
-    float *state = (float *)(moby->pvars + 0x14);
+    float *state = (float *)((u8 *)((LancerVars *)moby->pvars) + 0x14);
     float size = 0.175f;
     int i;
     point[0] = state[0];

@@ -3,11 +3,11 @@
 
 extern int g_menu_input_flags;
 extern int g_menu_input_flags;
-extern int resident_simple_page_update(int);
+extern int resident_help_log_screen_update(int);
 
 /* Passes the pad button flags to the menu helper. */
-int menu_forward_pad_buttons_us2(void) {
-    resident_simple_page_update(g_menu_input_flags);
+int help_log_page_update_us2(void) {
+    resident_help_log_screen_update(g_menu_input_flags);
     return 0;
 }
 

@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/snivelak_activation.h"
 #include "structs/moby.h"
-#include "pvars/snivelak_turret.h"
 
 /* func_PAL_L16_00411E88, the PAL copy of func_L16_0040CF98: the same C, where the lead doubling
    becomes 2 * 5/6 and the turn rates take a 6/5 squared correction at 50 Hz. */
@@ -25,18 +25,18 @@ void turret_l16_aim_at_hero_pal(Moby *moby)
 {
     float joint_pos[4];
     float target[4];
-    SnivelakTurretVars *state;
+    SnivelakActivationVars *state;
     u8 *origin;
     float value;
     float scale;
     float rate;
     state = moby->pvars;
-    fast_dec_word_timer((u8 *)state + 0x238);
+    fast_dec_word_timer(&state->unk_238);
     FastDecTimer((u8 *)state + 0x23C);
     if (moby->state_time < 0xFFFF) ++moby->state_time;
     moby_transform_joint_to_world(moby, 0, joint_pos);
     if (moby->state != 4) {
-        origin = (u8 *)state + 0x1F0;
+        origin = ((u8 *)state->aim.position);
         value = fast_vec_dist(joint_pos, origin) - 1.0f;
         FastVecScale(target, g_turret_aim_vector, value * 1.6666666f);
         target[2] = 0.0f;

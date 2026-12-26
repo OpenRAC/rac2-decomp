@@ -1,25 +1,24 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
-typedef unsigned char u8;
-extern void *object_construct_derived_a(void *);
-extern char *hud_construct_widget_base(char *);
-extern void *object_construct_derived_b(void *);
-extern void *object_construct_derived_c(void *);
-extern void *object_construct_derived_a(void *);
-extern char *hud_construct_widget_base(char *);
-extern void *object_construct_derived_b(void *);
-extern void *object_construct_derived_c(void *);
+extern void *sprite_construct(void *);
+extern char *label_construct(char *);
+extern void *bar_construct(void *);
+extern void *icon_construct(void *);
+extern void *sprite_construct(void *);
+extern char *label_construct(char *);
+extern void *bar_construct(void *);
+extern void *icon_construct(void *);
 
 /* Constructs the sub-objects of a small menu and returns it. */
-u8 *small_menu_construct_us2(u8 *self)
+u8 *small_grid_construct_us2(UiSmallGrid *self)
 {
-    object_construct_derived_a(self);
-    object_construct_derived_a(self + 76);
-    hud_construct_widget_base((char *)self + 152);
-    object_construct_derived_a(self + 240);
-    object_construct_derived_b(self + 316);
-    object_construct_derived_c(self + 388);
+    sprite_construct(&self->frame);
+    sprite_construct(&self->cursor);
+    label_construct(&self->name_label);
+    sprite_construct(&self->back);
+    bar_construct(&self->bar);
+    icon_construct(&self->icon);
     return self;
 }
 
@@ -32,7 +31,7 @@ typedef struct {
 extern MenuEntry D_001FCE0[];
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 extern void *memset(void *, int, unsigned int);
-extern void object_set_first_float4(void *, float, float, float, float);
+extern void widget_set_position(void *, float, float, float, float);
 
 /* func_00340D68 is in 0033F030-grid-g8.c. */
 
@@ -40,41 +39,41 @@ extern void object_set_first_float4(void *, float, float, float, float);
    0x214: the buttons 0x1000 and 0x4000 step the row (0x208, wrapping at the row
    count at 0x210), 0x8000 and 0x2000 the column (0x204, wrapping at 0x20C). A
    step down is stored, read back and stored again after the wrap test. */
-int grid_menu_update_selection_us2(char *self, unsigned int buttons, MenuEntry *table)
+int small_grid_update_us2(UiSmallGrid *self, unsigned int buttons, MenuEntry *table)
 {
     float offset[2];
     memset(offset, 0, 8);
     if (table) {
         float *position;
-        *(int *)(self + 0x224) = 0;
-        position = *(float **)(self + 0x1C0);
-        object_set_first_float4(self, offset[0] + position[0], offset[1] + position[1], 0.0f, 0.0f);
+        self->selected = 0;
+        position = self->position;
+        widget_set_position(&self->frame, offset[0] + position[0], offset[1] + position[1], 0.0f, 0.0f);
         if (buttons & 0x1000) {
             int n;
             snd_play_from_global_bank(3, 0, 0);
-            *(int *)(self + 0x218) -= 1;
-            n = *(int *)(self + 0x218);
-            if (n < 0) n = *(int *)(self + 0x220) - 1;
-            *(int *)(self + 0x218) = n;
+            self->row -= 1;
+            n = self->row;
+            if (n < 0) n = self->row_count - 1;
+            self->row = n;
         } else if (buttons & 0x4000) {
             int n;
             snd_play_from_global_bank(3, 0, 0);
-            n = *(int *)(self + 0x218) + 1;
-            *(int *)(self + 0x218) = n < *(int *)(self + 0x220) ? n : 0;
+            n = self->row + 1;
+            self->row = n < self->row_count ? n : 0;
         } else if (buttons & 0x8000) {
             int n;
             snd_play_from_global_bank(3, 0, 0);
-            *(int *)(self + 0x214) -= 1;
-            n = *(int *)(self + 0x214);
-            if (n < 0) n = *(int *)(self + 0x21C) - 1;
-            *(int *)(self + 0x214) = n;
+            self->column -= 1;
+            n = self->column;
+            if (n < 0) n = self->column_count - 1;
+            self->column = n;
         } else if (buttons & 0x2000) {
             int n;
             snd_play_from_global_bank(3, 0, 0);
-            n = *(int *)(self + 0x214) + 1;
-            *(int *)(self + 0x214) = n < *(int *)(self + 0x21C) ? n : 0;
+            n = self->column + 1;
+            self->column = n < self->column_count ? n : 0;
         }
-        *(int *)(self + 0x224) = table[*(int *)(self + 0x214) + *(int *)(self + 0x218) * *(int *)(self + 0x21C)].value;
+        self->selected = table[self->column + self->row * self->column_count].value;
     }
     return 0;
 }
@@ -86,23 +85,22 @@ extern char *func_L00_0042C290_6(u8 *);
 extern unsigned long long func_00347EA0_1(u8 *);
 
 /* initialises eight in-place sub-records of one object by four routines, then returns the object pointer */
-u8 *tab_menu_construct_us2(u8 *menu) {
+u8 *tab_screen_construct_us2(UiTabScreen *menu) {
     func_L00_0042BAD0_6(menu);
-    func_L00_0042BAD0_6(menu + 76);
-    func_L00_0042BAD0_6(menu + 152);
-    func_L00_0042BAD0_6(menu + 228);
-    func_L00_0042BAD0_6(menu + 304);
-    func_L00_0042BFF8_5(menu + 380);
-    func_L00_0042C290_6(menu + 464);
-    func_00347EA0_1(menu + 568);
+    func_L00_0042BAD0_6(&menu->frame);
+    func_L00_0042BAD0_6(&menu->inner);
+    func_L00_0042BAD0_6(&menu->border);
+    func_L00_0042BAD0_6(&menu->cursor);
+    func_L00_0042BFF8_5(&menu->icon);
+    func_L00_0042C290_6(&menu->title);
+    func_00347EA0_1(&menu->list);
     return menu;
 }
 
-typedef int s32;
 
 /* stores three consecutive words; byte-identical across all 27 levels. */
-void tab_menu_set_tables_us2(u8 *menu, s32 tables_first, s32 tables_second, s32 tables_third) { *(s32 *)(menu + 0x310) = tables_first; *(s32 *)(menu + 0x314) = tables_second; *(s32 *)(menu + 0x318) = tables_third; }
+void tab_screen_set_tables_us2(UiTabScreen *menu, s32 tables_first, s32 tables_second, s32 tables_third) { *(s32 *)menu->tab_rows = tables_first; *(s32 *)&menu->tab_rows[1] = tables_second; *(s32 *)&menu->tab_rows[2] = tables_third; }
 
 /* Measured target: byte-identical across all 27 levels. */
-void tab_menu_set_enabled_us2(u8 *menu, s32 enabled) { *(s32 *)(menu + 0x230) = enabled; }
+void tab_screen_set_enabled_us2(UiTabScreen *menu, s32 enabled) { menu->enabled = enabled; }
 

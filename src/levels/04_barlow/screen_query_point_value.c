@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/hint_triggers.h"
 #include "structs/moby.h"
 
 extern volatile s32 g_screen_height[] __attribute__((sda));
@@ -47,7 +48,7 @@ f32 screen_query_point_value(Moby *object) {
     f32 query_result;
     s32 position_ptr;
 
-    position_ptr = (s32)object->pvars + 0x30;
+    position_ptr = (int)((HintTriggersVars *)object->pvars)->unk_30;
     ref_L04_00422A00_00(&work, (s32 *)position_ptr, g_barlow_camera_position);
     query_result = ref_L04_00422A00_01(&work, g_barlow_camera_position + 0x230);
     ref_L04_00422A00_02((s32 *)position_ptr, &work.x, &work.y);

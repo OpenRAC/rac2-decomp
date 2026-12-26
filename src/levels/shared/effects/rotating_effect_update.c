@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/rotating_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RotatingEffectVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ void *unk_04;
-    /* 0x08 */ void *unk_08;
-    /* 0x0C */ void *unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x40];
-    /* 0x54 */ f32 phase;
-    /* 0x58 */ f32 base_height;
-} RotatingEffectVars;
 
 typedef struct { unsigned char b[256]; } EffectSlot;
 extern EffectSlot *g_moby_l04_pool;

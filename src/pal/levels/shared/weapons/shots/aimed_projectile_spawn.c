@@ -2,13 +2,13 @@
 /* func_PAL_L00_0040E9F0, the PAL copy of func_L00_00409E48: the same C, where 1.0f / 60.0f becomes
    0.020000001f; 300 becomes 250. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
-extern char *CreateMoby(int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -76,7 +76,7 @@ extern char g_shot_history_points[];
 extern char g_homing_moby_index_list[] MACRO_ADDR;
 
 /* Spawns a projectile (moby 0xED7) from owner at position, aimed at target or along the view. */
-char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void *color, float height)
+char *aimed_projectile_spawn_pal(Moby *owner, void *position, char *target, void *color, float height)
 {
     Vector aim, offset, side_offset, forward_offset, trace_end, trace_direction;
     ProjectileObject *projectile = (ProjectileObject *)CreateMoby(0xed7);
@@ -134,9 +134,9 @@ char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void
                 FastVecCross(projectile->up, projectile->right, projectile->forward);
             }
         } else if (((Hero *)&g_hero)->item_near_wall == 1) {
-            vec_scale_to_length(projectile->forward, owner + 0xd0, -1.0f);
-            FastVecScale(projectile->right, owner + 0xc0, -1.0f);
-            qcopy(projectile->up, owner + 0xe0);
+            vec_scale_to_length(projectile->forward, owner->rot_rows[1], -1.0f);
+            FastVecScale(projectile->right, owner->rot_rows, -1.0f);
+            qcopy(projectile->up, owner->rot_rows[2]);
         } else if (target) {
             FastVecSub(projectile->forward, aim, projectile->position);
             vec_scale_to_length(projectile->forward, projectile->forward, 1.0f);
@@ -182,7 +182,7 @@ char *aimed_projectile_spawn_pal(char *owner, void *position, char *target, void
         }
 
         /* Trace from the owner (at the spawn height) to the spawn point. */
-        *(VecQuad *)offset = *(VecQuad *)(owner + 0x10);
+        *(VecQuad *)offset = *(VecQuad *)owner->position;
         offset[2] = ((float *)position)[2];
         if (CollLine(offset, position, 0, ((Hero *)&g_hero)->moby, 0)) {
             projectile->hit = 1;

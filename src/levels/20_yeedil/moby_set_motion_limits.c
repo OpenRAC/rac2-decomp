@@ -1,19 +1,14 @@
 #include "common.h"
+#include "pvars/yeedil_boss.h"
+#include "pvars/yeedil_small_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilMobySetVars {
-    /* 0x00 */ u8 pad_00[0x84];
-    /* 0x84 */ f32 range;
-} YeedilMobySetVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct YeedilPartAddVars {
     /* 0x00 */ u8 pad_00[0x74];
     /* 0x74 */ f32 u_offset;
 } YeedilPartAddVars;
-
 
 extern int g_moby_glow_trail_texture __attribute__((sda));
 
@@ -51,13 +46,13 @@ void moby_set_motion_limits(char *moby) {
 
 /* Sets the motion limits of a moby like the function above, and also stores an extra range value. */
 void moby_set_motion_limits_range(Moby *moby, float range) {
-    YeedilMobySetVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
 
     moby_set_controller_speed_limits(moby, g_motion_range_accel * 0.000277777785f,
                   g_motion_range_speed * 0.0166666675f,
                   g_motion_range_small_angle * 4.84813745e-06f,
                   g_motion_range_angle * 0.000290888245f);
-    state->range = range;
+    state->move.arrive_distance = range;
 }
 
 /* Turns a point from the moby's own space into world space by rotating it and adding the moby position. */
@@ -87,13 +82,13 @@ extern void value_set_and_smooth(void *, void *, int, int, float);
 
 /* Counts up a frame counter on the moby, up to its limit, and plays its looping animation. */
 void moby_advance_frame_counter(Moby *moby) {
-    char *state = moby->pvars;
+    YeedilSmallEnemyVars *state = moby->pvars;
     unsigned short frameCount = moby->state_time;
 
     if (frameCount <= 0xFFFE) {
         moby->state_time = frameCount + 1;
     }
-    value_set_and_smooth(moby, state + 0x2B0, 2, 1, g_moby_smooth_value);
+    value_set_and_smooth(moby, (char *)state + 0x2B0, 2, 1, g_moby_smooth_value);
 }
 
 extern float g_yeedil_shot_speed __attribute__((sda));

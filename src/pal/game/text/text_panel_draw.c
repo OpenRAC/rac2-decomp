@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/ui_pal.h"
 
 /* func_PAL_0033A9B0, the PAL copy of func_00338AD8: the same panel, where the text lines are drawn
    in every mode (USA only in mode 1), at the offsets of the panel's mode, with the scaled text call
@@ -15,66 +16,66 @@ extern BorderOffset g_text_panel_edge_offset;
 extern TextOffset g_text_panel_text_offsets[] __attribute__((sda));
 extern TextOffset ref_00338AD8_02_gp[] SDATA(ref_00338AD8_02);
 extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
-extern void object_set_first_float4(void *, float, float, float, float);
-extern void object_set_second_float4(void *, float, float, float, float);
-extern void gfx_draw_screen_element_stored(void *);
+extern void widget_set_position(void *, float, float, float, float);
+extern void widget_set_scale(void *, float, float, float, float);
+extern void sprite_draw(void *);
 extern float text_panel_mode_scale_pal(void *, int);
 extern void text_draw_small_scaled(float, float, long, signed char *, int, float);
 
 /* Draws the bordered text panel: background box, border pieces, then the text lines (PAL version). */
-void text_panel_draw_pal(char *object)
+void text_panel_draw_pal(UiTextBox *object)
 {
     unsigned int colors[4];
     BorderOffset corner;
     BorderOffset edge;
     float x, y;
     int i = 0, text_x, text_y;
-    char *top = object + 0x10;
-    char *side = object + 0x5c;
-    colors[0] = **(unsigned int **)(object + 8);
+    UiSprite *top = &object->corner;
+    UiSprite *side = &object->edge;
+    colors[0] = *(unsigned int *)object->box_color;
     colors[1] = colors[0];
     colors[2] = colors[0];
     colors[3] = colors[0];
-    gfx_draw_screen_rectangle((int)((*(float **)object)[0] - (float)*(int *)(object + 0x1a8)),
-                 (int)((*(float **)object)[1] - (float)*(int *)(object + 0x1ac)),
-                 (int)((*(float **)object)[0] + (float)*(int *)(object + 0x1a8)),
-                 (int)((*(float **)object)[1] + (float)*(int *)(object + 0x1ac)), 0xfffff0, colors);
+    gfx_draw_screen_rectangle((int)((object->position)[0] - (float)object->half_width),
+                 (int)((object->position)[1] - (float)object->half_height),
+                 (int)((object->position)[0] + (float)object->half_width),
+                 (int)((object->position)[1] + (float)object->half_height), 0xfffff0, colors);
     corner = g_text_panel_corner_offset;
     edge = g_text_panel_edge_offset;
-    object_set_first_float4(top, ((*(float **)object)[0] - (float)*(int *)(object + 0x1a8)) - corner.x,
-                      ((*(float **)object)[1] - (float)*(int *)(object + 0x1ac)) - corner.y, 0.0f, 0.0f);
-    object_set_second_float4(top, -1.0f, 1.0f, 0.0f, 0.0f);
-    gfx_draw_screen_element_stored(top);
-    object_set_first_float4(top, (*(float **)object)[0] + (float)*(int *)(object + 0x1a8) + corner.x + 1.0f,
-                      ((*(float **)object)[1] - (float)*(int *)(object + 0x1ac)) - corner.y, 0.0f, 0.0f);
-    object_set_second_float4(top, 1.0f, 1.0f, 0.0f, 0.0f);
-    gfx_draw_screen_element_stored(top);
-    object_set_first_float4(side, (*(float **)object)[0] + (float)*(int *)(object + 0x1a8) + edge.x,
-                       ((*(float **)object)[1] - (float)*(int *)(object + 0x1ac)) - edge.y, 0.0f, 0.0f);
-    object_set_second_float4(side, 1.0f, 1.0f, 0.0f, 0.0f);
-    gfx_draw_screen_element_stored(side);
-    object_set_first_float4(side, ((*(float **)object)[0] - (float)*(int *)(object + 0x1a8)) - edge.x + 1.0f,
-                       ((*(float **)object)[1] - (float)*(int *)(object + 0x1ac)) - edge.y, 0.0f, 0.0f);
-    object_set_second_float4(side, -1.0f, 1.0f, 0.0f, 0.0f);
-    gfx_draw_screen_element_stored(side);
-    object_set_first_float4(side, (*(float **)object)[0] + (float)*(int *)(object + 0x1a8) + edge.x,
-                       (((*(float **)object)[1] - (float)*(int *)(object + 0x1ac)) - edge.y) + *(float *)(object + 0x1d0), 0.0f, 0.0f);
-    object_set_second_float4(side, 1.0f, -1.0f, 0.0f, 0.0f);
-    gfx_draw_screen_element_stored(side);
-    object_set_first_float4(side, (((*(float **)object)[0] - (float)*(int *)(object + 0x1a8)) - edge.x) + 1.0f,
-                       (((*(float **)object)[1] - (float)*(int *)(object + 0x1ac)) - edge.y) + *(float *)(object + 0x1d0), 0.0f, 0.0f);
-    object_set_second_float4(side, -1.0f, -1.0f, 0.0f, 0.0f);
-    gfx_draw_screen_element_stored(side);
-    x = (*(float **)object)[0];
-    y = (*(float **)object)[1];
-    text_x = (int)((x - (float)*(int *)(object + 0x1a8)) + (float)*(int *)(object + 0x1bc));
-    text_y = (int)(y - (float)*(int *)(object + 0x1ac));
-    if (*(int *)(object + 0x1d8)) {
-        for (; i < *(int *)(object + 0x1b0); i++) {
-            int mode = *(int *)(object + 0x1c4);
+    widget_set_position(top, ((object->position)[0] - (float)object->half_width) - corner.x,
+                      ((object->position)[1] - (float)object->half_height) - corner.y, 0.0f, 0.0f);
+    widget_set_scale(top, -1.0f, 1.0f, 0.0f, 0.0f);
+    sprite_draw(top);
+    widget_set_position(top, (object->position)[0] + (float)object->half_width + corner.x + 1.0f,
+                      ((object->position)[1] - (float)object->half_height) - corner.y, 0.0f, 0.0f);
+    widget_set_scale(top, 1.0f, 1.0f, 0.0f, 0.0f);
+    sprite_draw(top);
+    widget_set_position(side, (object->position)[0] + (float)object->half_width + edge.x,
+                       ((object->position)[1] - (float)object->half_height) - edge.y, 0.0f, 0.0f);
+    widget_set_scale(side, 1.0f, 1.0f, 0.0f, 0.0f);
+    sprite_draw(side);
+    widget_set_position(side, ((object->position)[0] - (float)object->half_width) - edge.x + 1.0f,
+                       ((object->position)[1] - (float)object->half_height) - edge.y, 0.0f, 0.0f);
+    widget_set_scale(side, -1.0f, 1.0f, 0.0f, 0.0f);
+    sprite_draw(side);
+    widget_set_position(side, (object->position)[0] + (float)object->half_width + edge.x,
+                       (((object->position)[1] - (float)object->half_height) - edge.y) + object->height, 0.0f, 0.0f);
+    widget_set_scale(side, 1.0f, -1.0f, 0.0f, 0.0f);
+    sprite_draw(side);
+    widget_set_position(side, (((object->position)[0] - (float)object->half_width) - edge.x) + 1.0f,
+                       (((object->position)[1] - (float)object->half_height) - edge.y) + object->height, 0.0f, 0.0f);
+    widget_set_scale(side, -1.0f, -1.0f, 0.0f, 0.0f);
+    sprite_draw(side);
+    x = (object->position)[0];
+    y = (object->position)[1];
+    text_x = (int)((x - (float)object->half_width) + (float)object->text_x);
+    text_y = (int)(y - (float)object->half_height);
+    if ((int)object->lines[0]) {
+        for (; i < object->line_count; i++) {
+            int mode = object->kind;
             text_draw_small_scaled((float)(text_x + ref_00338AD8_02_gp[mode].x),
                               (float)(text_y + g_text_panel_text_offsets[mode].y + i * 16),
-                              **(unsigned int **)(object + 12), ((signed char **)(object + 0x1d8))[i], -1,
+                              *(unsigned int *)object->text_color, object->lines[i], -1,
                               text_panel_mode_scale_pal(object, mode));
         }
     }

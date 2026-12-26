@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/gorn_armed_enemy.h"
 #include "structs/moby.h"
 
 
@@ -93,12 +94,12 @@ extern void func_80329048(void *id);
 /* Per-frame update of this moby (class 4522): runs the level update once it is armed. */
 void gorn_armed_update(Moby *moby)
 {
-    char *vars = moby->pvars;
+    GornArmedEnemyVars *vars = moby->pvars;
 
     if (moby->state == 1) {
         RebuildExpiredChannelCurves(moby);
         func_802FFC98(g_gorn_armed_data, moby);
-        if (func_803068A0(vars + 0x54) != 0) {
+        if (func_803068A0(&vars->unk_54) != 0) {
             func_80329048(moby);
         }
     }

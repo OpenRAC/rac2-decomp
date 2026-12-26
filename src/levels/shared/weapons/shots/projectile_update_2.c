@@ -1,22 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/projectile4.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Projectile4Vars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ u8 pad_44[0xC];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 damage;
-    /* 0x58 */ u8 pad_58[0x8];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 unk_64;
-    /* 0x65 */ u8 pad_65[0x3];
-    /* 0x68 */ u8 unk_68;
-} Projectile4Vars;
 
 /* Matched in its own unit: the timer test needs an int-returning func_00282948, which
    L09_002B7238.c declares void. */
@@ -33,8 +19,6 @@ extern int coll_process_hit(void *pos, int kind, int filter, void *hit, float am
 extern int fast_dec_word_timer(void *timer);
 extern void DeleteMoby(void *object);
 extern void projectile_update_orientation(void *object);
-
-
 
 /* Moves the projectile, then explodes it on a hit or when its timer runs out, and destroys
    it then or once it leaves the 2..1021 world box; otherwise refreshes its orientation. */

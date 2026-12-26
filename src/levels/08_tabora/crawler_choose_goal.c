@@ -54,12 +54,12 @@ void crawler_choose_goal(Moby *object) {
         }
         GetNextMobyInGroup(&other, other, 0, 0);
     }
-    if (state->unk_468 != -1) {
-        char *mount = g_moby_array[0] + (state->unk_468 << 8);
+    if (state->moby_index_468 != -1) {
+        char *mount = g_moby_array[0] + (state->moby_index_468 << 8);
         if (mount && (unsigned char)mount[0x20] != 0xFE && (unsigned char)mount[0x20] != 0xFD &&
             (vec_distance_xy(object->position, mount + 0x10) < 3.6f ||
-             vec_distance_xy(state->point, g_moby_array[0] + (state->unk_468 << 8) + 0x10) < 3.6f)) {
-            FastVecSub(delta, object->position, g_moby_array[0] + (state->unk_468 << 8) + 0x10);
+             vec_distance_xy(state->point, g_moby_array[0] + (state->moby_index_468 << 8) + 0x10) < 3.6f)) {
+            FastVecSub(delta, object->position, g_moby_array[0] + (state->moby_index_468 << 8) + 0x10);
             delta[2] = 0;
             vec_scale_to_length(delta, delta, 5.0f);
             FastVecAdd(state->point, delta, object->position);

@@ -10,7 +10,7 @@ extern void SetupGifPaging(long param_1);
 extern void resident_map_screen_draw(void);
 
 /* Draws a fourth kind of menu page between the start and end of screen drawing. */
-int menu_page_draw_fourth_us2(void) {
+int planets_map_draw_us2(void) {
     SetupGifPaging(0);
     resident_map_screen_draw();
     DoGifPaging();

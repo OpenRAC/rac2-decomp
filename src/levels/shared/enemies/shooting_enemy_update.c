@@ -71,7 +71,9 @@ void shooting_enemy_update(Moby *moby)
     f32 turn_axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *vars = moby->pvars;
-    char *turn_target, *shot_target, *volley_target;
+    char *turn_target;
+    Moby *shot_target;
+    Moby *volley_target;
     f32 *aim_point;
     s32 *path;
     int voice_slot;
@@ -319,9 +321,9 @@ void shooting_enemy_update(Moby *moby)
             } else {
                 if (shot_target == 0)
                     break;
-                qcopy(target_pos, shot_target + 0x10);
+                qcopy(target_pos, shot_target->position);
                 aim_point = target_pos;
-                target_pos[2] += *(f32 *)(shot_target + 0xC) * 0.0009765625f;
+                target_pos[2] += shot_target->bsphere[3] * 0.0009765625f;
             }
             if (moby_is_target_outside_turn_limit(moby, 10.0f) != 0) {
                 FastVecSub(to_target, aim_point, muzzle_pos);
@@ -405,9 +407,9 @@ void shooting_enemy_update(Moby *moby)
             } else {
                 if (volley_target == 0)
                     break;
-                qcopy(target_pos, volley_target + 0x10);
+                qcopy(target_pos, volley_target->position);
                 aim_point = target_pos;
-                target_pos[2] += *(f32 *)(volley_target + 0xC) * 0.0009765625f;
+                target_pos[2] += volley_target->bsphere[3] * 0.0009765625f;
             }
             FastVecSub(shot_velocity, aim_point, muzzle_pos);
             vec_scale_to_length(shot_velocity, shot_velocity, 0.33333334f);

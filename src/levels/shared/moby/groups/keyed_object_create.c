@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/charged_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -36,9 +37,9 @@ extern s16 gfx_add_point_light(VecQuad *, s32, float, float);
 
 /* Allocates the object, records it in the word its key selects and fills its fields and the
  * level block; the caller's record is copied in when the level word is set. */
-u8 *keyed_object_create(u8 *hero, VecQuad *position) {
+u8 *keyed_object_create(Moby *hero, VecQuad *position) {
     Moby *obj;
-    u8 *payload;
+    ChargedShotVars *payload;
     s32 *slot;
 
     obj = CreateMoby(0x5F3 /* moby class 1523 */);
@@ -61,14 +62,14 @@ u8 *keyed_object_create(u8 *hero, VecQuad *position) {
         g_keyed_object_command_init[0] = 0;
         g_charged_shot_active = 0;
         g_charged_shot_screen_effect = 0;
-        *(s32 *)(payload + 0x10) = 0;
-        *(s16 *)(payload + 0x2C) = gfx_add_point_light(position, 0, 0.0f, 0.0f);
+        payload->unk_10 = 0;
+        payload->unk_2C = gfx_add_point_light(position, 0, 0.0f, 0.0f);
     }
     if (g_hero_flag_a != 0) {
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
-        *(VecQuad *)obj->rot_rows = *(VecQuad *)(hero + 0xC0);
-        *(VecQuad *)obj->rot_rows[1] = *(VecQuad *)(hero + 0xD0);
-        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)(hero + 0xE0);
+        *(VecQuad *)obj->rot_rows = *(VecQuad *)hero->rot_rows;
+        *(VecQuad *)obj->rot_rows[1] = *(VecQuad *)hero->rot_rows[1];
+        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)hero->rot_rows[2];
     }
     return obj;
 }

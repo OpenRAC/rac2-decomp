@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/hit_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void DeleteMoby(void *);
@@ -27,7 +28,7 @@ void hit_effect_update_pal(Moby *moby)
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float random_dir[4] __attribute__((aligned(16)));
-    u8 *target = *(u8 **)(u32)moby->pvars;
+    u8 *target = (u8 *)((HitEffectVars *)moby->pvars)->target;
     int i;
     if (!target || target[0x20] == 0xFE || target[0x20] == 0xFD) {
         DeleteMoby(moby);

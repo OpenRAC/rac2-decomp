@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -32,7 +33,7 @@ extern s32 IsPointInCuboid(s32 noise_ptr, s32 index);
 
 /* Sets the height of each surface grid point from its base height plus the wave noise. */
 void surface_grid_update_heights(Moby *object) {
-    void *state;
+    RiseFallMobyVars *state;
     s32 index;
     s32 flags;
     s32 row;
@@ -42,21 +43,21 @@ void surface_grid_update_heights(Moby *object) {
     s8 *table_ptr;
 
     state = (object->pvars);
-    index = (*(s32 *)((s8 *)(state) + (0x44)));
-    if (index != -1 && IsPointInCuboid((s32)&g_hero.motion, index) != 0 && !((*(u32 *)((s8 *)(state) + (0x4C))) & 4)) {
-        table_offset = (*(s32 *)((s8 *)(state) + (0x40))) << 10;
+    index = (state->cuboid);
+    if (index != -1 && IsPointInCuboid((s32)&g_hero.motion, index) != 0 && !(((u32)state->unk_4C) & 4)) {
+        table_offset = (state->surface) << 10;
         table_ptr = (s8 *)g_surface_grid_points;
         table_ptr += 8;
         height_ptr = table_ptr + table_offset;
         noise_ptr = g_surface_grid_noise_table;
         for (index = 0; index < 0x40; index++) {
-            *(f32 *)height_ptr = (*(f32 *)((s8 *)(state) + (0x70))) + (*(f32 *)((s8 *)(state) + (4)));
-            flags = (*(s32 *)((s8 *)(state) + (0x4C)));
+            *(f32 *)height_ptr = (state->unk_70) + (state->unk_04);
+            flags = (state->unk_4C);
             if (~flags & 0x10) {
                 if ((index % 8 != 0 && index % 8 != 7) || ((flags ^ 1) & 1)) {
                     row = index / 8;
-                    if ((row != 0 && row != 7) || !((*(s32 *)((s8 *)(state) + (0x4C))) & 2)) {
-                        *(f32 *)height_ptr += *(f32 *)noise_ptr * (*(f32 *)((s8 *)(state) + (0x34)));
+                    if ((row != 0 && row != 7) || !((state->unk_4C) & 2)) {
+                        *(f32 *)height_ptr += *(f32 *)noise_ptr * (state->unk_34);
                     }
                 }
             }

@@ -1,36 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/extermibot.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ExtermibotBeamVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ f32 unk_1F0[4];
-    /* 0x200 */ u8 pad_200[0x410];
-    /* 0x610 */ f32 unk_610[4];
-    /* 0x620 */ f32 unk_620[4];
-    /* 0x630 */ u8 pad_630[0x80];
-    /* 0x6B0 */ f32 unk_6B0[4];
-    /* 0x6C0 */ f32 unk_6C0[4];
-    /* 0x6D0 */ u8 pad_6D0[0x90];
-    /* 0x760 */ f32 unk_760[4];
-    /* 0x770 */ f32 unk_770[4];
-    /* 0x780 */ u8 pad_780[0x3C];
-    /* 0x7BC */ void *unk_7BC;
-    /* 0x7C0 */ u8 pad_7C0[0x8];
-    /* 0x7C8 */ void *unk_7C8;
-    /* 0x7CC */ u8 pad_7CC[0x14];
-    /* 0x7E0 */ f32 unk_7E0;
-    /* 0x7E4 */ void *attached;
-    /* 0x7E8 */ u8 pad_7E8[0x8];
-    /* 0x7F0 */ s32 sound;
-    /* 0x7F4 */ u8 pad_7F4[0x10];
-    /* 0x804 */ s16 unk_804;
-    /* 0x806 */ s16 unk_806;
-} ExtermibotBeamVars;
 
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -64,20 +38,20 @@ extern void snd_stop_voice(int);
 void extermibot_beam_update_pal(Moby *obj) {
  float beam_start[4] __attribute__((aligned(16))),beam_end[4] __attribute__((aligned(16))),dir[4] __attribute__((aligned(16)));
  struct { float direction[4] __attribute__((aligned(16))); int owner,mode; u8 type,flags;u16 id; float distance;int enabled; } hit;
- ExtermibotBeamVars *vars=obj->pvars;
+ ExtermibotVars *vars=obj->pvars;
  u8 *other;float frac;
- moby_transform_joint_to_world(vars->unk_7C8,0,beam_start);moby_transform_joint_to_world(vars->unk_7C8,1,beam_end);vars->unk_7E0=0;
+ moby_transform_joint_to_world((void *)vars->child_7C8,0,beam_start);moby_transform_joint_to_world((void *)vars->child_7C8,1,beam_end);vars->unk_7E0=0;
  switch(vars->unk_806) {
  case 0:
   qcopy(vars->unk_610,beam_start);qcopy(vars->unk_620,beam_end);qcopy(vars->unk_6B0,beam_end);qcopy(vars->unk_6C0,beam_start);
-  if(vars->sound!=-1) {
-   VoicePoolRow *entry = VOICE_ROW(vars->sound);
-   if((u8 *)entry->voice.moby==obj && entry->voice.state)snd_stop_voice(vars->sound);
+  if(vars->voice_slot!=-1) {
+   VoicePoolRow *entry = VOICE_ROW(vars->voice_slot);
+   if((u8 *)entry->voice.moby==obj && entry->voice.state)snd_stop_voice(vars->voice_slot);
   }
-  vars->sound=-1;break;
+  vars->voice_slot=-1;break;
  case 1:
   qcopy(vars->unk_610,beam_start);qcopy(vars->unk_620,beam_end);qcopy(vars->unk_6B0,beam_end);qcopy(vars->unk_6C0,beam_start);
-  coll_sweep_from_object(obj,beam_start,0x10001,0,1,0,0.2f,(float)((u8 *)vars)[0x34],1);
+  coll_sweep_from_object(obj,beam_start,0x10001,0,1,0,0.2f,(float)vars->info.damage,1);
   if(vars->unk_804>=6) {
    u8 *target=vars->unk_760;
    u8 *p3=(u8 *)vars+0x6a0,*p2=(u8 *)vars+0x690,*p1=(u8 *)vars+0x680,*p0=(u8 *)vars+0x670;
@@ -89,13 +63,13 @@ void extermibot_beam_update_pal(Moby *obj) {
     p0+=0xa0;p1+=0xa0;p2+=0xa0;p3+=0xa0;
    }
    vars->unk_804=0;vars->unk_806=2;
-   if(!snd_is_voice_playing_for_owner(obj,vars->sound))vars->sound=PlayMobySound(1,4,obj);
-   if(vars->unk_7BC)qcopy(target,((u8 *)vars->unk_7BC)+0x10);else qcopy(target,vars->unk_1F0);
+   if(!snd_is_voice_playing_for_owner(obj,vars->voice_slot))vars->voice_slot=PlayMobySound(1,4,obj);
+   if((void *)vars->target_7BC)qcopy(target,((u8 *)(void *)vars->target_7BC)+0x10);else qcopy(target,vars->aim.position);
   } else vars->unk_7E0=IntToFloat(vars->unk_804)/IntToFloat(5);
   break;
  case 2:
   qcopy(vars->unk_610,beam_start);qcopy(vars->unk_6B0,beam_end);
-  coll_sweep_from_object(obj,beam_start,0x10001,0,1,0,0.2f,(float)((u8 *)vars)[0x34],1);
+  coll_sweep_from_object(obj,beam_start,0x10001,0,1,0,0.2f,(float)vars->info.damage,1);
   if(vars->unk_804<5) {
    frac=IntToFloat(vars->unk_804)/IntToFloat(4);
    vars->unk_620[0]=beam_start[0]+(vars->unk_760[0]-beam_start[0])*frac;
@@ -103,7 +77,7 @@ void extermibot_beam_update_pal(Moby *obj) {
    vars->unk_620[2]=beam_start[2]+(vars->unk_760[2]-beam_start[2])*frac;
    qcopy(vars->unk_6C0,vars->unk_620);
    FastVecSub(dir,vars->unk_620,vars->unk_610);vec_scale_to_length(dir,dir,0.040000003f);
-   make_hit_descriptor(&hit,obj,0x210001,dir,(float)((u8 *)vars)[0x34]);
+   make_hit_descriptor(&hit,obj,0x210001,dir,(float)vars->info.damage);
    hit.type=5;hit.flags=3;hit.id=(u16)obj->oclass;
    if(CollLine(vars->unk_610,vars->unk_620,0,obj,&hit)) {
     part_spawn_large_spark_smoke_pal(vars->unk_620,15);qcopy(vars->unk_760,vars->unk_620);vars->unk_804=0;

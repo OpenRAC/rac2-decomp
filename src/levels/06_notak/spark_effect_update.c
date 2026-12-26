@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spark_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, float, float, int);
@@ -18,7 +19,7 @@ extern float g_spark_local_offset_y, g_spark_local_point_z;
 /* Updates a Notak effect object: it waits for a trigger, then sprays sparks and particles and removes itself. */
 void spark_l06_effect_update(Moby *moby) {
     float pos[4], vel[4];
-    char *vars = moby->pvars;
+    SparkEffectVars *vars = moby->pvars;
     int i;
     switch (moby->state) {
     case 0: {
@@ -34,7 +35,7 @@ void spark_l06_effect_update(Moby *moby) {
         /* fall through */
     }
     case 1:
-        if (func_0035CBA0(moby, 0x4010000, 0) && *(int *)vars == 0) moby_set_state(moby, 2, -1);
+        if (func_0035CBA0(moby, 0x4010000, 0) && vars->unk_00 == 0) moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:

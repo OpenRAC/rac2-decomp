@@ -48,7 +48,7 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
     VecQuad push_vec;
     Entry *entry;
     Moby *touched_moby;
-    u8 *hit_moby;
+    Moby *hit_moby;
     s32 is_special;
     s32 unused_bits;
 
@@ -121,7 +121,7 @@ s32 hero_handle_hit_object_contact_pal(s32 apply_push) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         hit_moby = g_hero.damage_source_moby;
-        if (hit_moby != 0 && (*(s16 *)(hit_moby + 0xAA) == 0x4EB || *(s16 *)(hit_moby + 0xAA) == 0x558)) {
+        if (hit_moby != 0 && (hit_moby->oclass == 0x4EB || hit_moby->oclass == 0x558)) {
             hero_l18_set_move_state_pal(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }

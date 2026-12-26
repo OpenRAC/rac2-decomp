@@ -1,7 +1,7 @@
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "structs/ui_us2.h"
 typedef struct { short v[5]; } SelectionEntry;
-typedef struct { char pad[0x4fc]; int column, row, selected, state; } SelectionOwner;
 typedef struct { char pad[0x44]; int selected; } EquipmentState;
 
 extern int snd_play_from_global_bank(int, int, int);
@@ -10,11 +10,11 @@ extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_table[];
 extern int g_selected_item_material __attribute__((sda));
 extern SelectionEntry g_item_grid_second_mode_rows[];
-extern EquipmentState g_pause_menu_state;
+extern EquipmentState g_menu_system;
 
 
 /* Handles the pad in the column selection menu: moves the cursor between columns and picks an item (USA v2.00 copy). */
-void HandleColumnSelectionInput_us2(SelectionOwner *owner, int buttons)
+void gadget_screen_move_column_us2(UiGadgetScreen *owner, int buttons)
 {
     int id, column;
 
@@ -25,14 +25,14 @@ void HandleColumnSelectionInput_us2(SelectionOwner *owner, int buttons)
         column = owner->column;
         next = column - 1;
         owner->row = 0;
-        owner->state = 3;
+        owner->group = 3;
         if (next < 0)
             next = 0;
         owner->column = next;
     } else if (buttons & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
         owner->row = 0;
-        owner->state = 0;
+        owner->group = 0;
     } else if (buttons & 0x8000) {
         snd_play_from_global_bank(3, 0, 0);
         column = owner->column;
@@ -52,10 +52,10 @@ void HandleColumnSelectionInput_us2(SelectionOwner *owner, int buttons)
         if (id != 0 && g_item_owned_flags[id] != 0) {
             snd_play_from_global_bank(4, 0, 0);
             g_selected_item_material = g_weapon_table[g_item_slot_to_record[owner->selected]].unk_06;
-            if (g_pause_menu_state.selected == id)
-                g_pause_menu_state.selected = 0;
+            if (g_menu_system.selected == id)
+                g_menu_system.selected = 0;
             else
-                g_pause_menu_state.selected = id;
+                g_menu_system.selected = id;
         } else {
             snd_play_from_global_bank(5, 0, 0);
         }

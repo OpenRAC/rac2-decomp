@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/projectile3.h"
 #include "structs/moby.h"
 extern float g_puff_random_min __attribute__((sda));
 extern float g_puff_random_max;
@@ -17,7 +18,7 @@ extern void part_spawn_growing_puff_pal(void *, void *, float, u32, s32, s32);
 void spawn_actor_puff_pal(void *moby)
 {
     Moby *moby_ref = moby;
-    void *vars;
+    Projectile3Vars *vars;
     int params[2];
     float spawn_scale;
     float random_value;
@@ -26,7 +27,7 @@ void spawn_actor_puff_pal(void *moby)
     vars = moby_ref->pvars;
     random_value = math_random_float_range(g_puff_random_min, g_puff_random_max);
     spawn_scale = random_value * 210000.0f;
-    life = ((s32)(math_random_int_range(*(unsigned char *)(vars + 0x75), *(unsigned char *)(vars + 0x76))) * 5 + 2) / 6;
+    life = ((s32)(math_random_int_range(vars->count_min, vars->count_max)) * 5 + 2) / 6;
     if (moby_ref->oclass == 0xB5A) {
         params[0] = g_growing_puff_param_a;
         params[1] = g_growing_puff_param_b;

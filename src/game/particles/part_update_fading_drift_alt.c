@@ -3,6 +3,8 @@
  * of its screens. The functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
 #include "structs/particle.h"
@@ -404,106 +406,6 @@ void path_sample_position(LevelPath *path, int loop, float *out, float *angles, 
 
 /* ---- Pause menu: its data ---- */
 
-/* An entry of a list on a screen of the menu. */
-typedef struct {
-    s16 text;
-    s16 action; /* what Cross does */
-    s32 value;
-    s32 unk_08;
-} MenuTextItem;
-
-#define LIST_OPENS_PAGE 3 /* MenuTextItem.action */
-
-/* A screen of the menu, with the fields of a list of texts from 0x30 on. */
-typedef struct MenuScreen {
-    /* 0x00 */ u8 unk_00[0x18];
-    /* 0x18 */ s32 x;
-    /* 0x1C */ s32 y;
-    /* 0x20 */ s32 width;
-    /* 0x24 */ s32 height;
-    /* 0x28 */ u8 unk_28[0xC];
-    /* 0x34 */ MenuTextItem *items;
-    /* 0x38 */ struct MenuScreen *up; /* gets the focus above the first entry */
-    /* 0x3C */ struct MenuScreen *down; /* and below the last one */
-    /* 0x40 */ s32 selected;
-    /* 0x44 */ s32 unk_44;
-} MenuScreen;
-
-typedef struct MenuPage {
-    /* 0x00 */ u8 unk_00[0xE0];
-    /* 0xE0 */ struct MenuPage *back; /* the page for the back button, 0: none */
-    /* 0xE4 */ s32 unk_E4;
-    /* 0xE8 */ MenuScreen *focus; /* the screen that gets the input */
-} MenuPage;
-
-typedef struct {
-    /* 0x000 */ s32 state; /* PAUSE_* */
-    /* 0x004 */ s32 unk_04;
-    /* 0x008 */ s32 opened_as; /* the mode it was opened with */
-    /* 0x00C */ u8 unk_0C[8];
-    /* 0x014 */ MenuPage *current;
-    /* 0x018 */ MenuPage *next; /* the page asked for */
-    /* 0x01C */ s32 close_request; /* enum MenuClose */
-    /* 0x020 */ char *background; /* copy of the screen */
-    /* 0x024 */ s32 timer; /* counts down while the menu closes */
-    /* 0x028 */ u8 unk_28[8];
-    /* 0x030 */ s32 unk_30[4]; /* compared with equipped */
-    /* 0x040 */ s32 equipped[4]; /* the first one is the item in the hand */
-    /* 0x050 */ u8 unk_50[0x80];
-    /* 0x0D0 */ s32 restored_from; /* set by menu_restore_saved_screen_image: 1 or 2 */
-    /* 0x0D4 */ u8 unk_D4[7];
-    /* 0x0DB */ s8 unk_DB;
-    /* 0x0DC */ u8 unk_DC[0xC];
-    /* 0x0E8 */ s32 has_goodies; /* the third list is there */
-    /* 0x0EC */ u8 unk_EC[4];
-    /* 0x0F0 */ void *unk_F0;
-    /* 0x0F4 */ s32 action_value; /* movie or scene of close_request */
-    /* 0x0F8 */ u8 unk_F8[0xC];
-    /* 0x104 */ u32 return_mode; /* open with this mode the next time, 0: none */
-    /* 0x108 */ s32 goodies_always;
-    /* 0x10C */ u8 unk_10C[0x14];
-    /* 0x120 */ s32 update_count;
-    /* 0x124 */ u8 unk_124[0x10];
-    /* 0x134 */ s32 close_locked; /* not 0: the buttons do not close the menu */
-    /* 0x138 */ u8 unk_138[0xC];
-    /* 0x144 */ s32 unk_144;
-    /* 0x148 */ s32 unk_148;
-    /* 0x14C */ s32 unk_14C;
-    /* 0x150 */ s32 unk_150;
-    /* 0x154 */ u8 unk_154[4];
-    /* 0x158 */ s32 select_cooldown;
-    /* 0x15C */ u8 unk_15C[8];
-    /* 0x164 */ s32 card_idle_frames; /* updates since the memory card went idle */
-    /* 0x168 */ s32 unk_168;
-    /* 0x16C */ u8 unk_16C[4];
-    /* 0x170 */ s32 slots[20]; /* -1: empty */
-    /* 0x1C0 */ s32 unk_1C0;
-    /* 0x1C4 */ s32 unk_1C4;
-    /* 0x1C8 */ s32 unk_1C8;
-    /* 0x1CC */ u8 unk_1CC[0x24];
-    /* 0x1F0 */ s32 unk_1F0; /* menu_get_saved_value gives this one */
-    /* 0x1F4 */ u8 unk_1F4[0xC];
-    /* 0x200 */ u8 unk_200[0x30];
-} PauseMenu;
-
-/* PauseMenu.state: the first three set the menu up, one in each frame. */
-#define PAUSE_SETS_UP 1
-#define PAUSE_SETS_UP_2 2
-#define PAUSE_SETS_UP_3 3
-#define PAUSE_OPEN 4
-#define PAUSE_CLOSING 5
-
-/* PauseMenu.close_request: what comes after the menu */
-enum MenuClose {
-    MENU_STAYS_OPEN = 0,
-    MENU_CLOSE = 1,
-    MENU_CLOSE_TRAVEL = 2, /* to the planet that was chosen */
-    MENU_CLOSE_MOVIE = 3, /* the number is in action_value, also for the next three */
-    MENU_CLOSE_MOVIE_2 = 4,
-    MENU_CLOSE_SCENE = 5,
-    MENU_CLOSE_MOVIE_3 = 6
-};
-
 typedef struct {
     u8 unk_00[0x1C4];
     /* 0x1C4 */ s32 pressed;
@@ -514,13 +416,12 @@ typedef struct {
 #define PAD_SELECT 0x0100
 #define PAD_START 0x0800
 
-extern PauseMenu g_pause_menu_state;
 /* The pause menu state again: each name comes from its address in another level (assumed). */
-extern PauseMenu g_menu_block_fields;
-extern PauseMenu g_menu_block_fields_a;
+extern MenuSystem g_menu_block_fields;
+extern MenuSystem g_menu_block_fields_a;
 extern u8 g_menu_block_fields_b[]; /* its unk_200 */
-extern PauseMenu g_pause_menu_batch;
-extern PauseMenu g_pause_input_state;
+extern MenuSystem g_pause_menu_batch;
+extern MenuSystem g_pause_input_state;
 extern int g_saved_menu_value; /* its unk_1F0 */
 
 extern PadState g_pad_state;
@@ -536,7 +437,7 @@ typedef struct {
     s32 filled[1]; /* 0: empty */
 } RingList;
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern void popup_set_box_value(void *popup, int value);
 extern char *func_00288FB8_1(int text); /* GetLocalizedString. KEPT: another linker name for it. */
 extern void text_draw_medium(int x, int y, long color, char *text, int length);
@@ -551,19 +452,19 @@ int menu_get_saved_value(void)
 /* Clears two fields of the pause menu state. */
 void menu_clear_block_fields(void)
 {
-    PauseMenu *menu = &g_menu_block_fields;
+    MenuSystem *menu = &g_menu_block_fields;
 
-    menu->unk_F0 = 0;
-    menu->unk_1F0 = 0;
+    menu->unk_0F0 = 0;
+    menu->saved_value = 0;
 }
 
 /* Sets two fields of the pause menu state. */
 void menu_init_block_fields(void)
 {
-    PauseMenu *menu = &g_menu_block_fields_a;
+    MenuSystem *menu = &g_menu_block_fields_a;
 
-    menu->unk_F0 = g_menu_block_fields_b;
-    menu->unk_1F0 = 1;
+    menu->unk_0F0 = g_menu_block_fields_b;
+    menu->saved_value = 1;
 }
 
 /* KEPT in the next two: the address as an integer, because retail adds the start of the list to the index. */
@@ -604,8 +505,8 @@ void menu_ring_list_step_forward(RingList *ring)
 /* Sets the value of the popup box to 0. Returns 0. */
 int menu_disable_subsystem(void)
 {
-    if (g_resident_data_base[0] != 0) {
-        popup_set_box_value(g_resident_data_base[0] + POPUP_OFFSET, 0);
+    if (g_ui[0] != 0) {
+        popup_set_box_value((char *)g_ui[0] + POPUP_OFFSET, 0);
     }
     return 0;
 }
@@ -613,8 +514,8 @@ int menu_disable_subsystem(void)
 /* Sets the value of the popup box to 1. Returns 0. */
 int menu_enable_subsystem(void)
 {
-    if (g_resident_data_base[0] != 0) {
-        popup_set_box_value(g_resident_data_base[0] + POPUP_OFFSET, 1);
+    if (g_ui[0] != 0) {
+        popup_set_box_value((char *)g_ui[0] + POPUP_OFFSET, 1);
     }
     return 0;
 }
@@ -624,7 +525,7 @@ int menu_enable_subsystem(void)
 #define TEXT_RIGHT_ICON 4408
 
 /* Draws two small icons on either side of a menu item. Returns 0. */
-int menu_draw_item_side_icons(MenuScreen *screen)
+int save_question_buttons_draw(MenuScreen *screen)
 {
     int center = screen->x;
     int half_width = screen->width >> 1;
@@ -642,7 +543,7 @@ int menu_draw_item_side_icons(MenuScreen *screen)
 /* Resets the 20 saved menu slots to -1. */
 void menu_reset_slots(void)
 {
-    PauseMenu *menu = &g_pause_menu_state;
+    MenuSystem *menu = &g_menu_system;
     int empty = -1;
     s32 *slot = &menu->slots[19];
     int i;
@@ -654,9 +555,9 @@ void menu_reset_slots(void)
 
 /* ---- Pause menu: opening ---- */
 
-extern MenuScreen g_pause_link_first;
-extern MenuScreen g_pause_link_second;
-extern MenuScreen g_pause_link_third;
+extern MenuList g_pause_link_first;
+extern MenuList g_pause_link_second;
+extern MenuList g_pause_link_third;
 extern int g_current_game_mode __attribute__((sda));
 extern int g_challenge_score_words __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -675,33 +576,33 @@ void menu_init_pause_state(int mode)
 {
     snd_PauseAllSoundsInGroup(93);
     music_Pause(0);
-    g_pause_menu_state.unk_DB = 0;
+    g_menu_system.map_is_read = 0;
     snd_Pump();
-    g_pause_menu_state.state = PAUSE_SETS_UP;
+    g_menu_system.state = MENU_SETS_UP;
     if (!g_current_game_mode) {
         ConfigureMenuChoiceList();
     }
-    g_pause_menu_state.unk_144 = 0;
-    g_pause_menu_state.unk_148 = 0;
-    g_pause_menu_state.has_goodies =
-        ((g_challenge_score_words & 0xFFFF0000) || g_pause_menu_state.goodies_always) ? 1 : 0;
-    g_pause_link_first.up = g_pause_menu_state.has_goodies ? &g_pause_link_third : &g_pause_link_second;
-    g_pause_link_second.down = g_pause_menu_state.has_goodies ? &g_pause_link_third : &g_pause_link_first;
-    g_pause_menu_state.opened_as = g_pause_menu_state.return_mode ? (int)g_pause_menu_state.return_mode : mode;
-    g_pause_menu_state.close_request = MENU_STAYS_OPEN;
-    g_pause_menu_state.background = 0;
-    g_pause_menu_state.update_count = 0;
-    g_pause_menu_state.unk_1C0 = 0;
-    g_pause_menu_state.unk_1C4 = 0;
-    g_pause_menu_state.unk_1C8 = 0;
+    g_menu_system.head_is_locked = 0;
+    g_menu_system.clank_is_away = 0;
+    g_menu_system.has_goodies =
+        ((g_challenge_score_words & 0xFFFF0000) || g_menu_system.goodies_always) ? 1 : 0;
+    g_pause_link_first.up = g_menu_system.has_goodies ? &g_pause_link_third.screen : &g_pause_link_second.screen;
+    g_pause_link_second.down = g_menu_system.has_goodies ? &g_pause_link_third.screen : &g_pause_link_first.screen;
+    g_menu_system.opened_as = g_menu_system.return_kind ? g_menu_system.return_kind : mode;
+    g_menu_system.close_request = MENU_STAYS_OPEN;
+    g_menu_system.background = 0;
+    g_menu_system.update_count = 0;
+    g_menu_system.fade = 0;
+    g_menu_system.fade_step = 0;
+    g_menu_system.fade_target = 0;
     if (mode != 6) {
         map_set_current_and_refresh(g_current_map_index);
         menu_update_entry_states();
         g_pause_state_word = 0;
         menu_update_unlock_entries();
     }
-    g_pause_menu_state.unk_150 = 0;
-    g_pause_menu_state.unk_14C = 1;
+    g_menu_system.loaded_class = 0;
+    g_menu_system.card_icon_hidden = 1;
 }
 
 /* A packet that sends a picture to video memory. */
@@ -732,7 +633,7 @@ void menu_restore_saved_screen_image(int from_end)
     int remaining;
     int address;
     char *source;
-    PauseMenu *menu = &g_pause_menu_state;
+    MenuSystem *menu = &g_menu_system;
 
     menu->restored_from = (from_end != 0) ? 2 : 1;
     gfx_wait_for_dma_status_bits(1);
@@ -778,37 +679,37 @@ extern void menu_close_and_save_choices(void);
 /* Runs one frame of the pause menu and calls the handler for the state it is in. */
 void menu_update_pause(void)
 {
-    g_pause_menu_state.update_count =
-        (g_pause_menu_state.update_count > COUNT_MAX - 1) ? COUNT_MAX : g_pause_menu_state.update_count + 1;
-    g_pause_menu_state.unk_168 = 0;
-    if (g_pause_menu_state.select_cooldown) {
-        --g_pause_menu_state.select_cooldown;
+    g_menu_system.update_count =
+        (g_menu_system.update_count > COUNT_MAX - 1) ? COUNT_MAX : g_menu_system.update_count + 1;
+    g_menu_system.redraws = 0;
+    if (g_menu_system.select_cooldown) {
+        --g_menu_system.select_cooldown;
     }
     if ((g_memcard_state.state < CARD_FORMAT) && (g_memcard_state.job < 0)) {
-        ++g_pause_menu_state.card_idle_frames;
+        ++g_menu_system.card_idle_frames;
     } else {
-        g_pause_menu_state.card_idle_frames = 0;
+        g_menu_system.card_idle_frames = 0;
     }
     process_unlock_code_input();
-    if ((g_save_menu_flags & 1) && (g_pause_menu_state.state == PAUSE_OPEN) && (g_load_progress_counter >= 8)) {
-        if (!request_begin_slot(4, 1, 1, (int)g_pause_menu_state.current, 0)) {
+    if ((g_save_menu_flags & 1) && (g_menu_system.state == MENU_IS_OPEN) && (g_load_progress_counter >= 8)) {
+        if (!request_begin_slot(4, 1, 1, (int)g_menu_system.current, 0)) {
             return;
         }
     }
-    switch (g_pause_menu_state.state) {
-    case PAUSE_SETS_UP:
+    switch (g_menu_system.state) {
+    case MENU_SETS_UP:
         menu_enter_pause_mode_two();
         break;
-    case PAUSE_SETS_UP_2:
+    case MENU_SETS_UP_2:
         menu_enter_pause_mode_three();
         break;
-    case PAUSE_SETS_UP_3:
+    case MENU_CHANGES_PAGE:
         menu_enter_pause_mode_four();
         break;
-    case PAUSE_OPEN:
+    case MENU_IS_OPEN:
         menu_update_pause_widgets();
         break;
-    case PAUSE_CLOSING:
+    case MENU_IS_CLOSING:
         menu_handle_pause_fade_timer();
         UpdateSoundVoices();
         g_hero.move_lock_timer = 10;
@@ -817,7 +718,7 @@ void menu_update_pause(void)
     }
     moby_update_visible_objects();
     UpdateSoundVoices();
-    if (g_pause_menu_state.close_request) {
+    if (g_menu_system.close_request) {
         menu_close_and_save_choices();
     }
 }
@@ -829,33 +730,33 @@ extern void gfx_set_clear_color_packet(int red, int green, int blue, int alpha);
 void menu_enter_pause_mode_two(void)
 {
     menu_enter_pause_state();
-    g_pause_input_state.state = PAUSE_SETS_UP_2;
-    g_pause_input_state.unk_04 = 0;
+    g_pause_input_state.state = MENU_SETS_UP_2;
+    g_pause_input_state.page_frames = 0;
 }
 
 /* The second step of the opening only goes on to the third. */
 void menu_enter_pause_mode_three(void)
 {
-    PauseMenu *menu = &g_pause_menu_batch;
+    MenuSystem *menu = &g_pause_menu_batch;
 
-    menu->state = PAUSE_SETS_UP_3;
-    menu->unk_04 = 0;
+    menu->state = MENU_CHANGES_PAGE;
+    menu->page_frames = 0;
 }
 
 /* The last step of the opening: the page asked for becomes the current one, and the menu is open. */
 void menu_enter_pause_mode_four(void)
 {
-    PauseMenu *menu;
+    MenuSystem *menu;
 
     gfx_set_clear_color_packet(0, 0, 0, 0x38);
-    menu = &g_pause_menu_state;
-    if (menu->unk_04 == 0) {
-        menu->unk_04 = 1;
+    menu = &g_menu_system;
+    if (menu->page_frames == 0) {
+        menu->page_frames = 1;
     }
-    menu->state = PAUSE_OPEN;
+    menu->state = MENU_IS_OPEN;
     menu->current = menu->next;
     menu->next = 0;
-    menu->unk_04 = 0;
+    menu->page_frames = 0;
 }
 
 typedef struct {
@@ -875,36 +776,36 @@ extern void LoadClassIntoFreeCacheSlot(int moby_class);
    scene. If the hero took another item in the hand, that item is loaded. */
 void menu_handle_pause_fade_timer(void)
 {
-    int frames_left = g_pause_menu_state.timer;
+    int frames_left = g_menu_system.timer;
 
     if (frames_left != 0) {
-        g_pause_menu_state.timer = frames_left - 1;
+        g_menu_system.timer = frames_left - 1;
     }
-    if (g_pause_menu_state.timer != 0) {
+    if (g_menu_system.timer != 0) {
         return;
     }
     if (g_sequence_active_flag != 0) {
         return;
     }
-    if (g_pause_menu_state.close_request == MENU_CLOSE_TRAVEL) {
+    if (g_menu_system.close_request == MENU_CLOSE_TRAVEL) {
         request_end_slot(0, g_selected_map_index);
-    } else if (g_pause_menu_state.close_request == MENU_CLOSE_MOVIE) {
-        request_begin_slot(1, 1, 0, g_pause_menu_state.action_value, 0);
-    } else if (g_pause_menu_state.close_request == MENU_CLOSE_MOVIE_2) {
-        request_begin_slot(1, 1, 0, g_pause_menu_state.action_value, 0);
-    } else if (g_pause_menu_state.close_request == MENU_CLOSE_MOVIE_3) {
-        request_begin_slot(1, 1, 0, g_pause_menu_state.action_value, 0);
-    } else if (g_pause_menu_state.close_request == MENU_CLOSE_SCENE) {
-        request_begin_slot(2, 1, g_pause_menu_state.action_value, 0, 0);
+    } else if (g_menu_system.close_request == MENU_CLOSE_MOVIE) {
+        request_begin_slot(1, 1, 0, g_menu_system.action_value, 0);
+    } else if (g_menu_system.close_request == MENU_CLOSE_MOVIE_IN_LANGUAGE) {
+        request_begin_slot(1, 1, 0, g_menu_system.action_value, 0);
+    } else if (g_menu_system.close_request == MENU_CLOSE_MOVIE_LANGUAGE_0) {
+        request_begin_slot(1, 1, 0, g_menu_system.action_value, 0);
+    } else if (g_menu_system.close_request == MENU_CLOSE_SCENE) {
+        request_begin_slot(2, 1, g_menu_system.action_value, 0, 0);
     } else {
         request_end_slot(0, 0);
     }
-    if ((g_pause_menu_state.equipped[0] != 0) && (g_pause_menu_state.unk_30[0] != g_pause_menu_state.equipped[0])) {
+    if ((g_menu_system.equipped[0] != 0) && (g_menu_system.equipped_before[0] != g_menu_system.equipped[0])) {
         int item;
         WeaponRecord *record;
 
         snd_pump_music_and_disc_read(1);
-        item = g_pause_menu_state.equipped[0];
+        item = g_menu_system.equipped[0];
         record = (WeaponRecord *)&g_weapon_table[g_item_slot_to_record[item]].is_weapon;
         LoadClassIntoFreeCacheSlot(record->moby_class);
         snd_pump_music_and_disc_read(1);
@@ -914,7 +815,7 @@ void menu_handle_pause_fade_timer(void)
 
 /* ---- Pause menu: input ---- */
 
-extern char g_menu_request_screen_data[];
+extern char g_page_options[];
 extern int menu_send_request(int request, char *screen);
 extern void level_set_dependent_value(void);
 
@@ -939,7 +840,7 @@ int menu_handle_step_simple(int step)
         result = 1;
         break;
     case 1:
-        result = menu_send_request(3, g_menu_request_screen_data);
+        result = menu_send_request(3, g_page_options);
         break;
     }
     return result;
@@ -956,7 +857,7 @@ int menu_handle_step_with_reset(int step)
         result = 1;
         break;
     case 1:
-        result = menu_send_request(3, g_menu_request_screen_data);
+        result = menu_send_request(3, g_page_options);
         break;
     case 2:
         level_set_dependent_value();
@@ -968,28 +869,16 @@ int menu_handle_step_with_reset(int step)
 
 /* For the screen that has the focus: returns 1 when Start or Select closes the menu, and -1 when Triangle does.
    Triangle goes to the page before this one if there is one. Else returns 0. */
-int menu_check_item_input(MenuScreen *screen)
+int menu_label_update(MenuLabel *label)
 {
-    if (g_pause_menu_state.current->focus != screen) {
+    if (g_menu_system.current->focus != &label->screen) {
         return 0;
     }
-    if ((g_pad_state.pressed & (PAD_START | PAD_SELECT)) && (g_pause_menu_state.close_locked == 0)) {
+    if ((g_pad_state.pressed & (PAD_START | PAD_SELECT)) && (g_menu_system.close_locked == 0)) {
         return 1;
     }
     if (g_pad_state.pressed & PAD_TRIANGLE) {
-        MenuPage *back = g_pause_menu_state.current->back;
-        int result;
-
-        /* KEPT: a goto to one return, because separate returns compile to other branches. */
-        if (back != 0) {
-            g_pause_menu_state.next = back;
-        } else if (g_pause_menu_state.close_locked == 0) {
-            result = -1;
-            goto done;
-        }
-        result = 0;
-done:
-        return result;
+        return menu_go_back();
     }
     return 0;
 }
@@ -1006,19 +895,19 @@ int menu_return_zero_b(void)
     return 0;
 }
 
-/* Sets a field in a screen to -1 and returns 0. */
-s32 menu_clear_object_handle(MenuScreen *screen)
+/* The text of a label shows at once, without a fade. Returns 0. */
+s32 menu_label_enter(MenuLabel *label)
 {
-    screen->unk_44 = -1;
+    label->fade_timer = -1;
     return 0;
 }
 
-extern MenuScreen g_menu_widget_a;
-extern MenuScreen g_menu_widget_b;
-extern MenuScreen g_menu_widget_c;
-extern MenuScreen g_menu_widget_d;
-extern MenuScreen g_menu_widget_e;
-extern MenuScreen g_menu_widget_f;
+extern MenuList g_menu_widget_a;
+extern MenuList g_menu_widget_b;
+extern MenuList g_menu_widget_c;
+extern MenuList g_menu_widget_d;
+extern MenuList g_menu_widget_e;
+extern MenuList g_menu_widget_f;
 extern int g_frontend_done_flag __attribute__((sda)); /* the choice is made */
 extern int g_small_data_value __attribute__((sda)); /* the number of the choice */
 extern u8 g_unlock_flag_a __attribute__((sda));
@@ -1026,51 +915,51 @@ extern u8 g_unlock_flag_b __attribute__((sda));
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_unlock_flag_d __attribute__((sda));
 extern u8 g_unlock_flag_e __attribute__((sda));
-extern int UpdateMenuListActions(MenuScreen *screen);
+extern int menu_list_update(MenuList *list);
 
 /* Handles a button press on a list of the menu. On an entry that opens a page, Cross makes the choice that belongs to
    the list, but only if that is unlocked. All else is left to the usual list code. */
-int menu_handle_entry_input(MenuScreen *screen)
+int menu_entry_button_update(MenuList *list)
 {
     int old_choice;
     int action;
     MenuTextItem *item;
 
-    if (g_pause_menu_state.current->focus != screen) {
+    if (g_menu_system.current->focus != &list->screen) {
         goto fallback;
     }
-    if ((g_pad_state.pressed & ~PAD_CROSS) && (screen == &g_menu_widget_a)) {
+    if ((g_pad_state.pressed & ~PAD_CROSS) && (list == &g_menu_widget_a)) {
         return 0;
     }
     old_choice = g_small_data_value;
     if (g_frontend_done_flag) {
         goto fallback;
     }
-    /* KEPT: `&screen->items[selected]` loads the two fields the other way round. */
-    item = (MenuTextItem *)(screen->selected * (int)sizeof(MenuTextItem) + (int)screen->items);
+    /* KEPT: `&list->items[selected]` loads the two fields the other way round. */
+    item = (MenuTextItem *)(list->selected * (int)sizeof(MenuTextItem) + (int)list->items);
     action = item->action;
     if (action != LIST_OPENS_PAGE) {
         goto fallback;
     }
-    if (screen == &g_menu_widget_a) {
+    if (list == &g_menu_widget_a) {
         g_frontend_done_flag = 1;
         g_small_data_value = 1;
         return 0;
     }
     if (g_pad_state.pressed & PAD_CROSS) {
-        if (screen == &g_menu_widget_b) {
+        if (list == &g_menu_widget_b) {
             g_frontend_done_flag = g_unlock_flag_a != 0;
             g_small_data_value = 1;
-        } else if (screen == &g_menu_widget_c) {
+        } else if (list == &g_menu_widget_c) {
             g_frontend_done_flag = g_unlock_flag_b != 0;
             g_small_data_value = 2;
-        } else if (screen == &g_menu_widget_d) {
+        } else if (list == &g_menu_widget_d) {
             g_frontend_done_flag = g_unlock_flag_c != 0;
             g_small_data_value = 3;
-        } else if (screen == &g_menu_widget_e) {
+        } else if (list == &g_menu_widget_e) {
             g_frontend_done_flag = g_unlock_flag_d != 0;
             g_small_data_value = 4;
-        } else if (screen == &g_menu_widget_f) {
+        } else if (list == &g_menu_widget_f) {
             g_frontend_done_flag = g_unlock_flag_e != 0;
             g_small_data_value = 6;
         }
@@ -1080,10 +969,10 @@ int menu_handle_entry_input(MenuScreen *screen)
         return 0;
     }
 fallback:
-    return UpdateMenuListActions(screen);
+    return menu_list_update(list);
 }
 
-extern int resident_update_menu_choice_list_widgets(int pressed);
+extern int resident_choice_list_update(int pressed);
 /* The stubs are empty in this build. */
 extern unsigned int stub_empty_23(void);
 extern unsigned int stub_empty_24(void);
@@ -1097,7 +986,7 @@ extern int menu_run_action_by_index(int choice);
 extern int snd_play_from_global_bank(int sound, unsigned int flags, void *moby);
 
 /* Handles menu button input and picks the right handler for the current screen. Plays a sound if input was used. */
-int menu_handle_button_input(void)
+int start_page_update(void)
 {
     unsigned int pressed = g_menu_input_flags;
     int handled = 0;
@@ -1105,7 +994,7 @@ int menu_handle_button_input(void)
     if (pressed & (PAD_START | PAD_SELECT | PAD_TRIANGLE)) {
         handled = 1;
     } else if (pressed & PAD_CROSS) {
-        handled = resident_update_menu_choice_list_widgets(pressed);
+        handled = resident_choice_list_update(pressed);
         if (stub_empty_23() && stub_empty_24()) {
             handled = menu_handle_command(handled);
         } else if (stub_empty_26()) {
@@ -1122,7 +1011,7 @@ int menu_handle_button_input(void)
             handled = menu_run_action_by_index(handled);
         }
     } else {
-        resident_update_menu_choice_list_widgets(pressed);
+        resident_choice_list_update(pressed);
     }
 
     if (handled) {
@@ -1133,13 +1022,13 @@ int menu_handle_button_input(void)
 
 extern void SetupGifPaging(long arg);
 extern void DoGifPaging(void);
-extern void resident_list_menu_draw_centered_rows(void);
+extern void resident_choice_list_draw(void);
 
 /* Draws the centred rows of the resident list menu. Returns 0. */
-int menu_run_setup_calls(void)
+int start_page_draw(void)
 {
     SetupGifPaging(0);
-    resident_list_menu_draw_centered_rows();
+    resident_choice_list_draw();
     DoGifPaging();
     return 0;
 }
@@ -1162,12 +1051,12 @@ typedef struct {
 
 extern MenuCursor g_menu_cursor_object;
 extern MenuFlagTarget *g_menu_flag_target;
-extern int resident_selection_menu_update_layout(int pressed, void *out);
+extern int resident_gadget_screen_update(int pressed, void *out);
 extern int menu_get_setting_value(void);
 
 /* Handles menu input and keeps the menu flags in step with the current selection. Returns 1 when Start or Select
    closes the menu, and -1 when Triangle does. */
-int menu_update_input_flags(void)
+int gadgets_page_update(void)
 {
     int scratch[4];
     int before = menu_get_setting_value();
@@ -1176,11 +1065,11 @@ int menu_update_input_flags(void)
 
     if (pressed & PAD_TRIANGLE) {
         /* KEPT: one variable for the page and the result, and a goto to one return, for the same branches. */
-        int value = (int)g_pause_menu_state.current->back;
+        int value = (int)g_menu_system.current->back;
 
         if (value != 0) {
-            g_pause_menu_state.next = (MenuPage *)value;
-        } else if (g_pause_menu_state.close_locked == 0) {
+            g_menu_system.next = (MenuPage *)value;
+        } else if (g_menu_system.close_locked == 0) {
             value = -1;
             goto return_value;
         }
@@ -1192,10 +1081,10 @@ return_value:
     if (pressed & (PAD_START | PAD_SELECT)) {
         result = 1;
     } else {
-        resident_selection_menu_update_layout(pressed, scratch);
+        resident_gadget_screen_update(pressed, scratch);
     }
 
-    if (g_resident_data_base[0] != 0) {
+    if (g_ui[0] != 0) {
         int after = menu_get_setting_value();
 
         if ((before == after) && (g_sequence_active_flag == 0) &&

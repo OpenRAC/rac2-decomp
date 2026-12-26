@@ -1,7 +1,8 @@
 #include "common.h"
+#include "pvars/endako_path_actor.h"
+#include "pvars/scripted_light.h"
 #include "structs/moby.h"
 #include "pvars/endako_boss.h"
-#include "pvars/rivet_bot.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct EndakoEntityPrepareVars {
@@ -73,23 +74,23 @@ void boss_choose_next_behaviour(Moby *moby) {
 
     if (g_endako_boss_forced_behaviour >= 0) {
         choice = g_endako_boss_forced_behaviour;
-    } else if (((u8 *)vars)[0x30A] != 0) {
-        ((u8 *)vars)[0x30A]--;
+    } else if (vars->unk_30A != 0) {
+        vars->unk_30A--;
         choice = 1;
-    } else if (((u8 *)vars)[0x309] != 0) {
-        ((u8 *)vars)[0x309]--;
+    } else if (vars->unk_309 != 0) {
+        vars->unk_309--;
         choice = 0;
-    } else if (((u8 *)vars)[0x30B] != 0) {
-        ((u8 *)vars)[0x30B]--;
+    } else if (vars->unk_30B != 0) {
+        vars->unk_30B--;
         choice = 2;
     } else {
-        choice = math_random_int_below(((u8 *)vars)[0x308] + 1);
+        choice = math_random_int_below(vars->unk_308 + 1);
     }
 
     switch (choice) {
     case 0:
         moby_set_state(moby, 7, 3);
-        if (((u8 *)vars)[0x308] >= 2) {
+        if (vars->unk_308 >= 2) {
             vars->unk_2F8 = 0.6981318f;
             vars->unk_2FC = -0.6981318f;
         } else if (math_random_int_below(2) != 0) {
@@ -97,17 +98,17 @@ void boss_choose_next_behaviour(Moby *moby) {
         } else {
             vars->unk_2FC = -0.6981318f;
         }
-        ((u8 *)vars)[0x30B] = 1;
+        vars->unk_30B = 1;
         break;
     case 1:
         vars->timer_2E4 = 300;
         moby_set_state(moby, 9, 4);
-        ((u8 *)vars)[0x309] = math_random_int_below(2) + 1;
+        vars->unk_309 = math_random_int_below(2) + 1;
         break;
     case 2:
         vars->timer_2E4 = g_endako_boss_initial_timer;
         moby_set_state(moby, 12, 5);
-        ((u8 *)vars)[0x309] = 1;
+        vars->unk_309 = 1;
         break;
     }
 }
@@ -143,7 +144,7 @@ void sweeper_bot_mark_stream(Moby *moby) {
 /* Sets the flag at vars+0x336 and sets vars+0x330 to 240, then sets the same flag on every live
    rivet bot in the moby's id list. */
 void rivet_bot_mark_stream(Moby *moby) {
-    RivetBotVars *vars = moby->pvars;
+    EndakoPathActorVars *vars = moby->pvars;
     u8 *id_list;
     u8 *id_cursor;
     u8 *moby_table;
@@ -177,7 +178,7 @@ void rivet_bot_mark_stream(Moby *moby) {
  * the second one keeps its own pointer to the sub-record: both are the original's own
  * wording, and the compiler's schedule depends on it. */
 void part_fire_blend_particles(Moby *moby) {
-    u8 *vars = moby->pvars;
+    EndakoPathActorVars *vars = moby->pvars;
     float buf[4];
     ParticleSetup setup;
     float spawn_pos[4];
@@ -189,15 +190,15 @@ void part_fire_blend_particles(Moby *moby) {
     u8 *particle_data;
     u8 *particle2_data;
 
-    fast_dec_word_timer(vars + 0x34C);
-    FastDecTimer(vars + 0x330);
-    FastDecTimer(vars + 0x332);
-    moby_update_eased_node(moby, vars + 0x220, 0, 0.03f, 0.3f);
-    moby_update_eased_node(moby, vars + 0x2A0, 1, 0.03f, 0.3f);
+    fast_dec_word_timer(&vars->unk_34C);
+    FastDecTimer(&vars->unk_330);
+    FastDecTimer(&vars->timer);
+    moby_update_eased_node(moby, (u8 *)vars + 0x220, 0, 0.03f, 0.3f);
+    moby_update_eased_node(moby, (u8 *)vars + 0x2A0, 1, 0.03f, 0.3f);
     timer = moby->state_time;
     if (timer <= 0xFFFE)
         moby->state_time = timer + 1;
-    vec_transform_by_object_or_given(moby, buf, vars + 0x1A0, 0);
+    vec_transform_by_object_or_given(moby, buf, vars->move.velocity, 0);
     f = buf[1] * g_particle_fire_blend_scale;
     moby->rot[0] = f;
     /* The four words the engine reads the particle's setup from, in the order the
@@ -233,7 +234,7 @@ void part_fire_blend_particles(Moby *moby) {
         particle2_data[0xB] = particle[0xA];
     }
     if (moby->in_view != 0)
-        value_set_and_smooth(moby, (float *)(vars + 0x360), 2.5f, 5, 1);
+        value_set_and_smooth(moby, (float *)((u8 *)vars + 0x360), 2.5f, 5, 1);
 }
 
 /* If the moby is in state 9, vars+0x284 is not -1 and flag_is_third_pending_set() is false,
@@ -289,7 +290,7 @@ extern void func_324138(u8 *a0, s32 a1);
 
 /* Per-frame update of a scripted light moby: when the level is in mode 2 it flashes a colour and follows a timed cutscene step. */
 void scripted_light_update(Moby *moby) {
-    u8 *vars = moby->pvars;
+    ScriptedLightVars *vars = moby->pvars;
     s32 old_ticks, ticks, cycle_start, phase;
     s32 red, green, blue;
 
@@ -311,9 +312,9 @@ void scripted_light_update(Moby *moby) {
                 u8 *light = g_endako_state.field190;
                 if (g_endako_state.field34 < 0x427) goto other;
                 if (g_endako_state.field34 >= 0x471) goto other;
-                old_ticks = *(s32 *)vars;
+                old_ticks = vars->ticks;
                 ticks = old_ticks + 1;
-                *(s32 *)vars = ticks;
+                vars->ticks = ticks;
                 cycle_start = (ticks > -1) ? ticks : old_ticks + 4;
                 cycle_start = (cycle_start >> 2) << 2;
                 phase = ticks - cycle_start;
@@ -330,9 +331,9 @@ void scripted_light_update(Moby *moby) {
                 return;
             other:
                 if (g_endako_state.field34 < 0x44C) {
-                    *(s32 *)(vars + 4) = func_3240F0(light);
+                    vars->color = func_3240F0(light);
                 } else {
-                    func_324138(light, *(s32 *)(vars + 4));
+                    func_324138(light, vars->color);
                 }
             }
         }

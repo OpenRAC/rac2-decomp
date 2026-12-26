@@ -1,13 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/pair_game.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PairGameVars {
-    /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ s32 unk_68;
-} PairGameVars;
 
 extern float g_pair_game_centre_pull __attribute__((sda));
 

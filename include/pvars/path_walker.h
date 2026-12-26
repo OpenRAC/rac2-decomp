@@ -1,0 +1,49 @@
+#ifndef PVARS_PATH_WALKER_H
+#define PVARS_PATH_WALKER_H
+
+#include "structs/moby_blocks.h"
+
+/*
+ * Class 2460.
+ * Its update: path_walker_update.
+ */
+typedef struct PathWalkerVars {
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ TargetInfo info;
+    /* 0x050 */ u8 pad_050[0x10];
+    /* 0x060 */ HitReaction reaction;
+    /* 0x110 */ MoveController move;
+    /* 0x200 */ f32 unk_200[4];
+    /* 0x210 */ f32 unk_210;
+    /* 0x214 */ u8 pad_214[0x8];
+    /* 0x21C */ f32 unk_21C;
+    /* 0x220 */ f32 unk_220;
+    /* 0x224 */ u8 pad_224[0xC];
+    /* 0x230 */ AimTarget aim;
+    /* 0x250 */ s32 unk_250;
+    /* 0x254 */ s32 unk_254;
+    /* 0x258 */ s32 unk_258;
+    /* 0x25C */ s32 unk_25C;
+    /* 0x260 */ u8 pad_260[0x8];
+    /* 0x268 */ f32 force_268;
+    /* 0x26C */ f32 force_26C;
+    /* 0x270 */ s16 unk_270;
+    /* 0x272 */ s16 unk_272;
+    /* 0x274 */ u8 pad_274[0x2];
+    /* 0x276 */ s16 unk_276;
+    /* 0x278 */ u8 pad_278[0x14];
+    /* 0x28C */ f32 unk_28C;
+    /* 0x290 */ f32 unk_290;
+    /* 0x294 */ s32 unk_294;
+    /* 0x298 */ s32 unk_298;
+    /* 0x29C */ f32 unk_29C;
+    /* 0x2A0 */ u8 pad_2A0[0x8];
+    /* 0x2A8 */ s32 voice;
+    /* 0x2AC */ s32 unk_2AC;
+    /* 0x2B0 */ f32 unk_2B0;
+    /* 0x2B4 */ u8 pad_2B4[0xDC];
+} PathWalkerVars;
+
+typedef char PathWalkerVarsSizeCheck[(sizeof(PathWalkerVars) == 0x390) ? 1 : -1];
+
+#endif /* PVARS_PATH_WALKER_H */

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/space_ship.h"
 #include "structs/moby.h"
 
 /* Small-data unit for func_L22_003A4938: the five-slot table at $gp+0x3C0
@@ -37,7 +38,7 @@ static inline int SlotAt(int i) {
 /* Picks the next flight lane that has not been checked yet and tests whether it is clear to fly along. */
 void space_ship_pick_next_lane_to_check(Moby *moby) {
     float left_start[4], right_start[4], left_end[4], right_end[4], right_offset[4], left_offset[4], direction[4], start_up[4], end_up[4], offset[4];
-    char *vars;
+    SpaceShipVars *vars;
     int previous_index = g_lane_check_index;
     char *lane_path;
     vars = moby->pvars;
@@ -57,16 +58,16 @@ void space_ship_pick_next_lane_to_check(Moby *moby) {
     func_002F3BB0(right_offset, direction, start_up);
     func_002F3D60(right_offset, right_offset, -1.5f);
     func_002F3D60(left_offset, right_offset, -1.5f);
-    func_002F3AF0(offset, start_up, *(float *)(vars + 0x114) + *(float *)(vars + 0x110));
+    func_002F3AF0(offset, start_up, vars->move.clearance + vars->move.radius);
     func_002F3A80(offset, offset, left_offset);
     func_002F3A80(left_start, left_start, offset);
-    func_002F3AF0(offset, end_up, *(float *)(vars + 0x114) + *(float *)(vars + 0x110));
+    func_002F3AF0(offset, end_up, vars->move.clearance + vars->move.radius);
     func_002F3A80(offset, offset, left_offset);
     func_002F3A80(left_end, left_end, offset);
-    func_002F3AF0(offset, start_up, *(float *)(vars + 0x114) + *(float *)(vars + 0x110));
+    func_002F3AF0(offset, start_up, vars->move.clearance + vars->move.radius);
     func_002F3A80(offset, offset, right_offset);
     func_002F3A80(right_start, right_start, offset);
-    func_002F3AF0(offset, end_up, *(float *)(vars + 0x114) + *(float *)(vars + 0x110));
+    func_002F3AF0(offset, end_up, vars->move.clearance + vars->move.radius);
     func_002F3A80(offset, offset, right_offset);
     func_002F3A80(right_end, right_end, offset);
     if (WalkPathIsClear(moby, left_start, left_end) && WalkPathIsClear(moby, right_start, right_end))

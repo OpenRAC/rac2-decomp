@@ -1,7 +1,7 @@
 #include "common.h"
+#include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/space_ship_trace.h"
 #include "structs/vector.h"
 
 extern int math_random_int_below(int);
@@ -19,14 +19,14 @@ extern float g_planet_radius __attribute__((sda));
 /* Sends a short test line ahead of the ship. If it hits a surface, it works out a safe point to steer toward and returns 1. */
 int space_ship_trace_safe_point_ahead(Moby *obj) {
     struct { VecQuad start, end, axis, direction, projection, epsilon, offset, blended; } v;
-    SpaceShipTraceVars *st = obj->pvars;
+    SpaceShipVars *st = obj->pvars;
     v.end = 0;
-    *(float *)((char *)&v.end + 8) = st->unk_114 + st->unk_110;
+    *(float *)((char *)&v.end + 8) = st->move.clearance + st->move.radius;
     v.axis = 0;
     *(float *)&v.axis = 4.0f;
     v.start = v.end;
     *(float *)((char *)&v.axis + 4) = (float)math_random_int_below(8) * 0.4285714626312256f + -1.5f;
-    *(float *)((char *)&v.axis + 8) = st->unk_114 + st->unk_110;
+    *(float *)((char *)&v.axis + 8) = st->move.clearance + st->move.radius;
     v.end = v.axis;
     FastVecScale(&v.start, obj->rot_rows[2], *(float *)((char *)&v.start + 8));
     FastVecAdd(&v.start, &v.start, obj->position);

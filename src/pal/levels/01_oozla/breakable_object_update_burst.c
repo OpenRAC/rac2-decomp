@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/breakable_object_burst.h"
 #include "structs/moby.h"
 extern int g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern int counter_abs __asm__("D_L01_001AEC38");
@@ -19,10 +20,10 @@ extern int flag_set_first_pending(char *);
 extern void DeleteMoby(char *);
 
 /* Breakable object that bursts into debris and one bolt when hit, then hides and deletes itself after a short count (PAL copy). */
-void breakable_object_update_burst_pal(char *arg)
+void breakable_object_update_burst_pal(Moby *arg)
 {
     Moby *moby = arg;
-    char *vars = *(char **)(arg + 0x68);
+    BreakableObjectBurstVars *vars = arg->pvars;
     float velocity[4];
     int active_count;
 
@@ -32,7 +33,7 @@ void breakable_object_update_burst_pal(char *arg)
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *(int *)vars == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
             g_oozla_intro_timer = counter_abs - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -59,10 +60,10 @@ void breakable_object_update_burst_pal(char *arg)
             retiring->collision = 0;
             count = active_abs;
             retiring->flags = flags | 1;
-            *(int *)(vars + 4) = 0x64;
+            vars->unk_04 = 0x64;
             active_abs = count + 1;
         }
-        if (fast_dec_word_timer(vars + 4) != 0) {
+        if (fast_dec_word_timer(&vars->unk_04) != 0) {
             g_breakable_count = g_breakable_count - 1;
             DeleteMoby(moby);
         }

@@ -1,22 +1,8 @@
 #include "common.h"
+#include "pvars/rotation_cycle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/snivelak_turret.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RotationCycleVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ f32 timer_14;
-    /* 0x18 */ f32 timer_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ f32 saved_angle;
-} RotationCycleVars;
 
 /* func_L16_004165B0 is defined in L16_004165B0-fx-g8.c. */
 
@@ -68,7 +54,7 @@ f32 turret_get_horizontal_speed(Moby *moby) {
 /* the model index the object's data block points at */
 s32 turret_get_model_index(Moby *moby) {
     SnivelakTurretVars *vars = moby->pvars;
-    return vars->unk_60;
+    return vars->unk_060;
 }
 
 /* func_L16_00417798 is defined in L16_00417798-g8.c. */
@@ -77,14 +63,11 @@ s32 turret_get_model_index(Moby *moby) {
 
 /* func_L16_00417DB0 is defined in L16_00417DB0.c. */
 
-
-
 /* func_L16_004189A0 is defined in L16_004189A0.c. */
 
 /* func_L16_00418E38 is defined in L16_004165B0-blend-g8.c. */
 
 /* func_L16_00419140 is defined in L16_00419140-g8.c. */
-
 
 extern void func_00315728(char *, char *, s32, char *, f32);
 extern void func_00315948(char *, char *);
@@ -111,8 +94,8 @@ void rotation_cycle_update(Moby *self) {
         secondTime = vars->timer_18;
         vars->saved_angle = savedAngle;
         vars->unk_24 = self->unk_BC;
-        vars->unk_20 = secondTime;
-        vars->unk_1C = firstTime;
+        vars->second_rate = secondTime;
+        vars->first_rate = firstTime;
         moby_set_state(self, 1, -1);
         break;
     case 1:
@@ -138,8 +121,8 @@ void rotation_cycle_update(Moby *self) {
             vars->unk_10 -= 5;
         } else {
             self->unk_BC = *(u8 *)&vars->unk_24;
-            vars->timer_14 = vars->unk_1C;
-            vars->timer_18 = vars->unk_20;
+            vars->timer_14 = vars->first_rate;
+            vars->timer_18 = vars->second_rate;
             firstTime = vars->saved_angle;
             self->rot[0] = firstTime;
             moby_set_state(self, 1, -1);
@@ -148,14 +131,11 @@ void rotation_cycle_update(Moby *self) {
     }
 }
 
-
 /* func_L16_0041C990 is defined in L16_0041C990-g8.c. */
-
 
 /* func_L16_0041CF80 is defined in L16_0041CF80.c. */
 
 /* func_L16_0041E370 lives in L16_0041E370.c. */
-
 
 /* func_L16_0041ECF8 lives in L16_004165B0-g8.c (it takes the address of a $gp global). */
 
@@ -189,5 +169,4 @@ void part_spawn_score_particle(Moby *moby) {
 /* func_L16_0041F360 is defined in L16_0041F360-g8.c. */
 
 /* func_L16_0041F360 is defined in L16_004165B0-ring-g8.c. */
-
 

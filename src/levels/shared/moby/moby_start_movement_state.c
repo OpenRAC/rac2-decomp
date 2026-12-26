@@ -1,58 +1,12 @@
 #include "common.h"
+#include "pvars/homing_projectile4467.h"
+#include "pvars/part_l16_spawn_explosion_burst.h"
+#include "pvars/space_enemy.h"
+#include "pvars/space_enemy_and.h"
+#include "pvars/space_pickup_home_and_heal.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyInitVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ u8 pad_20[0x10];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ u8 pad_40[0x140];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0x34];
-    /* 0x1B8 */ s32 unk_1B8;
-    /* 0x1BC */ s32 unk_1BC;
-    /* 0x1C0 */ s32 unk_1C0;
-    /* 0x1C4 */ u8 pad_1C4[0xA4];
-    /* 0x268 */ s32 unk_268;
-    /* 0x26C */ s32 unk_26C;
-    /* 0x270 */ u8 pad_270[0x80];
-    /* 0x2F0 */ s32 unk_2F0;
-    /* 0x2F4 */ s32 unk_2F4;
-} MobyInitVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Record2Vars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ s32 unk_24;
-} Record2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EmitScaledParticleBurstVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ u8 pad_30[0xC];
-    /* 0x3C */ s32 unk_3C;
-} EmitScaledParticleBurstVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobySpawn2Vars {
-    /* 0x00 */ u8 pad_00[0x268];
-    /* 0x268 */ s32 unk_268;
-} MobySpawn2Vars;
 
 extern float func_332BB0(float, float);
 extern int func_307778(float);
@@ -193,10 +147,6 @@ void moby_start_movement_state(char *moby)
     }
 }
 
-
-
-
-
 /* Checks if the player is close enough, in front of the object and visible, and sets two flags for it. */
 void moby_check_player_in_view_and_range(Moby *moby, int require_on_screen, float max_distance)
 {
@@ -326,7 +276,6 @@ void moby_l05_set_state_value(char *moby, int value)
         *(int *)((char *)motion + 0x114) = value;
 }
 
-
 /* Returns the value stored on the object, or zero. */
 int moby_get_state_value(char *moby)
 {
@@ -338,7 +287,6 @@ int moby_get_state_value(char *moby)
 }
 
 /* func_L05_0037CEE0 is in L05_0037CEE0-g8.c. */
-
 
 typedef struct SpawnEntry {
     char pad0[0xC];
@@ -364,8 +312,6 @@ void table_reset_working_values(void)
     i = table_find_last_used_entry(6);
     g_spawn_entry_table[i].f14 = g_spawn_entry_table[i].f10;
 }
-
-
 
 /* Emits count pairs of particles at position, jittering it each time; each pair drifts at a random
    angle around the flattened direction from position to the camera, and rises at a random speed. */
@@ -431,7 +377,6 @@ void record_update_owned_effects(char *owner)
     }
 }
 
-
 /* Walks the twenty-four records: for each one the object owns, jitters its position, moves it to
    the object carrying its offset along, steps its six angles (faster while active), rebuilds its two
    vectors and interpolates between position and end; both timers then retire the record. */
@@ -439,7 +384,7 @@ void record_animate_owned(Moby *moby)
 {
     float delta[4] __attribute__((aligned(16)));
     int i;
-    Record2Vars *pvars = moby->pvars;
+    HomingProjectile4467Vars *pvars = moby->pvars;
     for (i = 0; i < 24; i++) {
         Record *record = &g_effect_records[i];
         if (record->owner == moby) {
@@ -495,7 +440,7 @@ void EmitScaledParticleBurst(Moby *moby)
     float pos[4];
     float vel[4];
     ParticleColors99268 colors;
-    EmitScaledParticleBurstVars *pvars = moby->pvars;
+    PartL16SpawnExplosionBurstVars *pvars = moby->pvars;
     int i, j, k, sign;
     float hero_yaw;
     char *particle, *particle_data;
@@ -530,7 +475,7 @@ void EmitScaledParticleBurst(Moby *moby)
 
     hero_yaw = func_306CD0(g_camera_l05_state.motion.resolved_velocity_xy[0] - moby->position[0], g_camera_l05_state.motion.resolved_velocity_xy[1] - moby->position[1]);
     sign = 1;
-    for (k = 0; (float)k < (float)pvars->unk_2C * 3.0f + (float)(pvars->unk_3C * 10); k++) {
+    for (k = 0; (float)k < (float)pvars->c2c * 3.0f + (float)(pvars->unk_3C * 10); k++) {
         float scale, elevation, yaw_offset;
 
         pos[0] = moby->position[0] + func_332BB0(0.0f, 0.5f) * pvars->unk_14;
@@ -568,12 +513,11 @@ void EmitScaledParticleBurst(Moby *moby)
 
 /* func_L05_003CD1A8 is in L05_003CD1A8-g8.c. */
 
-
 /* Sets up the pvars of the four pulsing glow sprites (drawn by func_L05_003CD598): a random
    phase, a phase rate, a staggered alpha timer and a size for each. */
 void moby_init_private_vars(Moby *moby)
 {
-    MobyInitVars *pvars = moby->pvars;
+    SpacePickupHomeAndHealVars *pvars = moby->pvars;
     float *phase = (float *)pvars;
     int *alpha_timer;
     int i;
@@ -599,7 +543,6 @@ void moby_init_private_vars(Moby *moby)
     pvars->unk_3C = 2.8f;
     pvars->unk_38 = 3.5f;
 }
-
 
 /* func_L05_003CEFA0 is in L05_003CEFA0.c. */
 
@@ -638,7 +581,7 @@ extern void func_33B330(void *, float, float, float);
    cuboid that the challenge state selects. */
 void moby_init_reach_and_position(Moby *moby)
 {
-    MobyInitVars *pvars = moby->pvars;
+    SpaceEnemyAndVars *pvars = moby->pvars;
     char *spawn_cuboid;
     float radius, angle_a, angle_b;
 
@@ -649,7 +592,7 @@ void moby_init_reach_and_position(Moby *moby)
     spawn_cuboid = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
     pvars->unk_1BC = -1;
     pvars->unk_1C0 = -1;
-    pvars->unk_180 = 1.0f;
+    pvars->info.health = 1.0f;
     pvars->unk_1B8 = 0;
     moby->scale = 0.06f;
     radius = func_332B50(0.0f, *(float *)spawn_cuboid);
@@ -658,7 +601,6 @@ void moby_init_reach_and_position(Moby *moby)
     func_33B330(moby->position, radius, angle_a, angle_b);
     func_306630(moby->position, spawn_cuboid + 0x30, moby->position);
 }
-
 
 /* func_L05_003D0728 is in the sibling unit L05_003D0728-g8.c. */
 
@@ -787,7 +729,7 @@ void moby_rotate_toward_vector(void *position, void *direction, void *aim_point,
    cuboid. */
 void moby_init_state_and_position(Moby *moby)
 {
-    MobyInitVars *pvars = moby->pvars;
+    SpaceEnemyVars *pvars = moby->pvars;
     char *spawn_cuboid;
     float radius, angle_a, angle_b;
 
@@ -796,10 +738,10 @@ void moby_init_state_and_position(Moby *moby)
     *(int *)(func_379CA0(moby) + 0x148) = 5;
     func_37AEC0(moby, 1);
     spawn_cuboid = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
-    pvars->unk_180 = 5.0f;
-    pvars->unk_2F0 = -1;
-    pvars->unk_2F4 = -1;
-    pvars->unk_268 = 0;
+    pvars->info.health = 5.0f;
+    pvars->sound_2F0 = -1;
+    pvars->sound_2F4 = -1;
+    pvars->timer = 0;
     moby->scale = 0.04f;
     radius = func_332B50(0.0f, *(float *)spawn_cuboid);
     angle_a = func_332C18();
@@ -809,13 +751,11 @@ void moby_init_state_and_position(Moby *moby)
     pvars->unk_26C = 0;
 }
 
-
-
 /* If the moby has motion data with a target and its cooldown in the pvars is zero, fires a space
    projectile, plays a sound one time in three and sets the cooldown to 60. */
 void moby_spawn_effect_after_guards(Moby *moby)
 {
-    MobySpawn2Vars *pvars = moby->pvars;
+    SpaceEnemyVars *pvars = moby->pvars;
     char *motion;
 
     motion = func_379CA0(moby);
@@ -823,17 +763,15 @@ void moby_spawn_effect_after_guards(Moby *moby)
         return;
     if (*(int *)(motion + 0x120) == 0)
         return;
-    if (pvars->unk_268 != 0)
+    if (pvars->timer != 0)
         return;
     func_379FA0(moby, 0x60000090, 1, 0, 0.6f, 2.0f, 1.0f, 1.3f, 0, -1, 0);
     if (func_332AB8(3) == 0)
         func_3719A8(0, 0, moby, 0x97C);
-    pvars->unk_268 = 0x3C;
+    pvars->timer = 0x3C;
 }
 
 /* func_L05_003D1AB8 is in L05_003D1AB8-g8.c. */
-
-
 
 /* func_L05_003D2048 is in L05_003D2048-g8.c. */
 

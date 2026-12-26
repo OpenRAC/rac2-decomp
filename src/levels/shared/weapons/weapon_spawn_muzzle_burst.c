@@ -3,6 +3,7 @@
  * motion in the first loop).  tailW has a lifetime of more than one insn, so loop.c hoists it
  * on its first pass; the 0.05f and 0.5f stores then fit the second pass's threshold. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 typedef struct { float x,y,z,w; } BurstVec __attribute__((aligned(16)));
@@ -34,7 +35,7 @@ extern int FloatToInt(float);
 extern void FastVecSub(void *,void *,void *);
 extern char *part_spawn_cloud(void *,void *,int,int,int,int,float,float,float,float,float);
 /* Spawns a burst of ten shots and ten sparks in a cone from the muzzle of the weapon. */
-void weapon_spawn_muzzle_burst(char *object)
+void weapon_spawn_muzzle_burst(Moby *object)
 {
     BurstVec matrix, start, saved, position, velocity, local, temp, offset;
     float angle, speed, life;
@@ -44,10 +45,10 @@ void weapon_spawn_muzzle_burst(char *object)
     *(VecQuad *)&saved = 0;
     saved.x=0.3f; saved.y=-1.0f; saved.w=1.0f;
     local.x=0.513f; local.y=-1.0f; local.z=0.183f; local.w=1.0f;
-    matrix_mul_vec3(&local,&local,object+0xC0);
-    FastVecAdd(&position,object+0x10,&local);
+    matrix_mul_vec3(&local,&local,object->rot_rows);
+    FastVecAdd(&position,object->position,&local);
     angle=0.0f;
-    object[0xBC]=6;
+    object->unk_BC=6;
     math_apply_axis_rotation_to_quat(&saved,g_hero.basis,((char *)&g_hero + 0x730)+0x10,0.3490659f);
     qcopy(&start,&saved);
     for(i=0;i<10;i++) {

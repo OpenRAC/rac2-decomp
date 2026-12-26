@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/damosel_lava_gun.h"
 #include "structs/moby.h"
-#include "pvars/lava_gun.h"
 
 typedef struct { int a, b; } PAIR8;
 
@@ -122,7 +122,7 @@ void lava_gun_spawn_entry_effect(Moby *object, void *entry)
 {
     int local[4];
     int sel[2];
-    LavaGunVars *state = object->pvars;
+    DamoselLavaGunVars *state = object->pvars;
     float scale;
 
     func_2EE0D0(local);

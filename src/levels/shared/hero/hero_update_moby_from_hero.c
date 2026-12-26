@@ -22,7 +22,7 @@ void hero_update_moby_from_hero(void)
 {
     float footPos[4] __attribute__((aligned(16)));
     float footHeight;
-    unsigned char *mobyPtr;
+    Moby *mobyPtr;
 
     if (g_hero.hide_hero != 0)
         ref_L00_002A9600_00();
@@ -32,9 +32,9 @@ void hero_update_moby_from_hero(void)
         hero_set_objects_flag_bit();
     g_hero.moby->hit_slot = 0xFF;
     mobyPtr = g_hero.moby;
-    *(VecQuad *)(mobyPtr + 0x10) = *(VecQuad *)&g_hero.motion;
-    *(VecQuad *)(mobyPtr + 0xF0) = *(VecQuad *)g_hero.motion.rot;
-    mem_copy_aligned(mobyPtr + 0xC0, &g_hero, 0x30);
+    *(VecQuad *)mobyPtr->position = *(VecQuad *)&g_hero.motion;
+    *(VecQuad *)mobyPtr->rot = *(VecQuad *)g_hero.motion.rot;
+    mem_copy_aligned(mobyPtr->rot_rows, &g_hero, 0x30);
     func_002A0F48(g_hero.moby);
     if (g_hero.collision_off_frames != 0 || g_hero.moby->collision == 0)
         return;

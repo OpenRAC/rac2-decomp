@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
 extern void func_00335E38_1(char *p, float x, float y, float zero, float zero2);
 
@@ -19,24 +19,24 @@ extern float g_info_panel_counter_y2;
 
 extern float g_info_panel_counter_offset_y;
 
-struct pos {
+typedef struct pos {
     float x;
     float y;
-};
+} pos;
 
 /* Moves four of the panel parts to their places next to the panel position. */
-void info_panel_place_counters(char *object)
+void planet_screen_place_counters(UiPlanetScreen *object)
 {
     float zero = 0.0f;
 
-    func_00335E38_1(object + 1256, g_info_panel_counter_offset_x + (*(struct pos **)(object + 680))->x,
-            g_info_panel_counter_offset_y + (*(struct pos **)(object + 680))->y, zero, zero);
-    func_00335E38_1(object + 1040, g_info_panel_counter_x0 + (*(struct pos **)(object + 680))->x,
-            g_info_panel_counter_y0 + (*(struct pos **)(object + 680))->y, zero, zero);
-    func_00335E38_1(object + 1112, g_info_panel_counter_x1 + (*(struct pos **)(object + 680))->x,
-            g_info_panel_counter_y1 + (*(struct pos **)(object + 680))->y, zero, zero);
-    func_00335E38_1(object + 1184, g_info_panel_counter_x2 + (*(struct pos **)(object + 680))->x,
-            g_info_panel_counter_y2 + (*(struct pos **)(object + 680))->y, zero, zero);
+    func_00335E38_1(&object->hint, g_info_panel_counter_offset_x + ((pos *)object->position)->x,
+            g_info_panel_counter_offset_y + ((pos *)object->position)->y, zero, zero);
+    func_00335E38_1(object->counters, g_info_panel_counter_x0 + ((pos *)object->position)->x,
+            g_info_panel_counter_y0 + ((pos *)object->position)->y, zero, zero);
+    func_00335E38_1(&object->counters[1], g_info_panel_counter_x1 + ((pos *)object->position)->x,
+            g_info_panel_counter_y1 + ((pos *)object->position)->y, zero, zero);
+    func_00335E38_1(&object->counters[2], g_info_panel_counter_x2 + ((pos *)object->position)->x,
+            g_info_panel_counter_y2 + ((pos *)object->position)->y, zero, zero);
 }
 
 extern char g_str_string_format[];
@@ -48,13 +48,13 @@ extern int g_info_panel_rect_bottom;
 extern int g_info_panel_counter_shift_x __attribute__((sda));
 extern char *GetLocalizedString(int);
 extern int sprintf(char *, const char *, ...);
-extern void hud_set_widget_field_a(char *, int);
-extern void text_label_draw(char *);
+extern void label_set_alignment(char *, int);
+extern void label_draw(char *);
 extern int save_count_filled_slots(void);
 extern int save_get_baseline_count(void);
 extern int save_count_items_above_baseline(void);
-extern float *object_get_first_field(char *);
-extern void object_set_first_float4(char *, float, float, float, float);
+extern float *widget_get_position(char *);
+extern void widget_set_position(char *, float, float, float, float);
 extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 
 /* formats three message strings (0x2DBB to 0x2DBD) and a count each into buffers at +0x600/+0x618/+0x630,
@@ -62,40 +62,40 @@ extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
    func_0028FC48 takes its colour as unsigned long (as in 002D5E98-g8.c): with an int the argument setup
    is scheduled differently from retail */
 /* Draws the three counter lines of the panel and the box behind them. */
-void info_panel_draw_counters(char *object)
+void planet_screen_draw_counters(UiPlanetScreen *object)
 {
     float zero = 0.0f;
 
-    sprintf(object + 0x600, g_str_string_format, GetLocalizedString(0x2DBB));
-    hud_set_widget_field_a(object + 0x410, 0);
-    text_label_draw(object + 0x410);
-    sprintf(object + 0x600, g_str_count_format, save_count_filled_slots());
-    object_set_first_float4(object + 0x410, object_get_first_field(object + 0x410)[0] + (float)g_info_panel_counter_shift_x,
-                  object_get_first_field(object + 0x410)[1], zero, zero);
-    hud_set_widget_field_a(object + 0x410, 2);
-    text_label_draw(object + 0x410);
+    sprintf(object->counter_texts, g_str_string_format, GetLocalizedString(0x2DBB));
+    label_set_alignment(object->counters, 0);
+    label_draw(object->counters);
+    sprintf(object->counter_texts, g_str_count_format, save_count_filled_slots());
+    widget_set_position(object->counters, widget_get_position(object->counters)[0] + (float)g_info_panel_counter_shift_x,
+                  widget_get_position(object->counters)[1], zero, zero);
+    label_set_alignment(object->counters, 2);
+    label_draw(object->counters);
 
-    sprintf(object + 0x618, g_str_string_format, GetLocalizedString(0x2DBC));
-    hud_set_widget_field_a(object + 0x458, 0);
-    text_label_draw(object + 0x458);
-    sprintf(object + 0x618, g_str_count_format, save_get_baseline_count());
-    object_set_first_float4(object + 0x458, object_get_first_field(object + 0x458)[0] + (float)g_info_panel_counter_shift_x,
-                  object_get_first_field(object + 0x458)[1], zero, zero);
-    hud_set_widget_field_a(object + 0x458, 2);
-    text_label_draw(object + 0x458);
+    sprintf(object->counter_texts[1], g_str_string_format, GetLocalizedString(0x2DBC));
+    label_set_alignment(&object->counters[1], 0);
+    label_draw(&object->counters[1]);
+    sprintf(object->counter_texts[1], g_str_count_format, save_get_baseline_count());
+    widget_set_position(&object->counters[1], widget_get_position(&object->counters[1])[0] + (float)g_info_panel_counter_shift_x,
+                  widget_get_position(&object->counters[1])[1], zero, zero);
+    label_set_alignment(&object->counters[1], 2);
+    label_draw(&object->counters[1]);
 
-    sprintf(object + 0x630, g_str_string_format, GetLocalizedString(0x2DBD));
-    hud_set_widget_field_a(object + 0x4A0, 0);
-    text_label_draw(object + 0x4A0);
-    sprintf(object + 0x630, g_str_count_format, save_count_items_above_baseline());
-    object_set_first_float4(object + 0x4A0, object_get_first_field(object + 0x4A0)[0] + (float)g_info_panel_counter_shift_x,
-                  object_get_first_field(object + 0x4A0)[1], zero, zero);
-    hud_set_widget_field_a(object + 0x4A0, 2);
-    text_label_draw(object + 0x4A0);
+    sprintf(object->counter_texts[2], g_str_string_format, GetLocalizedString(0x2DBD));
+    label_set_alignment(&object->counters[2], 0);
+    label_draw(&object->counters[2]);
+    sprintf(object->counter_texts[2], g_str_count_format, save_count_items_above_baseline());
+    widget_set_position(&object->counters[2], widget_get_position(&object->counters[2])[0] + (float)g_info_panel_counter_shift_x,
+                  widget_get_position(&object->counters[2])[1], zero, zero);
+    label_set_alignment(&object->counters[2], 2);
+    label_draw(&object->counters[2]);
 
-    text_label_draw(object + 0x4E8);
+    label_draw(&object->hint);
     {
-        struct pos *box = *(struct pos **)(object + 0x2A8);
+        pos *box = (pos *)object->position;
 
         AppendScreenRectPacket((int)box->x + g_info_panel_rect_left, (int)box->y + g_info_panel_rect_top, (int)box->x + g_info_panel_rect_right,
                       (int)box->y + g_info_panel_rect_bottom, 0x55F0C070UL, 0);

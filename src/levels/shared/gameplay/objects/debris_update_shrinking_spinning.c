@@ -1,25 +1,16 @@
 #include "common.h"
+#include "pvars/debris_shrinking_spinning.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DebrisVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ s16 timer;
-    /* 0x1E */ s16 unk_1E;
-} DebrisVars;
 
 extern float IntToFloat(int);
 extern float FastAddRotations(float, float);
 extern int FastDecTimer(short *);
 extern void DeleteMoby(void *);
 
-
 /* Shrinks, spins and fades the object over its life, then removes it. */
 void debris_update_shrinking_spinning(Moby *object)
 {
-    DebrisVars *data = object->pvars;
+    DebrisShrinkingSpinningVars *data = object->pvars;
     float step = 0.05235988646745682f;
     float numerator = IntToFloat(data->unk_14 - data->timer);
     float denominator = IntToFloat(data->unk_14);

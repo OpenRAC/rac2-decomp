@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spark_burst2.h"
 #include "structs/vector.h"
 
 /* func_002AD0E0 in its own unit: its early-out copies 128 bits through lq/sq
@@ -21,13 +22,13 @@ extern void mat_get_euler_angles(char *a, char *b);
 
 /* Places the position a2 into a4 relative to the object a1 and its matrix
    target, and a3 into a5; without the object's target both are plain copies. */
-int moby_transform_point_and_rotation_by_parent(void *unused, void *object, void *position, void *rotation, void *outPosition, void *outRotation)
+int moby_transform_point_and_rotation_by_parent(void *unused, void *object, SparkBurst2Vars *position, void *rotation, SparkBurst2Vars *outPosition, void *outRotation)
 {
     Matrix64 targetMatrix, tempMatrix, sourceMatrix;
     char *target = (char *)moby_get_private_value_2((unsigned char *)object);
 
     if (target == 0) {
-        *(VecQuad *)outPosition = *(VecQuad *)position;
+        *(VecQuad *)outPosition->unk_00 = *(VecQuad *)position->unk_00;
         *(VecQuad *)outRotation = *(VecQuad *)rotation;
         return 0;
     }

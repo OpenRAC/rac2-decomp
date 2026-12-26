@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/snivelak_missile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { VecQuad row[4]; } SnivelakMatrix;
@@ -20,7 +21,7 @@ extern float g_snivelak_shot_size_factor __attribute__((sda));
 u8 *snivelak_spawn_shot_from_matrix_pal(u8 *owner, SnivelakMatrix *matrix)
 {
     Moby *shot;
-    u8 *state;
+    SnivelakMissileVars *state;
     u8 *shot_pos;
     float scale;
     s32 count;
@@ -31,7 +32,7 @@ u8 *snivelak_spawn_shot_from_matrix_pal(u8 *owner, SnivelakMatrix *matrix)
         scale = math_interpolate_between_limits(0, 15, 0.125f, 0.3f);
         vec_store_transformed_entry(shot, 0, scale, 0.0f, g_particle_template);
         state = shot->pvars;
-        *(s32 *)(state + 0x68) = -1;
+        state->unk_68 = -1;
         moby_init_child_from_parent(shot, owner);
         shot_pos = shot->position;
         qcopy(shot_pos, matrix->row);
@@ -40,7 +41,7 @@ u8 *snivelak_spawn_shot_from_matrix_pal(u8 *owner, SnivelakMatrix *matrix)
         source = matrix->row;
         count = 3;
         do { qcopy(dest, source); source++; dest++; } while (--count >= 0);
-        math_approach_target_with_braking(state + 0x50, 1.0f, 1.0f,
+        math_approach_target_with_braking((u8 *)state + 0x50, 1.0f, 1.0f,
                       g_snivelak_shot_angles * 0.00040000002f,
                       g_snivelak_shot_times * 0.020000001f);
         if (shot->next_seq != 1) anim_start_blended_pal(shot, 1, 0, 1);

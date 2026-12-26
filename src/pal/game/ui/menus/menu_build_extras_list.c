@@ -1,22 +1,23 @@
-#include "include_asm.h"
-#include "names.h"
-extern char *g_resident_data_base[] __attribute__((sda));
-extern void tab_menu_set_enabled_pal(void *, int);
-extern void tab_menu_set_tables_pal(char *, char *, char *, char *);
-extern void tab_menu_switch_tab_pal(char *, int);
-extern char g_extras_tab_table_a[];
-extern char g_extras_tab_table_b[];
-extern char g_extras_tab_table_c[];
-extern char *g_resident_data_base[] __attribute__((sda));
-extern char *g_resident_data_base[] __attribute__((sda));
+#include "common.h"
+#include "structs/ui_pal.h"
+
+extern UiState *g_ui[] __attribute__((sda));
+extern void tab_screen_set_enabled_pal(void *, int);
+extern void tab_screen_set_tables_pal(char *, char *, char *, char *);
+extern void tab_screen_switch_tab_pal(char *, int);
+extern char g_help_rows[];
+extern char g_options_rows[];
+extern char g_special_rows[];
+extern UiState *g_ui[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 
 /* Builds the three-entry Extras menu list and selects its first entry (PAL). */
-int menu_build_extras_list_pal(void)
+int help_page_enter_pal(void)
 {
-    if (g_resident_data_base[0] != 0) {
-        tab_menu_set_enabled_pal(g_resident_data_base[0] + 0x3C210, 1);
-        tab_menu_set_tables_pal(g_resident_data_base[0] + 0x3C210, g_extras_tab_table_a, g_extras_tab_table_b, g_extras_tab_table_c);
-        tab_menu_switch_tab_pal(g_resident_data_base[0] + 0x3C210, 0);
+    if (g_ui[0] != 0) {
+        tab_screen_set_enabled_pal(&g_ui[0]->tab_screen, 1);
+        tab_screen_set_tables_pal(&g_ui[0]->tab_screen, g_help_rows, g_options_rows, g_special_rows);
+        tab_screen_switch_tab_pal(&g_ui[0]->tab_screen, 0);
     }
     return 0;
 }

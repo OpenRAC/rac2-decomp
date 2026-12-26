@@ -1,10 +1,10 @@
 #include "names.h"
 /* func_PAL_L11_0044B820, the PAL copy of func_L11_00445DF8: the same C, where scale ref_L11_00445DF8_04 + func_002A77E0(ref_L11_00445DF8_04). */
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/joba_boss.h"
 
 extern const float g_joba_boss_group_damage_trigger __attribute__((sda));
 extern const s32 g_joba_boss_group_losses_trigger __attribute__((sda));
@@ -20,7 +20,7 @@ extern int arena_queue_voice_line(char *, int);
 /* Picks one of the boss's voice lines that has not been played yet and queues it once the
    accumulated counters pass their limits (PAL copy of joba_boss_start_random_action). */
 void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amount_delta, float level) {
-    JobaBossVars *state = object->pvars;
+    JobaArenaVars *state = object->pvars;
     MusicStreamState *music = &g_music_state;
     Hero *hero;
     Hero *hero2;
@@ -58,9 +58,9 @@ void joba_boss_start_random_action_pal(Moby *object, s32 count_delta, float amou
         state->counter = 0;
         state->unk_194 = 0;
     }
-    if (fast_dec_word_timer((char *)state + 0x1B0) != 0) {
+    if (fast_dec_word_timer(&state->timer_1B0) != 0) {
         state->counter = 0;
-        state->timer = 250;
+        state->timer_1B0 = 250;
         state->unk_194 = 0;
     }
     if (g_joba_boss_hero_damage_trigger < level) {

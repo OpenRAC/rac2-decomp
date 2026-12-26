@@ -10,22 +10,10 @@
    func_L05_00379B60: retail sets $s2 there (addiu s2,zero,1 at +0x158). The countdown from six is
    in retail too (its backward branch and padding). */
 #include "common.h"
+#include "pvars/mission_timer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionTimerVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 timer_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 timer_34;
-    /* 0x38 */ s32 unk_38;
-} MissionTimerVars;
-
 
 typedef struct MissionContext {
     float *health;
@@ -127,7 +115,7 @@ void mission_timer_update_us2(Moby *obj)
         *(unsigned short *)((u8 *)obj + 0x32)=0x1ff; obj->update_dist=0xff; obj->state=1;
         state->timer_2C=150; state->unk_30=300;
         state->unk_38=180; state->timer_34=720; state->unk_24=0;
-        ctx->health=*(float **)state;
+        ctx->health=(float *)state->unk_00;
         ctx->enabled=1;
         g_mission_timer_reset_value=540;
         ctx->owner=obj;

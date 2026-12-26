@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -35,7 +36,7 @@ extern MusicStreamState g_music_state;
 /* Resets every member of the object's group by calling the reset handler of its class. */
 void arena_run_member_handlers_pal(Moby *obj)
 {
-    s32 index = *(s32 *)(obj->pvars + 0xC0);
+    s32 index = ((JobaArenaVars *)obj->pvars)->unk_0C0;
     u16 *cursor;
     u8 *list;
     u8 *entry;

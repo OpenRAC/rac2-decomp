@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -20,7 +21,7 @@ char *moby_spawn_shot_effect(char *owner, void *pos, void *dir, int color1, int 
 {
     Moby *effect = CreateMoby(0xFFA /* moby class 4090 */);
     float up[4];
-    char *vars;
+    FeltzinProjectileVars *vars;
     float speed;
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
@@ -29,7 +30,7 @@ char *moby_spawn_shot_effect(char *owner, void *pos, void *dir, int color1, int 
         int life;
         float start, end;
         vars = effect->pvars;
-        *(int *)(vars+0x30) = kind;
+        vars->unk_30 = kind;
         speed = base_speed * (1.0f / 60.0f);
         if (kind) speed = g_shot_l05_speed_scale * (1.0f / 60.0f);
         effect->state = 0;
@@ -37,32 +38,32 @@ char *moby_spawn_shot_effect(char *owner, void *pos, void *dir, int color1, int 
         life = FloatToInt(g_shot_life_distance / speed);
         end = g_shot_effect_end;
         start = g_shot_effect_start;
-        *(char **)(vars+4) = owner;
-        *(int *)vars = life;
-        *(float *)(vars+0x3c) = start;
-        *(float *)(vars+0x40) = (end-start)/(float)life;
-        *(float *)(vars+8) = math_random_angle();
-        *(float *)(vars+0xc) = scale;
-        *(int *)(vars+0x38) = value;
-        if (*(int *)(vars+0x30)) {
-            *(int *)(vars+0x20)=0x00FF2020;
-            *(int *)(vars+0x24)=0x7FEF2020;
-            *(int *)(vars+0x34)=0;
+        vars->owner = owner;
+        vars->life = life;
+        vars->unk_3C = start;
+        vars->unk_40 = (end-start)/(float)life;
+        vars->unk_08 = math_random_angle();
+        vars->unk_0C = scale;
+        vars->unk_38 = value;
+        if (vars->unk_30) {
+            vars->color_20=0x00FF2020;
+            vars->color_24=0x7FEF2020;
+            vars->unk_34=0;
         } else {
-            *(int *)(vars+0x20)=color1;
-            *(int *)(vars+0x24)=color2 | 0x7F000000;
+            vars->color_20=color1;
+            vars->color_24=color2 | 0x7F000000;
         }
         if (!orient) {
             qcopy(effect->rot_rows,owner+0xc0);
             qcopy(effect->rot_rows[1],owner+0xd0);
             qcopy(effect->rot_rows[2],owner+0xe0);
-            vec_scale_to_length(vars+0x10,dir,speed);
+            vec_scale_to_length(vars->unk_10,dir,speed);
         } else {
             vec_scale_to_length(effect->rot_rows,dir,1.0f);
             FastVecCross(effect->rot_rows[1],effect->rot_rows,up);
             vec_scale_to_length(effect->rot_rows[1],effect->rot_rows[1],1.0f);
             FastVecCross(effect->rot_rows[2],effect->rot_rows[1],effect->rot_rows);
-            qcopy(vars+0x10,dir);
+            qcopy(vars->unk_10,dir);
         }
         qcopy(effect->position,pos);
         gfx_add_draw_callback_third(gfx_draw_energy_blast,effect);

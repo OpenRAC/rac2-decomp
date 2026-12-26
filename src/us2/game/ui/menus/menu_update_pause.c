@@ -59,7 +59,7 @@ extern BatchA_A12_BatchA24 g_pause_menu_batch;
 
 /* func_002C7F78 is defined in 002C7F78.c. */
 
-extern char g_pause_menu_state[];
+extern char g_menu_system[];
 
 /* func_002C9C60 is matched in 002C9C60.c (built with -g). */
 
@@ -152,16 +152,16 @@ extern void menu_close_and_save_choices_us2(void);
 /* Runs one frame of the pause menu and calls the handler for the current menu mode. */
 void menu_update_pause_us2(void)
 {
-    ((PauseState *)g_pause_menu_state)->update_count = ((PauseState *)g_pause_menu_state)->update_count > 31999 ? 32000 : ((PauseState *)g_pause_menu_state)->update_count + 1;
-    ((PauseState *)g_pause_menu_state)->clear = 0;
-    if (((PauseState *)g_pause_menu_state)->timer) --((PauseState *)g_pause_menu_state)->timer;
-    if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) ++((PauseState *)g_pause_menu_state)->card_error_frames;
-    else ((PauseState *)g_pause_menu_state)->card_error_frames = 0;
+    ((PauseState *)g_menu_system)->update_count = ((PauseState *)g_menu_system)->update_count > 31999 ? 32000 : ((PauseState *)g_menu_system)->update_count + 1;
+    ((PauseState *)g_menu_system)->clear = 0;
+    if (((PauseState *)g_menu_system)->timer) --((PauseState *)g_menu_system)->timer;
+    if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) ++((PauseState *)g_menu_system)->card_error_frames;
+    else ((PauseState *)g_menu_system)->card_error_frames = 0;
     process_unlock_code_input_us2();
-    if ((g_save_menu_flags & 1) && ((PauseState *)g_pause_menu_state)->mode == 4 && g_load_progress_counter >= 8) {
-        if (!request_begin_slot(4, 1, 1, ((PauseState *)g_pause_menu_state)->arg, 0)) return;
+    if ((g_save_menu_flags & 1) && ((PauseState *)g_menu_system)->mode == 4 && g_load_progress_counter >= 8) {
+        if (!request_begin_slot(4, 1, 1, ((PauseState *)g_menu_system)->arg, 0)) return;
     }
-    switch (((PauseState *)g_pause_menu_state)->mode) {
+    switch (((PauseState *)g_menu_system)->mode) {
     case 1: menu_enter_pause_mode_two(); break;
     case 2: menu_enter_pause_mode_three(); break;
     case 3: menu_enter_pause_mode_four(); break;
@@ -175,7 +175,7 @@ void menu_update_pause_us2(void)
     }
     moby_update_visible_objects();
     UpdateSoundVoices();
-    if (((PauseState *)g_pause_menu_state)->pending) menu_close_and_save_choices_us2();
+    if (((PauseState *)g_menu_system)->pending) menu_close_and_save_choices_us2();
 }
 
 void menu_enter_pause_mode_two(void);

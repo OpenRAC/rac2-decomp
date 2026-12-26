@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/space_ship.h"
 #include "structs/moby.h"
 extern float g_ship_thruster_spray_first_offset[4] __attribute__((sda));
 extern float g_ship_thruster_spray_second_offset[4] __attribute__((sda));
@@ -28,7 +29,7 @@ extern void * enemy_spawn_record(void *, void *, void *, void *, int);
 /* Sprays thruster particles (PAL copy of part_spray_thruster). Emit sprays from two transformed offsets, optionally mirrored about Y. */
 void part_spray_thruster_pal(Moby *obj, int index, int flip) {
     float joint_pos[4], basis_x[4], basis_y[4], basis_z[4], origin[4], dir[4], vel[4], pos[4], offset_a[4], offset_b[4], to_origin[4];
-    u8 * vars = obj->pvars;
+    SpaceShipVars *vars = obj->pvars;
     float intensity;
     int i;
 
@@ -38,7 +39,7 @@ void part_spray_thruster_pal(Moby *obj, int index, int flip) {
     qcopy(basis_z, obj->rot_rows[2]);
     qcopy(origin, joint_pos);
     qcopy(dir, obj->rot_rows[2]);
-    intensity = FastVecLength(vars + 0x1B0, basis_x);
+    intensity = FastVecLength(vars->move.velocity, basis_x);
     {
         float jitter = math_random_float_range(0.0f, 0.1f);
         intensity *= 49.999996f;

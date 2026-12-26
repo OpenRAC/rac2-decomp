@@ -1,21 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/vaporizer.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AimAndSpawnBeamWithMuzzleFlashesVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x10];
-    /* 0x2C */ void *unk_2C;
-} AimAndSpawnBeamWithMuzzleFlashesVars;
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_l00_table[];
@@ -40,7 +31,7 @@ extern char *part_spawn_ground_effect(void *, int, unsigned int, int, int, float
 void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
 {
     Vector origin, velocity, targetPosition, delta, unit;
-    AimAndSpawnBeamWithMuzzleFlashesVars *state = moby->pvars;
+    VaporizerVars *state = moby->pvars;
 
     char *beam;
     float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * 0.020000001f;
@@ -64,7 +55,7 @@ void AimAndSpawnBeamWithMuzzleFlashes_pal(Moby *moby)
         vec_compute_object_to_target(g_hero.unk_BF8, (char *)origin, (char *)velocity, speed);
     }
     if (g_active_tether_object) {
-        char *target = state->unk_2C;
+        char *target = (void *)state->target;
         if ((target && g_hero.item_mode) || (g_hero.unk_BF8 && !g_hero.item_mode)) {
             if (target)
                 qcopy(targetPosition, (target + 0x10));

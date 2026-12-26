@@ -5,20 +5,11 @@
    func_L15_00432008 and func_0029B3E0, and calls func_002AD7B8 first instead of last. */
 
 #include "common.h"
+#include "pvars/gorn_controller.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CutsceneVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x4];
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ u8 pad_2C[0x40];
-    /* 0x6C */ s32 timer;
-} CutsceneVars;
 
 typedef float Vector[4] __attribute__((aligned(16)));
 
@@ -70,7 +61,7 @@ void gorn_cutscene_update_us2(Moby *moby)
     Vector ahead;
     Vec4 up;
     Vector basis[3];
-    CutsceneVars *vars = moby->pvars;
+    GornControllerVars *vars = moby->pvars;
 
     if (g_cutscene_l15_started_flag == 0) {
         u8 **list;
@@ -92,7 +83,7 @@ void gorn_cutscene_update_us2(Moby *moby)
         music_Unpause();
         entry_init_all_registered();
         hero_set_state_value_a(0);
-        vars->timer = 30;
+        vars->timer_6C = 30;
         list = level_get_object_list();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
@@ -117,9 +108,9 @@ void gorn_cutscene_update_us2(Moby *moby)
         u8 *pos;
         float dist;
 
-        if (fast_dec_word_timer(&vars->timer) == 0)
+        if (fast_dec_word_timer(&vars->timer_6C) == 0)
             return;
-        vars->timer = 60;
+        vars->timer_6C = 60;
         effect_remove_family_mobys();
         stage_moby = g_moby_base + (vars->unk_20 << 8);
         pos = stage_moby + 0x10;
@@ -151,15 +142,15 @@ void gorn_cutscene_update_us2(Moby *moby)
         moby->state = 3;
         g_gorn_cutscene_started_flag = 1;
     } else if (g_gorn_cutscene_active_flag != 0) {
-        if (fast_dec_word_timer(&vars->timer) == 0)
+        if (fast_dec_word_timer(&vars->timer_6C) == 0)
             return;
-        vars->timer = 10;
+        vars->timer_6C = 10;
         moby_mark_flag_and_append_to_list(0x10);
         moby_set_flag_bit(g_moby_base + (vars->unk_28 << 8), 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         hero_set_state_value_c(1);
-    } else if (fast_dec_word_timer((u8 *)vars + 0x6C) != 0) {
+    } else if (fast_dec_word_timer(&vars->timer_6C) != 0) {
         entry_init_all_registered();
         gorn_finish_challenge_stage_us2(moby, 0);
     }

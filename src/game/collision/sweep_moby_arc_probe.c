@@ -1,15 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SweepMobyArcProbeVars {
-    /* 0x00 */ u8 pad_00[0x58];
-    /* 0x58 */ f32 radius;
-    /* 0x5C */ u8 pad_5C[0x4];
-    /* 0x60 */ s32 unk_60;
-} SweepMobyArcProbeVars;
 
 /* func_00330150 reads two small-data constants $gp-relative, so it needs -G8. */
 
@@ -54,7 +47,7 @@ void SweepMobyArcProbe(Moby *object)
     SweepRecord settings;
     float base[4], sum[4], axis[4], first[4], rotated[4], temporary[4], inverse[4];
     float endpoint[4], opposite[4], normal[4], correction[4];
-    SweepMobyArcProbeVars *state = object->pvars;
+    TimedGroundActorVars *state = object->pvars;
     int negative, hits, i, hit, last;
     float angle, sine, cosine;
     float speed, threshold, radius, zero, lift, drop;
@@ -63,7 +56,7 @@ void SweepMobyArcProbe(Moby *object)
     Moby *other;
     char *info;
 
-    speed = math_fabs(state->radius);
+    speed = math_fabs(state->radius_58);
     threshold = 0.0001f;
     if (speed < threshold) return;
     {
@@ -73,7 +66,7 @@ void SweepMobyArcProbe(Moby *object)
         settings = g_vehicle_sweep_settings;
         self = moby;
         negative = 1;
-        radius = state->radius;
+        radius = state->radius_58;
         zero = 0.0f;
         if (!(radius <= zero)) negative = 0;
         vec_clear_128(sum);
@@ -128,7 +121,7 @@ void SweepMobyArcProbe(Moby *object)
                     info = other->pclass;
                     if (*(short *)(info + 0x46) == 5) {
                         self->state = 9;
-                        state->unk_60 = 10;
+                        state->timer = 10;
                     }
                 }
             }

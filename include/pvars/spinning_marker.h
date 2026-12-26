@@ -1,0 +1,22 @@
+#ifndef PVARS_SPINNING_MARKER_H
+#define PVARS_SPINNING_MARKER_H
+
+#include "common.h"
+
+/*
+ * Class 4398.
+ * Its update: spinning_marker_update, targetable_marker_update.
+ */
+typedef struct SpinningMarkerVars {
+    /* 0x00 */ f32 unk_00;
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x10];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ u8 pad_24[0xC];
+} SpinningMarkerVars;
+
+typedef char SpinningMarkerVarsSizeCheck[(sizeof(SpinningMarkerVars) == 0x30) ? 1 : -1];
+
+#endif /* PVARS_SPINNING_MARKER_H */

@@ -1,12 +1,8 @@
 #include "common.h"
+#include "pvars/barlow_encounter_trigger.h"
+#include "pvars/barlow_item_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowItemPickupVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} BarlowItemPickupVars;
 
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
@@ -59,7 +55,7 @@ extern u8 g_barlow_l04_path_points_b_2[];
 /* Starts the object's encounter state and, once it is running, hands the level's
    camera table the object's slot and asks the frame helpers to update it. */
 void barlow_encounter_trigger_update_pal(Moby *moby) {
-    u32 *link = moby->pvars;
+    BarlowEncounterTriggerVars *link = moby->pvars;
 
     if (moby->state == 0) {
         if (g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) {
@@ -69,7 +65,7 @@ void barlow_encounter_trigger_update_pal(Moby *moby) {
         moby->state = 1;
     }
     if (moby->state == 1) {
-        if (flag_is_third_pending_set((u8 *)(g_moby_l04_pool + (*link << 8)))) {
+        if (flag_is_third_pending_set((u8 *)(g_moby_l04_pool + (link->unk_00 << 8)))) {
             moby_mark_table_entry_flagged(moby->mission);
             req_push_queue(g_request_l04_queue, 0x38);
             req_launch_queued(g_request_l04_queue);
@@ -111,7 +107,7 @@ void barlow_item_pickup_trigger_update_pal(Moby *moby) {
         moby->update_dist = 0xFF;
     }
     if (moby->state == 1) {
-        if (IsPointInCuboid(&g_hero.motion, *(void **)vars) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, vars->unk_00) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;
                 DeleteMoby(moby);

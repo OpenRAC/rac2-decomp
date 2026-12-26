@@ -1,28 +1,10 @@
 #include "common.h"
+#include "pvars/hit_effect.h"
+#include "pvars/item_trader_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateItemTraderNpcVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ u8 pad_11C[0x2];
-    /* 0x11E */ u16 timer_11E;
-    /* 0x120 */ s32 unk_120;
-    /* 0x124 */ s32 unk_124;
-} UpdateItemTraderNpcVars;
 
 extern void DeleteMoby(void *);
 extern void anim_start_blended(void *, int, int, int);
@@ -40,7 +22,6 @@ extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
 
    Fills five output floats from two pinned tables and a resident flag word,
    then clamps the three still free outputs to [-1, 1]. */
-
 
 extern PadState g_pad_state;
 
@@ -111,7 +92,6 @@ extern float FastAddRotations(float, float), fast_subtract_rotations(float, floa
 extern void FastVecSub(void *, void *, void *);
 extern void moby_update_eased_node(void *, void *, int, float, float);
 
-
 /* One 0x100-byte entity of the table at D_L08_001B29DC. */
 extern Moby *g_moby_array MACRO_ADDR;
 
@@ -166,7 +146,6 @@ void glider_pad_update(Moby *moby)
     math_store_angle_update_result(moby, effect_data, 0x80AAAAD2, 0x80396464, 0.0610865355f);
 }
 
-
 /* Updates an effect object (moby class 2465): when its target is hit it plays an animation and
    throws a burst of sparks, and it removes itself when the target is gone. */
 void hit_effect_update(Moby *moby)
@@ -175,7 +154,7 @@ void hit_effect_update(Moby *moby)
     float position[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     float random_dir[4] __attribute__((aligned(16)));
-    u8 *target = *(u8 **)(u32)moby->pvars;
+    u8 *target = (u8 *)((HitEffectVars *)moby->pvars)->target;
     int sparks_left;
     if (!target || target[0x20] == 0xFE || target[0x20] == 0xFD) {
         DeleteMoby(moby);
@@ -220,13 +199,7 @@ s32 mode_get_selector(void)
     return result;
 }
 
-
 /* func_L08_003DB8E8 is matched in its own unit, L08_003DB8E8-g8.c. */
-
-
-
-
-
 
 /* func_L08_003F6610 is matched in its own unit, L08_003F6610-g8.c. */
 
@@ -291,7 +264,6 @@ void moby_store_position_private(Moby *moby, void *source)
 
 /* func_L08_004356B8 is defined in L08_004356B8-g8.c. */
 
-
 /* Makes every other object of the same kind glow bright when the shop screen is open. */
 /* For every listed entity of A0's kind, while the mode word is 2 and the resident
    flag is set, hands it to func_0029F978 with the level block at 0x001B22E0 unless its
@@ -318,7 +290,6 @@ void mystic_handle_entity_list(L08Thing *sample)
     }
 }
 
-#define QUANTITY (*(s16 *)(D_001A7A00 + 0x1A))
 #define PRICE (D_L08_001A7C80[0xF] ? D_L08_00295E50[3] : D_L08_00295E50[2])
 
 /* Updates The Mystic (moby class 3646), a shopkeeper that sells an item and buys back the
@@ -331,7 +302,7 @@ void UpdateItemTraderNpc(Moby *mystic)
     float look_target[4] __attribute__((aligned(16)));
     float head_pos[4] __attribute__((aligned(16)));
     float to_target[4] __attribute__((aligned(16)));
-    UpdateItemTraderNpcVars *vars = mystic->pvars;
+    ItemTraderNpcVars *vars = mystic->pvars;
     int pay_multiplier, watching_hero;
     float blend_speed, yaw, pitch, angle;
     float blend_weight = 0.3f;
@@ -359,12 +330,12 @@ void UpdateItemTraderNpc(Moby *mystic)
         level_get_saved_count();
         moby_reset_vars_defaults(mystic);
         if (g_game_flag_table[0x1C]) {
-            if (QUANTITY <= 0)
+            if ((*(s16 *)(g_player_stats + 0x1A)) <= 0)
                 moby_set_state(mystic, 6, -1);
             else
                 moby_set_state(mystic, 7, -1);
         } else if (g_game_flag_table[0x1B]) {
-            if (QUANTITY < PRICE)
+            if ((*(s16 *)(g_player_stats + 0x1A)) < PRICE)
                 moby_set_state(mystic, 3, -1);
             else
                 moby_set_state(mystic, 4, -1);
@@ -399,14 +370,14 @@ void UpdateItemTraderNpc(Moby *mystic)
                 g_moby_array[vars->unk_124].flags &= 0xFFFE;
                 g_moby_array[vars->unk_124].in_view = 1;
             }
-            if (QUANTITY < PRICE)
+            if ((*(s16 *)(g_player_stats + 0x1A)) < PRICE)
                 moby_set_state(mystic, 3, -1);
             else
                 moby_set_state(mystic, 4, -1);
         }
         break;
     case 3:
-        if (QUANTITY >= PRICE)
+        if ((*(s16 *)(g_player_stats + 0x1A)) >= PRICE)
             moby_set_state(mystic, 4, -1);
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             text_print_localized_formatted(0x27A4, PRICE, -1);
@@ -414,14 +385,14 @@ void UpdateItemTraderNpc(Moby *mystic)
         }
         break;
     case 4:
-        if (QUANTITY < PRICE)
+        if ((*(s16 *)(g_player_stats + 0x1A)) < PRICE)
             moby_set_state(mystic, 3, -1);
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             text_print_localized_formatted(0x2796, PRICE, -1);
             level_apply_index_for_key(mystic);
             if (g_pad_held_flags & 0x10) {
                 req_push_queue(g_request_l08_queue, 0x5A);
-                QUANTITY -= PRICE;
+                (*(s16 *)(g_player_stats + 0x1A)) -= PRICE;
                 req_launch_queued(g_request_l08_queue);
                 moby_set_state(mystic, 5, -1);
             }
@@ -453,14 +424,14 @@ void UpdateItemTraderNpc(Moby *mystic)
             if (vars->unk_120 != -1)
                 g_moby_array[vars->unk_120].unk_BC = 1;
             MemcardSave(0, -1);
-            if (QUANTITY <= 0)
+            if ((*(s16 *)(g_player_stats + 0x1A)) <= 0)
                 moby_set_state(mystic, 6, -1);
             else
                 moby_set_state(mystic, 7, -1);
         }
         break;
     case 6:
-        if (QUANTITY > 0)
+        if ((*(s16 *)(g_player_stats + 0x1A)) > 0)
             moby_set_state(mystic, 7, -1);
         else if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             if (!g_saved_entity_count)
@@ -471,19 +442,19 @@ void UpdateItemTraderNpc(Moby *mystic)
         }
         break;
     case 7:
-        if (QUANTITY <= 0)
+        if ((*(s16 *)(g_player_stats + 0x1A)) <= 0)
             moby_set_state(mystic, 6, -1);
         else {
             pay_multiplier = g_player_stats[0xA] ? 10 : 1;
             if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
                 pay_multiplier *= 1000;
-                text_print_localized_formatted(0x2797, QUANTITY, QUANTITY * pay_multiplier, -1);
+                text_print_localized_formatted(0x2797, (*(s16 *)(g_player_stats + 0x1A)), (*(s16 *)(g_player_stats + 0x1A)) * pay_multiplier, -1);
                 level_apply_index_for_key(mystic);
                 if (g_pad_held_flags & 0x10) {
                     level_get_saved_count();
-                    g_player_bolts += QUANTITY * pay_multiplier;
+                    g_player_bolts += (*(s16 *)(g_player_stats + 0x1A)) * pay_multiplier;
                     snd_play_from_class_bank(0, 0, mystic, math_random_int_range(13, 17));
-                    QUANTITY = 0;
+                    (*(s16 *)(g_player_stats + 0x1A)) = 0;
                     module_call_table_handler(180);
                     moby_set_state(mystic, 8, -1);
                 }
@@ -553,14 +524,13 @@ void UpdateItemTraderNpc(Moby *mystic)
         else if (pitch < -0.52359885f)
             pitch = -0.52359885f;
         vars->pitch = pitch;
-        vars->unk_68 = yaw * 0.6f;
-        vars->unk_E8 = yaw * 0.4f;
+        vars->unk_068 = yaw * 0.6f;
+        vars->unk_0E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags[0])
-        vars->unk_70 = 2.75f;
+        vars->unk_070 = 2.75f;
     moby_update_eased_node(mystic, vars, 0, blend_speed, blend_weight);
     moby_update_eased_node(mystic, (u8 *)vars + 0x80, 1, blend_speed, blend_weight);
 }
 
-#undef QUANTITY
 #undef PRICE

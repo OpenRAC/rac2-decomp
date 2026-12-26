@@ -2,28 +2,9 @@
 
 /* func_PAL_L14_0042E5F8, the PAL copy of func_L14_00428E68: the same C, with the timers at 50 Hz. */
 #include "common.h"
+#include "pvars/climbing_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ClimbingEnemyVars {
-    /* 0x00 */ u8 pad_00[0x210];
-    /* 0x210 */ f32 unk_210;
-    /* 0x214 */ f32 unk_214;
-    /* 0x218 */ u8 pad_218[0xA0];
-    /* 0x2B8 */ s32 unk_2B8;
-    /* 0x2BC */ s32 unk_2BC;
-    /* 0x2C0 */ u8 pad_2C0[0x30];
-    /* 0x2F0 */ s32 unk_2F0;
-    /* 0x2F4 */ u8 pad_2F4[0xC];
-    /* 0x300 */ void *unk_300;
-    /* 0x304 */ void *unk_304;
-    /* 0x308 */ u8 pad_308[0x4];
-    /* 0x30C */ s32 unk_30C;
-    /* 0x310 */ u8 pad_310[0xC];
-    /* 0x31C */ s32 unk_31C;
-    /* 0x320 */ s32 unk_320;
-} ClimbingEnemyVars;
 
 extern int enemy_update_common_pal(void *);
 extern int flag_set_second_pending(void *);
@@ -57,7 +38,6 @@ extern int g_frame_tick_counter;
 extern u8 *g_moby_l14_pool;
 extern int g_climbing_enemy_choices[4];
 extern char *g_climbing_enemy_moby_list[];
-
 
 /* Per-frame update of a climbing enemy: picks its next action, climbs up or down towards the hero, swings its arms and
    mauls the player, and dies when hit. (PAL: 50 Hz timings) */
@@ -94,7 +74,7 @@ void climbing_enemy_update_pal(Moby *moby)
             }
             break;
         case 2:
-            result = moby_dispatch_action_by_kind(moby, (char *)vars + 0x140);
+            result = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
             if (result & 1) {
                 climbing_enemy_die_pal(moby);
                 DeleteMoby(moby);
@@ -168,7 +148,7 @@ void climbing_enemy_update_pal(Moby *moby)
                 anim_start_blended_pal(moby, 8, 0, 17);
             moby_l14_set_state_value(g_moby_l14_pool + vars->unk_2B8 * 256, 0);
         }
-        if (moby_l01_turn_toward_target_pal(moby, (char *)vars + 0x2E0) & 128) {
+        if (moby_l01_turn_toward_target_pal(moby, vars->unk_2E0) & 128) {
             vars->unk_31C = 1;
             moby_set_state(moby, 1, -1);
         }
@@ -178,8 +158,8 @@ void climbing_enemy_update_pal(Moby *moby)
             anim_start_blended_pal(moby, 16, 7, 6);
         anim_frame = moby_get_anim_value(moby);
         if (anim_frame < 19.0f) {
-            angle = fast_arc_tan(vars->unk_210 - moby->position[0],
-                                 vars->unk_214 - moby->position[1]);
+            angle = fast_arc_tan(vars->aim.position[0] - moby->position[0],
+                                 vars->aim.position[1] - moby->position[1]);
             moby_start_effect_from_entry(moby, angle);
             vars->unk_320 = 1;
         } else if (anim_frame <= 22.0f && vars->unk_320) {

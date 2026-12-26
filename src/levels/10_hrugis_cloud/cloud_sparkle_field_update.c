@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/cloud_sparkle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CloudSparkleVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-} CloudSparkleVars;
 
 typedef union { struct { float x,y,z,w; } v; VecQuad q; } CloudVec;
 extern int g_cloud_sparkle_list_count[] MACRO_ADDR;
@@ -56,7 +50,7 @@ void cloud_sparkle_field_update(Moby *moby) {
     switch ((unsigned char)(s8)moby->state) {
     case 0: {
         int i = 0;
-        int index = *(int *)vars;
+        int index = vars->unk_00;
         if (index >= g_cloud_sparkle_list_count[0] || !g_cloud_sparkle_lists[index] || index == -1) {
             func_0032AF78(moby);
             return;
@@ -99,9 +93,9 @@ void cloud_sparkle_field_update(Moby *moby) {
         points[15].v.x=30; points[15].v.y=15; points[15].v.z=2.5f;
         points[16].v.x=60; points[16].v.y=-15; points[16].v.z=8;
         points[17].v.x=60; points[17].v.y=-30; points[17].v.z=10;
-        entry=g_cloud_sparkle_lists[*(int *)vars];
+        entry=g_cloud_sparkle_lists[vars->unk_00];
         while(entry) {
-            if ((short)entry[-1]<0 && entry!=g_cloud_sparkle_lists[*(int *)vars]) break;
+            if ((short)entry[-1]<0 && entry!=g_cloud_sparkle_lists[vars->unk_00]) break;
             transform=g_cloud_sparkle_transforms+(*entry&0x7fff)*64;
             if(!transform) break;
             prim=g_cloud_sparkle_prims+(*entry&0x7fff)*32;

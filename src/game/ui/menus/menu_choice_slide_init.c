@@ -30,7 +30,7 @@ extern s8 g_menu_choice_number_source[];
 extern s8 g_menu_choice_counter[];
 
 /* Sets the given menu item to show the current choice and starts it sliding in from the side when the choice changed, then moves on to the next choice. */
-s32 menu_choice_slide_init(s32 display) {
+s32 moves_page_text_update(s32 display) {
     s32 choice_number;
     s32 byte_offset;
 

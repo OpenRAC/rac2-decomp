@@ -1,17 +1,9 @@
 #include "common.h"
+#include "pvars/sweeping_laser.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SweepingLaserVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 target[4];
-    /* 0x20 */ u8 pad_20[0x4];
-    /* 0x24 */ s32 sound;
-    /* 0x28 */ s32 handle;
-} SweepingLaserVars;
 
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 typedef struct { Quad16 vector; int owner,flags; unsigned char enabled,kind; unsigned short id; float distance; int active; } CollisionRequest;

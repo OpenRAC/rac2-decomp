@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,39 +15,7 @@ typedef struct ShellVars {
     /* 0x1C */ s32 unk_1C;
 } ShellVars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselMobyPlayVars {
-    /* 0x00 */ u8 pad_00[0x2A0];
-    /* 0x2A0 */ void *unk_2A0;
-} DamoselMobyPlayVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselMobyResetVars {
-    /* 0x00 */ u8 pad_00[0x178];
-    /* 0x178 */ s16 unk_178;
-    /* 0x17A */ u8 pad_17A[0xE2];
-    /* 0x25C */ s32 unk_25C;
-    /* 0x260 */ u8 pad_260[0x40];
-    /* 0x2A0 */ void *unk_2A0;
-    /* 0x2A4 */ u8 pad_2A4[0x110];
-    /* 0x3B4 */ s32 unk_3B4;
-} DamoselMobyResetVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselPathChooseVars {
-    /* 0x00 */ u8 pad_00[0x2B2];
-    /* 0x2B2 */ s16 unk_2B2;
-    /* 0x2B4 */ s16 unk_2B4;
-    /* 0x2B6 */ s16 unk_2B6;
-    /* 0x2B8 */ u8 pad_2B8[0x6];
-    /* 0x2BE */ s16 slot;
-    /* 0x2C0 */ u8 pad_2C0[0x60];
-    /* 0x320 */ void *unk_320;
-} DamoselPathChooseVars;
-
-
 extern int func_419CA0(int);
-
 
 extern const int g_moby_idle_link_count __attribute__((sda));
 
@@ -68,13 +37,11 @@ extern void moby_stop_effects(Moby *arg0);
 
 extern int g_selected_moby __attribute__((sda));
 
-
 /* func_L23_00394218 is defined in L23_00394218.c. */
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 
 extern unsigned char g_bouncing_weapon_index;
-
 
 extern int g_shell_model_pointer __attribute__((sda));
 
@@ -105,7 +72,6 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
 extern void part_spawn_random_bubble(void *);
-
 
 /* Moves a thrown shell one step, checks what it hits, and on impact makes it bounce or burst. */
 void shell_update_thrown(Moby *shell) {
@@ -188,9 +154,6 @@ finish:
     }
 }
 
-
-
-
 /* func_L23_003BDA20 is defined in L23_003BDA20-g8.c ($gp, -ffast-math). */
 
 /* func_L23_003BEA00 is defined in L23_003BEA00-g8.c ($gp). */
@@ -203,10 +166,10 @@ extern void func_2F7E00(char *);
 
 /* Updates two timers of an object and counts its frame age up (stopping at the limit). */
 void moby_tick_timers(Moby *moby) {
-    char *pvars = moby->pvars;
+    DamoselEnemy2Vars *pvars = moby->pvars;
 
-    func_2F7DD0(pvars + 0x250);
-    func_2F7E00(pvars + 0x254);
+    func_2F7DD0(&pvars->unk_250);
+    func_2F7E00((char *)pvars + 0x254);
     if (moby->state_time <= 0xFFFE)
         moby->state_time += 1;
 }
@@ -218,7 +181,7 @@ extern void func_323FF0(char *, int, int, int);
 /* Plays animation anim_id on the moby (bit 0 of target_bits) and/or on the linked moby held at
    pvars+0x2A0 (bit 1). arg2, arg3 and arg5 are ignored. */
 void moby_play_anim_and_link(Moby *moby, int anim_id, int arg2, int arg3, int target_bits, float arg5) {
-    DamoselMobyPlayVars *pvars = moby->pvars;
+    DamoselEnemy2Vars *pvars = moby->pvars;
 
     if (target_bits & 1)
         func_323FF0(moby, anim_id, 0, 4);
@@ -230,11 +193,11 @@ extern void func_367150(int);
 
 /* Puts an object back to its idle look: clears its links and effects and starts the idle animation. */
 void moby_reset_idle_clear_links(Moby *moby) {
-    DamoselMobyResetVars *pvars = moby->pvars;
+    DamoselEnemy2Vars *pvars = moby->pvars;
     int none = -1;
 
     moby_stop_effects(moby);
-    pvars->unk_178 = 0;
+    pvars->reaction.flags = 0;
     *(unsigned short *)(((char *)pvars->unk_2A0) + 0x34) |= 0x41;
     *(unsigned short *)(((char *)pvars->unk_2A0) + 0x34) &= 0xEFFF;
     *(int *)(((char *)pvars->unk_2A0) + 0x98) = 0;
@@ -242,9 +205,9 @@ void moby_reset_idle_clear_links(Moby *moby) {
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     func_3242D0(moby, 0xD, 4);
     pvars->unk_25C = 0;
-    if (pvars->unk_3B4 != none) {
-        func_367150(pvars->unk_3B4);
-        pvars->unk_3B4 = none;
+    if (pvars->sound != none) {
+        func_367150(pvars->sound);
+        pvars->sound = none;
     }
 }
 
@@ -265,7 +228,7 @@ void SelectNearestPathNode(Moby *moby, int only_allowed) {
         float b[4];
     } probe;
     char *position = moby->position;
-    DamoselPathChooseVars *pvars;
+    DamoselEnemy2Vars *pvars;
     float best_distance;
     int i;
 
@@ -288,7 +251,7 @@ void SelectNearestPathNode(Moby *moby, int only_allowed) {
             if (distance < best_distance) {
                 best_distance = distance;
                 path_push_piece_history(moby, i);
-                pvars->unk_2B6 = k;
+                pvars->initial_index = k;
             }
         }
     }
@@ -343,7 +306,7 @@ int path_get_piece_end(int moby, int piece_index, char *current_piece) {
 
 /* Remembers a new path piece as the current one and pushes the three earlier ones down a short history list. */
 void path_push_piece_history(Moby *moby, int new_piece) {
-    DamoselPathChooseVars *pvars = moby->pvars;
+    DamoselEnemy2Vars *pvars = moby->pvars;
     short slot = pvars->slot;
     unsigned short old_piece = (unsigned short)pvars->unk_2B4;
     int offset;
@@ -363,7 +326,6 @@ extern int *g_path_piece_table __attribute__((sda));
 extern int *g_path_lists[];
 
 extern char g_path_end_masks[];
-
 
 extern int math_list_set_bit_indices(int arg0, unsigned long long v, int *arg2, int arg3);
 
@@ -387,7 +349,7 @@ extern float FastVecDot(void *, void *);
    candidate it reverses the direction. */
 void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int only_allowed)
 {
-    DamoselPathChooseVars *pvars = moby->pvars;
+    DamoselEnemy2Vars *pvars = moby->pvars;
     int count = g_path_piece_count;
     int candidates[count];
     int candidate_count;
@@ -408,7 +370,7 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
         piece = candidates[math_random_int_below(candidate_count)];
         entry_point = path_get_piece_end((int)moby, piece, (char *)(int)pvars->unk_2B4);
         pvars->unk_2B2 = entry_point == 0 ? 1 : -1;
-        pvars->unk_2B6 = entry_point;
+        pvars->initial_index = entry_point;
         path_push_piece_history(moby, piece);
         return;
     } else {
@@ -444,7 +406,7 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
 
                 if (only_allowed)
                     blocked = mothership_is_single_rejected_bit(*exit_mask[j]);
-                d = fast_vec_dist(exit_point[j], pvars->unk_320);
+                d = fast_vec_dist(exit_point[j], (void *)pvars->target);
                 if ((d < best_distance && !blocked) || candidate_count == 1) {
                     best = j;
                     best_distance = d;
@@ -501,12 +463,10 @@ void path_choose_next_piece(Moby *moby, unsigned long long mask, int mode, int o
             piece = candidates[best];
             pvars->unk_2B2 = -1;
         }
-        pvars->unk_2B6 = entry_point[best];
+        pvars->initial_index = entry_point[best];
         path_push_piece_history(moby, piece);
     }
 }
-
-
 
 /* Clears the selected-object flag and releases the object's two effects. */
 void moby_clear_selected(char *moby) {
@@ -518,7 +478,7 @@ extern void func_31A108(int);
 
 /* Stops the two effects held by an object and empties their slots. */
 void moby_stop_effects(Moby *moby) {
-    int *effect_slot = (int *)((int)moby->pvars + 0x328);
+    int *effect_slot = (int *)&((DamoselEnemy2Vars *)moby->pvars)->unk_328;
     int i;
 
     for (i = 1; i >= 0; i--) {
@@ -540,15 +500,11 @@ void moby_select_play_anim(int moby) {
     g_selected_moby = moby;
 }
 
-
 /* func_L23_003C1B58 is matched in L23_003C1B58.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
 /* func_L23_003C1E88 is defined in L23_003C1E88-g8.c. */
 
-
-
 /* func_L23_00415988 is in L23_0035CE90-f7-g8.c. */
-
 
 /* Counts the frame age of an object up by one (stopping at the limit). */
 void moby_increment_age(Moby *moby) {

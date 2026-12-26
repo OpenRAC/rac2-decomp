@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/target_seeking_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -16,7 +17,7 @@ char *shot_moby_create(void *position, void *direction,
                   unsigned short flags, void *owner)
 {
     Moby *object;
-    char *data;
+    TargetSeekingProjectileVars *data;
     unsigned int initial;
 
     if (g_shot_moby_count < 17)
@@ -30,26 +31,26 @@ char *shot_moby_create(void *position, void *direction,
         object->state = 0;
         object->draw_dist = initial;
         object->update_dist = initial;
-        *(void **)(data + 0x50) = owner;
-        *(int *)(data + 0x54) = 0;
+        data->owner = owner;
+        data->unk_54 = 0;
         object->scale = 0.015f;
         object->flags |= MOBY_OWN_MATRIX;
-        *(float *)(data + 0x60) = value60;
-        *(float *)(data + 0x68) = value68;
-        *(float *)(data + 0x70) = value70;
-        data[0x78] = color0;
-        data[0x79] = color1;
-        data[0x7A] = color2;
-        data[0x7B] = color3;
-        *(float *)(data + 0x74) = value74;
-        *(int *)(data + 0x5C) = 0;
-        *(unsigned short *)(data + 0x7E) = flags;
-        *(int *)(data + 0x58) = 0;
+        data->speed = value60;
+        data->unk_68 = value68;
+        data->unk_70 = value70;
+        data->color_78 = color0;
+        data->color_79 = color1;
+        data->color_7A = color2;
+        data->color_7B = color3;
+        data->unk_74 = value74;
+        data->unk_5C = 0;
+        data->unk_7E = flags;
+        data->unk_58 = 0;
         if (owner == 0)
-            data[0x7C] = 1;
+            data->unk_7C = 1;
         else
-            data[0x7C] = 0;
-        *(short *)(data + 0x6E) = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
+            data->unk_7C = 0;
+        data->unk_6E = part_alloc_effect_slot(object, 0, 1.0f, 1.0f, 1.0f);
         func_002A0F48(object);
     }
     return object;

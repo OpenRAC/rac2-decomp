@@ -1,28 +1,13 @@
 #include "names.h"
 /* func_PAL_L00_003E6790, the PAL copy of func_L00_003E2510: the same C, where rename func_L00_003E3258 becomes func_PAL_L00_003E74D8; rename func_00334160 becomes func_PAL_00335DD0; rename func_L00_003E3668 becomes func_PAL_L00_003E78E8. */
 #include "common.h"
+#include "pvars/homing_missile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateHomingMissileVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ void *target;
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0x4];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 timer;
-    /* 0x3C */ u8 pad_3C[0x8];
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-} UpdateHomingMissileVars;
 
 /* Homing missile, the sibling of func_L00_003ED198 (L00_003EA0E0-seeker.c). The lead correction
  * and the length call share a tail that jump2 cross-jumps, so func_00282CC0 is not the last call
@@ -71,8 +56,8 @@ void UpdateHomingMissile_pal(Moby *missile)
     float scratch[4], previous[4], delta[4], temp[4];
     unsigned char hit[48];
     float particle[4];
-    UpdateHomingMissileVars *state = missile->pvars;
-    char *target;
+    HomingMissileVars *state = missile->pvars;
+    Moby *target;
     char *info;
     char *p;
     float *tracking_delta;
@@ -86,16 +71,16 @@ void UpdateHomingMissile_pal(Moby *missile)
     }
     gravity_get_up_direction(missile->position, scratch, 1);
     qcopy(previous, missile->position);
-    target = state->target;
+    target = (void *)state->target;
     if (target) {
-        if (*(unsigned char *)(target + 0x20) == 0xFE) goto clear_target;
-        if (*(unsigned char *)(target + 0x20) == 0xFD) goto clear_target;
+        if (target->state == 0xFE) goto clear_target;
+        if (target->state == 0xFD) goto clear_target;
         if (moby_is_health_empty(target)) goto clear_target;
         {
             { float *t = delta;
-            FastVecSub(t, ((char *)state->target) + 0x10, missile->position);
+            FastVecSub(t, ((char *)(void *)state->target) + 0x10, missile->position);
             tracking_delta = t;
-            info = moby_get_private_value_0(state->target);
+            info = moby_get_private_value_0((void *)state->target);
             if (info) {
                 FastVecScale((char *)temp, (char *)scratch, *(float *)(info + 0x10));
                 FastVecAdd(tracking_delta, tracking_delta, temp);

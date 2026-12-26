@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/aranos_prison_swing.h"
 #include "structs/vector.h"
 
 
@@ -13,10 +14,10 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 void swing_apply_to_object(char *object) {
     Vec4 rotation, delta, world, initial;
     char *matrix;
-    char *vars = *(char **)(object + 0x68);
+    AranosPrisonSwingVars *vars = *(char **)(object + 0x68);
     char *angles = object + 0xF0;
     qcopy(&rotation, angles);
-    *(float *)(object + 0xF4) = *(float *)(vars + 0x80);
+    *(float *)(object + 0xF4) = vars->angle;
     matrix = object + 0xC0;
     euler_rotation_basis(matrix, angles);
     object += 0x10;
@@ -25,7 +26,7 @@ void swing_apply_to_object(char *object) {
     world.q = (VecQuad)initial.q;
     matrix_mul_vec3(&world, &world, matrix);
     FastVecAdd(&world, &world, object);
-    FastVecSub(&delta, vars + 0x70, &world);
+    FastVecSub(&delta, vars->unk_70, &world);
     FastVecAdd(object, object, &delta);
-    mat_combine_and_store(vars + 0x20, &delta, &rotation, angles);
+    mat_combine_and_store((char *)vars + 0x20, &delta, &rotation, angles);
 }

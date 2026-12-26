@@ -5,28 +5,11 @@
    daddu copy / addiu. The usual `timer = field++` gives an andi 0xFFFF instead.
    -O2 -G8 -ffunction-sections (config/cflags.txt). */
 #include "common.h"
+#include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarNebulaSwingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x4];
-    /* 0x28 */ f32 *unk_28;
-    /* 0x2C */ s32 sound;
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ f32 unk_40[4];
-} MaktarNebulaSwingPlatformVars;
 
 extern int g_swing_platform_initialized __attribute__((sda));
 extern int g_swing_platform_direction __attribute__((sda));
@@ -153,11 +136,11 @@ void swing_platform_update(Moby *actor) {
             } else state->unk_20 = 0;
         } else state->unk_20 = 0;
     }
-    ((PlatState *)state)->f[5] = FastAddRotations(state->unk_14, g_swing_platform_angle_step * 0.00029088825f);
+    state->unk_14 = FastAddRotations(state->unk_14, g_swing_platform_angle_step * 0.00029088825f);
     state->unk_18 += g_swing_platform_speed * 0.5f;
     if (state->unk_18 > 1.0f) state->unk_18 -= 1.0f;
     else if (state->unk_18 < -1.0f) state->unk_18 += 1.0f;
-    ApproachValue(((char *)state + 0x1C), 1.0f, 0.016666668f);
+    ApproachValue((((char *)&state->unk_1C)), 1.0f, 0.016666668f);
     gfx_add_draw_callback_first(gfx_draw_energy_sheet, actor);
     case 1:
     case 6:

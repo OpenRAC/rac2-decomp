@@ -1,20 +1,7 @@
 #include "common.h"
+#include "pvars/sliding_door4526.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlidingDoorVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ f32 unk_40[4];
-    /* 0x50 */ f32 unk_50[4];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ s32 unk_70;
-    /* 0x74 */ s32 unk_74;
-} SlidingDoorVars;
 
 extern int g_frame_l18_counter[] __attribute__((sda));
 extern u8 *g_moby_l18_table;
@@ -28,7 +15,7 @@ extern int door_check_close_condition(u8 *,u8 *);
 /* Slides the object along a straight line in one of two directions, switching
    direction when a trigger fires or the hero's presence changes. */
 void sliding_l18_door_update(Moby *moby) {
- SlidingDoorVars *vars=moby->pvars;
+ SlidingDoor4526Vars *vars=moby->pvars;
  switch(moby->state) {
  case 0:
   qcopy(vars->unk_40,moby->position);

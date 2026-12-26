@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/spark_burst_on.h"
 #include "structs/moby.h"
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -17,20 +18,20 @@ extern int g_spark_explode_color __attribute__((sda));
 void spark_burst_on_hit_update_pal(char *obj)
 {
     Moby *moby = obj;
-    char *state;
+    SparkBurstOnVars *state;
     float point[4];
 
     state = moby->pvars;
 
     switch (moby->state) {
     case 0:
-        if (*(int *)(state + 4) != 0)
+        if (state->unk_04 != 0)
             moby->flags |= MOBY_MIRRORED;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (moby_get_hit(moby, 0x4010000, 0) != 0) {
-            if (*(int *)state == 0)
+            if (state->unk_00 == 0)
                 moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;

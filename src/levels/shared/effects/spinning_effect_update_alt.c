@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/spinning_effect2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinningEffect2Vars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0xA];
-    /* 0x2A */ s16 unk_2A;
-    /* 0x2C */ u8 pad_2C[0x18];
-    /* 0x44 */ f32 player_distance;
-} SpinningEffect2Vars;
 
 extern char g_spawn_point[];
 extern float g_pickup_pull_distance;
@@ -128,7 +119,7 @@ void spinning_effect_update_alt(Moby *moby) {
     age = moby->state_time;
     if (age <= 65534) moby->state_time = age + 1;
     else moby->state_time = 0;
-    if (pvars->unk_2A != 0 && (moby->state_time & 31) == 0) {
+    if (pvars->staggered != 0 && (moby->state_time & 31) == 0) {
         FastVecScale(scratch_vector, pvars->unk_10, 6.0f);
         FastVecScale(scratch.late.trace, pvars->unk_10, -3.0f);
         FastVecAdd(scratch_vector, scratch_vector, moby->position);
@@ -151,6 +142,6 @@ void spinning_effect_update_alt(Moby *moby) {
         FastVecAdd(scratch.late.b, scratch.late.b, moby->position);
         if (CollLine(scratch.late.b, scratch.late.a, 18, 0, 0))
             qcopy(moby->position, g_spawn_point);
-        pvars->unk_2A = 0;
+        pvars->staggered = 0;
     }
 }

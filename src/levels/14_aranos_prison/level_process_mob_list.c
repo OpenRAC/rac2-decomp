@@ -1,5 +1,14 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/aranos_prison_lift.h"
+#include "pvars/aranos_prison_swing.h"
+#include "pvars/bobbing.h"
+#include "pvars/elevator_platform.h"
+#include "pvars/flying_away.h"
+#include "pvars/group_steering.h"
+#include "pvars/keyed_group.h"
+#include "pvars/scrolling_texture.h"
+#include "pvars/swinging_mover.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -8,13 +17,6 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LiftVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-} LiftVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct AranosPartSetupVars {
@@ -60,45 +62,6 @@ typedef struct AranosProjectileVars {
 } AranosProjectileVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct AranosPrisonLiftVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ s32 unk_70;
-    /* 0x74 */ s32 sound;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ f32 acceleration;
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ s32 unk_84;
-    /* 0x88 */ s32 cuboid_index;
-} AranosPrisonLiftVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosMobyPlaceVars {
-    /* 0x00 */ u8 pad_00[0x80];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-} AranosMobyPlaceVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosMobyForwardVars {
-    /* 0x00 */ s32 unk_00;
-} AranosMobyForwardVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BobbingVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-} BobbingVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct AranosMobyGetVars {
     /* 0x00 */ u8 pad_00[0x70];
     /* 0x70 */ s32 unk_70;
@@ -106,35 +69,6 @@ typedef struct AranosMobyGetVars {
     /* 0x78 */ s32 unk_78;
     /* 0x7C */ s32 unk_7C;
 } AranosMobyGetVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct KeyedGroupVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ u16 timer;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ void *child_28;
-    /* 0x2C */ void *child_2C;
-    /* 0x30 */ void *unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ u8 pad_38[0x8];
-    /* 0x40 */ s16 unk_40;
-    /* 0x42 */ s16 green_bits_42;
-    /* 0x44 */ s16 unk_44;
-    /* 0x46 */ s16 unk_46;
-    /* 0x48 */ s16 green_bits_48;
-    /* 0x4A */ s16 unk_4A;
-} KeyedGroupVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ScrollingTextureVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-} ScrollingTextureVars;
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern u8 g_item_slot_to_record[];
@@ -171,8 +105,6 @@ extern int fast_dec_word_timer(char *);
 extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion(void *, void *, void *);
 
-
-
 extern void func_321F58();
 extern char *func_328768();
 extern void func_328DA8();
@@ -200,7 +132,6 @@ extern char g_effect_entry_table_a[];
 /* func_L14_00304190 is defined in L14_00304190-zp.c (it clears a stack vector with por, which needs -frac2-zero-ti-por). */
 
 /* func_L14_00304280 lives in the -g8 sibling file (it reaches a global through $gp). */
-
 
 typedef struct {
     unsigned char pad00[0x30];
@@ -394,7 +325,6 @@ finish:
     }
 }
 
-
 /* Moves a flying object one step and checks what it hits. After enough steps a hit uses a different response. */
 void projectile_l14_update(Moby *moby) {
     struct {
@@ -474,8 +404,6 @@ finish:
     }
 }
 
-
-
 /* Tells whether the entity has its flag byte at +0x95 set to exactly 1. */
 int entity_is_flag_set(Moby *entity) {
     return ((s8)entity->behavior ^ 1) == 0;
@@ -513,7 +441,7 @@ extern int g_group_link_limit __attribute__((sda));
 void lift_clamp_group_riders_wide(Moby *self) {
     float inverse_basis[16];
     float offset[4];
-    LiftVars *vars = self->pvars;
+    AranosPrisonSwingVars *vars = self->pvars;
     unsigned short *id_entry;
     Moby *entity;
     int clamped;
@@ -563,12 +491,11 @@ void lift_clamp_group_riders_wide(Moby *self) {
 
 /* func_L14_003D18C8 is defined in L14_003D18C8.c. */
 
-
 /* func_L14_003DDD38 is defined in L14_00304190-g8.c (it reaches D_L14_001B259C through $gp). */
 
 /* Counts how many of the four child slots are in use. */
 int moby_count_used_child_slots(Moby *moby) {
-    int *slot = (int *)((int)moby->pvars + 0xE0);
+    int *slot = (int *)((u8 *)((SwingingMoverVars *)moby->pvars) + 0xE0);
     int count = 0;
     int i;
 
@@ -591,9 +518,9 @@ extern float func_324F78(float a, float b, float c);
    buffer (as retail does). */
 void moby_place_from_group_matrices(Moby *self, float angle_step) {
     char buf[16];
-    AranosMobyPlaceVars *vars = self->pvars;
-    char *mB0 = (char *)vars + 0xB0;
-    char *mC0 = (char *)vars + 0xC0;
+    SwingingMoverVars *vars = self->pvars;
+    char *mB0 = (char *)vars->unk_0B0;
+    char *mC0 = (char *)vars->unk_0C0;
     char *m10 = self->position;
     char *mD0 = self->rot_rows[1];
     char *mE0 = self->rot_rows[2];
@@ -602,10 +529,10 @@ void moby_place_from_group_matrices(Moby *self, float angle_step) {
 
     func_2F5C68(buf, m10, mB0);
     func_328340(buf, buf, mC0, angle_step);
-    f0 = vars->unk_80 + angle_step;
-    vars->unk_80 = f0;
+    f0 = vars->unk_080 + angle_step;
+    vars->unk_080 = f0;
     func_2F5F18(buf, buf,
-                func_324F78(vars->unk_84, vars->unk_88, f0 * 0.63661977f));
+                func_324F78(vars->unk_084, vars->unk_088, f0 * 0.63661977f));
     func_2F5C38(m10, mB0, buf);
     func_2F5F18(mD0, mC0, 1.0f);
     func_2F5F18(mE0, buf, -1.0f);
@@ -618,7 +545,7 @@ void moby_place_from_group_matrices(Moby *self, float angle_step) {
 
 /* Wakes every child object that has a non-zero value in its state block. */
 void moby_wake_children(Moby *moby) {
-    char **slot = (char **)((int)moby->pvars + 0xE0);
+    char **slot = (char **)((u8 *)((SwingingMoverVars *)moby->pvars) + 0xE0);
     int i;
 
     for (i = 3; i >= 0; i--) {
@@ -786,7 +713,7 @@ extern int g_group_link_limit __attribute__((sda));
 void lift_clamp_group_riders(Moby *self) {
     float inverse_basis[16];
     float offset[4];
-    LiftVars *vars = self->pvars;
+    ElevatorPlatformVars *vars = self->pvars;
     unsigned short *id_entry;
     Moby *entity;
     int clamped;
@@ -854,12 +781,11 @@ void moby_l14_set_state_value(Moby *moby, int value) {
 /* Builds a position from the object and passes it, with a target, to another routine. */
 void moby_forward_transform_to_handler(Moby *moby, char *target) {
     char buf[16];
-    AranosMobyForwardVars *vars = moby->pvars;
+    FlyingAwayVars *vars = moby->pvars;
 
     func_2F5C38(buf, moby->rot_rows, moby->position);
     func_4209A0(vars->unk_00, buf, target);
 }
-
 
 /* Makes the object bob up and down smoothly around its start height. */
 void bobbing_update(Moby *moby) {
@@ -880,7 +806,6 @@ void bobbing_update(Moby *moby) {
         break;
     }
 }
-
 
 /* func_L14_003E1E78 is in its -g8 unit. */
 
@@ -941,7 +866,7 @@ extern float func_2F6CC8(float a0, float a1);
    the angle at +0xF0 down by half a degree a tick toward -pi/2 while keeping a sound playing,
    and stops the sound when the turn is over. */
 void group_steering_update(Moby *self) {
-    char *vars = self->pvars;
+    GroupSteeringVars *vars = self->pvars;
     VoicePoolRow *voice;
     VoicePoolRow *held_voice;
     int voice_slot;
@@ -949,7 +874,7 @@ void group_steering_update(Moby *self) {
     switch (self->state) {
     case 0:
         func_321F58(self, 1, -1);
-        *(int *)vars = -1;
+        vars->voice_slot = -1;
         break;
     case 1:
         if (func_332310(self) != 0) {
@@ -958,20 +883,20 @@ void group_steering_update(Moby *self) {
         break;
     case 2:
         if (self->rot[0] > -1.5707964f) {
-            voice = VOICE_ROW(*(int *)vars);
+            voice = VOICE_ROW(vars->voice_slot);
             if ((int)voice->voice.moby != (int)self || voice->voice.state == VOICE_FREE) {
-                *(int *)vars = func_369AD0(0, 4, self);
+                vars->voice_slot = func_369AD0(0, 4, self);
             }
             self->rot[0] = func_2F6CC8(self->rot[0], 0.0087266471f);
         }
-        voice_slot = *(int *)vars;
+        voice_slot = vars->voice_slot;
         if (voice_slot != -1) {
             held_voice = VOICE_ROW(voice_slot);
             if ((int)held_voice->voice.moby == (int)self && held_voice->voice.state != VOICE_FREE) {
                 func_3697D0(voice_slot);
             }
         }
-        *(int *)vars = -1;
+        vars->voice_slot = -1;
         break;
     }
 }
@@ -1047,9 +972,9 @@ void keyed_group_update(Moby *self)
         moby_update_keyframe_span_blend((char *)self);
         break;
     }
-    if (vars->unk_34 != 0) {
+    if (vars->wrap_count != 0) {
         if (FastDecTimer(&vars->timer) != 0) {
-            vars->timer = *(unsigned short *)&vars->unk_34;
+            vars->timer = *(unsigned short *)&vars->wrap_count;
             for (id_entry = g_group_entity_lists[self->group];
                  self->group != 0xFF && self->group <= g_group_link_limit && id_entry != 0 &&
                  ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_group_entity_lists[self->group]);
@@ -1082,11 +1007,11 @@ void keyed_group_update(Moby *self)
 /* Keeps a ring of eight values up to date and picks state 1 or 2 depending on whether the current index is even or odd. */
 void AdvanceRingState(Moby *moby)
 {
-    s16 *ring = moby->pvars;
-    while (ring[10] < ring[ring[11]]) {
-        ring[11] = (ring[11] + 1) % 8;
+    KeyedGroupVars *ring = moby->pvars;
+    while (*(s16 *)&ring->timer < ((s16 *)ring)[ring->key_index]) {
+        ring->key_index = (ring->key_index + 1) % 8;
     }
-    if (((u16)ring[11] & 1) == 0) {
+    if (((u16)ring->key_index & 1) == 0) {
         if (moby->state != 1)
             func_321F58(moby, 1, -1);
     } else {
@@ -1108,7 +1033,7 @@ void moby_clear_linked_flag(Moby *moby) {
 /* Copies the two packed colour words and the key word into the linked object and turns its flag on. */
 void moby_send_colors_to_linked(Moby *moby) {
     KeyedGroupVars *vars = moby->pvars;
-    char *linked = vars->unk_30;
+    char *linked = vars->linked;
 
     if (linked != 0) {
         char *linked_vars = *(char **)(linked + 0x68);
@@ -1127,14 +1052,14 @@ void moby_send_colors_to_linked(Moby *moby) {
 /* Sends fade values and colours to the two child objects when the current key index is odd. */
 void moby_set_child_fade_colors(Moby *moby) {
     KeyedGroupVars *vars = moby->pvars;
-    short index = vars->unk_16;
+    short index = vars->key_index;
     if ((short)(index % 2) == 1) {
         int start_key = ((short *)vars)[index];
         int end_key = ((short *)vars)[(index + 1) % 8];
         Moby *child;
         char *child_vars;
         int green_bits;
-        child = vars->child_28;
+        child = (void *)vars->child_28;
         if (child) {
             child_vars = child->pvars;
             *(int *)(child_vars + 0x14) = (short)vars->timer - start_key;
@@ -1145,7 +1070,7 @@ void moby_set_child_fade_colors(Moby *moby) {
             *(int *)(child_vars + 0x34) = *(int *)(child_vars + 0x3C) = (vars->unk_4A << 16) | green_bits | vars->unk_46;
             *(float *)(child_vars + 0xC) = 1.0f;
         }
-        child = vars->child_2C;
+        child = (void *)vars->child_2C;
         if (child) {
             child_vars = child->pvars;
             *(int *)(child_vars + 0x14) = (short)vars->timer - start_key;

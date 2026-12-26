@@ -45,12 +45,12 @@ int trooper_init_spawned(Moby *obj, char *pos, char *rot)
         trooper_destroy_parts(obj);
         ret = 0;
     } else {
-        vars->unk_20 = vars->unk_24;
-        vars->unk_178 = 0;
-        anim_start_immediate(vars->child_254, 2, 0);
-        st.a = (s32)vars->child_254;
-        st.b = (s32)vars->child_258;
-        st.c = (s32)vars->child_25C;
+        vars->info.health = vars->info.max_health;
+        vars->reaction.flags = 0;
+        anim_start_immediate((void *)vars->child_254, 2, 0);
+        st.a = (s32)(void *)vars->child_254;
+        st.b = (s32)(void *)vars->child_258;
+        st.c = (s32)(void *)vars->child_25C;
         arg = st;
         moby_fuse_linked_objects(obj, pos, rot, &arg, 3);
         ret = 1;

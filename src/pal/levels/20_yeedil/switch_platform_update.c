@@ -1,17 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/yeedil_switch_platform.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilSwitchPlatformVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ u8 pad_04[0x4];
-    /* 0x08 */ f32 acceleration;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ s32 unk_14;
-} YeedilSwitchPlatformVars;
 
 extern void moby_set_state(int, int, int);
 extern void *jtbl_002B5960[];

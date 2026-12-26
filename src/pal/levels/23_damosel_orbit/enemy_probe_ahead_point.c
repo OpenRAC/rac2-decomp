@@ -1,35 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselEnemyProbeVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ u8 pad_58[0x214];
-    /* 0x26C */ s16 unk_26C;
-    /* 0x26E */ u16 unk_26E;
-} DamoselEnemyProbeVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselChildVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 rate_a;
-    /* 0x68 */ f32 rate_b;
-    /* 0x6C */ f32 rate_c;
-    /* 0x70 */ u8 pad_70[0x210];
-    /* 0x280 */ f32 unk_280[4];
-    /* 0x290 */ u8 pad_290[0x10];
-    /* 0x2A0 */ void *unk_2A0;
-    /* 0x2A4 */ u8 pad_2A4[0x2];
-    /* 0x2A6 */ s16 timer;
-    /* 0x2A8 */ u8 pad_2A8[0x4];
-    /* 0x2AC */ s32 brake;
-} DamoselChildVars;
 
 extern int g_child_orientation_timer __attribute__((sda));
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
@@ -63,7 +38,7 @@ extern int CollLine(void *, void *, int, int, int);
 /* Looks for a point to move to by casting a ray ahead; on a wall hit picks a point away from it and starts a timed dodge. Returns 1 if one was found. (PAL) */
 int enemy_probe_ahead_point_pal(Moby *moby) {
     VecQuad loc[8];
-    DamoselEnemyProbeVars *vars = moby->pvars;
+    DamoselEnemy2Vars *vars = moby->pvars;
     int random_index;
     VecQuad *hit_ptr;
     VecQuad *normal_ptr;
@@ -71,13 +46,13 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
     VecQuad *dest_ptr;
 
     loc[1] = 0;
-    F(1, 2) = vars->unk_54 + vars->unk_50;
+    F(1, 2) = vars->move.clearance + vars->move.radius;
     loc[2] = 0;
     F(2, 0) = 4.0f;
     loc[0] = loc[1];
     random_index = math_random_int_below(8);
     F(2, 1) = (float)random_index * 0.4285714626f + -1.5f;
-    F(2, 2) = vars->unk_54 + vars->unk_50;
+    F(2, 2) = vars->move.clearance + vars->move.radius;
     loc[1] = loc[2];
     FastVecScale(loc, moby->rot_rows[2], F(0, 2));
     FastVecAdd(loc, loc, moby->position);
@@ -99,7 +74,7 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
     FastVecScale(&loc[4], normal_ptr, d); }
     FastVecSub(&loc[6], &loc[3], &loc[4]);
     vec_scale_to_length(&loc[6], &loc[6], -30.0f);
-    target_ptr = (VecQuad *)((char *)vars + 0x2D0);
+    target_ptr = (VecQuad *)vars->unk_2D0;
     FastVecAdd(target_ptr, moby->position, &loc[6]);
     dest_ptr = &loc[7];
     FastVecSub(dest_ptr, target_ptr, g_hero.motion.gravity_point);
@@ -108,7 +83,7 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
     qcopy(target_ptr, dest_ptr);
     random_index = g_enemy_timer_base;
     vars->unk_26C = 1;
-    vars->unk_26E = ((s32)(g_enemy_timer_base + math_random_int_range(-random_index / 2, random_index / 2)) * 5 + 2) / 6;
+    vars->timer_26E = ((s32)(g_enemy_timer_base + math_random_int_range(-random_index / 2, random_index / 2)) * 5 + 2) / 6;
     vec_scale_to_length(normal_ptr, normal_ptr, 10.0f);
     FastVecAdd(normal_ptr, normal_ptr, hit_ptr);
     return 1;
@@ -120,24 +95,24 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
 void child_update_orientation_pal(Moby *moby) {
     VecQuad hero_dir[1], joint_matrix[3], twist_a[1], back_dir[1], twist_matrix[3], back_dir_2[1];
     float zero_a, zero_b;
-    DamoselChildVars *vars = moby->pvars;
+    DamoselEnemy2Vars *vars = moby->pvars;
     float heading;
     float min_speed;
     float max_speed;
     float accel;
 
-    if (moby->behavior == 2 || vars->timer != 0)
+    if (moby->behavior == 2 || vars->timer_2A6 != 0)
         moby_transform_joint_to_world(moby, 1, ((char *)vars->unk_2A0) + 0x10);
     else
         moby_copy_joint_transform_to_object(moby, vars->unk_2A0, 1, 0);
     if (moby->behavior == 2) {
-        if (vars->timer == 0)
+        if (vars->timer_2A6 == 0)
             vars->brake = 0;
         FastVecSub(hero_dir, g_hero.motion.pos, ((char *)vars->unk_2A0) + 0x10);
         heading = vec_get_heading_angle(vars->unk_2A0, hero_dir, 0);
-        max_speed = vars->rate_b + vars->rate_b;
-        min_speed = vars->rate_a;
-        accel = vars->rate_c;
+        max_speed = vars->move.turn_braking + vars->move.turn_braking;
+        min_speed = vars->move.turn_accel;
+        accel = vars->move.max_turn_speed;
         zero_a = 0;
         math_approach_target_with_direction_mode(&zero_a, heading, min_speed, max_speed, accel, &vars->brake, 0);
         qzero_nc(twist_a);
@@ -149,11 +124,11 @@ void child_update_orientation_pal(Moby *moby) {
         func_002A0F48(vars->unk_2A0);
         FastVecScale(back_dir, vars->unk_280, -1.0f);
         mat_align_to_dir(((char *)vars->unk_2A0) + 0xC0, back_dir, 0);
-        vars->timer = ((s32)(g_child_orientation_timer) * 5 + 2) / 6;
+        vars->timer_2A6 = ((s32)(g_child_orientation_timer) * 5 + 2) / 6;
         return;
     }
     {
-        short v = vars->timer;
+        short v = vars->timer_2A6;
 
         if (v != 0) {
             if (v == ((s32)(g_child_orientation_timer) * 5 + 2) / 6)
@@ -165,9 +140,9 @@ void child_update_orientation_pal(Moby *moby) {
             qzero_nc(twist_a);
             matrix_mul_vec3(hero_dir, hero_dir, joint_matrix);
             heading = vec_get_heading_angle(vars->unk_2A0, hero_dir, 0);
-            min_speed = vars->rate_a + vars->rate_a;
-            accel = vars->rate_c;
-            max_speed = vars->rate_b * 4.0f;
+            min_speed = vars->move.turn_accel + vars->move.turn_accel;
+            accel = vars->move.max_turn_speed;
+            max_speed = vars->move.turn_braking * 4.0f;
             zero_b = 0;
             math_approach_target_with_direction_mode(&zero_b, heading, min_speed, max_speed, accel, &vars->brake, 0);
             qzero_nc(back_dir);
@@ -179,7 +154,7 @@ void child_update_orientation_pal(Moby *moby) {
             func_002A0F48(vars->unk_2A0);
             FastVecScale(back_dir_2, vars->unk_280, -1.0f);
             mat_align_to_dir(((char *)vars->unk_2A0) + 0xC0, back_dir_2, 0);
-            FastDecTimer((short *)&vars->timer);
+            FastDecTimer((short *)&vars->timer_2A6);
         }
     }
 }

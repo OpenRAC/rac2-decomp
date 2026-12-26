@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* -mno-split-addresses unit: an absolute access that cc1 does not treat as small data stays one
    macro instruction (length 2, never in a delay slot), which the assembler expands with the
@@ -21,9 +22,9 @@ extern void value_set_entry_by_index(int, int);
 /* Once the level's mode word reaches 6 and the timer at D_L01_001AEC38 has run out, raises the
    one-shot flag and starts the sequence (mode 2 first rearms the timer to 0x42). A fresh
    object (state 0) clears its byte at +0x30. */
-void oozla_intro_sequence_trigger(char *effect_object) {
-    if (*(unsigned char *)(effect_object + 0x20) == 0)
-        *(unsigned char *)(effect_object + 0x30) = 0xFF;
+void oozla_intro_sequence_trigger(Moby *effect_object) {
+    if (effect_object->state == 0)
+        effect_object->update_dist = 0xFF;
     if (g_oozla_intro_stage == 2)
         g_oozla_intro_timer = 0x42;
     if (g_oozla_intro_stage < 6)

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/triggered_flash.h"
 #include "structs/moby.h"
 
 
@@ -18,7 +19,7 @@ extern int g_oozla_intro_timer;
 extern int ref_L01_00412E00_00 __attribute__((sda));
 /* Counts itself, waits for the player to trigger it and then flashes an effect. */
 void triggered_flash_update(Moby *moby) {
-    unsigned char *vars = moby->pvars;
+    TriggeredFlashVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -26,7 +27,7 @@ void triggered_flash_update(Moby *moby) {
         func_3248E0(moby, 1, -1);
         break;
     case 1:
-        if (func_326C70(moby, 0x04010000, 0) != 0 && *(int *)vars == 0) {
+        if (func_326C70(moby, 0x04010000, 0) != 0 && vars->unk_00 == 0) {
             ref_L01_00412E00_00 = g_oozla_intro_timer - 1;
             func_3248E0(moby, 2, -1);
         }

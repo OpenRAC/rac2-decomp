@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/hero_pull_and_hurt_on_contact.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -40,7 +41,7 @@ extern void ref_L16_003D6D00_09(s32, s32);
 
 /* Pulls the hero to this object and hurts him when he is in range. */
 void hero_pull_and_hurt_on_contact(Moby *moby) {
-    s32 *vars;
+    HeroPullAndHurtOnContactVars *vars;
     s8 *hero;
     s8 *hero_base;
     s8 *hero_pos;
@@ -52,11 +53,11 @@ void hero_pull_and_hurt_on_contact(Moby *moby) {
         (moby->state) = 1;
     }
     hero = &g_hero.motion;
-    if (ref_L16_003D6D00_02(hero, *vars) != 0) {
+    if (ref_L16_003D6D00_02(hero, vars->unk_00) != 0) {
         hero_base = hero - 0x80;
         if ((*(s32 *)((s8 *)(hero_base) + (0x229C))) != 0xF) {
             hero_pos = hero + 0x270;
-            ref_L16_003D6D00_03(hero_pos, g_snivelak_cuboid_table + (*vars << 7) + 0x30, hero);
+            ref_L16_003D6D00_03(hero_pos, g_snivelak_cuboid_table + (vars->unk_00 << 7) + 0x30, hero);
             ref_L16_003D6D00_04(hero_pos, hero_pos, 1.0f);
             (*(f32 *)((s8 *)(hero_base) + (0x2FC))) = 2.0f;
             (*(s16 *)((s8 *)(hero_base) + (0x218))) = 5;

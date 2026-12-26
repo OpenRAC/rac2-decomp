@@ -2,19 +2,19 @@
 
 extern float g_hud_scale[] __attribute__((sda));
 extern void SetupGifPaging(int);
-extern void resident_tab_menu_draw_alt(void);
+extern void resident_tab_screen_draw_alt(void);
 extern char *GetLocalizedString(s32);
 extern int text_draw_centered_small(int, int, u64, u8 *, int);
 extern void DoGifPaging(void);
 
 /* Draw centered text in scaled screen coordinates. */
-int menu_draw_centered_text(void)
+int options_page_draw(void)
 {
     float position;
     int y;
 
     SetupGifPaging(0);
-    resident_tab_menu_draw_alt();
+    resident_tab_screen_draw_alt();
     position = 329.0f;
     y = (int)(g_hud_scale[0] * position + 0.5f);
     /* One-pass text draw group after coordinate conversion. */

@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/kilonoid.h"
 #include "structs/hero.h"
 extern float g_synthenoid_yaw_rate __attribute__((sda));
 extern float g_synthenoid_pitch_rate __attribute__((sda));
@@ -25,71 +27,71 @@ extern float ref_L00_003EBC68_11(float, float);
 extern void ref_L00_003EBC68_12(void *, void *, void *, float, float, float);
 
 /* Moves a Synthenoid: it follows the player, keeps its distance and bobs up and down (PAL). */
-void synthenoid_l00_update_movement_pal(char *object, char *state)
+void synthenoid_l00_update_movement_pal(Moby *object, KilonoidVars *state)
 {
     float difference[4], offset[4];
     float distance, angle, correction, speed;
     int hit;
     char *target;
-    ref_L00_003EBC68_00(difference, state, object + 0x10);
-    distance = ref_L00_003EBC68_01(object + 0x10, &g_hero.motion);
-    ref_L00_003EBC68_01(object + 0x10, state);
-    switch (*(unsigned char *)(object + 0xbc)) {
+    ref_L00_003EBC68_00(difference, state, object->position);
+    distance = ref_L00_003EBC68_01(object->position, &g_hero.motion);
+    ref_L00_003EBC68_01(object->position, state);
+    switch (object->unk_BC) {
     case 0:
-        ref_L00_003EBC68_02(object, state, state + 0x30,
+        ref_L00_003EBC68_02(object, state, &state->unk_30,
                            0.0025132746f, 0.0012566373f, 0.2303835f);
-        *(unsigned char *)(object + 0xbc) = 2;
+        object->unk_BC = 2;
         break;
     case 2:
-        target = *(char **)(state + 0x28);
+        target = (char *)state->target;
         if (!target)
-            ref_L00_003EBC68_02(object, state, state + 0x30,
+            ref_L00_003EBC68_02(object, state, &state->unk_30,
                                0.0025132746f, 0.0012566373f, 0.2303835f);
         else
-            ref_L00_003EBC68_02(object, target + 0x10, state + 0x30,
+            ref_L00_003EBC68_02(object, target + 0x10, &state->unk_30,
                                g_synthenoid_yaw_rate * 6.981318e-06f,
                                g_synthenoid_pitch_rate * 6.981318e-06f,
                                g_synthenoid_turn_rate * 0.0003490659f);
         ref_L00_003EBC68_03(difference, difference, 0.048f);
-        ref_L00_003EBC68_00(difference, difference, state + 0x10);
+        ref_L00_003EBC68_00(difference, difference, &state->unk_10);
         if (distance > 1.3f)
             ref_L00_003EBC68_03(difference, difference, 0.1872f);
         else
             ref_L00_003EBC68_03(difference, difference, 0.36f);
         difference[2] *= 0.88f;
-        ref_L00_003EBC68_04(state + 0x10, state + 0x10, difference);
-        if (*(unsigned char *)(object + 0x20) == 2)
-            ref_L00_003EBC68_05(state + 0x10, state + 0x10, 0.054000005f);
-        hit = ref_L00_003EBC68_06(object, state + 0x10, 0, 1.0f, 0.5f, 0.0f);
-        speed = ref_L00_003EBC68_07(state + 0x10);
+        ref_L00_003EBC68_04(&state->unk_10, &state->unk_10, difference);
+        if (object->state == 2)
+            ref_L00_003EBC68_05(&state->unk_10, &state->unk_10, 0.054000005f);
+        hit = ref_L00_003EBC68_06(object, &state->unk_10, 0, 1.0f, 0.5f, 0.0f);
+        speed = ref_L00_003EBC68_07(&state->unk_10);
         if (hit) {
             if (speed < 0.005f) {
-                if (++*(unsigned char *)(state + 0x26) > 17 && !*(unsigned char *)(object + 0x31)) {
-                    qcopy(object + 0x10, state);
-                    *(unsigned char *)(state + 0x26) = 0;
+                if (++*(unsigned char *)&state->unk_26 > 17 && !object->in_view) {
+                    qcopy(object->position, state);
+                    state->unk_26 = 0;
                 }
             }
         } else {
-            *(unsigned char *)(state + 0x26) = 0;
+            state->unk_26 = 0;
         }
         if (distance < 1.1f) {
             correction = 1.1f - distance;
-            angle = ref_L00_003EBC68_08(g_hero.motion.pos[0] - *(float *)(object + 0x10),
-                                      g_hero.motion.pos[1] - *(float *)(object + 0x14));
-            *(float *)(state + 0x10) -= correction * ref_L00_003EBC68_09(angle) * 0.14400001f;
-            *(float *)(state + 0x14) -= correction * ref_L00_003EBC68_10(angle) * 0.14400001f;
+            angle = ref_L00_003EBC68_08(g_hero.motion.pos[0] - object->position[0],
+                                      g_hero.motion.pos[1] - object->position[1]);
+            state->unk_10 -= correction * ref_L00_003EBC68_09(angle) * 0.14400001f;
+            state->unk_14 -= correction * ref_L00_003EBC68_10(angle) * 0.14400001f;
         }
         break;
     default:
-        *(unsigned char *)(object + 0xbc) = 0;
-        if (distance > 1.3f) *(unsigned char *)(object + 0xbc) = 2;
+        object->unk_BC = 0;
+        if (distance > 1.3f) object->unk_BC = 2;
         break;
     }
-    *(float *)(state + 0x54) = ref_L00_003EBC68_11(*(float *)(state + 0x54), g_synthenoid_turn_limit);
-    ref_L00_003EBC68_03(offset, object + 0xe0, *(float *)(state + 0x50));
-    ref_L00_003EBC68_00(object + 0x10, object + 0x10, offset);
-    *(float *)(state + 0x50) = ref_L00_003EBC68_10(*(float *)(state + 0x54)) * g_synthenoid_turn_scale;
-    ref_L00_003EBC68_03(offset, object + 0xe0, *(float *)(state + 0x50));
-    ref_L00_003EBC68_04(object + 0x10, object + 0x10, offset);
-    ref_L00_003EBC68_12(object, state + 0x48, state + 0x4c, g_synthenoid_move_param, g_synthenoid_move_param_b, g_synthenoid_move_param_c);
+    state->unk_54 = ref_L00_003EBC68_11(state->unk_54, g_synthenoid_turn_limit);
+    ref_L00_003EBC68_03(offset, object->rot_rows[2], *(float *)&state->unk_50);
+    ref_L00_003EBC68_00(object->position, object->position, offset);
+    *(float *)&state->unk_50 = ref_L00_003EBC68_10(state->unk_54) * g_synthenoid_turn_scale;
+    ref_L00_003EBC68_03(offset, object->rot_rows[2], *(float *)&state->unk_50);
+    ref_L00_003EBC68_04(object->position, object->position, offset);
+    ref_L00_003EBC68_12(object, &state->unk_48, &state->unk_4C, g_synthenoid_move_param, g_synthenoid_move_param_b, g_synthenoid_move_param_c);
 }

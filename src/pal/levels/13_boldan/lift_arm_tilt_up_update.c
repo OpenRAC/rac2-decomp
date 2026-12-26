@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/lift_arm_tilt_up.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LiftArmTiltUpUpdateVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-} LiftArmTiltUpUpdateVars;
 
 /* func_PAL_L13_00403080, the PAL copy of func_L13_003FE970: the same C, where template sibling func_PAL_L13_00402E14. */
 
@@ -25,10 +20,10 @@ extern s32 func_2AF870(u8 *);
 extern u8 g_str_rising_platform_sound[];
 
 void lift_arm_tilt_up_update_pal(Moby *moby) {
-    LiftArmTiltUpUpdateVars *vars = moby->pvars;
+    LiftArmTiltUpVars *vars = moby->pvars;
     f32 vec[4];
 
-    if (*(s32 *)vars != 0) {
+    if (vars->unk_00 != 0) {
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f) {
             if (moby->state == 0) {
                 moby->state = 1;

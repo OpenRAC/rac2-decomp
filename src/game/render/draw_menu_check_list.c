@@ -31,7 +31,7 @@ extern void DrawMenuCheckBox(int, int, int);
 
 /* Draws a titled list of the active entries, each with a check box showing its bit in the mask;
    the selected row is highlighted and scrolled into view. Returns 2. */
-int DrawMenuCheckList(CheckListMenu *menu)
+int mission_list_draw(CheckListMenu *menu)
 {
     TextBox text_box, initial_box;
     int checked_mask;

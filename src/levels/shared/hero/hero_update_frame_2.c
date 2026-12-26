@@ -1,6 +1,6 @@
 #include "names.h"
 /* Player frame update: the ordered resident-player steps while control is active.
-   The player record is reached through pointer locals (one per stretch, sharing the
+   The player record is reached through pointer locals (one per frame, sharing the
    %hi of g_hero) and the control mode is a macro-addressed word. */
 #include "common.h"
 #include "structs/hero.h"

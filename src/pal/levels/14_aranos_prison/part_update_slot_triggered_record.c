@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/lift_scene.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosPartVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ void *unk_14;
-} AranosPartVars;
 
 extern float g_searchlight_effect_x __attribute__((sda));
 extern float g_searchlight_effect_y __attribute__((sda));
@@ -23,7 +18,7 @@ typedef struct {
    floats. If none passes, frees the record. */
 void part_update_slot_triggered_record_pal(Moby *moby)
 {
-    AranosPartVars *state = moby->pvars;
+    LiftSceneVars *state = moby->pvars;
     int *slot = (int *)((char *)state + 0x20);
     int i;
 

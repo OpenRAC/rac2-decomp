@@ -25,7 +25,7 @@ extern StreamReads g_copy_setup_data;
 extern int load_start_disc_read(int, int, int);
 
 /* Starts the read of the first, then the second stream once the loader is idle: states 0 to 4, or -1 when a read is refused. */
-int menu_stream_reads_update_us2(Handles *handles)
+int controls_help_pictures_update_us2(Handles *handles)
 {
     switch (handles->state) {
     case 0:

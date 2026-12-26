@@ -3,6 +3,8 @@
  * functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "pvars/point_route.h"
+#include "pvars/space_explosion.h"
 #include "structs/camera_view.h"
 #include "structs/explosion.h"
 #include "structs/glow_rings.h"
@@ -11,7 +13,6 @@
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
-
 
 extern int func_001163B0(void); /* rand */
 extern int func_332AB8(int below); /* math_random_int_below (assumed) */
@@ -43,7 +44,7 @@ extern int g_glow_effect_blends[] __attribute__((sda));
    off the moby on each axis, and one glow. */
 void part_reset_emitter_slot_effect(Moby *moby)
 {
-    s32 *slot = moby->pvars;
+    SpaceExplosionVars *slot = moby->pvars;
     f32 *position = moby->position;
     int i, j;
     float *group_position;
@@ -52,43 +53,43 @@ void part_reset_emitter_slot_effect(Moby *moby)
         for (j = 0; j < POINT_COUNT; j++) {
             float speed = math_random_float_range(0.5f, 4.0f);
 
-            vec_clear_128(g_emitter_vertex_offsets[*slot][i][j]);
-            g_emitter_vertex_speeds[*slot][i][j] = speed;
+            vec_clear_128(g_emitter_vertex_offsets[slot->unk_00][i][j]);
+            g_emitter_vertex_speeds[slot->unk_00][i][j] = speed;
         }
-        qcopy_nc(g_emitter_group_positions[*slot][i], position);
-        g_emitter_group_timers[*slot][i] = 6;
-        g_emitter_group_alphas[*slot][i] = func_001163B0() % 128 + 128;
-        g_emitter_group_fade_rates[*slot][i] = func_001163B0() % 2 + 6;
+        qcopy_nc(g_emitter_group_positions[slot->unk_00][i], position);
+        g_emitter_group_timers[slot->unk_00][i] = 6;
+        g_emitter_group_alphas[slot->unk_00][i] = func_001163B0() % 128 + 128;
+        g_emitter_group_fade_rates[slot->unk_00][i] = func_001163B0() % 2 + 6;
         /* KEPT: the offsets by hand; indexes compile to another order. */
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
-            int offset = i * 16 + *slot * 64;
+            int offset = i * 16 + slot->unk_00 * 64;
 
             group_position = (float *)((char *)g_emitter_group_positions + offset);
             group_position[0] += jitter;
         }
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
-            int offset = i * 16 + *slot * 64;
+            int offset = i * 16 + slot->unk_00 * 64;
 
             group_position = (float *)((char *)g_emitter_group_positions + offset);
             group_position[1] += jitter;
         }
         {
             float jitter = math_random_float_range(0.0f, 0.5f) + -0.25f;
-            int offset = i * 16 + *slot * 64;
+            int offset = i * 16 + slot->unk_00 * 64;
 
             group_position = (float *)((char *)g_emitter_group_positions + offset);
             group_position[2] += jitter;
         }
     }
-    g_glow_effect_scales[*slot] = 0.01f;
-    g_glow_effect_alphas[*slot] = 128;
-    g_glow_effect_sizes[*slot] = 0.1f;
-    g_glow_effect_timers[*slot] = 6;
-    g_glow_effect_blends[*slot] = 128;
-    g_glow_effect_angles_a[*slot] = 0.0f;
-    g_glow_effect_angles_b[*slot] = 0.0f;
+    g_glow_effect_scales[slot->unk_00] = 0.01f;
+    g_glow_effect_alphas[slot->unk_00] = 128;
+    g_glow_effect_sizes[slot->unk_00] = 0.1f;
+    g_glow_effect_timers[slot->unk_00] = 6;
+    g_glow_effect_blends[slot->unk_00] = 128;
+    g_glow_effect_angles_a[slot->unk_00] = 0.0f;
+    g_glow_effect_angles_b[slot->unk_00] = 0.0f;
 }
 
 /* Gives a quad its default corners, a square of 2 by 2 around its middle, and its clamp and filter settings. */
@@ -124,27 +125,6 @@ typedef struct {
     /* 0x40 */ u8 unk_40[0x40];
 } SpawnArea;
 
-/* The parts of a ship's own data that this file reads. */
-typedef struct {
-    /* 0x000 */ u8 unk_000[0x40];
-    /* 0x040 */ Moby *parts_40[4]; /* mobys that move with it, 0: none; the same for the other parts */
-    /* 0x050 */ Moby *part_50;
-    /* 0x054 */ u8 unk_054[0x58];
-    /* 0x0AC */ Moby *part_AC;
-    /* 0x0B0 */ u8 unk_0B0[0xD0];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 unk_184[0x34];
-    /* 0x1B8 */ s32 unk_1B8;
-    /* 0x1BC */ u8 unk_1BC[4];
-    /* 0x1C0 */ s32 unk_1C0;
-    /* 0x1C4 */ s32 unk_1C4;
-    /* 0x1C8 */ s32 unk_1C8; /* 120: maybe frames */
-    /* 0x1CC */ u8 unk_1CC[0x24];
-    /* 0x1F0 */ Moby *parts_1F0[7];
-    /* 0x20C */ u8 unk_20C[0x68];
-    /* 0x274 */ Moby *parts_274[2];
-} ShipVars;
-
 extern SpawnArea *g_feltzin_enemy_table __attribute__((sda));
 extern int g_feltzin_challenge_state[]; /* the first one is the number of the area */
 extern char *moby_get_motion_data(void *moby);
@@ -153,7 +133,7 @@ extern void moby_init_spawned_sub_object(void *moby, int);
 /* Starts a moby at a random place in the area of the current challenge, very small at first. */
 void moby_init_effect_from_table(Moby *moby)
 {
-    ShipVars *vars = moby->pvars;
+    PointRouteVars *vars = moby->pvars;
     SpawnArea *area;
     float distance, yaw, pitch;
 
@@ -162,10 +142,10 @@ void moby_init_effect_from_table(Moby *moby)
     *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
     moby_init_spawned_sub_object(moby, 1);
     area = g_feltzin_enemy_table + g_feltzin_challenge_state[0];
-    vars->unk_1C8 = 120;
-    vars->unk_1C0 = -1;
-    vars->unk_1C4 = -1;
-    vars->unk_180 = 1.0f;
+    vars->timer = 120;
+    vars->sound_1C0 = -1;
+    vars->sound_1C4 = -1;
+    vars->info.health = 1.0f;
     distance = math_random_float_range(0.0f, area->radius);
     yaw = math_random_angle();
     pitch = math_random_angle();
@@ -181,68 +161,68 @@ extern void moby_copy_transform(void *owner, void *part);
 /* Moves the fifteen parts of a moby along with it, those that are there. */
 void moby_sync_equipment_parts(Moby *moby)
 {
-    ShipVars *vars;
+    PointRouteVars *vars;
 
     vars = moby->pvars;
-    if (vars->parts_40[0] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_40[0]);
-        func_002A10E8(vars->parts_40[0]);
+    if (*(Moby **)((u8 *)vars + 0x40) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x40));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x40));
     }
-    if (vars->parts_40[1] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_40[1]);
-        func_002A10E8(vars->parts_40[1]);
+    if (*(Moby **)((u8 *)vars + 0x44) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x44));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x44));
     }
-    if (vars->parts_40[2] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_40[2]);
-        func_002A10E8(vars->parts_40[2]);
+    if (*(Moby **)((u8 *)vars + 0x48) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x48));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x48));
     }
-    if (vars->parts_40[3] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_40[3]);
-        func_002A10E8(vars->parts_40[3]);
+    if (*(Moby **)((u8 *)vars + 0x4C) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x4C));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x4C));
     }
-    if (vars->part_50 != 0) {
-        moby_copy_transform(moby, vars->part_50);
-        func_002A10E8(vars->part_50);
+    if (*(Moby **)((u8 *)vars + 0x50) != 0) {
+        moby_copy_transform(moby, *(Moby **)((u8 *)vars + 0x50));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x50));
     }
-    if (vars->part_AC != 0) {
-        equipment_copy_owner_transform(moby, vars->part_AC);
-        func_002A10E8(vars->part_AC);
+    if (*(Moby **)((u8 *)vars + 0xAC) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0xAC));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0xAC));
     }
-    if (vars->parts_1F0[0] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_1F0[0]);
-        func_002A10E8(vars->parts_1F0[0]);
+    if (*(Moby **)((u8 *)vars + 0x1F0) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F0));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x1F0));
     }
-    if (vars->parts_1F0[1] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_1F0[1]);
-        func_002A10E8(vars->parts_1F0[1]);
+    if (*(Moby **)((u8 *)vars + 0x1F4) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F4));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x1F4));
     }
-    if (vars->parts_1F0[2] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_1F0[2]);
-        func_002A10E8(vars->parts_1F0[2]);
+    if (*(Moby **)((u8 *)vars + 0x1F8) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F8));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x1F8));
     }
-    if (vars->parts_1F0[3] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_1F0[3]);
-        func_002A10E8(vars->parts_1F0[3]);
+    if (*(Moby **)((u8 *)vars + 0x1FC) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1FC));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x1FC));
     }
-    if (vars->parts_1F0[4] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_1F0[4]);
-        func_002A10E8(vars->parts_1F0[4]);
+    if (*(Moby **)((u8 *)vars + 0x200) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x200));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x200));
     }
-    if (vars->parts_1F0[5] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_1F0[5]);
-        func_002A10E8(vars->parts_1F0[5]);
+    if (*(Moby **)((u8 *)vars + 0x204) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x204));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x204));
     }
-    if (vars->parts_1F0[6] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_1F0[6]);
-        func_002A10E8(vars->parts_1F0[6]);
+    if (*(Moby **)((u8 *)vars + 0x208) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x208));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x208));
     }
-    if (vars->parts_274[0] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_274[0]);
-        func_002A10E8(vars->parts_274[0]);
+    if (*(Moby **)((u8 *)vars + 0x274) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x274));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x274));
     }
-    if (vars->parts_274[1] != 0) {
-        equipment_copy_owner_transform(moby, vars->parts_274[1]);
-        func_002A10E8(vars->parts_274[1]);
+    if (*(Moby **)((u8 *)vars + 0x278) != 0) {
+        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x278));
+        func_002A10E8(*(Moby **)((u8 *)vars + 0x278));
     }
 }
 

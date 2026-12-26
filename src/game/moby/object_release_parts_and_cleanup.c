@@ -24,25 +24,26 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/ui.h"
 
-extern void object_destroy_array(void *, s32);
+extern void widget_destroy(void *, s32);
 extern void pool_free_cell(s32, s32);
 
 extern s8 g_object_derived_table_a[];
 
 /* Sets the object type pointer, releases the attached data when each part is not in use and runs the shared base cleanup. */
-void object_release_parts_and_cleanup(void *obj, s32 flags) {
-    s32 attached;
+void sprite_destroy(UiSprite *obj, s32 flags) {
+    UiPool *attached;
 
-    (*(s32 *)((char *)(obj) + (0x30))) = (s32)g_object_derived_table_a;
-    attached = (*(s32 *)((char *)(obj) + (0x2C)));
+    ((s32)obj->base.vtable) = (s32)g_object_derived_table_a;
+    attached = ((s32)obj->base.pool);
     if (attached != 0) {
-        if ((*(s32 *)((char *)(obj) + (0x44))) == 0) {
-            pool_free_cell(attached, (*(s32 *)((char *)(obj) + (0x34))));
+        if ((obj->unk_34_is_shared) == 0) {
+            pool_free_cell(attached, ((s32)obj->unk_34));
         }
-        if ((*(s32 *)((char *)(obj) + (0x48))) == 0) {
-            pool_free_cell((*(s32 *)((char *)(obj) + (0x2C))), (*(s32 *)((char *)(obj) + (0x38))));
+        if ((obj->frame_is_shared) == 0) {
+            pool_free_cell(((s32)obj->base.pool), ((s32)obj->frame));
         }
     }
-    object_destroy_array(obj, flags);
+    widget_destroy(&obj->base, flags);
 }

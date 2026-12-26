@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/yeedil_turret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilTurretDeathVars {
-    /* 0x00 */ u8 pad_00[0x1B8];
-    /* 0x1B8 */ s32 voice_index;
-} YeedilTurretDeathVars;
 
 extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, int a6,
                           int a7, float f12, float f13, int s1, int s2, int s3,
@@ -25,11 +20,6 @@ void projectile_explode_pal(Moby *moby, char *hit_kind) {
     DeleteMoby(moby);
 }
 
-
-
-
-
-
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void snd_stop_voice(int);
@@ -47,7 +37,7 @@ void turret_death_burst_pal(Moby *moby) {
         VecQuad q;
         float f[4];
     } v;
-    YeedilTurretDeathVars *state;
+    YeedilTurretVars *state;
 
     v.q = 0;
     v.f[2] = 0.3f;
@@ -61,6 +51,4 @@ void turret_death_burst_pal(Moby *moby) {
         state->voice_index = -1;
     }
 }
-
-
 

@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/hero_lightning_burst.h"
 #include "structs/moby.h"
 #include "structs/trail_node.h"
 #include "structs/hero.h"
@@ -41,7 +42,7 @@ void part_update_trail_nodes(Moby *owner)
     f32 *velocity;
     s32 *timer;
     Hero *hero;
-    s32 *node_count;
+    HeroLightningBurstVars *node_count;
     s32 i;
     f32 drift[3];
     f32 life_left;
@@ -70,7 +71,7 @@ void part_update_trail_nodes(Moby *owner)
                     node->alpha--;
                 } else {
                     node->owner = 0;
-                    (*node_count)--;
+                    (node_count->unk_00)--;
                 }
             }
         }

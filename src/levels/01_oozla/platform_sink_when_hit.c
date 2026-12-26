@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/floating_platform.h"
 #include "structs/moby.h"
 #ifndef NULL
 #define NULL 0
@@ -36,7 +37,7 @@ extern s32 g_oozla_platform_sink_duration __attribute__((sda));
 void platform_sink_when_hit(Moby *moby) {
     s16 class_id;
     u8 attached_state;
-    void *vars;
+    FloatingPlatformVars *vars;
     void *hit_source;
     void *hit_class_data;
     void *attached;
@@ -46,11 +47,11 @@ void platform_sink_when_hit(Moby *moby) {
     if ((hit_source != NULL) && (hit_class_data = (*(void **)((s8 *)(hit_source) + (0x20))), (hit_class_data != NULL))) {
         class_id = (*(s16 *)((s8 *)(hit_class_data) + (0xAA)));
         if ((class_id == 0xB24 /* moby class 2852 */) || (class_id == MOBY_CLASS_SWAMP_MONSTER_II)) {
-            attached = (*(void **)((s8 *)(vars) + (0xC8)));
+            attached = (vars->attached);
             if (attached != NULL) {
                 attached_state = (*(u8 *)((s8 *)(attached) + (0x20)));
                 if ((attached_state != 1) && (attached_state != 4) && (attached_state != 5)) {
-                    (*(s32 *)((s8 *)(vars) + (0xC4))) = g_oozla_platform_sink_duration;
+                    (vars->unk_C4) = g_oozla_platform_sink_duration;
                     ref_L01_003D9830_01(moby, 2, -1);
                 }
             }

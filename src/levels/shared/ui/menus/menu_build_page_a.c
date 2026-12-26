@@ -1,9 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
+
 /* The level geometry block the model is bound to: the data the model is set up from lives in
    the level's literal pool and is read through $gp. */
 extern void *pool_alloc_cell(int value);
 
-extern int *ui_return_second_arg(int size, int pool);
+extern int *ui_use_cell(int size, int pool);
 
 extern void prompt_bar_init(void *object, int value, const void *data);
 
@@ -20,7 +22,7 @@ extern int menu_handle_page_input_c(char *object, int value);
 extern int g_prompt_bar_params_a __attribute__((sda));
 
 /* Builds a menu page: allocates its data, sets its colours, text and box, then shows the first choice. */
-void menu_build_page_a(char *object, int value)
+void menu_build_page_a(char *object, UiPool *value)
 {
     char *child;
     int *holder;
@@ -29,7 +31,7 @@ void menu_build_page_a(char *object, int value)
 
     *(int *)object = value;
     if (value != 0) {
-        holder = (int *)ui_return_second_arg(16, pool_alloc_cell(value));
+        holder = (int *)ui_use_cell(16, pool_alloc_cell(value));
         *(int **)(object + 0x2AC) = holder;
         ((int *) holder)[1] = 0;
         ((int *) holder)[2] = 0;

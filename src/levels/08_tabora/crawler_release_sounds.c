@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/glider.h"
+#include "pvars/thrown_object.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -551,7 +553,7 @@ extern int MemcardSave(s32, s32);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself. */
 void glider_update(u8 *self) {
-    u8 *vars = *(u8 **)(self + 0x68);
+    GliderVars *vars = *(u8 **)(self + 0x68);
     u8 *entry;
 
     switch (self[0x20]) {
@@ -566,7 +568,7 @@ void glider_update(u8 *self) {
         break;
     case 1:
         *(float *)(self + 0xF8) = FastAddRotations(*(float *)(self + 0xF8), 0.07853982597589493f);
-        if (IsPointInCuboid(&g_hero.motion, *(s32 *)(vars + 4)) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
             if (req_push_queue(g_request_l08_queue, 0x5B) != 0) {
                 req_launch_queued(g_request_l08_queue);
                 self[0x20] = 2;
@@ -587,7 +589,7 @@ void glider_update(u8 *self) {
         self[0x31] = 1;
         entry = g_collision_box_table[0];
         *(u16 *)(self + 0x34) &= 0xFFFE;
-        entry += *(s32 *)(vars + 8) * 0x80;
+        entry += vars->unk_08 * 0x80;
         hero_reset_position_and_direction(entry + 0x30, entry + 0x70, 0, 1);
         help_unlock_entry(0x15);
         value_set_entry_by_index(0x122B, -1);
@@ -603,15 +605,15 @@ void glider_update(u8 *self) {
 void thrown_l08_object_update(char *object)
 {
     float position[4];
-    char *state = *(char **)(object + 0x68);
+    ThrownObjectVars *state = *(char **)(object + 0x68);
     char *mount;
     int hit;
 
     FastVecAdd(position, object + 0x10, state);
-    hit = CollLine(object + 0x10, position, 0, *(void **)(state + 0x18), 0);
+    hit = CollLine(object + 0x10, position, 0, (void *)state->owner, 0);
     if (!hit) {
         position[2] += 0.3f;
-        hit = coll_test_point(position, 0, *(void **)(state + 0x18), 0.3f);
+        hit = coll_test_point(position, 0, (void *)state->owner, 0.3f);
         position[2] -= 0.3f;
     } else {
         qcopy(g_collision_l08_result.adjusted, g_collision_l08_result.hit);
@@ -629,9 +631,9 @@ void thrown_l08_object_update(char *object)
     } else {
         qcopy_nc(object + 0x10, position);
     }
-    *(float *)(state + 8) -= *(float *)(state + 0x10);
-    *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), *(float *)(state + 0x14));
-    mount = *(char **)(state + 0x1C);
+    state->unk_00[2] -= state->unk_10;
+    *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), state->unk_14);
+    mount = state->mount;
     if (!mount || *(short *)(mount + 0xAA) != 0x326 /* moby class 806 */ ||
         (unsigned char)mount[0x20] == 0xFE || (unsigned char)mount[0x20] == 0xFD ||
         *(float *)(object + 0x10) < 2 || *(float *)(object + 0x10) > 1021 ||

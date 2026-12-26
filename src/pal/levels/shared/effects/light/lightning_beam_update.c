@@ -6,18 +6,10 @@
  * function-scope declarations of color, count, a and b are part of that. The spawn copies use
  * qcopy_nc: the call that follows reads the copied vector itself. */
 #include "common.h"
+#include "pvars/sheepinator_gun.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LightningBeam2Vars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *owner;
-    /* 0x14 */ u8 pad_14[0x34];
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-} LightningBeam2Vars;
 
 typedef struct {
     unsigned char b0, b1, b2, b3;
@@ -103,7 +95,7 @@ void lightning_l00_beam_update_pal(Moby *moby)
     float pull_dir[4], seg_delta[4], spark_local[4], beam_end[4], work_vec[4];
     char *disabled[128];
     float tmp_a[4], tmp_b[4];
-    LightningBeam2Vars *beam_state;
+    SheepinatorGunVars *beam_state;
     char *target_info = 0;
     float dist, t = 0.0f, w, r, ang, f, len = 0.0f, scale;
     int n, tries, j = 0, k = 0, kk = 0, q = 0, sign = 0, seg = 0;
@@ -117,9 +109,9 @@ void lightning_l00_beam_update_pal(Moby *moby)
     ResetBeamChainAndPulseState(moby);
     g_lightning_spin_angle = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_angle_step);
     vec_scale_to_length(pull_dir, moby->rot_rows[1], -g_lightning_l00_segment_length_2);
-    if (beam_state->owner != 0 && (target_info = moby_get_private_value_0(beam_state->owner)) != 0) {
-        FastVecScale(work_vec, ((char *)beam_state->owner) + 0xE0, *(float *)(target_info + 0x10));
-        FastVecAdd(beam_end, ((char *)beam_state->owner) + 0x10, work_vec);
+    if ((void *)beam_state->owner != 0 && (target_info = moby_get_private_value_0((void *)beam_state->owner)) != 0) {
+        FastVecScale(work_vec, ((char *)(void *)beam_state->owner) + 0xE0, *(float *)(target_info + 0x10));
+        FastVecAdd(beam_end, ((char *)(void *)beam_state->owner) + 0x10, work_vec);
     } else {
         float x = beam_state->unk_48, y = beam_state->unk_4C;
         vec_build_spherical_offset(beam_end, g_aim_target_range, x, y);
@@ -128,7 +120,7 @@ void lightning_l00_beam_update_pal(Moby *moby)
     n = 0;
     dist = g_aim_target_range;
     tries = 0;
-    if (beam_state->owner == 0) {
+    if ((void *)beam_state->owner == 0) {
         qcopy(work_vec, beam_state);
         while (CollLine(work_vec, beam_end, 0x14, g_hero.moby, 0)) {
             Collision *col;
@@ -157,7 +149,7 @@ void lightning_l00_beam_update_pal(Moby *moby)
             *(int *)(disabled[q] + 0x98) = *(int *)(*(char **)(disabled[q] + 0x24) + 0x10);
         }
     } else {
-        FastVecSub(work_vec, beam_state, ((char *)beam_state->owner) + 0x10);
+        FastVecSub(work_vec, beam_state, ((char *)(void *)beam_state->owner) + 0x10);
         f = FastVecDot(g_hero.moby->rot_rows[2], work_vec);
         FastVecScale(tmp_a, g_hero.moby->rot_rows[2], f);
         FastVecSub(tmp_b, work_vec, tmp_a);
@@ -174,8 +166,8 @@ void lightning_l00_beam_update_pal(Moby *moby)
         FastVecSub(seg_delta, &g_lightning_beam_points[i], &g_lightning_beam_points[i - 1]);
         t = IntToFloat(i) * g_lightning_beam_step;
         w = t * -0.49999997f + 0.9f;
-        if (g_lightning_beam_segment_limit < i && beam_state->owner != 0) {
-            FastVecSub(work_vec, ((char *)beam_state->owner) + 0x10, &g_lightning_beam_points[i]);
+        if (g_lightning_beam_segment_limit < i && (void *)beam_state->owner != 0) {
+            FastVecSub(work_vec, ((char *)(void *)beam_state->owner) + 0x10, &g_lightning_beam_points[i]);
             vec_scale_to_length(work_vec, work_vec, g_lightning_l00_segment_length_2);
             lerp_vector(pull_dir, pull_dir, work_vec, 0.2f);
         }
@@ -246,10 +238,10 @@ void lightning_l00_beam_update_pal(Moby *moby)
         FastVecCross(side, tmp_a, g_hero.gravity_dir);
         math_apply_axis_rotation_to_quat(up, up, side, a);
         count = FloatToInt(dist * 1.2f / (g_lightning_l00_segment_length * 1.2f));
-        if (beam_state->owner != 0) count *= 3;
-        particle = part_spawn_owned_particle(scale * 0.1f, scale, work_vec, count, color, 0, sign, up, (int)beam_state->owner);
+        if ((void *)beam_state->owner != 0) count *= 3;
+        particle = part_spawn_owned_particle(scale * 0.1f, scale, work_vec, count, color, 0, sign, up, (int)(void *)beam_state->owner);
         if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
-        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, work_vec, count, 0x7F7F7F7F, 1, -sign, up, (int)beam_state->owner);
+        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, work_vec, count, 0x7F7F7F7F, 1, -sign, up, (int)(void *)beam_state->owner);
         if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
         }
     }

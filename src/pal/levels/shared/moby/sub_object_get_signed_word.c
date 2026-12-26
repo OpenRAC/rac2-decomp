@@ -3,7 +3,7 @@
 
 void* menu_init_two_sub_objects(void* param_1);
 
-extern int menu_list_get_selected_id(unsigned char *owner);
+extern int item_list_get_selected(unsigned char *owner);
 
 /* Calls two helpers on object-plus-8 using the pointer at plus-684; when flag bit 6 is set and the plus-680 word is zero, calls a third helper and normalizes the measured byte cell to 0 or 1; returns flag bit 6. */
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
@@ -24,7 +24,7 @@ void* menu_init_two_sub_objects(void* param_1);
 /* Returns the selected id of the list sub-object at +0x2C8. */
 int sub_object_get_signed_word_pal(unsigned char *owner)
 {
-    return menu_list_get_selected_id(owner + 0x2c8);
+    return item_list_get_selected(owner + 0x2c8);
 }
 
 /* Invoke the measured cleanup helper on the owner subview at 0x 298. */

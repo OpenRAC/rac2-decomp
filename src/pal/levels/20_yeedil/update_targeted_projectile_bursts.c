@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/yeedil_turret.h"
 #include "structs/moby.h"
 extern int g_hero_vehicle_mode;
 extern struct {
@@ -45,7 +46,7 @@ void UpdateTargetedProjectileBursts_pal(Moby *moby)
     float target[4] __attribute__((aligned(16)));
     float origin[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
-    u8 *state = moby->pvars;
+    YeedilTurretVars *state = moby->pvars;
     u8 *selected;
     float *aim;
     float angle, radius, saved_height, x;
@@ -53,7 +54,7 @@ void UpdateTargetedProjectileBursts_pal(Moby *moby)
     if (g_hero_vehicle_mode == 2) { DeleteMoby(moby); return; }
     switch (moby->state) {
     case 2:
-        if (flag_set_first_pending(moby)) *(int *)(state + 0x1b8) = PlayMobySound(0, 4, (char *)moby);
+        if (flag_set_first_pending(moby)) state->voice_index = PlayMobySound(0, 4, (char *)moby);
         *(int *)((u8 *)moby->parent + 0x98) = 0;
         if (turret_move_toward_target_pal((char *)moby) < 0.1f) moby_set_state(moby, 3, -1);
         *(int *)((u8 *)moby->parent + 0x98) = *(int *)(*(u8 **)((u8 *)moby->parent + 0x24) + 0x10);
@@ -65,52 +66,52 @@ void UpdateTargetedProjectileBursts_pal(Moby *moby)
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 12);
             selected = FindLastGroupMemberInRange((u8 *)moby->parent, moby);
-            *(u8 **)(state + 0x1b0) = selected;
-            if (math_random_int_below(2)) *(u8 **)(state + 0x1b0) = 0;
-            selected = *(u8 **)(state + 0x1b0);
-            aim = (float *)(state + 0x140);
+            state->selected = selected;
+            if (math_random_int_below(2)) state->selected = 0;
+            selected = state->selected;
+            aim = (float *)state->aim.position;
             if (selected) {
-                *(u8 **)(state + 0x150) = selected;
+                state->aim.moby = selected;
                 qcopy(aim, selected + 0x10);
             }
             angle = FastAddRotations(g_hero_l20_extra_state.yaw, math_random_signed_float_range(20.0f, 70.0f) * 0.017453294f);
             radius = math_random_float_range(5.0f, 15.0f);
-            saved_height = *(float *)(state + 0x198);
-            *(float *)(state + 0x190) = FastCos(angle) * radius;
-            *(float *)(state + 0x194) = FastSin(angle) * radius;
-            *(float *)(state + 0x198) = 0.0f;
-            FastVecAdd(state + 0x190, state + 0x190, aim);
+            saved_height = state->unk_190[2];
+            state->unk_190[0] = FastCos(angle) * radius;
+            state->unk_190[1] = FastSin(angle) * radius;
+            state->unk_190[2] = 0.0f;
+            FastVecAdd(state->unk_190, state->unk_190, aim);
             if (g_hero.height != 0.0f) {
                 g_hero.height += math_random_float_range(1.5f, 2.5f);
-                *(float *)(state + 0x198) = g_hero.height;
-            } else *(float *)(state + 0x198) = saved_height;
+                state->unk_190[2] = g_hero.height;
+            } else state->unk_190[2] = saved_height;
         }
         if (turret_move_toward_target_pal((char *)moby) < 0.1f) moby_set_state(moby, 5, -1);
         break;
     case 5:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 12);
-            if (*(int *)(state + 0x1b0)) *(float *)(state + 0x1b4) = 0.0f;
-            else *(float *)(state + 0x1b4) = -math_random_float_range(4.0f, 6.0f);
+            if ((int)state->selected) state->unk_1B4 = 0.0f;
+            else state->unk_1B4 = -math_random_float_range(4.0f, 6.0f);
             PlayMobySound(1, 0, (char *)moby);
         }
         if ((g_frame_l20_counter & 15) == (((int)moby >> 8) & 15)) {
-            FastVecSub(target, state + 0x140, moby->position);
+            FastVecSub(target, state->aim.position, moby->position);
             target[2] = 0.0f;
-            x = vec_length_xy(target) + *(float *)(state + 0x1b4);
+            x = vec_length_xy(target) + state->unk_1B4;
             if (x < 1.0f) x = 1.0f;
             vec_set_length_xy(target, target, x);
             FastVecAdd(target, target, moby->position);
             target[2] = coll_probe_ground_height_below(target, 0, 0.5f);
-            if (target[2] == 0.0f) target[2] = *(float *)(state + 0x148);
+            if (target[2] == 0.0f) target[2] = state->aim.position[2];
             matrix_mul_vec3(origin, g_turret_l20_muzzle_offset, moby->rot_rows);
             FastVecAdd(origin, origin, moby->position);
             FastVecSub(velocity, target, origin);
             vec_scale_to_length(velocity, velocity, g_turret_l20_shot_speed * 0.020000001f);
-            projectile_l20_spawn_pal(moby, origin, velocity, (float)state[0x34]);
-            ApproachValue((float *)(state + 0x1b4), 4.0f, 1.0f);
+            projectile_l20_spawn_pal(moby, origin, velocity, (float)state->info.damage);
+            ApproachValue((float *)&state->unk_1B4, 4.0f, 1.0f);
         }
-        if (*(float *)(state + 0x1b4) >= 4.0f) moby_set_state(moby, 4, -1);
+        if (state->unk_1B4 >= 4.0f) moby_set_state(moby, 4, -1);
         break;
     }
     turret_update_bob_aim_pal((char *)moby);

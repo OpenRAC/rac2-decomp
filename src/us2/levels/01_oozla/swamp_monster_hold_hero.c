@@ -1,16 +1,16 @@
 #include "names.h"
 /* func_US2_L01_003C1CA8, the USA v2.00 copy of func_L01_003C08A0: the same C, without the debug print. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 
 extern int SetHeroMoveState_us2(int, int);
 extern void set_hero_animation(int, int, float);
-extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *), vec_clamp_length(void *, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 
 /* Drags the hero along with the swamp monster's joint while it holds him in its grip. */
-void swamp_monster_hold_hero_us2(char *object)
+void swamp_monster_hold_hero_us2(Moby *object)
 {
     Hero *hero = &g_hero;
     struct L01_003C08A0_S {
@@ -23,7 +23,7 @@ void swamp_monster_hold_hero_us2(char *object)
 
     if (hero->state.current != HERO_STATE_STAND_STILL) {
         saved_flag = hero->hide_hero != 0;
-        *(int *)(object + 0x98) = 0;
+        object->collision = 0;
         SetHeroMoveState_us2(0x6F, 1);
         set_hero_animation(10, 0, 10.0f);
         hero->hide_hero = saved_flag;

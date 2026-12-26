@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Sway2Vars {
-    /* 0x00 */ u8 pad_00[0xB0];
-    /* 0xB0 */ f32 unk_B0;
-    /* 0xB4 */ u8 pad_B4[0x8];
-    /* 0xBC */ f32 amplitude;
-    /* 0xC0 */ f32 unk_C0;
-    /* 0xC4 */ f32 phase;
-} Sway2Vars;
 
 extern f32 math_fabs(f32 f);
 extern f32 FastSin(f32);
@@ -35,31 +26,31 @@ extern u8 *g_toggle_link_table_a;
  * the object, otherwise the controller's values are scaled and written back.
  */
 void sway_update_decaying_pal(Moby *obj) {
-    Sway2Vars *vars = obj->pvars;
+    BarrierPiecesVars *vars = obj->pvars;
     f32 offset[4];
     f32 phase_sin, amount, dx, dy, decay_rate, new_phase;
 
     if (vars->amplitude == 0.0f) {
-        if (vars->unk_C0 == 0.0f)
+        if (vars->unk_0C0 == 0.0f)
             return;
-        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)vars;
-        vars->unk_C0 = 0.0f;
+        *(VecQuad *)obj->rot_rows[2] = *(VecQuad *)vars->unk_000;
+        vars->unk_0C0 = 0.0f;
         return;
     }
     phase_sin = FastSin(vars->phase);
     amount = vars->amplitude;
-    dx = FastCos(vars->unk_B0);
+    dx = FastCos(vars->unk_0B0);
     amount = amount * phase_sin;
     dx = dx * amount;
     offset[0] = dx;
-    dy = FastSin(vars->unk_B0);
+    dy = FastSin(vars->unk_0B0);
     dy = dy * amount;
     offset[1] = dy;
     offset[2] = 0.0f;
     matrix_mul_vec3(offset, offset, obj->rot_rows);
     offset[3] = 0.0f;
     FastVecAdd(obj->rot_rows[2], offset, vars);
-    new_phase = FastAddRotations(vars->phase, vars->unk_C0);
+    new_phase = FastAddRotations(vars->phase, vars->unk_0C0);
     decay_rate = g_sway_amplitude_decay_rate;
     vars->phase = new_phase;
     ApproachValue(&vars->amplitude, 0.0f, decay_rate * (0.020000001f));

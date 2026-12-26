@@ -26,14 +26,15 @@
    five-float func_00300A00 (with 1.0f, reloaded per call under -fno-expensive-optimizations) and
    the text ids become 0xB72 and 0xB60. */
 #include "common.h"
+#include "structs/ui_pal.h"
 
 extern void SetupGifPaging(s32);
 extern void DoGifPaging(void);
 extern void text_draw_centered_small(s32, s32, u64, s32, s32);
 extern char *GetLocalizedString(s32);
 extern void gfx_draw_scaled_object_two_axes(s32, s32, f32, f32, f32, f32, f32);
-extern void *table_find_by_id(s32, s32);
-extern s32 g_resident_data_base;
+extern void *image_table_find(s32, s32);
+extern UiState *g_ui;
 extern s32 g_popup_simple_offset_a;
 extern s32 g_popup_simple_y;
 extern s32 g_popup_simple_offset_b;
@@ -43,15 +44,15 @@ extern s32 g_001ABAA8 __attribute__((sda));
 extern s32 g_001ABAB8 __attribute__((sda));
 extern f32 g_001ABAC0 __attribute__((sda));
 
-s32 menu_popup_box_draw_simple_pal(void) {
+s32 controls_help_page_draw_pal(void) {
     s32 text_y;
     s32 text_x;
 
     SetupGifPaging(0);
-    if (g_resident_data_base != 0) {
-        gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base + 0x8710, 0x8B), 0x60442D00, (f32)g_001ABAB0, (f32)g_popup_simple_y, 1.0f, g_menu_alpha_scale, g_001ABAC0);
-        gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base + 0x8710, 0x8C), 0x55F0C070, (f32)g_001ABAB0, (f32)g_popup_simple_y, 1.0f, g_menu_alpha_scale, g_001ABAC0);
-        gfx_draw_scaled_object_two_axes(table_find_by_id(g_resident_data_base + 0x8710, 0x8D), 0x80FFDE8D, (f32)g_001ABAB0, (f32)g_popup_simple_y, 1.0f, g_menu_alpha_scale, 0.0f);
+    if (g_ui != 0) {
+        gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x8B), 0x60442D00, (f32)g_001ABAB0, (f32)g_popup_simple_y, 1.0f, g_menu_alpha_scale, g_001ABAC0);
+        gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x8C), 0x55F0C070, (f32)g_001ABAB0, (f32)g_popup_simple_y, 1.0f, g_menu_alpha_scale, g_001ABAC0);
+        gfx_draw_scaled_object_two_axes(image_table_find(g_ui->images, 0x8D), 0x80FFDE8D, (f32)g_001ABAB0, (f32)g_popup_simple_y, 1.0f, g_menu_alpha_scale, 0.0f);
         text_x = g_001ABAB0;
         text_x = text_x + g_001ABAA8;
         text_y = g_popup_simple_y;

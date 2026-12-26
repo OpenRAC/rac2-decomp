@@ -1,6 +1,8 @@
 #include "names.h"
 /* func_PAL_L01_003E1648, the PAL copy of func_L01_003DCF40: the same C, where rename func_002A7470 becomes func_PAL_002A7E68. */
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/muckdweller.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -21,103 +23,103 @@ extern u8 *g_path_l01_table[] NOT_SDA;
 extern u8 g_muckdweller_init_data[] SDATA(D_L01_001B0900);
 
 /* Sets up a Muckdweller's tuning values, paths and starting state (PAL copy). */
-void muckdweller_init_pal(u8 *obj) {
-    u8 *p = *(u8 **)(obj + 0x68);
+void muckdweller_init_pal(Moby *obj) {
+    MuckdwellerVars *p = obj->pvars;
     s32 idx;
 
-    *(void **)(p + 0x18) = p + 0x1C0;
-    p[0x48] = FloatToInt(10.0f);
-    p[0x4A] = FloatToInt(9.6f);
-    *(s32 *)(p + 0x158) = 5;
-    *(u8 *)(p + 0x127) = 11;
-    *(f32 *)(p + 0x12C) = 0.24000001f;
-    *(f32 *)(p + 0x130) = 0.120000005f;
-    *(f32 *)(p + 0x134) = 0.0088f;
-    *(f32 *)(p + 0x138) = 0.014800001f;
-    *(f32 *)(p + 0x13C) = 0.016f;
-    *(f32 *)(p + 0x14C) = 0.4f;
-    *(u8 *)(p + 0x120) = 0;
-    *(u8 *)(p + 0x121) = 10;
-    *(u8 *)(p + 0x122) = 10;
-    *(u8 *)(p + 0x126) = 10;
-    *(f32 *)(p + 0x140) = 0.5f;
-    *(f32 *)(p + 0x144) = 0.5f;
-    *(u8 *)(p + 0x17C) = 6;
-    *(u8 *)(p + 0x17D) = 10;
-    *(u8 *)(p + 0x17E) = 6;
-    *(u8 *)(p + 0x17F) = 10;
-    *(s16 *)(p + 0x148) = 0;
-    *(u8 *)(p + 0x28) = 0;
-    *(u8 *)(p + 0x182) = 6;
-    *(u8 *)(p + 0x183) = 10;
-    *(u8 *)(p + 0x29) = 1;
-    *(f32 *)(p + 0x30) = 0.5f;
-    *(VecQuad *)(p + 0x3A0) = *(VecQuad *)(obj + 0x10);
-    *(s16 *)(p + 0x3D8) = 0;
-    if (*(s32 *)(p + 0x3C0) != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[*(s32 *)(p + 0x3C0)]);
+    p->blocks.move = ((u8 *)&p->move.radius);
+    p->info.look_range = FloatToInt(10.0f);
+    p->info.look_height = FloatToInt(9.6f);
+    p->reaction.behavior = 5;
+    p->reaction.tumble_anim = 11;
+    p->reaction.speed = 0.24000001f;
+    p->reaction.rise_speed = 0.120000005f;
+    p->reaction.gravity = 0.0088f;
+    p->reaction.fall_gravity = 0.014800001f;
+    p->reaction.drag = 0.016f;
+    p->reaction.bounce = 0.4f;
+    p->reaction.state = 0;
+    p->reaction.small_anim = 10;
+    p->reaction.big_anim = 10;
+    p->reaction.death_anim = 10;
+    p->reaction.radius = 0.5f;
+    p->reaction.height = 0.5f;
+    p->reaction.small_top_time = 6;
+    p->reaction.small_land_time = 10;
+    p->reaction.big_top_time = 6;
+    p->reaction.big_land_time = 10;
+    p->reaction.flags = 0;
+    p->info.weight = 0;
+    p->reaction.death_top_time = 6;
+    p->reaction.death_land_time = 10;
+    p->info.unk_09 = 1;
+    p->info.aim_height = 0.5f;
+    *(VecQuad *)p->unk_3A0 = *(VecQuad *)obj->position;
+    p->timer_3D8 = 0;
+    if (p->unk_3C0 != -1) {
+        path_l01_compute_segment_lengths(g_path_l01_table[p->unk_3C0]);
     }
-    idx = *(s32 *)(p + 0x3BC);
+    idx = p->unk_3BC;
     if (idx != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[idx]);
     }
-    qcopy(p + 0x2B0, obj + 0x10);
-    *(f32 *)(p + 0x2C0) = 0.3f;
-    *(f32 *)(p + 0x2CC) = 5.0f;
-    *(f32 *)(p + 0x1C8) = 0.2f;
-    *(f32 *)(p + 0x1C4) = 0.1f;
-    *(f32 *)(p + 0x2D0) = 5.0f;
-    *(f32 *)(p + 0x1C0) = 0.3f;
-    *(f32 *)(p + 0x1CC) = 0.2f;
-    *(f32 *)(p + 0x1D0) = 0.8726646900177002f;
-    *(f32 *)(p + 0x1F0) = 0.523598849773407f;
-    *(f32 *)(p + 0x1EC) = 0.008f;
-    *(s32 *)(p + 0x1FC) = *(s32 *)(p + 0x3BC);
-    *(f32 *)(p + 0x29C) = math_random_signed_float_range(25.0f, 35.0f) * 0.01745329424738884f;
-    *(s16 *)(p + 0x2A2) = 100;
-    *(s16 *)(p + 0x2A4) = 150;
+    qcopy(p->target_2B0, obj->position);
+    p->unk_2C0 = 0.3f;
+    p->unk_2CC = 5.0f;
+    p->move.max_step_up = 0.2f;
+    p->move.clearance = 0.1f;
+    p->unk_2D0 = 5.0f;
+    p->move.radius = 0.3f;
+    p->move.max_step_down = 0.2f;
+    p->move.max_slope = 0.8726646900177002f;
+    p->move.walk_angle = 0.523598849773407f;
+    p->move.gravity = 0.008f;
+    p->move.area_path = p->unk_3BC;
+    p->move.weave_angle = math_random_signed_float_range(25.0f, 35.0f) * 0.01745329424738884f;
+    p->move.weave_min_frames = 100;
+    p->move.weave_max_frames = 150;
     moby_set_controller_speed_limits(obj, 0.0032000002f, 0.080000006f, 0.00307178f, 0.2303835f);
-    *(f32 *)(p + 0xF0) = *(f32 *)(obj + 0x2C);
-    *(f32 *)(p + 0xE0) = *(f32 *)(p + 0x30);
-    *(void **)(p + 0xC0) = g_muckdweller_init_data;
-    *(s32 *)(obj + 0xF4) = 0;
-    *(s32 *)(obj + 0xF0) = 0;
-    qzero_nc(p + 0x210);
-    *(f32 *)(p + 0x218) = 1.0f;
-    if (obj[0x21] != 255) {
-        **(s32 **)(p + 0x3FC) = 0;
-        **(s32 **)(p + 0x400) = -1;
+    p->unk_0F0 = obj->scale;
+    p->unk_0E0 = p->info.aim_height;
+    p->unk_0C0 = g_muckdweller_init_data;
+    *(s32 *)&obj->rot[1] = 0;
+    *(s32 *)obj->rot = 0;
+    qzero_nc(p->move.ground_normal);
+    p->move.ground_normal[2] = 1.0f;
+    if (obj->group != 255) {
+        *(s32 *)p->unk_3FC = 0;
+        *(s32 *)p->unk_400 = -1;
     }
-    if (!p[0x3D0]) {
-        if (p[0x3D1]) {
-            if (*(s32 *)(p + 0x414) != -1) *(s32 *)(p + 0x3F8) = *(s32 *)(p + 0x414);
-            else if ((idx = *(s32 *)(p + 0x418)) != -1) *(s32 *)(p + 0x3F8) = idx;
-            else *(s32 *)(p + 0x3F8) = *(s32 *)(p + 0x41C);
-            if (p[0x3D2]) {
+    if (!p->unk_3D0) {
+        if (p->unk_3D1) {
+            if (p->unk_414 != -1) p->unk_3F8 = p->unk_414;
+            else if ((idx = p->unk_418) != -1) p->unk_3F8 = idx;
+            else p->unk_3F8 = p->unk_41C;
+            if (p->unk_3D2) {
                 moby_set_state(obj, 0, 1);
             } else {
                 moby_set_state(obj, 1, 3);
             }
         } else {
-            if (*(s32 *)(p + 0x418) != -1) *(s32 *)(p + 0x3F8) = *(s32 *)(p + 0x418);
-            else if ((idx = *(s32 *)(p + 0x414)) != -1) *(s32 *)(p + 0x3F8) = idx;
-            else *(s32 *)(p + 0x3F8) = *(s32 *)(p + 0x41C);
+            if (p->unk_418 != -1) p->unk_3F8 = p->unk_418;
+            else if ((idx = p->unk_414) != -1) p->unk_3F8 = idx;
+            else p->unk_3F8 = p->unk_41C;
             moby_set_state(obj, 1, 3);
         }
-        if (*(s32 *)(p + 0x408) != -1) {
-            if (obj[0x43] != 7) anim_start_blended_pal(obj, 7, 0, math_random_int_range(2, 10));
-        } else if (obj[0x43] != 0) {
+        if (p->unk_408 != -1) {
+            if (obj->next_seq != 7) anim_start_blended_pal(obj, 7, 0, math_random_int_range(2, 10));
+        } else if (obj->next_seq != 0) {
             anim_start_blended_pal(obj, 0, 0, math_random_int_range(2, 10));
         }
     } else {
-        if (*(s32 *)(p + 0x414) != -1) *(s32 *)(p + 0x3F8) = *(s32 *)(p + 0x414);
-        else if ((idx = *(s32 *)(p + 0x418)) != -1) *(s32 *)(p + 0x3F8) = idx;
-        else *(s32 *)(p + 0x3F8) = *(s32 *)(p + 0x41C);
-        *(s32 *)(obj + 0x98) = 0;
-        obj[0x31] = 0;
-        *(u16 *)(obj + 0x34) |= 1;
-        *(f32 *)(obj + 0x18) -= 2.0f;
+        if (p->unk_414 != -1) p->unk_3F8 = p->unk_414;
+        else if ((idx = p->unk_418) != -1) p->unk_3F8 = idx;
+        else p->unk_3F8 = p->unk_41C;
+        obj->collision = 0;
+        obj->in_view = 0;
+        obj->flags |= 1;
+        obj->position[2] -= 2.0f;
         moby_set_state(obj, 0, 1);
-        if (obj[0x43] != 0) anim_start_blended_pal(obj, 0, 0, math_random_int_range(2, 10));
+        if (obj->next_seq != 0) anim_start_blended_pal(obj, 0, 0, math_random_int_range(2, 10));
     }
 }

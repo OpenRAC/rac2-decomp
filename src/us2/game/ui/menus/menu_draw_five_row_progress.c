@@ -2,10 +2,11 @@
 /* func_US2_002D0D04, the USA v2.00 copy of func_002CFDA8: the same C, with new text ids, the frame
  * line drawn by func_0027F538, and the func_0027F120/func_0027F110 pair around two more draws. */
 #include "common.h"
+#include "structs/ui_us2.h"
 
 extern void SetupGifPaging(long);
 extern void DoGifPaging(void);
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern char *GetLocalizedString(int);
 extern int text_draw_centered_small(int, int, u64, char *, int);
@@ -15,7 +16,7 @@ extern int func_001157AC(char *);
 extern int text_measure_width_medium(char *, int);
 extern void menu_draw_text_highlight_frame(int, int);
 extern void menu_draw_scroll_arrows_and_frame(void);
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern int g_screen_width;
 extern float g_menu_alpha_scale;
 
@@ -36,13 +37,13 @@ int menu_draw_five_row_progress_us2(void) {
     float depth;
     SetupGifPaging(0);
     depth = 0.0f;
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xD7);
+    sprite = image_table_find(g_ui->images, 0xD7);
     gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (float)(g_screen_width / 2), (float)g_menu_title_y_c, 1.0f, g_menu_alpha_scale, depth);
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xD8);
+    sprite = image_table_find(g_ui->images, 0xD8);
     gfx_draw_scaled_object_two_axes(sprite, 0x60241700, (float)(g_screen_width / 2), (float)g_menu_title_y_c, 1.0f, g_menu_alpha_scale, depth);
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xD9);
+    sprite = image_table_find(g_ui->images, 0xD9);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_c, 1.0f, g_menu_alpha_scale, depth);
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xDA);
+    sprite = image_table_find(g_ui->images, 0xDA);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_c, 1.0f, g_menu_alpha_scale, depth);
     gfx_disable_screen_flag();
     text_draw_centered_small(0xB9, 0x1B, 0x80F0F0F0ULL, GetLocalizedString(0x2CA6), -1);

@@ -1,7 +1,7 @@
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/joba_arena_activate.h"
 
 extern u8 *g_moby_l11_table __attribute__((sda));
 extern u8 *g_group_id_lists[];
@@ -11,8 +11,8 @@ extern s32 arena_add_fighter_to_squad(u8 *obj, u8 *record);
 /* Finds the class record the identifier names: the first live record of the state's
    class list whose identifier matches, and hands it to the class's handler. */
 s32 arena_activate_fighter_of_class_pal(Moby *obj, s32 id, s32 flag) {
-    JobaArenaActivateVars *state = obj->pvars;
-    s32 index = state->unk_C0;
+    JobaArenaVars *state = obj->pvars;
+    s32 index = state->unk_0C0;
     u16 *cursor;
     Moby *record;
     u8 *base;

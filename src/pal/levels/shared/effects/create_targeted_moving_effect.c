@@ -1,12 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/lancer.h"
 #include "structs/moby.h"
-struct E2CounterState {
+typedef struct E2CounterState {
     int slot;
     char pad_04[0x0c];
     int field_10;
-};
+} E2CounterState;
 extern char *ref_L00_003E2180_00(int);
 extern struct E2Player { char p[0x760]; float v[4]; char p2[0x1500-0x770]; int flag; char p3[0x24ec-0x1504]; short mode; } g_moving_effect_hero_state NOT_SDA;
 extern unsigned char g_moving_effect_weapon_id NOT_SDA;
@@ -91,7 +92,7 @@ char *CreateTargetedMovingEffect_pal(char *pos, Moby *parent, char *target, floa
         *(float *)(state + 4) = ref_L00_003E2180_15();
         *(float *)(state + 8) = ref_L00_003E2180_15();
         *(float *)(state + 12) = ref_L00_003E2180_15();
-        *(int *)(state + 0x14) = *(short *)(parent->pvars + 0x12);
+        *(int *)(state + 0x14) = ((LancerVars *)parent->pvars)->owner_index;
         *(int *)(state + 0x18) = parent->oclass;
         valid = ref_L00_003E2180_16(*(int *)(state + 0x18), *(int *)(state + 0x14));
         if (!valid) {
@@ -99,10 +100,10 @@ char *CreateTargetedMovingEffect_pal(char *pos, Moby *parent, char *target, floa
             return 0;
         }
         count = g_moving_effect_next_slot;
-        ((struct E2CounterState *)state)->field_10 = 0;
+        ((E2CounterState *)state)->field_10 = 0;
         ref_L00_003E2180_18 = 0.0f;
         if ((unsigned int)count >= 16) g_moving_effect_next_slot = 0;
-        ((struct E2CounterState *)state)->slot = g_moving_effect_next_slot;
+        ((E2CounterState *)state)->slot = g_moving_effect_next_slot;
         if (++g_moving_effect_next_slot >= 16) g_moving_effect_next_slot = 0;
         *(int *)(state + 0x34) = ref_L00_003E2180_20(object, 1.0f, 1.0f, 1.0f, 0);
         ref_L00_003E2180_21(ref_L00_003E2180_22, object);

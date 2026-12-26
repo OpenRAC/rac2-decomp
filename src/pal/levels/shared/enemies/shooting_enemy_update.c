@@ -68,7 +68,9 @@ void shooting_enemy_update_pal(Moby *moby)
     f32 cross_axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *vars = moby->pvars;
-    char *tgt13, *tgt10, *tgt16;
+    char *tgt13;
+    Moby *tgt10;
+    Moby *tgt16;
     f32 *pos;
     s32 *path;
     int id;
@@ -314,9 +316,9 @@ void shooting_enemy_update_pal(Moby *moby)
             } else {
                 if (tgt10 == 0)
                     break;
-                qcopy(target_pos, tgt10 + 0x10);
+                qcopy(target_pos, tgt10->position);
                 pos = target_pos;
-                target_pos[2] += *(f32 *)(tgt10 + 0xC) * 0.0009765625f;
+                target_pos[2] += tgt10->bsphere[3] * 0.0009765625f;
             }
             if (moby_is_target_outside_turn_limit(moby, 10.0f) != 0) {
                 FastVecSub(to_target, pos, joint_pos);
@@ -400,9 +402,9 @@ void shooting_enemy_update_pal(Moby *moby)
             } else {
                 if (tgt16 == 0)
                     break;
-                qcopy(target_pos, tgt16 + 0x10);
+                qcopy(target_pos, tgt16->position);
                 pos = target_pos;
-                target_pos[2] += *(f32 *)(tgt16 + 0xC) * 0.0009765625f;
+                target_pos[2] += tgt16->bsphere[3] * 0.0009765625f;
             }
             FastVecSub(aim_dir, pos, joint_pos);
             vec_scale_to_length(aim_dir, aim_dir, 0.40000004f);

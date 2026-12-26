@@ -3,22 +3,9 @@
    sub-object's fields are struct members, so its stores do not order the object table's load
    (retail loads the table pointer before the index). */
 #include "common.h"
+#include "pvars/space_enemy.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpaceEnemyVars {
-    /* 0x00 */ u8 pad_00[0x260];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ u8 pad_268[0x18];
-    /* 0x280 */ f32 unk_280[4];
-    /* 0x290 */ u8 pad_290[0x30];
-    /* 0x2C0 */ f32 unk_2C0[4];
-    /* 0x2D0 */ u8 pad_2D0[0x20];
-    /* 0x2F0 */ s32 sound_2F0;
-    /* 0x2F4 */ s32 sound_2F4;
-} SpaceEnemyVars;
 
 /* The record func_002ED688 hands back for an object (func_L05_0037B948 sets 0x104 and 0x108
    from its tests on the target). */
@@ -126,7 +113,7 @@ void space_enemy_aim_and_fire(Moby *obj)
                 moby_l05_set_state_value(obj, 1);
             moby_start_movement_state(obj);
         }
-        fast_dec_word_timer((char *)state + 0x268);
+        fast_dec_word_timer(&state->timer);
         space_draw_exhaust_trails(obj);
     }
     {

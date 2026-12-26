@@ -34,14 +34,14 @@ void yeedil_boss_spawn_minions_edge(Moby *object)
         return;
     if (group_count_live_members(state->group_23C) != 0)
         return;
-    if (fast_dec_word_timer(&state->timer) == 0 && g_yeedil_no_minions_flag == 0)
+    if (fast_dec_word_timer(&state->timer_1848) == 0 && g_yeedil_no_minions_flag == 0)
         return;
     rate = 60.0f;
     requested = 4;
     interval = level_interpolate_by_counter(5, 20, 0.0f, rate);
     attempts = 0;
     spawned = 0;
-    state->timer = FloatToInt((float)(int)(interval * rate)) + 1200;
+    state->timer_1848 = FloatToInt((float)(int)(interval * rate)) + 1200;
     if (state->unk_182C == 2)
         requested = 6;
     polygon = g_path_point_tables[state->unk_234];

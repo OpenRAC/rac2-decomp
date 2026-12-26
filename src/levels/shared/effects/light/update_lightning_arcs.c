@@ -34,7 +34,7 @@ extern void UpdateScaledRecords(void);
 extern void ref_L00_00395428_00(void *, void *);
 
 /* Updates the lightning arcs on the side of the hero while the special move is held. */
-void UpdateLightningArcs(char *object)
+void UpdateLightningArcs(Moby *object)
 {
     Vec4 origin, random, difference, offsets[5];
     int emitting = 0;
@@ -42,9 +42,9 @@ void UpdateLightningArcs(char *object)
     float distance;
     if (g_hero.moby->next_seq != 0x7B)
         g_weapon_effect_scale = 0.1f;
-    switch (*(unsigned char *)(object + 0x20)) {
+    switch (object->state) {
     case 0:
-        *(unsigned char *)(object + 0x20) = 2;
+        object->state = 2;
         {
             int n;
             for (n = 0; n < 10; n++) {
@@ -84,8 +84,8 @@ void UpdateLightningArcs(char *object)
         }
         break;
     }
-    FastVecScale(&origin, object + 0xD0, -0.5f);
-    FastVecAdd(&origin, &origin, object + 0x10);
+    FastVecScale(&origin, object->rot_rows[1], -0.5f);
+    FastVecAdd(&origin, &origin, object->position);
     active = 0;
     for (k = 0; k < 10; k++) {
         if (g_arc_timers[k]) {

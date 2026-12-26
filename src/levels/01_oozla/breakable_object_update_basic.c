@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/breakable_object.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BreakableObjectVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 timer;
-} BreakableObjectVars;
 
 extern s32 g_oozla_intro_timer SDATA(D_L01_001AEC38);
 extern s32 D_L01_001AEC38_1 __asm__("D_L01_001AEC38");
@@ -41,7 +36,7 @@ void breakable_object_update_basic(Moby *obj)
         moby_set_state(obj, 1, -1);
         return;
     case 1:
-        if (moby_get_hit(obj, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
+        if (moby_get_hit(obj, 0x04010000, 0) != 0 && vars->unk_00 == 0) {
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(obj, 2, -1);
         }
@@ -68,7 +63,7 @@ void breakable_object_update_basic(Moby *obj)
             vars->timer = 0x78;
             D_L01_001B3468_1 = count + 1;
         }
-        if (fast_dec_word_timer((char *)vars + 4) != 0) {
+        if (fast_dec_word_timer(&vars->timer) != 0) {
             g_breakable_count = g_breakable_count - 1;
             DeleteMoby(obj);
         }

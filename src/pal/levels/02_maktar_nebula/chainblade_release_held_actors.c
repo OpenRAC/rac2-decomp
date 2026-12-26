@@ -1,7 +1,7 @@
 #include "common.h"
+#include "pvars/sliding_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/chainblade.h"
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -17,7 +17,7 @@ extern void blade_ball_wake(char *, int);
    each gets the angle to the hero written at 0xF8 and the behaviour its type selects. */
 void chainblade_release_held_actors_pal(Moby *self) {
     float anchor[4];
-    ChainbladeVars *state = self->pvars;
+    SlidingPlatformVars *state = self->pvars;
     char *held;
     int i;
     int count;

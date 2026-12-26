@@ -1,15 +1,9 @@
 #include "common.h"
+#include "pvars/bursting_pod.h"
 #include "structs/moby.h"
-
 
 #include "common.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaPartSpawn4Vars {
-    /* 0x00 */ u8 pad_00[0x6C];
-    /* 0x6C */ s32 unk_6C;
-} OozlaPartSpawn4Vars;
 
 extern int g_oozla_intro_stage;
 extern float level_get_water_height(void);
@@ -31,7 +25,7 @@ void part_spawn_water_splash(Moby *moby, int bubbles, int drops, int splash)
 {
     float velocity[4], position[4];
     float height, angle, radius, size;
-    OozlaPartSpawn4Vars *state = moby->pvars;
+    BurstingPodVars *state = moby->pvars;
     void *effect;
     int i, j, type, lifetime;
     if (g_oozla_intro_stage - state->unk_6C < 11)

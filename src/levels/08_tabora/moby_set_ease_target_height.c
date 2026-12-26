@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/crawler.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TaboraPartSpawnVars {
-    /* 0x00 */ u8 pad_00[0x434];
-    /* 0x434 */ f32 unk_434;
-} TaboraPartSpawnVars;
-
-
 
 extern void func_2F9E60(void *, void *, f32);
 
@@ -37,8 +30,6 @@ extern char *g_collision_edge_table __attribute__((sda));
 extern void render_water_grids(void *, int);
 
 extern void water_start_ripple_patch(void *, int);
-
-
 
 /* Sets the object to ease toward a target height and resets its blend to 0.2. */
 void moby_set_ease_target_height(float value, float *object) {
@@ -166,7 +157,6 @@ void moby_attach_parts(Moby *object) {
 
 /* func_L08_003D2F50 is defined in L08_002D90C8-damage-g8.c. */
 
-
 /* func_L08_003D3EF8 is in the sibling file L08_002D90C8-g8.c (it uses $gp addresses). */
 
 extern f32 func_3279B8(void);
@@ -189,7 +179,7 @@ void part_spawn_sparks_around(Moby *object) {
     f32 point[4];
     f32 yOffset;
     f32 angle, radius, speedMax, speedMin;
-    TaboraPartSpawnVars *state;
+    CrawlerVars *state;
     int lifetime;
     int i;
 
@@ -211,7 +201,6 @@ void part_spawn_sparks_around(Moby *object) {
         func_347A38(point, 0x38002028, 0x2020, speedMin, speedMax, lifetime);
     } while (i >= 0);
 }
-
 
 /* func_L08_003D8290 is defined in L08_003D8290-qcopy.c. */
 

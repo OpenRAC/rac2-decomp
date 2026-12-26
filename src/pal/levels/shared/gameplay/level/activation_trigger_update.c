@@ -1,20 +1,9 @@
 #include "names.h"
 /* func_PAL_L01_00404E70, the PAL copy of func_L01_003FFFE8: the same C, where rename func_L00_002B9D60 becomes func_PAL_L00_002B9CD8; rename func_L00_00303530 becomes func_PAL_L00_00305110; rename func_002F5CC8 becomes func_PAL_002F6C18; rename func_002AF0A8 becomes func_PAL_002AFC10; rename func_L01_002BEB90 becomes func_PAL_L01_002BEC60. */
 #include "common.h"
+#include "pvars/activation_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ActivationTriggerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 request;
-    /* 0x14 */ s32 request_key;
-    /* 0x18 */ s32 unk_18;
-} ActivationTriggerVars;
 
 extern float math_random_float_range(float, float);
 extern float FastCos(float);
@@ -64,7 +53,7 @@ void activation_trigger_update_pal(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        if (*(int *)vars == -1)
+        if (vars->unk_00 == -1)
             STUB_printf(g_str_activation_trigger_no_region, moby->uid);
         if (vars->unk_04 == -1)
             STUB_printf(ref_L01_003FFFE8_02, moby->uid);
@@ -82,7 +71,7 @@ void activation_trigger_update_pal(Moby *moby)
     case 1:
         active = 0;
         if (moby->unk_BC ||
-            (*(int *)vars != -1 && coll_point_inside_region(&g_hero.motion, *(int *)vars) &&
+            (vars->unk_00 != -1 && coll_point_inside_region(&g_hero.motion, vars->unk_00) &&
              (vars->unk_18 || g_hero.grounded_frames)))
             active = 1;
         if (active) {

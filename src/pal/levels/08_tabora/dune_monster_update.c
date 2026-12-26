@@ -4,7 +4,8 @@
  * 120 becomes 100, 115 becomes 96, 90 becomes 75, 38 becomes 32; floats 0.012f, 0.006f, 0.64000005f,
  * 0.020000001f, 0.024434613f. Callees renamed to their PAL rows. */
 #include "common.h"
-#define FIELD(p, type, off) (*(type *)((p) + (off)))
+#include "structs/moby.h"
+#include "pvars/desert_dune_monster.h"
 extern int g_moby_array __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern unsigned char g_moby_nibble_table[];
@@ -46,7 +47,6 @@ extern void dune_monster_sweep_attack(char *);
 extern void group_advance_turn(char *);
 extern int slot_release_by_key(char *);
 extern int moby_dispatch_action_by_kind(char *, void *);
-extern char *CreateMoby(int);
 extern void func_002A0F48(char *);
 extern void hero_copy_field_to_moby(char *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
@@ -59,17 +59,17 @@ extern void UpdateNearestTarget(char *, void *);
    below the height at +0x1C4, patrol and attack, recover
    from a hit, and on death spawn a replacement moby and clear its saved flag bits.
    Case 0 of the patrol switch repeats case 4's attack check; jump2 cross-jumps them. */
-void dune_monster_update_pal(char *moby) {
-    char *vars;
+void dune_monster_update_pal(Moby *moby) {
+    DesertDuneMonsterVars *vars;
     float local[4] __attribute__((aligned(16)));
     float local2[4] __attribute__((aligned(16)));
     int ready;
     int flags;
     float angle;
-    if (!moby_is_in_selected_zone(moby + 0x10)) return;
-    vars = FIELD(moby, char *, 0x68);
-    if (FIELD(moby, u8, 0x20) == 0) {
-        u16 id = FIELD(moby, u16, 0xB2);
+    if (!moby_is_in_selected_zone(moby->position)) return;
+    vars = (moby->pvars);
+    if ((moby->state) == 0) {
+        u16 id = ((u16)moby->uid);
         int bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
         if ((id & 1) ? (((bits >> 4) & 7) != 0) : ((bits & 7) != 0)) {
             DeleteMoby(moby);
@@ -77,55 +77,55 @@ void dune_monster_update_pal(char *moby) {
         }
         hover_init_defaults_pal(moby);
     }
-    if (vec_distance_xy(moby + 0x10, g_hero_position_vec) > (float)FIELD(moby, u8, 0x30)) return;
+    if (vec_distance_xy(moby->position, g_hero_position_vec) > (float)(moby->update_dist)) return;
     creature_update_hit_reaction_pal(moby);
-    switch (FIELD(moby, u8, 0x20)) {
+    switch (moby->state) {
     case 0: break;
     case 1: {
         int condition;
         ready = 0;
-        switch (FIELD(vars, u8, 0x20C)) {
+        switch (vars->unk_20C) {
         case 0:
         case 1:
             if (!math_random_int_below(7)) {
-                SelectNearestListedMoby(moby, vars + 0x120, (float)FIELD(moby, s16, 0x32), 0.0f,
-                    FIELD(vars, int, 0x1D0), -1, FIELD(vars, int, 0x1D4), -1);
-                if (FIELD(vars, int, 0x164) != 2)
-                    condition = ~vec_apply_scaled_value(moby, (float)FIELD(moby, s16, 0x32));
+                SelectNearestListedMoby(moby, vars->unk_120, (float)(moby->draw_dist), 0.0f,
+                    (vars->plane_list_index_1D0), -1, (vars->face_box_index_1D4), -1);
+                if ((vars->unk_164) != 2)
+                    condition = ~vec_apply_scaled_value(moby, (float)(moby->draw_dist));
                 else break;
                 goto ready_nonzero;
             }
             break;
         case 2:
-            if (FIELD(moby, u8, 0xBC)) {
-                FIELD(moby, u8, 0xBC) = 0;
+            if (moby->unk_BC) {
+                (moby->unk_BC) = 0;
                 ready = 1;
             }
             break;
-        case 3: ready = moby_handle_is_gone(FIELD(vars, int, 0x1EC)) != 0; break;
+        case 3: ready = moby_handle_is_gone((vars->handle_1EC)) != 0; break;
         case 5:
-            condition = moby_handle_is_past_early_state(FIELD(vars, int, 0x1E8));
+            condition = moby_handle_is_past_early_state((vars->handle_1E8));
 ready_nonzero:
             ready = condition != 0;
             break;
         }
-        if (FIELD(moby, u8, 0xBC) & 2) {
-            FIELD(moby, u8, 0xBC) = 0;
+        if ((moby->unk_BC) & 2) {
+            (moby->unk_BC) = 0;
             ready = 1;
         }
-        if (ready && vec_apply_scaled_value(moby, (float)FIELD(moby, s16, 0x32)) != -1) {
-            FIELD(moby, u8, 0x30) = FIELD(vars, u8, 0x20E);
-            qzero(vars + 0x190);
-            if (FIELD(moby, u8, 0x43) != 1) anim_start_blended(moby, 1, 0, 10);
-            FIELD(moby, u8, 0x31) = 1;
-            FIELD(moby, u16, 0x34) &= 0xFFFE;
+        if (ready && vec_apply_scaled_value(moby, (float)(moby->draw_dist)) != -1) {
+            (moby->update_dist) = (vars->unk_20E);
+            qzero(vars->movement);
+            if ((moby->next_seq) != 1) anim_start_blended(moby, 1, 0, 10);
+            (moby->in_view) = 1;
+            (moby->flags) &= 0xFFFE;
             moby_set_state(moby, 2, -1);
             g_hero_l08_extra_state.amount = 0.25f;
             g_hero_l08_extra_state.timer = 32;
             g_hero_l08_extra_state.phase = 0;
-            if (FIELD(vars, char *, 0x22C)) {
-                FIELD(FIELD(vars, char *, 0x22C), u8, 0xBC) = 1;
-                FIELD(vars, char *, 0x22C) = 0;
+            if (((char *)vars->child)) {
+                (*(u8 *)((((char *)vars->child)) + 0xBC)) = 1;
+                ((char *)vars->child) = 0;
             }
         }
         break;
@@ -133,19 +133,19 @@ ready_nonzero:
     case 2: {
         float height;
         if (flag_set_first_pending(moby)) PlayMobySound(0, 0, moby);
-        math_step_value_toward_target(moby + 0x18, FIELD(vars, float, 0x1C8), vars + 0x198,
+        math_step_value_toward_target(&moby->position[2], (vars->unk_1C8), &vars->movement[2],
             0.012f, 0.006f, 0.64000005f);
-        height = FIELD(vars, float, 0x1C4);
-        if (FIELD(moby, float, 0x18) < height + 1.5f) {
-            qcopy(local, moby + 0x10);
+        height = (vars->height);
+        if ((moby->position[2]) < height + 1.5f) {
+            qcopy(local, moby->position);
             local[2] = height;
             part_spawn_dust_burst_motion_pal(moby, local, 8, 10.0f, 4.0f, 4.0f, 0.0f, 0.25f, 3.5f);
         }
-        if (FIELD(moby, u8, 0x60) & 2) {
-            FIELD(moby, int, 0x98) = FIELD(FIELD(moby, char *, 0x24), int, 0x10);
-            FIELD(moby, u16, 0x34) |= 0x1000;
+        if ((moby->anim_flags) & 2) {
+            ((int)moby->collision) = (*(int *)((((char *)moby->pclass)) + 0x10));
+            (moby->flags) |= 0x1000;
             creature_pick_random_target(moby);
-            if (FIELD(moby, u8, 0x43) != (func_001163B0() & 1) + 4)
+            if ((moby->next_seq) != (func_001163B0() & 1) + 4)
                 anim_start_blended(moby, (func_001163B0() & 1) | 4, 0, 10);
             moby_set_state(moby, 4, 0);
         }
@@ -153,194 +153,194 @@ ready_nonzero:
     }
     case 3: {
         float height;
-        math_step_value_toward_target(moby + 0x18, FIELD(vars, float, 0x1C4) - 1.5f, vars + 0x198,
+        math_step_value_toward_target(&moby->position[2], (vars->height) - 1.5f, &vars->movement[2],
             0.012f, 0.006f, 0.64000005f);
-        FastVecSub(local, vars + 0x170, moby + 0x10);
+        FastVecSub(local, vars->unk_170, moby->position);
         FastVecScale(local, local, 0.025f);
         local[2] = 0.0f;
-        FastVecAdd(moby + 0x10, moby + 0x10, local);
-        height = FIELD(vars, float, 0x1C4);
-        if (FIELD(moby, float, 0x18) < height + 1.5f) {
-            qcopy(local2, moby + 0x10);
+        FastVecAdd(moby->position, moby->position, local);
+        height = (vars->height);
+        if ((moby->position[2]) < height + 1.5f) {
+            qcopy(local2, moby->position);
             local2[2] = height;
             part_spawn_dust_burst_motion_pal(moby, local2, 8, 10.0f, 4.0f, 4.0f, 0.0f, 0.25f, 3.5f);
         }
-        if (FIELD(moby, float, 0x18) < FIELD(vars, float, 0x1C4) - 1.4f && !FIELD(moby, u8, 0x42)) {
-            part_spawn_dust_burst_motion_pal(moby, moby + 0x10, 8, 10.0f, 4.0f, 2.0f, 0.0f, 0.25f, 3.5f);
-            FIELD(moby, int, 0x98) = 0;
-            FIELD(moby, u16, 0x34) &= 0xEFFF;
-            FIELD(moby, float, 0x18) = FIELD(vars, float, 0x1C4);
-            if (FIELD(moby, u8, 0x43)) anim_start_blended(moby, 0, 0, 2);
+        if ((moby->position[2]) < (vars->height) - 1.4f && !(moby->seq)) {
+            part_spawn_dust_burst_motion_pal(moby, moby->position, 8, 10.0f, 4.0f, 2.0f, 0.0f, 0.25f, 3.5f);
+            ((int)moby->collision) = 0;
+            (moby->flags) &= 0xEFFF;
+            (moby->position[2]) = (vars->height);
+            if (moby->next_seq) anim_start_blended(moby, 0, 0, 2);
             moby_set_state(moby, 1, -1);
-            FIELD(moby, u8, 0x30) = FIELD(vars, u8, 0x20F);
+            (moby->update_dist) = (vars->unk_20F);
         }
         break;
     }
     case 4:
         if (!math_random_int_below(7))
-            SelectNearestListedMoby(moby, vars + 0x120, (float)FIELD(moby, s16, 0x32), 60.0f,
-                FIELD(vars, int, 0x1D8), FIELD(vars, int, 0x1E0), FIELD(vars, int, 0x1DC), -1);
-        if (vec_distance_xy(moby + 0x10, vars + 0x120) < 8.0f) FIELD(vars, s16, 0x1B8) = 100;
-        switch (FIELD(moby, u8, 0x95)) {
+            SelectNearestListedMoby(moby, vars->unk_120, (float)(moby->draw_dist), 60.0f,
+                (vars->plane_list_index_1D8), (vars->corner_box_index), (vars->face_box_index_1DC), -1);
+        if (vec_distance_xy(moby->position, vars->unk_120) < 8.0f) (vars->unk_1B8) = 100;
+        switch (moby->behavior) {
         case 1:
-            if (!FIELD(vars, s16, 0x1B0)) {
+            if (!(vars->unk_1B0)) {
                 u16 timer;
-                FIELD(vars, s16, 0x1B0) = ((s32)math_random_int_range(240, 480) * 5 + 2) / 6;
-                if (FIELD(moby, u8, 0x43) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
-                timer = FIELD(moby, u16, 0x96);
+                (vars->unk_1B0) = ((s32)math_random_int_range(240, 480) * 5 + 2) / 6;
+                if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
+                timer = (moby->state_time);
                 moby_set_state(moby, 4, 0);
-                FIELD(moby, u16, 0x96) = timer;
+                (moby->state_time) = timer;
             }
-            if (FIELD(vars, int, 0x164) != 2 && !FIELD(vars, s16, 0x1BC)) {
-                if (FIELD(moby, u8, 0x43) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
-                FIELD(moby, u8, 0x30) = 255;
+            if ((vars->unk_164) != 2 && !(vars->unk_1BC)) {
+                if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
+                (moby->update_dist) = 255;
                 moby_set_state(moby, 4, 2);
             }
             break;
         case 0:
             if (moby_move_to_target_braking_pal(moby, 5.5f, 5.5f, 1,
-                fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(moby, float, 0x10),
-                             FIELD(vars, float, 0x124) - FIELD(moby, float, 0x14)), 0.0f, 0.0f)) FIELD(vars, s16, 0x1B0) = 0;
-            if (!FIELD(vars, s16, 0x1B0)) {
-                if (FIELD(moby, u16, 0x96) < 60) {
+                fast_arc_tan((vars->unk_120[0]) - (moby->position[0]),
+                             (vars->unk_120[1]) - (moby->position[1])), 0.0f, 0.0f)) (vars->unk_1B0) = 0;
+            if (!(vars->unk_1B0)) {
+                if ((moby->state_time) < 60) {
                     u16 timer;
                     creature_pick_random_target(moby);
-                    FIELD(vars, s16, 0x1B0) = ((s32)math_random_int_range(90, 180) * 5 + 2) / 6;
-                    if (FIELD(moby, u8, 0x43) != (func_001163B0() & 1) + 2)
+                    (vars->unk_1B0) = ((s32)math_random_int_range(90, 180) * 5 + 2) / 6;
+                    if ((moby->next_seq) != (func_001163B0() & 1) + 2)
                         anim_start_blended(moby, (func_001163B0() & 1) | 2, 0, 30);
-                    timer = FIELD(moby, u16, 0x96);
+                    timer = (moby->state_time);
                     moby_set_state(moby, 4, 1);
-                    FIELD(moby, u16, 0x96) = timer;
+                    (moby->state_time) = timer;
                 } else {
-                    FIELD(vars, s16, 0x1B0) = 32767;
-                    qcopy(vars + 0x180, vars + 0x170);
-                    FIELD(vars, float, 0x188) = FIELD(moby, float, 0x18);
+                    (vars->unk_1B0) = 32767;
+                    qcopy(vars->unk_180, vars->unk_170);
+                    (vars->unk_180[2]) = (moby->position[2]);
                     moby_set_state(moby, 4, 4);
                 }
             }
             /* Same check as case 4; jump2 cross-jumps the two, sharing the call above. */
-            if (FIELD(vars, int, 0x164) != 2 && !FIELD(vars, s16, 0x1BC)) {
-                if (FIELD(moby, u8, 0x43) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
-                FIELD(moby, u8, 0x30) = 255;
+            if ((vars->unk_164) != 2 && !(vars->unk_1BC)) {
+                if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
+                (moby->update_dist) = 255;
                 moby_set_state(moby, 4, 2);
             }
             goto patrol_heading;
         case 4:
             if (moby_move_to_target_braking_pal(moby, 5.5f, 5.5f, 1,
-                fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(moby, float, 0x10),
-                             FIELD(vars, float, 0x124) - FIELD(moby, float, 0x14)), 0.0f, 0.0f)) {
-                if (FIELD(moby, u8, 0x43)) anim_start_blended(moby, 0, 0, 180);
+                fast_arc_tan((vars->unk_120[0]) - (moby->position[0]),
+                             (vars->unk_120[1]) - (moby->position[1])), 0.0f, 0.0f)) {
+                if (moby->next_seq) anim_start_blended(moby, 0, 0, 180);
                 moby_set_state(moby, 3, -1);
             }
-            if (FIELD(vars, int, 0x164) != 2 && !FIELD(vars, s16, 0x1BC)) {
-                if (FIELD(moby, u8, 0x43) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
-                FIELD(moby, u8, 0x30) = 255;
+            if ((vars->unk_164) != 2 && !(vars->unk_1BC)) {
+                if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
+                (moby->update_dist) = 255;
                 moby_set_state(moby, 4, 2);
             }
             goto patrol_heading;
         case 2:
             creature_compute_aim_point(moby);
-            FIELD(vars, float, 0x188) = FIELD(vars, float, 0x1C8);
-            if (FastDecTimer(vars + 0x1B8)) {
+            (vars->unk_180[2]) = (vars->unk_1C8);
+            if (FastDecTimer(&vars->unk_1B8)) {
                 moby_move_to_target_braking_pal(moby, 5.5f, 5.5f, 1,
-                    fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(moby, float, 0x10),
-                                 FIELD(vars, float, 0x124) - FIELD(moby, float, 0x14)), 0.0f, 0.0f);
+                    fast_arc_tan((vars->unk_120[0]) - (moby->position[0]),
+                                 (vars->unk_120[1]) - (moby->position[1])), 0.0f, 0.0f);
             } else {
                 moby_move_to_target_braking_pal(moby, 32.0f, 12.0f, 1,
-                    fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(moby, float, 0x10),
-                                 FIELD(vars, float, 0x124) - FIELD(moby, float, 0x14)), 0.0f, 0.0f);
+                    fast_arc_tan((vars->unk_120[0]) - (moby->position[0]),
+                                 (vars->unk_120[1]) - (moby->position[1])), 0.0f, 0.0f);
             }
-            if (FIELD(moby, u8, 0x60) & 2) {
-                if (FastVecLength(vars + 0x190) < 0.020000001f) {
-                    if (FIELD(moby, u8, 0x43) != (func_001163B0() & 1) + 4)
+            if ((moby->anim_flags) & 2) {
+                if (FastVecLength(vars->movement) < 0.020000001f) {
+                    if ((moby->next_seq) != (func_001163B0() & 1) + 4)
                         anim_start_blended(moby, (func_001163B0() & 1) | 4, 0, 10);
-                } else if (FIELD(moby, u8, 0x43) != 6) anim_start_blended(moby, 6, 0, 10);
+                } else if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, 10);
             }
-            if (FIELD(vars, int, 0x164) == 2) {
-                if (!FastDecTimer(vars + 0x1B4)) goto patrol_heading;
+            if ((vars->unk_164) == 2) {
+                if (!FastDecTimer(&vars->unk_1B4)) goto patrol_heading;
                 goto resume_patrol;
             }
-            if (FIELD(vars, s16, 0x1BC) >= 200) {
+            if ((vars->unk_1BC) >= 200) {
 resume_patrol:
-            if (FIELD(moby, u8, 0x43) != (func_001163B0() & 2) + 2)
+            if ((moby->next_seq) != (func_001163B0() & 2) + 2)
                 anim_start_blended(moby, (func_001163B0() & 2) + 2, 0, 10);
-            FIELD(moby, u8, 0x30) = FIELD(vars, u8, 0x20E);
+            (moby->update_dist) = (vars->unk_20E);
             moby_set_state(moby, 4, 0);
                 goto patrol_heading;
             } else {
-                FIELD(vars, s16, 0x1B4) = 200;
-                if ((FIELD(moby, u8, 0x21) != 255 &&
-                        FIELD(FIELD(vars, char *, 0x1F8), int, 0) != FIELD(vars, u8, 0x20D)) ||
-                    !FastDecTimer(vars + 0x1B6) || !ClaimTaboraSlot(moby, 1, 0) ||
-                    FIELD(vars, s16, 0x1BC)) goto patrol_heading;
-                FIELD(vars, float, 0x1F4) = -0.78539824f;
-                FIELD(vars, float, 0x1F0) = 1.0f;
-                FIELD(vars, int, 0x204) = 0;
-                FIELD(vars, int, 0x21C) = 0;
-                FIELD(vars, u8, 0x219) = 0;
-                if (FIELD(moby, u8, 0x43) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
+                (vars->unk_1B4) = 200;
+                if (((moby->group) != 255 &&
+                        (*(int *)(((vars->unk_1F8)) + 0)) != (vars->unk_20D)) ||
+                    !FastDecTimer(&vars->unk_1B6) || !ClaimTaboraSlot(moby, 1, 0) ||
+                    (vars->unk_1BC)) goto patrol_heading;
+                (vars->sweep) = -0.78539824f;
+                (vars->unk_1F0) = 1.0f;
+                (vars->unk_204) = 0;
+                (*(int *)&vars->speed_21C) = 0;
+                (vars->unk_219) = 0;
+                if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(15, 30));
                 moby_set_state(moby, 4, 3);
-                FIELD(vars, u8, 0x218) = 0;
-                FIELD(moby, u8, 0x30) = 255;
+                (vars->unk_218) = 0;
+                (moby->update_dist) = 255;
                 goto patrol_heading;
             }
             goto patrol_heading;
         case 3:
             creature_compute_aim_point(moby);
-            angle = fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(moby, float, 0x10),
-                                 FIELD(vars, float, 0x124) - FIELD(moby, float, 0x14));
-            if (FastDecTimer(vars + 0x1B8)) {
+            angle = fast_arc_tan((vars->unk_120[0]) - (moby->position[0]),
+                                 (vars->unk_120[1]) - (moby->position[1]));
+            if (FastDecTimer(&vars->unk_1B8)) {
                 moby_move_to_target_braking_pal(moby, 5.5f, 5.5f, 1, angle, 0.0f,
-                    -fast_arc_tan(vec_distance_xy(moby + 0x10, vars + 0x140),
-                        FIELD(vars, float, 0x148) - FIELD(moby, float, 0x18)));
+                    -fast_arc_tan(vec_distance_xy(moby->position, vars->unk_140),
+                        (vars->unk_140[2]) - (moby->position[2])));
             } else {
                 moby_move_to_target_braking_pal(moby, 32.0f, 12.0f, 1, angle, 0.0f,
-                    -fast_arc_tan(vec_distance_xy(moby + 0x10, vars + 0x140),
-                        FIELD(vars, float, 0x148) - FIELD(moby, float, 0x18)));
+                    -fast_arc_tan(vec_distance_xy(moby->position, vars->unk_140),
+                        (vars->unk_140[2]) - (moby->position[2])));
             }
-            switch (FIELD(vars, u8, 0x218)) {
+            switch (vars->unk_218) {
             case 0:
-                if (FastDiffRots(angle, FIELD(vars, float, 0x208)) < 0.6981318f) {
-                    FIELD(vars, float, 0x1F4) = -0.78539824f;
-                    FIELD(vars, float, 0x1F0) = 1.0f;
-                    if (FIELD(moby, u8, 0x43) != 7) anim_start_blended(moby, 7, 0, math_random_int_range(8, 15));
-                    FIELD(vars, u8, 0x218) = 1;
+                if (FastDiffRots(angle, (vars->speed_208)) < 0.6981318f) {
+                    (vars->sweep) = -0.78539824f;
+                    (vars->unk_1F0) = 1.0f;
+                    if ((moby->next_seq) != 7) anim_start_blended(moby, 7, 0, math_random_int_range(8, 15));
+                    (vars->unk_218) = 1;
                 }
                 goto attack_check_cancel;
             case 1:
-                FIELD(vars, float, 0x21C) += 0.012f;
-                if (FIELD(vars, float, 0x21C) >= 1.0f) {
-                    FIELD(vars, float, 0x21C) = 1.0f;
-                    FIELD(vars, u8, 0x218) = 2;
-                    FIELD(vars, u8, 0x219) = 0;
+                (vars->speed_21C) += 0.012f;
+                if ((vars->speed_21C) >= 1.0f) {
+                    (vars->speed_21C) = 1.0f;
+                    (vars->unk_218) = 2;
+                    (vars->unk_219) = 0;
                 }
                 goto attack_move;
             case 2: {
                 float sweep, direction;
-                FIELD(vars, float, 0x1F4) = FastAddRotations(FIELD(vars, float, 0x1F4), FIELD(vars, float, 0x1F0) * 0.024434613f);
-                sweep = FIELD(vars, float, 0x1F4);
-                direction = FIELD(vars, float, 0x1F0);
+                (vars->sweep) = FastAddRotations((vars->sweep), (vars->unk_1F0) * 0.024434613f);
+                sweep = (vars->sweep);
+                direction = (vars->unk_1F0);
                 if (direction > 0.0f) {
                     if (!(sweep >= 0.78539824f)) goto sweep_done;
                 } else if (!(sweep <= -0.78539824f)) goto sweep_done;
                 {
-                    FIELD(vars, s16, 0x21A) = 0;
-                    FIELD(vars, float, 0x1F0) = -direction;
-                    FIELD(vars, u8, 0x219)++;
+                    (vars->unk_21A) = 0;
+                    (vars->unk_1F0) = -direction;
+                    (vars->unk_219)++;
                 }
 sweep_done:
-                if (FIELD(vars, u8, 0x219) >= 3 && !FIELD(vars, s16, 0x1B8)) FIELD(vars, u8, 0x218) = 4;
-                else FIELD(vars, u8, 0x218) = 3;
+                if ((vars->unk_219) >= 3 && !(vars->unk_1B8)) (vars->unk_218) = 4;
+                else (vars->unk_218) = 3;
                 goto attack_move;
             }
             case 3:
-                if (FastDecTimer(vars + 0x21A)) FIELD(vars, u8, 0x218) = 2;
+                if (FastDecTimer(&vars->unk_21A)) (vars->unk_218) = 2;
                 goto attack_move;
             case 4:
-                FIELD(vars, float, 0x21C) -= 0.012f;
-                if (FIELD(vars, float, 0x21C) <= 0.012f) {
-                    FIELD(vars, u8, 0x219) = 0;
-                    FIELD(vars, u8, 0x218) = 5;
+                (vars->speed_21C) -= 0.012f;
+                if ((vars->speed_21C) <= 0.012f) {
+                    (vars->unk_219) = 0;
+                    (vars->unk_218) = 5;
                 }
 attack_move:
                 dune_monster_sweep_attack(moby);
@@ -348,83 +348,83 @@ attack_move:
             case 5:
                 group_advance_turn(moby);
                 slot_release_by_key(moby);
-                FIELD(vars, int, 0x204) = 0;
-                FIELD(vars, s16, 0x1B6) = 75;
-                if (FIELD(moby, u8, 0x43) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(8, 15));
+                (vars->unk_204) = 0;
+                (vars->unk_1B6) = 75;
+                if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(8, 15));
                 moby_set_state(moby, 4, 0);
                 goto attack_check_cancel;
             default: goto attack_check_cancel;
 
             }
 attack_check_cancel:
-            if (FIELD(vars, int, 0x164) == 2 || FIELD(vars, s16, 0x1BC) >= 200) {
+            if ((vars->unk_164) == 2 || (vars->unk_1BC) >= 200) {
                 group_advance_turn(moby);
                 slot_release_by_key(moby);
-                FIELD(vars, s16, 0x1B6) = 0;
-                if (FIELD(moby, u8, 0x43) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(8, 15));
-                FIELD(moby, u8, 0x30) = FIELD(vars, u8, 0x20E);
+                (vars->unk_1B6) = 0;
+                if ((moby->next_seq) != 6) anim_start_blended(moby, 6, 0, math_random_int_range(8, 15));
+                (moby->update_dist) = (vars->unk_20E);
                 moby_set_state(moby, 4, 0);
-            } else FIELD(vars, s16, 0x1B4) = 200;
+            } else (vars->unk_1B4) = 200;
 patrol_heading:
-            FIELD(moby, float, 0xF8) = FIELD(vars, float, 0x208);
+            (moby->rot[2]) = (vars->speed_208);
             break;
         }
         break;
     case 5:
-        FIELD(moby, u8, 0x30) = 255;
-        FIELD(moby, s16, 0x32) = 255;
+        (moby->update_dist) = 255;
+        (moby->draw_dist) = 255;
         slot_release_by_key(moby);
-        FIELD(vars, u16, 0x1BA)++;
-        flags = moby_dispatch_action_by_kind(moby, vars + 0x50);
-        FIELD(vars, float, 0x208) = FIELD(moby, float, 0xF8);
+        (vars->unk_1BA)++;
+        flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
+        (vars->speed_208) = (moby->rot[2]);
         if (flags & 1) moby_set_state(moby, 6, -1);
-        else if ((flags & 2) || FIELD(vars, s16, 0x1BA) >= 96) {
-            if (FIELD(vars, float, 0x20) > 0.0f) {
-                qzero(vars + 0x1A0);
-                FIELD(vars, u8, 0x6A) = 2;
-                if (FIELD(moby, u8, 0x43) != 4) anim_start_blended(moby, 4, 0, 40);
-                FIELD(vars, s16, 0x1BA) = 0;
-                qzero(vars + 0x190);
-                FIELD(moby, u8, 0x30) = FIELD(vars, u8, 0x20E);
+        else if ((flags & 2) || (*(s16 *)&vars->unk_1BA) >= 96) {
+            if ((vars->info.health) > 0.0f) {
+                qzero(vars->unk_1A0);
+                (vars->reaction.phase) = 2;
+                if ((moby->next_seq) != 4) anim_start_blended(moby, 4, 0, 40);
+                (*(s16 *)&vars->unk_1BA) = 0;
+                qzero(vars->movement);
+                (moby->update_dist) = (vars->unk_20E);
                 moby_set_state(moby, 4, 2);
                 group_advance_turn(moby);
             } else moby_set_state(moby, 6, -1);
         }
-        if ((flags & 4) || FIELD(moby, float, 0x18) < FIELD(vars, float, 0x1C4) + 1.5f) {
-            FIELD(vars, u16, 0x1BA)++;
-            qcopy(local, moby + 0x10);
-            local[2] = FIELD(vars, float, 0x1C4);
+        if ((flags & 4) || (moby->position[2]) < (vars->height) + 1.5f) {
+            (vars->unk_1BA)++;
+            qcopy(local, moby->position);
+            local[2] = (vars->height);
             part_spawn_dust_burst_motion_pal(moby, local, 10, 14.0f, 6.0f, 5.5f, 0.0f, 0.5f, 4.0f);
         }
         break;
     case 6:
     case 7: {
-        char *child;
+        Moby *child;
         u16 id;
         u8 *bits;
         slot_release_by_key(moby);
         child = CreateMoby(0x8C4);
         if (!child) break;
-        FIELD(child, u8, 0x23) = 80;
-        FIELD(child, u16, 0x34) |= 0x800;
-        FIELD(child, u8, 0x30) = 255;
-        FIELD(child, s16, 0x32) = 255;
-        FIELD(child, u8, 0x31) = 1;
-        FIELD(child, u8, 0x20) = 0;
-        FIELD(child, u8, 0xBC) = 0;
-        qcopy(child + 0x10, moby + 0x10);
-        if (FIELD(vars, float, 0x1C4) != 0.0f) FIELD(child, float, 0x18) = FIELD(vars, float, 0x1C4);
-        FIELD(FIELD(child, char *, 0x68), char *, 4) = moby;
+        (child->alpha) = 80;
+        (child->flags) |= 0x800;
+        (child->update_dist) = 255;
+        (child->draw_dist) = 255;
+        (child->in_view) = 1;
+        (child->state) = 0;
+        (child->unk_BC) = 0;
+        qcopy(child->position, moby->position);
+        if ((vars->height) != 0.0f) (child->position[2]) = (vars->height);
+        (*(char * *)(((child->pvars)) + 4)) = moby;
         func_002A0F48(child);
         hero_copy_field_to_moby(child);
-        if (FIELD(moby, u8, 0x20) == 7)
-            SpawnExplosionEffects(moby, vars + 0x190, 0, 0.0f, 0.0f, 20, 6, 32,
+        if ((moby->state) == 7)
+            SpawnExplosionEffects(moby, vars->movement, 0, 0.0f, 0.0f, 20, 6, 32,
                 8.0f, 4.0f, 9.0f, 2.0f, -1, 30.0f, 1, 2, -1, 0, 0x810001);
         group_remove_member(moby);
         SetDeathBits(moby, 0, 3);
-        g_moby_spawn_state_flags_a.flags[FIELD(moby, s16, 0xB2)] = 0;
-        g_moby_spawn_state_flags_b.flags[FIELD(moby, s16, 0xB2)] = 0;
-        id = FIELD(moby, u16, 0xB2);
+        g_moby_spawn_state_flags_a.flags[(moby->uid)] = 0;
+        g_moby_spawn_state_flags_b.flags[(moby->uid)] = 0;
+        id = ((u16)moby->uid);
         bits = &g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
         {
             u8 value = *bits;
@@ -439,18 +439,18 @@ patrol_heading:
     case 8: break;
     }
     hover_update_follow_counters_pal(moby);
-    if ((unsigned int)(FIELD(moby, u8, 0x20) - 2) < 4 && FIELD(moby, u8, 0x31)) {
-        int index = FIELD(vars, int, 0x1E8);
-        if (index != -1 && FIELD(FIELD(vars, char *, 0x1FC), int, 0)) {
+    if ((unsigned int)((moby->state) - 2) < 4 && (moby->in_view)) {
+        int index = (vars->handle_1E8);
+        if (index != -1 && (*(int *)(((vars->unk_1FC)) + 0))) {
             char *target = (char *)(g_moby_array + (index << 8));
-            if (!target || FIELD(target, u8, 0x20) == 0xFE || FIELD(target, u8, 0x20) == 0xFD)
-                UpdateNearestTarget(moby, moby + 0x10);
+            if (!target || (*(u8 *)(target + 0x20)) == 0xFE || (*(u8 *)(target + 0x20)) == 0xFD)
+                UpdateNearestTarget(moby, moby->position);
             else UpdateNearestTarget(moby, target + 0x10);
-        } else UpdateNearestTarget(moby, moby + 0x10);
+        } else UpdateNearestTarget(moby, moby->position);
     }
-    if (FIELD(moby, float, 0x10) < 30.0f || FIELD(moby, float, 0x10) > 993.0f ||
-        FIELD(moby, float, 0x14) < 30.0f || FIELD(moby, float, 0x14) > 993.0f ||
-        FIELD(moby, float, 0x18) < 30.0f || FIELD(moby, float, 0x18) > 993.0f) {
+    if ((moby->position[0]) < 30.0f || (moby->position[0]) > 993.0f ||
+        (moby->position[1]) < 30.0f || (moby->position[1]) > 993.0f ||
+        (moby->position[2]) < 30.0f || (moby->position[2]) > 993.0f) {
         group_remove_member(moby);
         DeleteMoby(moby);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_particle_emitter.h"
 #include "structs/moby.h"
 
 /* func_PAL_0032F3B8, the PAL copy of func_0032DA58: the same C, where the small-data timers
@@ -23,7 +24,7 @@ char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direc
 {
     float basis[4], offset[4], sphere[4];
     Moby *self = CreateMoby(0xD4E);
-    char *state;
+    TimedParticleEmitterVars *state;
     int extra;
     if (self) {
         self->update_dist = 255;
@@ -43,38 +44,38 @@ char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direc
         if (height != 0.0f) {
             if (g_blast_moby_height_limit * 1.5f <= self->position[2] - height) height = 0.0f;
         }
-        *(float *)(state + 0x18) = height;
-        *(float *)(state + 0) = math_random_angle();
-        *(float *)(state + 4) = math_random_angle();
-        *(float *)(state + 8) = math_random_angle();
-        *(float *)(state + 12) = math_random_angle();
-        *(float *)(state + 16) = math_random_angle();
-        *(float *)(state + 20) = math_random_angle();
-        *(short *)(state + 0x1C) = ((s32)(g_blast_moby_first_id_a) * 5 + 2) / 6;
-        *(short *)(state + 0x1E) = ((s32)(g_blast_moby_second_id) * 5 + 2) / 6;
-        *(float *)(state + 0x20) = 1.0f / IntToFloat(*(short *)(state + 0x1C));
-        *(float *)(state + 0x24) = 1.0f / IntToFloat(*(short *)(state + 0x1E));
-        *(short *)(state + 0x28) = *(short *)(state + 0x1C) - ((s32)(g_blast_moby_first_id_b) * 5 + 2) / 6;
-        *(float *)(state + 0x2C) = 1.0f / IntToFloat(*(short *)(state + 0x28));
-        *(short *)(state + 0x2A) = *(short *)(state + 0x1E) - ((s32)(g_blast_moby_first_id_c) * 5 + 2) / 6;
-        *(float *)(state + 0x30) = 1.0f / IntToFloat(*(short *)(state + 0x2A));
+        state->height = height;
+        state->unk_00 = math_random_angle();
+        state->unk_04 = math_random_angle();
+        state->unk_08 = math_random_angle();
+        state->unk_0C = math_random_angle();
+        state->unk_10 = math_random_angle();
+        state->unk_14 = math_random_angle();
+        state->unk_1C = ((s32)(g_blast_moby_first_id_a) * 5 + 2) / 6;
+        state->unk_1E = ((s32)(g_blast_moby_second_id) * 5 + 2) / 6;
+        state->unk_20 = 1.0f / IntToFloat(state->unk_1C);
+        state->unk_24 = 1.0f / IntToFloat(state->unk_1E);
+        state->unk_28 = state->unk_1C - ((s32)(g_blast_moby_first_id_b) * 5 + 2) / 6;
+        state->unk_2C = 1.0f / IntToFloat(state->unk_28);
+        state->unk_2A = state->unk_1E - ((s32)(g_blast_moby_first_id_c) * 5 + 2) / 6;
+        state->unk_30 = 1.0f / IntToFloat(state->unk_2A);
         if (CollLine(self->position, g_camera_eye_state, 18, 0, 0)) {
-            *(short *)(state + 0x36) = 0;
+            state->unk_36 = 0;
         } else {
-            *(short *)(state + 0x36) = (((int)(g_blast_moby_state_short_a) * 5 + 2) / 6);
-            *(float *)(state + 0x38) = 1.0f / IntToFloat(*(short *)(state + 0x36));
+            state->unk_36 = (((int)(g_blast_moby_state_short_a) * 5 + 2) / 6);
+            state->unk_38 = 1.0f / IntToFloat(state->unk_36);
             qcopy(sphere, self->position);
             sphere[3] = 1.0f;
             if (fast_bsphere_check(sphere, 128.0f) == 1) {
-                *(short *)(state + 0x34) = (((int)(g_blast_moby_state_short_b) * 5 + 2) / 6);
-                *(float *)(state + 0x3C) = 1.0f / IntToFloat(*(short *)(state + 0x34));
-                *(int *)(state + 0x40) = (((int)(g_blast_moby_state_word) * 5 + 2) / 6);
-                *(float *)(state + 0x44) = 1.0f / IntToFloat(*(int *)(state + 0x40));
+                state->unk_34 = (((int)(g_blast_moby_state_short_b) * 5 + 2) / 6);
+                state->unk_3C = 1.0f / IntToFloat(state->unk_34);
+                state->unk_40 = (((int)(g_blast_moby_state_word) * 5 + 2) / 6);
+                state->unk_44 = 1.0f / IntToFloat(state->unk_40);
                 extra = (((int)(g_blast_moby_extra_word) * 5 + 2) / 6);
-                *(int *)(state + 0x40) += extra;
+                state->unk_40 += extra;
             } else {
-                *(short *)(state + 0x34) = 0;
-                *(int *)(state + 0x40) = 0;
+                state->unk_34 = 0;
+                state->unk_40 = 0;
             }
         }
         part_emit_blast_and_shake_pal(self, basis);

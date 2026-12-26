@@ -23,13 +23,14 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
 
 extern s8 *g_linked_racer_moby_pool;
 
 /* Wakes up every racer linked to this one: sets a flag in its variables and puts it in state 2. */
 void racer_activate_linked(Moby *moby) {
-    s8 *vars;
+    HoverbikeRacerVars *vars;
     s32 *slot_ptr;
     s32 racer_index;
     s32 remaining;
@@ -42,7 +43,7 @@ void racer_activate_linked(Moby *moby) {
     flag_on = 1;
     active_state = 2;
 
-    slot_ptr = (s32 *)(vars + 0x1E4);
+    slot_ptr = (s32 *)((s8 *)vars + 0x1E4);
     remaining = 0x14;
     do {
         racer_index = *slot_ptr;

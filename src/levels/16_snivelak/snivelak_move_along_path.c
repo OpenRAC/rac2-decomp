@@ -1,25 +1,6 @@
 #include "common.h"
+#include "pvars/snivelak.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AlongPathVars {
-    /* 0x00 */ u8 pad_00[0x170];
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ u8 pad_174[0x7C];
-    /* 0x1F0 */ void *unk_1F0;
-    /* 0x1F4 */ s32 unk_1F4;
-    /* 0x1F8 */ s32 unk_1F8;
-    /* 0x1FC */ u8 pad_1FC[0x4];
-    /* 0x200 */ f32 unk_200[4];
-    /* 0x210 */ u8 pad_210[0x10];
-    /* 0x220 */ s32 previous_220;
-    /* 0x224 */ s32 previous_224;
-    /* 0x228 */ s32 unk_228;
-    /* 0x22C */ s32 previous_22C;
-    /* 0x230 */ f32 unk_230;
-    /* 0x234 */ u8 pad_234[0x38];
-    /* 0x26C */ s32 unk_26C;
-} AlongPathVars;
 
 extern u8 *g_path_l16_table[];
 extern float g_snivelak_path_move_speed __attribute__((sda));
@@ -43,20 +24,20 @@ void snivelak_move_along_path(Moby *moby, float dt)
     float point[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float step[4] __attribute__((aligned(16)));
-    AlongPathVars *state = moby->pvars;
+    SnivelakVars *state = moby->pvars;
     u8 *path = g_path_l16_table[state->unk_170];
     int finalPoint = 1;
     float distance, heading;
     float *orientation;
     moby->anim_speed = state->unk_230 * 3.0f;
-    *(float *)(((u8 *)state->unk_1F0) + 0x48) = moby->anim_speed;
-    if (state->previous_220 == state->unk_1F4 && state->previous_224 == state->unk_1F8) {
-        qcopy(point, state->unk_200);
+    *(float *)(((u8 *)state->body) + 0x48) = moby->anim_speed;
+    if (state->previous_220 == state->unk_1F4 && state->previous_224 == state->neighbor_1F8) {
+        qcopy(point, state->point);
     } else {
         int previous = state->previous_22C;
         if (previous == state->previous_220 || previous == state->previous_224 ||
-            state->unk_228 != state->previous_220 || state->unk_228 != state->previous_224) snivelak_pick_next_path_segment(moby);
-        qcopy(point, (path + state->unk_228 * 16 + 16));
+            state->neighbor_228 != state->previous_220 || state->neighbor_228 != state->previous_224) snivelak_pick_next_path_segment(moby);
+        qcopy(point, (path + state->neighbor_228 * 16 + 16));
         finalPoint = 0;
     }
     orientation = &moby->rot[2];
@@ -73,7 +54,7 @@ void snivelak_move_along_path(Moby *moby, float dt)
         coll_test_hit_at_bone(moby, 6.0f, 1, 0x90000, 50.0f, 1.0f, 0, 1, 0);
     }
     if (!finalPoint && distance < 0.5f) {
-        int current = state->unk_228;
+        int current = state->neighbor_228;
         int previous = state->previous_22C;
         if (previous < current) { state->previous_220 = previous; state->previous_224 = current; }
         else { state->previous_220 = current; state->previous_224 = previous; }

@@ -1,20 +1,6 @@
 #include "common.h"
+#include "pvars/siberius_boss.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GunVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x11A];
-    /* 0x140 */ f32 unk_140[4];
-    /* 0x150 */ u8 pad_150[0x178];
-    /* 0x2C8 */ f32 unk_2C8;
-    /* 0x2CC */ u8 pad_2CC[0x74];
-    /* 0x340 */ f32 unk_340[4];
-    /* 0x350 */ u8 pad_350[0x78];
-    /* 0x3C8 */ f32 unk_3C8;
-} GunVars;
 
 extern void ship_attach_parts(void *);
 extern void gfx_update_color_fade(void *, void *);
@@ -39,16 +25,16 @@ extern f32 g_gun_aim_pitch_scale __attribute__((sda));
 void siberius_gun_update_aim(Moby *moby)
 {
     f32 delta[4], pos[4];
-    GunVars *vars = moby->pvars;
+    SiberiusBossVars *vars = moby->pvars;
     f32 angle, pitch, limit;
     if (moby->behavior != 2) ship_attach_parts(moby);
     gfx_update_color_fade(moby, (u8 *)vars + 0x160);
-    if (moby->behavior < 2) hud_start_overlay(6, 0, vars->unk_20 / IntToFloat(vars->unk_24));
+    if (moby->behavior < 2) hud_start_overlay(6, 0, vars->info.health / IntToFloat(vars->info.max_health));
     (moby->state_time)++;
-    fast_dec_word_timer((u8 *)vars + 0x42C);
+    fast_dec_word_timer(&vars->unk_42C);
     matrix_mul_vec3(pos, g_gun_muzzle_offset, moby->rot_rows);
     FastVecAdd(pos, pos, moby->position);
-    FastVecSub(delta, vars->unk_140, pos);
+    FastVecSub(delta, vars->aim.position, pos);
     vec_transform_by_object_or_given(moby, delta, delta, 0);
     angle = fast_arc_tan(delta[0], delta[1]);
     switch (moby->next_seq) { case 2: case 3: angle = fast_subtract_rotations(angle, 3.14159274f); break; }

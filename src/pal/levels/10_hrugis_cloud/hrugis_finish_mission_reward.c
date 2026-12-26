@@ -1,19 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HrugisFinishMissionRewardVars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x18];
-    /* 0x40 */ s32 timer_40;
-    /* 0x44 */ u8 pad_44[0x4];
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ u8 pad_4C[0xC];
-    /* 0x58 */ s32 timer_58;
-} HrugisFinishMissionRewardVars;
 
 typedef struct { u8 pad[0x270]; s32 effect; } RewardOwnerState;
 extern u8 *g_moby_pool_base;

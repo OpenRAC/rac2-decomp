@@ -1,16 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/siberius_beam.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusBeamVars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 distance;
-} SiberiusBeamVars;
 
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);

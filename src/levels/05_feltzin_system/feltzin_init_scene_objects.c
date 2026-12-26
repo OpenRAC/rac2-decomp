@@ -1,5 +1,9 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/homing_helper.h"
+#include "pvars/feltzin_enemy_a.h"
+#include "pvars/feltzin_enemy_b.h"
+#include "pvars/feltzin_enemy_c.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -18,47 +22,6 @@ typedef struct BouncingShotVars {
     /* 0x18 */ s32 timer;
     /* 0x1C */ s32 unk_1C;
 } BouncingShotVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinEnemyAVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0xDC];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ s32 unk_268;
-    /* 0x26C */ s32 sound_26C;
-    /* 0x270 */ s32 sound_270;
-} FeltzinEnemyAVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinEnemyBVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0xDC];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ s32 unk_268;
-    /* 0x26C */ s32 unk_26C;
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ s32 sound;
-} FeltzinEnemyBVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinHelperCheckVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ void *unk_50;
-} FeltzinHelperCheckVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinEnemyCVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0xDC];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ s32 unk_268;
-} FeltzinEnemyCVars;
 
 extern void FastVecAdd(char *, char *, char *);
 extern unsigned char g_bouncing_weapon_index;
@@ -99,7 +62,6 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 
 extern void FastVecSub(void *, void *, void *);
 typedef struct { float v[4]; } RibbonVector __attribute__((aligned(16)));
-
 
 /* Quadword copies, the spelling that reaches lq/sq. */
 
@@ -215,7 +177,6 @@ extern int g_feltzin_challenge_state[];
 
 extern char *g_feltzin_enemy_table __attribute__((sda));
 
-
 extern void anim_start_startup_animations(void);
 extern void UpdateEquipmentPieces(char *);
 extern void math_store_angle_update_result(char *, char *, int, int, float);
@@ -238,7 +199,6 @@ typedef struct {
 extern Scene05 g_scene_objects;
 extern char g_scene_spawn_entries[];
 extern int g_current_map_index __attribute__((sda));
-
 
 /* Level setup pass: tweaks flags on a few scenery objects and, in the intro cutscene, spawns sparks around a target object. */
 void feltzin_init_scene_objects(void)
@@ -286,7 +246,6 @@ void feltzin_init_scene_objects(void)
         moby_spawn_shot_effect(obj, (char *)pos, (char *)scratch.vectors.delta, 0x46BE20, 0x327814, 1, 0, 1, sign);
     }
 }
-
 
 /* func_L05_00367340 is defined in L05_00367340-g8.c (it reads its list through $gp). */
 
@@ -474,8 +433,6 @@ finish:
     }
 }
 
-
-
 /* func_L05_00414F90 is in L05_00314E28-f7-g8.c. */
 
 /* Per-frame update. On the first frame it initializes the object; afterwards it points the record
@@ -548,7 +505,7 @@ void feltzin_enemy_init_position(Moby *obj)
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
     state->sound_26C = -1;
     state->sound_270 = -1;
-    state->unk_180 = 20.0f;
+    state->info.health = 20.0f;
     state->unk_268 = 0;
     obj->scale = 0.02f;
     radius = func_332B50(0.0f, *(float *)table);
@@ -676,7 +633,7 @@ void feltzin_enemy_init_with_helpers(Moby *obj)
     func_37AEC0(obj, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
     state->sound = -1;
-    state->unk_180 = 5.0f;
+    state->info.health = 5.0f;
     state->unk_268 = 0;
     radius = func_332B50(0.0f, *(float *)table);
     angle_a = func_332C18();
@@ -727,11 +684,9 @@ void feltzin_enemy_fire_shot(Moby *object)
     state->unk_268 = 0xF;
 }
 
-
 /* func_L05_004161B0 lives in its own compiler-profile unit. */
 
 /* func_L05_00416468 is defined in L05_00416468-g8.c. */
-
 
 /* func_L05_00416918 is defined in L05_00416918.c. */
 
@@ -762,7 +717,7 @@ char *feltzin_helper_create(char *owner, int side)
 /* Blends the sub-record into the object's transform once three guards clear. */
 void feltzin_helper_check_hit_attach(Moby *object, char *arg1)
 {
-    FeltzinHelperCheckVars *sub = object->pvars;
+    HomingHelperVars *sub = object->pvars;
     char buf[16];
     char buf2[16];
     char *r;
@@ -877,7 +832,7 @@ void feltzin_enemy_init_position_fast(Moby *obj)
     func_37AEC0(obj, 1);
     table = g_feltzin_enemy_table + g_feltzin_challenge_state[0] * 128;
     state->unk_268 = 0;
-    state->unk_180 = 5.0f;
+    state->info.health = 5.0f;
     obj->scale = 0.08f;
     radius = func_332B50(0.0f, *(float *)table);
     angle_a = func_332C18();
@@ -914,8 +869,6 @@ void quad_record_init_default(WorldQuad *record)
     record->corners[3][3] = 1.0f;
 }
 
-
-
 /* func_L05_0041DF58 is defined in L05_0041DF58-g8.c. */
 
 /* func_L05_0041EF00 is defined in L05_0041EF00-g8.c. */
@@ -923,8 +876,5 @@ void quad_record_init_default(WorldQuad *record)
 /* func_L05_0041FC60 is built with -G8: see L05_00314E28-g8.c. */
 
 /* func_L05_0041FD48 is built with -G8: see L05_00314E28-g8.c. */
-
-
-
 
 /* func_L05_0041FFF8 is built with -G8: see L05_00314E28-g8.c. */

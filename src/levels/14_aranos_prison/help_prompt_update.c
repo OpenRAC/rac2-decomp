@@ -1,5 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/ambient_sound_surface.h"
+#include "pvars/hud_display.h"
+#include "pvars/climbing_enemy.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -46,20 +49,6 @@ typedef struct SndVars {
     /* 0x68 */ f32 unk_68;
 } SndVars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosActorVars {
-    /* 0x00 */ u8 pad_00[0x2D0];
-    /* 0x2D0 */ f32 unk_2D0[4];
-    /* 0x2E0 */ u8 pad_2E0[0x1C];
-    /* 0x2FC */ f32 unk_2FC;
-} AranosActorVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosHudInitVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-} AranosHudInitVars;
-
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(void *);
@@ -94,7 +83,6 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void DeleteMoby(void *);
 
-
 typedef struct { VecQuad v[4]; } PrisonMatrix;
 typedef struct {
     float pos[4][4];
@@ -104,7 +92,6 @@ typedef struct {
     char pad[24];
 } PrisonQuad;
 extern PrisonMatrix g_billboard_matrix;
-
 
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern float math_wrap_angle_full_turn(float);
@@ -133,7 +120,6 @@ typedef struct {
     unsigned short count, pad;
     unsigned int time, levels;
 } SubtitleHistory;
-
 
 typedef struct {
     int zone[4];
@@ -266,7 +252,6 @@ void help_prompt_update(Moby *obj)
     st->count++;
 }
 
-
 /* Returns the word at offset 0x18 of the moby's pvars. */
 unsigned int moby_get_owner_vars_word(Moby *moby)
 {
@@ -366,7 +351,6 @@ void path_set_link_blocked_flag(int index, void *first, void *second, int clear)
 /* func_L14_00421BC0 is in L14_003F4F98-f7-g8.c. */
 
 /* func_L14_004221D8 is defined in L14_003F4F98-ribbon-g8.c (it reaches data through $gp and needs -frac2-qcopy). */
-
 
 /* func_L14_004228C0 is defined in L14_003F4F98-g8.c. */
 
@@ -498,7 +482,6 @@ void actor_aim_at_target(Moby *self, int target_pos)
 }
 
 /* func_L14_00423E50 is defined in L14_00423E50-gu.c (it needs -frac2-gcse-unsplit-edges). */
-
 
 typedef struct {
     char pad00[0x18];
@@ -764,12 +747,9 @@ void snd_queue_level_jingle(Moby *self)
     func_2EF6D8(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], fade_color);
 }
 
-
 /* func_L14_00426F28 is defined in L14_003F4F98-g8.c (it reaches data through $gp). */
 
-
 /* func_L14_00427250 lives in the -g8 sibling file (it reaches a global through $gp). */
-
 
 /* func_L14_004281D0 is defined in L14_004281D0-g8.c (it reaches data through $gp and needs the quadword-copy profile). */
 
@@ -818,9 +798,9 @@ void group_marker_alert_guards(Moby *self)
 
 /* Keeps the actor's walking animation in step with how far it moved this frame. */
 void actor_update_walk_motion(Moby *self) {
-    AranosActorVars *state = self->pvars;
+    ClimbingEnemyVars *state = self->pvars;
     float delta[4] __attribute__((aligned(16)));
-    fast_dec_word_timer((unsigned char *)state + 0x30c);
+    fast_dec_word_timer(&state->unk_30C);
     fast_dec_word_timer((unsigned char *)state + 0x310);
     if (self->state_time < 65535)
         ++self->state_time;
@@ -829,14 +809,13 @@ void actor_update_walk_motion(Moby *self) {
     qcopy(state->unk_2D0, self->position);
     if (self->behavior == 1) {
         state->unk_2FC = FastAddRotations(state->unk_2FC, 0.2094395459f);
-        enemy_attach_turn_child_parts(self, (unsigned char *)state + 0x300, 1, delta, state->unk_2FC);
+        enemy_attach_turn_child_parts(self, &state->unk_300, 1, delta, state->unk_2FC);
     } else {
         state->unk_2FC = FastAddRotations(state->unk_2FC, 0.01163553074002266f);
-        enemy_attach_turn_child_parts(self, (unsigned char *)state + 0x300, 0, delta, state->unk_2FC);
+        enemy_attach_turn_child_parts(self, &state->unk_300, 0, delta, state->unk_2FC);
     }
     value_set_and_smooth(self, (unsigned char *)state + 0x230, 7, 1, 2.0f);
 }
-
 
 extern void *func_801234F0(float scale);
 
@@ -853,7 +832,7 @@ extern void func_80321F58(char *a0, int a1, int a2);
 /* Fills the owner's screen slot with the width the display state reports. */
 void hud_init_display_width_value(Moby *self)
 {
-    AranosHudInitVars *vars;
+    HudDisplayVars *vars;
     void *operand;
     long long result;
 
@@ -1035,7 +1014,6 @@ void sliding_l14_gate_update(PrisonEntity *self)
     }
 }
 
-
 /* func_L14_00430410 is defined in L14_00430410-g8.c. */
 
 extern float func_2F6DA0(float x);
@@ -1130,16 +1108,16 @@ extern void gfx_draw_scrolling_surface_quad(void *);
 /* Plays a looping ambient sound with random pauses and draws the moby's surface every frame. */
 void ambient_sound_surface_update(Moby *object)
 {
-    int *vars = object->pvars;
+    AmbientSoundSurfaceVars *vars = object->pvars;
     switch ((unsigned char)(s8)object->state) {
     case 0:
-        vars[10] += 63;
-        vars[11] += 63;
-        vars[12] += 63;
-        vars[13] += 63;
-        vars[14] += 63;
-        vars[15] = 10;
-        vars[16] = -1;
+        vars->unk_28 += 63;
+        vars->unk_2C += 63;
+        vars->unk_30 += 63;
+        vars->unk_34 += 63;
+        vars->unk_38 += 63;
+        vars->unk_3C = 10;
+        vars->sound = -1;
         moby_set_state(object, 1, -1);
         break;
     case 1:
@@ -1147,26 +1125,26 @@ void ambient_sound_surface_update(Moby *object)
         break;
     case 2:
         if (flag_set_first_pending(object)) {
-            if (vars[16] != -1 && (void *)g_sound_state.voices[vars[16]].moby == object && g_sound_state.voices[vars[16]].state)
-                snd_stop_voice(vars[16]);
-            vars[16] = -1;
-            vars[3] = math_random_int_range(vars[0], vars[1]);
+            if (vars->sound != -1 && (void *)g_sound_state.voices[vars->sound].moby == object && g_sound_state.voices[vars->sound].state)
+                snd_stop_voice(vars->sound);
+            vars->sound = -1;
+            vars->unk_0C = math_random_int_range(vars->unk_00, vars->unk_04);
         }
-        if ((void *)g_sound_state.voices[vars[16]].moby != object || !g_sound_state.voices[vars[16]].state)
-            vars[16] = prisonStartSound(0, 4, object);
-        if (fast_dec_word_timer(vars + 3))
+        if ((void *)g_sound_state.voices[vars->sound].moby != object || !g_sound_state.voices[vars->sound].state)
+            vars->sound = prisonStartSound(0, 4, object);
+        if (fast_dec_word_timer((int *)&vars->unk_0C))
             moby_set_state(object, 1, -1);
         break;
     case 3:
         if (flag_set_first_pending(object)) {
-            if (vars[16] != -1 && (void *)g_sound_state.voices[vars[16]].moby == object && g_sound_state.voices[vars[16]].state)
-                snd_stop_voice(vars[16]);
-            vars[16] = -1;
-            vars[3] = math_random_int_range(vars[0], vars[1]);
+            if (vars->sound != -1 && (void *)g_sound_state.voices[vars->sound].moby == object && g_sound_state.voices[vars->sound].state)
+                snd_stop_voice(vars->sound);
+            vars->sound = -1;
+            vars->unk_0C = math_random_int_range(vars->unk_00, vars->unk_04);
         }
-        if ((void *)g_sound_state.voices[vars[16]].moby != object || !g_sound_state.voices[vars[16]].state)
-            vars[16] = prisonStartSound(1, 4, object);
-        if (fast_dec_word_timer(vars + 3))
+        if ((void *)g_sound_state.voices[vars->sound].moby != object || !g_sound_state.voices[vars->sound].state)
+            vars->sound = prisonStartSound(1, 4, object);
+        if (fast_dec_word_timer((int *)&vars->unk_0C))
             moby_set_state(object, 1, -1);
         break;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
 
 typedef struct {
@@ -8,30 +9,30 @@ typedef struct {
     short f42;
     char pad44[0x9C];
 } ClassRecord;
-extern char *g_resident_data_base __attribute__((sda));
+extern UiState *g_ui __attribute__((sda));
 extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_table[];
-extern void tab_menu_set_enabled_pal(void *, int);
-extern int item_menu_get_selected_id_pal(unsigned char *);
+extern void tab_screen_set_enabled_pal(void *, int);
+extern int item_list_screen_get_selected_pal(unsigned char *);
 extern int menu_get_word_360_pal(char *);
 
 /* Enables the preview tab menu and copies the selected weapon record fields into the preview object (PAL). */
-int menu_preview_copy_class_fields_pal(char *object)
+int item_help_text_update_pal(char *object)
 {
     char *target;
     int i;
 
-    if (g_resident_data_base != 0) {
-        tab_menu_set_enabled_pal(g_resident_data_base + 0x3C210, 1);
-        i = item_menu_get_selected_id_pal((unsigned char *)g_resident_data_base + 0x3C530);
+    if (g_ui != 0) {
+        tab_screen_set_enabled_pal(&g_ui->tab_screen, 1);
+        i = item_list_screen_get_selected_pal(&g_ui->item_list_screen);
         {
             ClassRecord *r = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[i]].is_weapon;
             int v = r->f42;
-            char *a = g_resident_data_base + 0x3C530;
+            UiItemListScreen *a = &g_ui->item_list_screen;
             *(int *)(object + 0x34) = v;
             target = menu_get_word_360_pal(a);
         }
-        i = item_menu_get_selected_id_pal((unsigned char *)g_resident_data_base + 0x3C530);
+        i = item_list_screen_get_selected_pal(&g_ui->item_list_screen);
         *(int *)(target + 0x58) = g_weapon_table[g_item_slot_to_record[i]].unk_06;
     }
     return 0;

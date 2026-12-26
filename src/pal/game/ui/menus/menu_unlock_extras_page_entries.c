@@ -1,17 +1,18 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 
 /* func_PAL_002D17F0, the PAL copy of func_002D08C8: the same C, without the
    second flag test; the last store goes to element 2 instead of 3. */
 
-extern int g_resident_data_base;
+extern UiState *g_ui;
 extern int g_extras_second_entry_earned __attribute__((sda));
 extern int g_menu_unlock_flags[];
 extern int g_extras_entries_unlocked[4] __attribute__((sda));
 extern unsigned char g_extras_unlocked_flag;
 
-int menu_unlock_extras_page_entries_pal(void)
+int movies_page_enter_pal(void)
 {
-    if (g_resident_data_base != 0) {
+    if (g_ui != 0) {
         g_menu_unlock_flags[0] = 1;
         if (g_extras_second_entry_earned != 0)
             g_extras_entries_unlocked[1] = 1;

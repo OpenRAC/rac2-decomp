@@ -36,7 +36,7 @@ extern char g_str_race_time_format[] NOT_SDA, g_str_race_time_format_alt[] NOT_S
 extern f32 FastCos(f32), FastSin(f32);
 extern void UpdateViewContext(void);
 extern s32 race_get_course_win_count(s32);
-extern void *table_find_by_id(void *, s32);
+extern void *image_table_find(void *, s32);
 extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
 extern char *GetLocalizedString(s32);
 extern s32 func_001157AC(char *);
@@ -136,9 +136,9 @@ tick:
     if (flag == 1) {
         lap = race_get_course_win_count(g_current_race_index);
         if (lap > 2) lap = 2;
-        sprite = table_find_by_id(g_popup_resource_table + 0x8710, 0x39);
+        sprite = image_table_find(g_popup_resource_table + 0x8710, 0x39);
         gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
-        sprite = table_find_by_id(g_popup_resource_table + 0x8710, 0x38);
+        sprite = image_table_find(g_popup_resource_table + 0x8710, 0x38);
         gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 194.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, 0.0f);
         { char *str_ = GetLocalizedString(0x2F93); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 32.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = func_001157AC(str_); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, len_); }
         if (g_race_hud_message_timer > 0) {
@@ -158,9 +158,9 @@ tick:
     flag = 1;
     fbottom = (f32)bottom;
     alpha = (1.0f - (315.0f - fbottom) * 0.006329114f) * 0.72f + 0.08f;
-    sprite = table_find_by_id(g_popup_resource_table + 0x8710, 0x47);
+    sprite = image_table_find(g_popup_resource_table + 0x8710, 0x47);
     gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (f32)(g_screen_width / 2), (f32)label_y(sprite, 196.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
-    sprite = table_find_by_id(g_popup_resource_table + 0x8710, 0x46);
+    sprite = image_table_find(g_popup_resource_table + 0x8710, 0x46);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)label_y(sprite, 196.0f, g_race_hud_layout_scale, 0.5f, 1), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
     { int x_, row_, len_; sprintf(text, g_str_race_label_format, GetLocalizedString(0x2F7F),
         GetLocalizedString(g_race_rank_string_ids[*(s32 *)(state + 0x320) - 1]), GetLocalizedString(0x2F80));

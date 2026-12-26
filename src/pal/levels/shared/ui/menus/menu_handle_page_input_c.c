@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 
-extern int prompt_bar_destroy(char *p);
+extern int prompt_bar_construct(char *p);
 
 extern void func_0033AE28_2(char *p);
 extern void func_L00_00430948_3(char *p, float a, float b);
@@ -58,8 +58,8 @@ extern void F5979c03f_FUN_0033B018 (char *object, float x, float y);
 extern int F5979c03f_FUN_002E5E58 (int a, int b, int c);
 
 
-extern void *prompt_bar_destroy_us2(void *);
-extern unsigned long long menu_pass_through_handle(void *);
+extern void *prompt_bar_construct_us2(void *);
+extern unsigned long long option_list_construct(void *);
 
 
 extern void *cam_init_object_table_d(void *);

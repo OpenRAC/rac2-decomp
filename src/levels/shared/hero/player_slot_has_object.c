@@ -1,29 +1,9 @@
 #include "common.h"
+#include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/space_ship.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Sway2Vars {
-    /* 0x00 */ u8 pad_00[0xB0];
-    /* 0xB0 */ f32 unk_B0;
-    /* 0xB4 */ u8 pad_B4[0x8];
-    /* 0xBC */ f32 amplitude;
-    /* 0xC0 */ f32 unk_C0;
-    /* 0xC4 */ f32 phase;
-} Sway2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyToggleVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ u8 pad_18[0xB4];
-    /* 0xCC */ s32 unk_CC;
-} MobyToggleVars;
-
 
 /* The resident global is an array here on purpose: with a scalar declaration
  * cc1 folds the load and reuses the destination as the address base, while the
@@ -39,7 +19,6 @@ extern float g_space_ship_threshold __attribute__((sda));
 
 extern float g_ship_align_turn_threshold __attribute__((sda));
 
-
 extern f32 math_fabs(f32 f);
 
 /* Says whether the given player has an object in its slot. */
@@ -53,10 +32,10 @@ s32 player_slot_has_object(u32 owner) {
 s32 space_ship_is_aligned_with_target(Moby *moby) {
     SpaceShipVars *pvars = moby->pvars;
     f32 angle_error;
-    if (pvars->unk_3DC < g_space_ship_threshold) return 1;
+    if (pvars->flt < g_space_ship_threshold) return 1;
     angle_error = math_fabs(pvars->unk_414 - pvars->unk_410);
     if (g_hero.air_frames < 0xB) return 0;
-    if (pvars->unk_3E0 < g_space_ship_threshold) {
+    if (pvars->range < g_space_ship_threshold) {
         if (angle_error < g_ship_align_turn_threshold) return 1;
     }
     return 0;
@@ -184,36 +163,35 @@ extern float g_sway_amplitude_decay_rate __attribute__((sda));
  */
 /* Moves the object in a sway that gets smaller over time, and stops it when it reaches zero. */
 void sway_update_decaying(Moby *moby) {
-    Sway2Vars *pvars = moby->pvars;
+    BarrierPiecesVars *pvars = moby->pvars;
     f32 offset[4];
     f32 wave, amplitude, offset_x, offset_y, decay_rate, phase;
 
     if (pvars->amplitude == 0.0f) {
-        if (pvars->unk_C0 == 0.0f)
+        if (pvars->unk_0C0 == 0.0f)
             return;
-        *(VecQuad *)moby->rot_rows[2] = *(VecQuad *)pvars;
-        pvars->unk_C0 = 0.0f;
+        *(VecQuad *)moby->rot_rows[2] = *(VecQuad *)pvars->unk_000;
+        pvars->unk_0C0 = 0.0f;
         return;
     }
     wave = FastSin(pvars->phase);
     amplitude = pvars->amplitude;
-    offset_x = FastCos(pvars->unk_B0);
+    offset_x = FastCos(pvars->unk_0B0);
     amplitude = amplitude * wave;
     offset_x = offset_x * amplitude;
     offset[0] = offset_x;
-    offset_y = FastSin(pvars->unk_B0);
+    offset_y = FastSin(pvars->unk_0B0);
     offset_y = offset_y * amplitude;
     offset[1] = offset_y;
     offset[2] = 0.0f;
     matrix_mul_vec3(offset, offset, moby->rot_rows);
     offset[3] = 0.0f;
     FastVecAdd(moby->rot_rows[2], offset, pvars);
-    phase = FastAddRotations(pvars->phase, pvars->unk_C0);
+    phase = FastAddRotations(pvars->phase, pvars->unk_0C0);
     decay_rate = g_sway_amplitude_decay_rate;
     pvars->phase = phase;
     ApproachValue(&pvars->amplitude, 0.0f, decay_rate * (1.0f / 60.0f));
 }
-
 
 extern void gravity_get_up_direction(void *, void *, int);
 
@@ -256,7 +234,7 @@ extern u8 *g_toggle_link_table_a;
    bits (a list index below zero means no list). */
 /* Switches linked objects on when the player comes near and off again when the player moves away. */
 void moby_toggle_linked_by_distance(Moby *moby) {
-    MobyToggleVars *pvars = moby->pvars;
+    BarrierPiecesVars *pvars = moby->pvars;
     f32 view_dir[4];
     f32 distance;
     f32 threshold;
@@ -266,19 +244,19 @@ void moby_toggle_linked_by_distance(Moby *moby) {
 
     gravity_get_up_direction(g_camera_l22_position, view_dir, 1);
     distance = FastVecDot(moby->rot_rows[2], view_dir);
-    blend = IntToFloat(pvars->unk_14) * 0.071428575f;
+    blend = IntToFloat(pvars->unk_014) * 0.071428575f;
     if (g_hero_l22_mode_state == 4)
         threshold = math_lerp_float(g_linked_toggle_near_b, g_linked_toggle_far_b, blend);
     else
         threshold = math_lerp_float(g_linked_toggle_near_a, g_linked_toggle_far_a, blend);
-    if (pvars->unk_CC != 0) {
+    if (pvars->unk_0CC != 0) {
         if (threshold < distance)
-            pvars->unk_CC = 0;
-        if (pvars->unk_CC != 0)
+            pvars->unk_0CC = 0;
+        if (pvars->unk_0CC != 0)
             return;
-        if (pvars->unk_10 >= 0) {
-            for (id = g_linked_moby_lists_by_state[pvars->unk_10];
-                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_state[pvars->unk_10]);
+        if (pvars->nearest >= 0) {
+            for (id = g_linked_moby_lists_by_state[pvars->nearest];
+                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_state[pvars->nearest]);
                  id++) {
                 record = g_toggle_link_table_b + ((*id & 0x7FFF) << 5);
                 if (record == 0)
@@ -286,9 +264,9 @@ void moby_toggle_linked_by_distance(Moby *moby) {
                 record[0x1E] &= 0xFB;
             }
         }
-        if (pvars->unk_16 >= 0) {
-            for (id = g_linked_moby_lists_by_id[pvars->unk_16];
-                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_id[pvars->unk_16]);
+        if (pvars->group >= 0) {
+            for (id = g_linked_moby_lists_by_id[pvars->group];
+                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_id[pvars->group]);
                  id++) {
                 record = g_toggle_link_table_a + ((*id & 0x7FFF) << 5);
                 if (record == 0)
@@ -298,12 +276,12 @@ void moby_toggle_linked_by_distance(Moby *moby) {
         }
     } else {
         if (distance < threshold)
-            pvars->unk_CC = 1;
-        if (pvars->unk_CC == 0)
+            pvars->unk_0CC = 1;
+        if (pvars->unk_0CC == 0)
             return;
-        if (pvars->unk_10 >= 0) {
-            for (id = g_linked_moby_lists_by_state[pvars->unk_10];
-                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_state[pvars->unk_10]);
+        if (pvars->nearest >= 0) {
+            for (id = g_linked_moby_lists_by_state[pvars->nearest];
+                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_state[pvars->nearest]);
                  id++) {
                 record = g_toggle_link_table_b + ((*id & 0x7FFF) << 5);
                 if (record == 0)
@@ -311,9 +289,9 @@ void moby_toggle_linked_by_distance(Moby *moby) {
                 record[0x1E] |= 4;
             }
         }
-        if (pvars->unk_16 >= 0) {
-            for (id = g_linked_moby_lists_by_id[pvars->unk_16];
-                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_id[pvars->unk_16]);
+        if (pvars->group >= 0) {
+            for (id = g_linked_moby_lists_by_id[pvars->group];
+                 id != 0 && ((s16)id[-1] >= 0 || id == g_linked_moby_lists_by_id[pvars->group]);
                  id++) {
                 record = g_toggle_link_table_a + ((*id & 0x7FFF) << 5);
                 if (record == 0)
@@ -363,7 +341,6 @@ typedef struct {
     char pad[0x4C];
     f32 phase;
 } RingController;
-
 
 /* Draws a pulsing ring around an object, facing the camera. */
 void gfx_draw_pulsing_ring(Moby *moby) {

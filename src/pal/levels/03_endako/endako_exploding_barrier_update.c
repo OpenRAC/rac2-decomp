@@ -1,13 +1,8 @@
 #include "names.h"
 /* func_PAL_L03_00426850, the PAL copy of func_L03_00421398: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_L00_0032A530 becomes func_PAL_L00_0032C600. */
 #include "common.h"
+#include "pvars/exploding_barrier.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ExplodingBarrierVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 timer;
-} ExplodingBarrierVars;
 
 extern u8 g_effect_descriptor_default[] MACRO_ADDR;
 typedef struct { float v[4]; } __attribute__((aligned(16))) VecF720;
@@ -127,7 +122,7 @@ void endako_exploding_barrier_update_pal(Moby *moby)
         }
         rows = g_subtitle_history;
         rows[60].key = 0xFFFF;
-        if (*(int *)state)
+        if (state->unk_00)
             ScatterObjectPieces_pal(moby, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
                               0xFFFF, 0, -1, 1, 0xFFFF, 0xFF, fading_effect_update);
         else

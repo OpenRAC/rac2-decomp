@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/homing_follower.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HomingFollowerVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ u8 pad_40[0x1C];
-    /* 0x5C */ u32 unk_5C;
-    /* 0x60 */ u8 pad_60[0x80];
-    /* 0xE0 */ s32 unk_E0;
-} HomingFollowerVars;
 
 extern float FastVecDot(void *, void *);
 extern float FastCos(float);
@@ -38,17 +29,17 @@ void homing_follower_update_pal(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        vars->unk_5C |= 4;
+        vars->unk_05C |= 4;
         moby->parts_left = 3;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (vars->unk_E0 == -1 ||
-            moby_is_state_two(g_homing_follower_check_moby_base + (vars->unk_E0 << 8)) == 0) {
-            vec_scale_to_length(vars->unk_30, moby->rot_rows[1], -(g_homing_follower_free_speed * 0.020000001f));
+        if (vars->unk_0E0 == -1 ||
+            moby_is_state_two(g_homing_follower_check_moby_base + (vars->unk_0E0 << 8)) == 0) {
+            vec_scale_to_length(vars->unk_030, moby->rot_rows[1], -(g_homing_follower_free_speed * 0.020000001f));
             moby->anim_speed = g_homing_follower_free_side_speed;
         } else {
-            moby_transform_point_and_rotation_by_parent(moby, g_homing_follower_parent_moby_base + (vars->unk_E0 << 8), moby->position,
+            moby_transform_point_and_rotation_by_parent(moby, g_homing_follower_parent_moby_base + (vars->unk_0E0 << 8), moby->position,
                           moby->rot, to_target, forward);
             to_target[2] = 0.0f;
             FastVecSub(side_vel, to_target, moby->position);

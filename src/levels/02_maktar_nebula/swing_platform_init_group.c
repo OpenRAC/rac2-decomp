@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -24,7 +25,7 @@ extern float FastAddRotations(float, float);
 /* Sets up the group of swing platforms that share the actor's group number,
    giving each a start position and state. */
 void swing_platform_init_group(Moby *actor) {
-    char *state;
+    MaktarNebulaSwingPlatformVars *state;
     float center[4];
     float off[4];
     int first;
@@ -48,7 +49,7 @@ void swing_platform_init_group(Moby *actor) {
 
             *(VecQuad *)(entityVars + 0x30) = *(VecQuad *)entity->position;
             *(float *)(entityVars + 0x3C) = actor->rot[2];
-            *(char **)(entityVars + 0x28) = state + 0x24;
+            *(char **)(entityVars + 0x28) = (char *)state + 0x24;
             if (*(int *)entityVars != 0) {
                 if (first == 0) {
                     *(int *)entityVars = 2;

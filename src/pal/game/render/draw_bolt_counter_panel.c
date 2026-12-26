@@ -5,13 +5,13 @@
    thousands separator: language 4 also takes the dot, the dot's offsets are 11 and -35, and
    language 2 draws no separator at all. */
 
-extern void gfx_draw_screen_element_stored(void *);
-extern void hud_draw_colored_quad_widget(void *);
-extern void text_label_draw_pal(void *);
-extern float *object_get_second_field(void *);
-extern float *object_get_first_field(void *);
-extern unsigned int *object_get_fourth_field(void *);
-extern void DrawSegmentedRingMeter(void *);
+extern void sprite_draw(void *);
+extern void icon_draw(void *);
+extern void label_draw_pal(void *);
+extern float *widget_get_scale(void *);
+extern float *widget_get_position(void *);
+extern unsigned int *widget_get_colors(void *);
+extern void meter_draw(void *);
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void FontPrintScaled_pal(float, float, unsigned long, char *, int, float, unsigned long, unsigned char *);
 extern int text_draw_centered_large(int, int, unsigned long, char *, int);
@@ -83,22 +83,22 @@ void draw_bolt_counter_panel_pal(void *owner)
     int foreground, shadow;
     int i, j, digits, n, apostrophe, yoffset, xoffset;
 
-    gfx_draw_screen_element_stored(&object->top[0]);
-    gfx_draw_screen_element_stored(&object->top[1]);
-    gfx_draw_screen_element_stored(&object->top[2]);
-    hud_draw_colored_quad_widget(object->panel148);
-    text_label_draw_pal(object->panel100);
+    sprite_draw(&object->top[0]);
+    sprite_draw(&object->top[1]);
+    sprite_draw(&object->top[2]);
+    icon_draw(object->panel148);
+    label_draw_pal(object->panel100);
     if (!g_notice_owner[0]) {
         HudElem4C *left = &object->side[0];
         HudElem4C *right = &object->side[1];
-        gfx_draw_screen_element_stored(left);
-        gfx_draw_screen_element_stored(right);
-        { float *value = object_get_second_field(left); *value = -*value; }
-        { float *value = object_get_second_field(right); *value = -*value; }
-        gfx_draw_screen_element_stored(left);
-        gfx_draw_screen_element_stored(right);
-        { float *value = object_get_second_field(left); *value = -*value; }
-        { float *value = object_get_second_field(right); *value = -*value; }
+        sprite_draw(left);
+        sprite_draw(right);
+        { float *value = widget_get_scale(left); *value = -*value; }
+        { float *value = widget_get_scale(right); *value = -*value; }
+        sprite_draw(left);
+        sprite_draw(right);
+        { float *value = widget_get_scale(left); *value = -*value; }
+        { float *value = widget_get_scale(right); *value = -*value; }
         for (i = 0; i < 8; i++) {
             HudVEntry *vt = *(HudVEntry **)((char *)&object->a[i] + 0x30);
             vt[1].fn((char *)&object->a[i] + vt[1].delta);
@@ -107,18 +107,18 @@ void draw_bolt_counter_panel_pal(void *owner)
             HudVEntry *vt = *(HudVEntry **)((char *)&object->c[j] + 0x30);
             vt[1].fn((char *)&object->c[j] + vt[1].delta);
         }
-        gfx_draw_screen_element_stored(&object->b);
-        *object_get_fourth_field(&object->b) = 0x70FFFEED;
+        sprite_draw(&object->b);
+        *widget_get_colors(&object->b) = 0x70FFFEED;
     }
-    gfx_draw_screen_element_stored(&object->mid[0]);
-    gfx_draw_screen_element_stored(&object->mid[1]);
-    text_label_draw_pal(&object->text);
-    hud_draw_colored_quad_widget(object->panel2A0);
-    x = object_get_first_field(&object->text)[0];
-    y = object_get_first_field(&object->text)[1];
+    sprite_draw(&object->mid[0]);
+    sprite_draw(&object->mid[1]);
+    label_draw_pal(&object->text);
+    icon_draw(object->panel2A0);
+    x = widget_get_position(&object->text)[0];
+    y = widget_get_position(&object->text)[1];
     x += 32.0f;
     y += -10.0f;
-    color = *object_get_fourth_field(&object->text);
+    color = *widget_get_colors(&object->text);
     digits = 1;
     n = g_player_bolts[0];
     while (n >= 10) { n /= 10; digits++; }
@@ -136,7 +136,7 @@ void draw_bolt_counter_panel_pal(void *owner)
                 long long style;
                 unsigned long texture;
                 step += 3.0f;
-                scale = object_get_second_field(t);
+                scale = widget_get_scale(t);
                 style = t->style;
                 texture = GetEffectTextureDescriptor((int)style);
                 FontPrintScaled_pal(draw_x, y + (float)yoffset, color, separator, -1, *scale, texture, t->metrics);
@@ -152,5 +152,5 @@ void draw_bolt_counter_panel_pal(void *owner)
         text_draw_centered_large(g_movie_text_x + 2, g_movie_text_y + 2, shadow, multiplier_text, -1);
         text_draw_centered_large(g_movie_text_x, g_movie_text_y, foreground, multiplier_text, -1);
     }
-    DrawSegmentedRingMeter(object->final);
+    meter_draw(object->final);
 }

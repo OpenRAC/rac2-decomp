@@ -1,16 +1,9 @@
 #include "common.h"
+#include "pvars/rotating_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RotatingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ s32 sound;
-} RotatingPlatformVars;
 
 typedef struct { VecQuad position,angles,delta,step; } RotatingMoverWorkspace;
 extern char *g_moby_instance_table MACRO_ADDR;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spinning_effect2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -10,8 +11,8 @@ extern int g_linked_object_spawn_counter;
 char *linked_scaled_object_spawn_spinning_effect(char *owner, VecQuad *pos, int staggered, f32 scale) {
     Moby *created = CreateMoby(0xE3D /* moby class 3645 */);
     if (created != 0) {
-        u8 *ctl = created->pvars;
-        *(short *)(ctl + 0x2A) = staggered;
+        SpinningEffect2Vars *ctl = created->pvars;
+        ctl->staggered = staggered;
         if ((short)staggered != 0) {
             int counter = g_linked_object_spawn_counter;
             g_linked_object_spawn_counter = counter + 1;
@@ -23,7 +24,7 @@ char *linked_scaled_object_spawn_spinning_effect(char *owner, VecQuad *pos, int 
         created->in_view = 1;
         created->state = 0;
         created->scale = *(f32 *)((u32)((u8 *)created->pclass) + 0x24) * scale;
-        *(u32 *)(ctl + 0x20) = (u32)owner;
+        ctl->owner = (u32)owner;
         qcopy(created->position, pos);
         set_identity_rotation_rows(created->rot_rows);
     }

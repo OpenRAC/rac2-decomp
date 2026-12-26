@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/vehicle_handle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern s32 g_saved_float_hold_active __attribute__((sda));
@@ -28,7 +29,7 @@ extern s32 g_current_map_index;
 /* Flags the level's object, feeds the camera its aim values and advances the
    counter the aim is scaled by. */
 void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
-    u8 *owner;
+    VehicleHandleVars *owner;
     f32 blend, speed_a, speed_b, turn_speed;
 
     owner = moby->pvars;
@@ -39,8 +40,8 @@ void cam_update_aim_values_pal(s32 *counter, Moby *moby) {
     follow_camera_set_look_height(g_aim_camera_offset_x, g_aim_camera_offset_y, g_aim_camera_offset_z);
     follow_camera_set_distance(0, g_aim_camera_distance_near, g_aim_camera_distance_far);
 
-    if (*(s32 *)((u8 *)owner + 0xC8) >= 0 &&
-        IsPointInCuboid(&g_hero.motion, *(s32 *)((u8 *)owner + 0xC8)) != 0) {
+    if (owner->cuboid_index >= 0 &&
+        IsPointInCuboid(&g_hero.motion, owner->cuboid_index) != 0) {
         follow_camera_set_auto_pitch(0.52359885f);
     }
 

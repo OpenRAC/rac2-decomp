@@ -23,39 +23,38 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
-extern char *CreateMoby();
-extern void moby_transform_joint_to_world();
 extern void set_moby_color();
 extern void func_002A0F48();
 extern void anim_start_blended();
 
 
 /* Creates the Swingshot hook at the owner's grip, remembers its owner and follow distance, and returns it. */
-s32 swingshot_hook_spawn(s32 owner, f32 follow_distance) {
-    s32 hook;
+s32 swingshot_hook_spawn(Moby *owner, f32 follow_distance) {
+    Moby *hook;
     s32 hook_vars;
 
     hook = CreateMoby(MOBY_CLASS_SWINGSHOT_HOOK);
     if (hook != 0) {
-        hook_vars = (*(s32 *)((s8 *)(hook) + (0x68)));
+        hook_vars = ((s32)hook->pvars);
         (*(f32 *)((s8 *)(hook_vars) + (4))) = follow_distance;
         (*(s32 *)((s8 *)(hook_vars) + (0))) = owner;
-        (*(u8 *)((s8 *)(hook) + (0x30))) = 0xFF;
-        (*(s16 *)((s8 *)(hook) + (0x32))) = 0xFF;
-        (*(s8 *)((s8 *)(hook) + (0x31))) = 1;
+        (hook->update_dist) = 0xFF;
+        (hook->draw_dist) = 0xFF;
+        ((s8)hook->in_view) = 1;
         set_moby_color(hook, 0x80, 0x80, 0x80);
-        moby_transform_joint_to_world(owner, 0, hook + 0x10);
-        (*(VecQuad *)((s8 *)(hook) + (0xC0))) = (*(VecQuad *)((s8 *)(owner) + (0xC0)));
-        (*(VecQuad *)((s8 *)(hook) + (0xD0))) = (*(VecQuad *)((s8 *)(owner) + (0xD0)));
-        (*(VecQuad *)((s8 *)(hook) + (0xE0))) = (*(VecQuad *)((s8 *)(owner) + (0xE0)));
-        if ((*(u8 *)((s8 *)(hook) + (0x43))) != 0) {
+        moby_transform_joint_to_world(owner, 0, (int)hook->position);
+        (*(VecQuad *)hook->rot_rows) = (*(VecQuad *)owner->rot_rows);
+        (*(VecQuad *)hook->rot_rows[1]) = (*(VecQuad *)owner->rot_rows[1]);
+        (*(VecQuad *)hook->rot_rows[2]) = (*(VecQuad *)owner->rot_rows[2]);
+        if ((hook->next_seq) != 0) {
             anim_start_blended(hook, 0, 0, 0xA);
         }
         func_002A0F48(hook);
-        (*(s8 *)((s8 *)(hook) + (0x20))) = 0;
-        (*(u16 *)((s8 *)(hook) + (0x34))) = (*(u16 *)((s8 *)(hook) + (0x34))) | 4;
+        ((s8)hook->state) = 0;
+        (hook->flags) = (hook->flags) | 4;
     }
     return hook;
 }

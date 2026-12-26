@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/triggered_burst.h"
 #include "structs/moby.h"
 extern char *D_L20_001B2F9C_1 __attribute__((sda));
 extern float g_burst_trigger_progress __attribute__((sda));
@@ -21,7 +22,7 @@ extern void DeleteMoby(char *);
 /* Updates moby class 4890: waits for its trigger, puts out a burst of effects and a sound, then removes itself after a short timer (PAL). */
 void triggered_l20_burst_update_pal(char *moby_arg) {
     Moby *moby = moby_arg;
-    char *state;
+    TriggeredBurstVars *state;
     f32 offset[4];
     f32 zero;
     f32 three;
@@ -37,14 +38,14 @@ void triggered_l20_burst_update_pal(char *moby_arg) {
         value = moby_get_hit(moby, 0x04010000, 0);
         if (value == 0) {
             value = 0xFF;
-        } else if (*(int *)state != 0) {
+        } else if (state->unk_00 != 0) {
             value = 0xFF;
         } else {
             moby_set_state(moby, 2, -1);
             break;
         }
         moby->hit_slot = value;
-        value = *(int *)(state + 4);
+        value = state->unk_04;
         if (value <= 0) {
             break;
         }
@@ -82,9 +83,9 @@ void triggered_l20_burst_update_pal(char *moby_arg) {
             moby->flags |= MOBY_HIDDEN;
             moby->collision = 0;
             moby->in_view = 0;
-            *(u32 *)(state + 8) = 0x64;
+            state->unk_08 = 0x64;
         }
-        if (fast_dec_word_timer(state + 8) != 0) {
+        if (fast_dec_word_timer(&state->unk_08) != 0) {
             DeleteMoby(moby);
         }
         break;

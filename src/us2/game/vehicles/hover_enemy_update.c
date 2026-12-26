@@ -78,7 +78,9 @@ void hover_enemy_update_us2(Moby *moby)
     f32 axis[4] __attribute__((aligned(16)));
     f32 to_target[4] __attribute__((aligned(16)));
     HoverEnemyVars *vars = moby->pvars;
-    char *follow_target, *shoot_target, *shoot_target_b;
+    char *follow_target;
+    Moby *shoot_target;
+    Moby *shoot_target_b;
     f32 *pos;
     s32 *path;
     int voice_id;
@@ -324,9 +326,9 @@ void hover_enemy_update_us2(Moby *moby)
             } else {
                 if (shoot_target == 0)
                     break;
-                qcopy(target_pos, shoot_target + 0x10);
+                qcopy(target_pos, shoot_target->position);
                 pos = target_pos;
-                target_pos[2] += *(f32 *)(shoot_target + 0xC) * 0.0009765625f;
+                target_pos[2] += shoot_target->bsphere[3] * 0.0009765625f;
             }
             if (moby_is_target_outside_turn_limit(moby, 10.0f) != 0) {
                 FastVecSub(to_target, pos, joint_pos);
@@ -410,9 +412,9 @@ void hover_enemy_update_us2(Moby *moby)
             } else {
                 if (shoot_target_b == 0)
                     break;
-                qcopy(target_pos, shoot_target_b + 0x10);
+                qcopy(target_pos, shoot_target_b->position);
                 pos = target_pos;
-                target_pos[2] += *(f32 *)(shoot_target_b + 0xC) * 0.0009765625f;
+                target_pos[2] += shoot_target_b->bsphere[3] * 0.0009765625f;
             }
             FastVecSub(direction, pos, joint_pos);
             vec_scale_to_length(direction, direction, 0.33333334f);

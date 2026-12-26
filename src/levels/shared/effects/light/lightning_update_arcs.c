@@ -1,17 +1,8 @@
 /* func_L00_003D3388: a unit of its own for -frac2-qcopy -frac2-qcopy-barrier. */
 #include "common.h"
+#include "pvars/blitz_cannon.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LightningVars {
-    /* 0x00 */ u8 pad_00[0xA];
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x10];
-    /* 0x30 */ f32 unk_30[4];
-} LightningVars;
 
 extern short g_lightning_arc_timers[] MACRO_ADDR;
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
@@ -31,7 +22,7 @@ extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void 
 void lightning_update_arcs(Moby *object)
 {
     Vec4 local, direction, position, eye, delta[5];
-    LightningVars *data = object->pvars;
+    BlitzCannonVars *data = object->pvars;
     int i, j;
     int shortArc;
     float angle, turn, sign, ratio;

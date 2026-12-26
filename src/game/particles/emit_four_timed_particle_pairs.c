@@ -1,14 +1,8 @@
+#include "common.h"
+#include "pvars/nanotech_ball.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "vector_math.h"
-
-/* The part of the moby's own data that this file uses. */
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x57];
-    /* 0x57 */ u8 uses_second_colors;
-    /* 0x58 */ s16 timers[4]; /* frames left for each pair */
-    /* 0x60 */ f32 angles[4]; /* 0 to 255 */
-} PairVars;
 
 #define PAIR_TEXTURE 62
 
@@ -29,23 +23,22 @@ extern unsigned char *g_particle_texture_table[];
 
 /* KEPT: each entry is reached by its byte offset from a base pointer made anew at every access. An index, or one shared
    pointer, changes the bytes. */
-static __inline__ float *PairAngle(PairVars *vars, int offset)
+static __inline__ float *PairAngle(NanotechBallVars *vars, int offset)
 {
-    float *angles = vars->angles;
+    float *angles = (f32 *)((u8 *)vars + 0x60);
 
     return (float *)((char *)angles + offset);
 }
 
-static __inline__ short *PairTimer(PairVars *vars, int offset)
+static __inline__ short *PairTimer(NanotechBallVars *vars, int offset)
 {
-    short *timers = vars->timers;
+    short *timers = (s16 *)((u8 *)vars + 0x58);
 
     return (short *)((char *)timers + offset);
 }
 
 #define ANGLE(offset) (*PairAngle(vars, (offset)))
 #define TIMER(offset) (*PairTimer(vars, (offset)))
-#define ENTRY(table, offset) (*(float *)((offset) + (char *)(table)))
 
 /* Spawns four pairs of particles, a coloured and a white one, in a row behind the moby as seen from the camera, while
    their timers run. Each pair spins, grows and fades with its timer. Returns 1 while a timer is above 48. */
@@ -55,8 +48,8 @@ int EmitFourTimedParticlePairs(Moby *moby)
     float step[4] __attribute__((aligned(16)));
     int count;
     int active = 0;
-    PairVars *vars = moby->pvars;
-    short *timer = vars->timers;
+    NanotechBallVars *vars = moby->pvars;
+    short *timer = (s16 *)((u8 *)vars + 0x58);
     int float_offset = 0;
     int timer_offset = 0;
     float base_z;
@@ -79,7 +72,7 @@ int EmitFourTimedParticlePairs(Moby *moby)
             if (TIMER(timer_offset) >= 49) {
                 active = 1;
             }
-            ANGLE(float_offset) += ENTRY(g_spark_spin_table, float_offset);
+            ANGLE(float_offset) += (*(float *)(float_offset + (char *)(g_spark_spin_table)));
             if (ANGLE(float_offset) >= 255.0f) {
                 ANGLE(float_offset) -= 255.0f;
             } else if (ANGLE(float_offset) <= 0.0f) {
@@ -98,15 +91,15 @@ int EmitFourTimedParticlePairs(Moby *moby)
             alpha = FloatToInt(IntToFloat(full_alpha) * (1.0f - time_spent)) << 24;
             color = alpha | (color & PARTICLE_RGB);
 
-            position[2] = base_z + ENTRY(g_spark_height_table, float_offset);
+            position[2] = base_z + (*(float *)(float_offset + (char *)(g_spark_height_table)));
             particle = part_spawn_fading(position, color, FloatToInt(ANGLE(float_offset)) & 255, g_spark_param_b, 0,
-                                         2, 1, ENTRY(g_spark_size_table, float_offset) * time_spent);
+                                         2, 1, (*(float *)(float_offset + (char *)(g_spark_size_table))) * time_spent);
             if (particle != 0) {
                 particle->texture = g_particle_texture_table[PAIR_TEXTURE][0];
             }
             particle = part_spawn_fading(position, alpha | 0xFFFFFF, FloatToInt(ANGLE(float_offset)) & 255,
                                          g_spark_param_b, g_spark_param_a, 2, 1,
-                                         ENTRY(g_spark_size_table, float_offset) * 0.7f * time_spent);
+                                         (*(float *)(float_offset + (char *)(g_spark_size_table))) * 0.7f * time_spent);
             if (particle != 0) {
                 particle->texture = g_particle_texture_table[PAIR_TEXTURE][0];
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/space_pickup_home_and_heal.h"
 #include "structs/moby.h"
 
 extern int g_current_map_index;
@@ -29,14 +30,14 @@ extern void space_pickup_draw_red_glow(char *);
    collected. */
 void space_pickup_home_and_heal(Moby *object)
 {
-    char *state = object->pvars;
+    SpacePickupHomeAndHealVars *state = object->pvars;
     float scale;
 
     if (g_active_effect_moby != 0) {
         scale = fast_vec_dist((void *)(g_active_effect_moby + 0x10), object->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state->unk_40,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
             goto check_scale;
         }
@@ -51,7 +52,7 @@ void space_pickup_home_and_heal(Moby *object)
                 if (v < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_active_effect_moby + 0x10), state->unk_40,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
     check_scale:

@@ -1,20 +1,7 @@
 #include "common.h"
+#include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakRockProjectileVars {
-    /* 0x00 */ u8 pad_00[0x19C];
-    /* 0x19C */ s32 unk_19C;
-} SnivelakRockProjectileVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RockProjectileVars {
-    /* 0x00 */ u8 pad_00[0x24C];
-    /* 0x24C */ void *unk_24C;
-    /* 0x250 */ u8 pad_250[0x14];
-    /* 0x264 */ f32 unk_264;
-} RockProjectileVars;
 
 extern u8 *g_beam_definition_table;
 extern float g_camera_l16_position[4];
@@ -42,7 +29,7 @@ u8 *snivelak_spawn_rock_projectile(Moby *moby, int aimed)
 {
     float position[4] __attribute__((aligned(16)));
     float target[4] __attribute__((aligned(16)));
-    RockProjectileVars *state = moby->pvars;
+    SnivelakVars *state = moby->pvars;
     Moby *object = CreateMoby(0x9b0);
     u8 *motion;
     float angle;
@@ -53,18 +40,18 @@ u8 *snivelak_spawn_rock_projectile(Moby *moby, int aimed)
         if (aimed) {
             *(VecQuad *)object->position = *(VecQuad *)g_camera_l16_position;
             object->position[2] += 20.0f;
-            angle = FastAddRotations(fast_arc_tan(*(float *)(((u8 *)state->unk_24C) + 0x10) - object->position[0], *(float *)(((u8 *)state->unk_24C) + 0x14) - object->position[1]), 1.5707964f);
+            angle = FastAddRotations(fast_arc_tan(*(float *)(((u8 *)(void *)state->target) + 0x10) - object->position[0], *(float *)(((u8 *)(void *)state->target) + 0x14) - object->position[1]), 1.5707964f);
             position[0] = FastCos(angle) * g_snivelak_rock_spawn_radius;
             position[1] = FastSin(angle) * g_snivelak_rock_spawn_radius;
             position[2] = 0.0f;
             FastVecAdd(position, position, moby->position);
-            position[2] = state->unk_264 + g_snivelak_rock_spawn_height;
+            position[2] = state->initial_height + g_snivelak_rock_spawn_height;
             *(VecQuad *)(motion + 0x10) = *(VecQuad *)position;
             FastVecSub(target, position, object->position);
             FastVecScale(motion, target, 1.0f / g_snivelak_rock_flight_time);
             *(int *)(motion + 0x30) = FloatToInt(g_snivelak_rock_flight_time * 1.2f);
         } else {
-            SnivelakRockProjectileVars *scatterState = moby->pvars;
+            SnivelakVars *scatterState = moby->pvars;
             vec_store_helper(position);
             position[0] = math_random_float_range(-1.0f, 1.0f);
             position[2] = math_random_float_range(-1.0f, 1.0f);

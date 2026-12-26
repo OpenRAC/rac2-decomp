@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/breakable_item.h"
 #include "structs/moby.h"
 
 extern void moby_set_state(void *, int, int);
@@ -15,14 +16,14 @@ extern float g_item_piece_spread_range __attribute__((sda));
 /* Breakable item: when its effect slot is hit, breaks into pieces and explodes (PAL: 50 Hz speeds). */
 void breakable_item_update_pal(Moby *moby) {
     s32 state = moby->state;
-    u8 *vars = moby->pvars;
+    BreakableItemVars *vars = moby->pvars;
     s32 one = 1;
     switch (state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->unk_00 == 0) {
             moby_set_state(moby, 2, -1);
         }
         moby->hit_slot = MOBY_NO_HIT;

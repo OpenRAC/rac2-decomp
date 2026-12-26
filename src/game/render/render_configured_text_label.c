@@ -20,7 +20,7 @@ extern int g_label_origin_y __attribute__((sda));
 extern int g_label_outline_flag __attribute__((sda));
 extern int g_pad_pressed_flags[];
 extern char *g_active_menu_object NOT_SDA;
-extern char g_pause_page_c[];
+extern char g_page_map_missions[];
 extern void VU1_addGSregister(int, long);
 extern int menu_list_active_entries(int *, unsigned int *, int *, int);
 extern int text_find_pair_in_table(short, int, unsigned short *);
@@ -45,7 +45,7 @@ static inline void set_top(Win *window, unsigned short top) { window->s[0] = top
 /* Sets the text window's top edge and vertical anchor. */
 static inline void set_window_vertical(Win *window, unsigned short top, unsigned short anchor) { window->s[5] = anchor; window->s[0] = top; }
 /* Draws one line of help or item text inside a menu label box, and scrolls it when it is too long to fit. */
-int render_configured_text_label(unsigned char *label) {
+int menu_label_draw(unsigned char *label) {
     char buf[0x40];
     int id;
     int helpResult;
@@ -213,7 +213,7 @@ int render_configured_text_label(unsigned char *label) {
 
     SetupGifPaging(0);
     tex = GetEffectTextureDescriptor(font);
-    if (g_active_menu_object == g_pause_page_c || g_label_centered_flag != 0) { originY = center_y; originX = center_x + 1; } else { originX = 1; originY = g_label_origin_y; }
+    if (g_active_menu_object == g_page_map_missions || g_label_centered_flag != 0) { originY = center_y; originX = center_x + 1; } else { originX = 1; originY = g_label_origin_y; }
     memset(&tmp, 0, 0x18);
     tmp.s[0] = originY;
     tmp.s[1] = *(unsigned short *)(label + 0x24) + originY;

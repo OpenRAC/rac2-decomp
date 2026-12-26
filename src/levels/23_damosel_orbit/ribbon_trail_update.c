@@ -1,22 +1,11 @@
 #include "common.h"
+#include "pvars/ribbon_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RibbonTrailVars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ void *unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 timer;
-} RibbonTrailVars;
 
 /* func_L23_00425848 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give retail's grouped `lq`/`sq`
    with register addresses and keep the instructions around the copy on their own side of it. */
-
-
-
-
 
 extern void gravity_get_up_direction(void *, void *, s32);
 

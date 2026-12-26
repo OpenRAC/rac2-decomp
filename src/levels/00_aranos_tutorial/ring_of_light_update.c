@@ -1,27 +1,13 @@
 #include "common.h"
+#include "pvars/ring_of.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct RingOfVars {
-    /* 0x00 */ u8 pad_00[0x200];
-    /* 0x200 */ s32 unk_200;
-    /* 0x204 */ s32 unk_204;
-    /* 0x208 */ u8 pad_208[0x4];
-    /* 0x20C */ s32 cuboid_index_20C;
-    /* 0x210 */ f32 unk_210[4];
-    /* 0x220 */ s32 cuboid_index_220;
-    /* 0x224 */ s32 handle;
-} RingOfVars;
-
 /* -frac2-zero-ti-por: the clear of frame.offset stays por + sq at 0($sp).
  * -g: the nop pair before the div.s of the angle step.
  */
-
-
-
 
 extern SoundVoices g_sound_state;
 extern Vec4 g_hero_l00_position;

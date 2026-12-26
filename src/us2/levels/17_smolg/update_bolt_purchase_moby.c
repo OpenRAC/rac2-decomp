@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/bolt_purchase.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -66,7 +67,7 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid((&g_hero.motion), *(s32 *)(data + 0x120)) && req_push_queue(g_request_l17_queue, 0x89)) {
+        if (IsPointInCuboid((&g_hero.motion), ((BoltPurchaseVars *)data)->cuboid_index) && req_push_queue(g_request_l17_queue, 0x89)) {
             level_apply_index_for_key(obj);
             req_launch_queued(g_request_l17_queue);
             moby_set_state(obj, 2, -1);
@@ -81,7 +82,7 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
         if (!game_is_either_mode_two()) {
             BUSY = 0;
             {
-                s32 p = g_linked_moby_base + (*(s32 *)(data + 0x120) << 7);
+                s32 p = g_linked_moby_base + (((BoltPurchaseVars *)data)->cuboid_index << 7);
                 hero_reset_position_and_direction(p + 0x30, p + 0x70, 0, 1);
             }
             obj->in_view = 1;
@@ -146,7 +147,7 @@ void UpdateBoltPurchaseMoby_us2(Moby *obj) {
                 module_call_table_handler(180);
                 moby_mark_flag_and_append_to_list(0x12);
                 snd_play_indexed_us2(0x12);
-                if (*(s32 *)(data + 0x124) != -1) *(u8 *)(((*(s32 *)(data + 0x124) << 8) + g_moby_l17_pool) + 0xbc) = 1;
+                if (((BoltPurchaseVars *)data)->unk_124 != -1) *(u8 *)(((((BoltPurchaseVars *)data)->unk_124 << 8) + g_moby_l17_pool) + 0xbc) = 1;
                 MemcardSave(0, -1);
 destroy:
                 DeleteMoby(obj);
@@ -157,8 +158,8 @@ destroy:
     }
 
     if (obj->state) {
-        if (!obj->next_seq && FastDecTimer(data + 0x11e))
-            *(u16 *)(data + 0x11e) = FloatToInt(math_random_float_range(1200.f, 2400.f));
+        if (!obj->next_seq && FastDecTimer((int)&((BoltPurchaseVars *)data)->unk_11E))
+            ((BoltPurchaseVars *)data)->unk_11E = FloatToInt(math_random_float_range(1200.f, 2400.f));
         else if ((obj->anim_flags & 2) && obj->next_seq)
             anim_start_blended(obj, 0, 0, 10);
     }
@@ -170,24 +171,24 @@ destroy:
         if (vec_distance_xy((int)obj->position, (&g_hero.motion)) < 8.f
             && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                          g_hero.motion.body_center[1] - obj->position[1])) < 1.5707964897155762f) {
-            if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) *(s32 *)(data + 0x114) = 120;
-            else fast_dec_word_timer(data + 0x114);
-        } else if (*(s32 *)(data + 0x114)) {
-            *(s32 *)(data + 0x114) = 0;
-            qcopy((void *)(data + 0x100), (Vec4 *)g_hero.motion.body_center);
+            if (FastVecLength(((char *)((char *)&g_hero + 0x80)) + 0x90) > .01f) ((BoltPurchaseVars *)data)->unk_114 = 120;
+            else fast_dec_word_timer((int)&((BoltPurchaseVars *)data)->unk_114);
+        } else if (((BoltPurchaseVars *)data)->unk_114) {
+            ((BoltPurchaseVars *)data)->unk_114 = 0;
+            qcopy((void *)((BoltPurchaseVars *)data)->unk_100, (Vec4 *)g_hero.motion.body_center);
         }
-        if (fast_dec_word_timer(data + 0x118)) {
-            *(s32 *)(data + 0x118) = FloatToInt(math_random_float_range(180.f, 300.f));
+        if (fast_dec_word_timer((int)&((BoltPurchaseVars *)data)->unk_118)) {
+            ((BoltPurchaseVars *)data)->unk_118 = FloatToInt(math_random_float_range(180.f, 300.f));
             ang = FastAddRotations(obj->rot[2], math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.f, 30.f) * 0.01745329424738884f;
-            vec_build_spherical_offset(data + 0x100, 6.f, ang, pitch);
-            FastVecAdd(data + 0x100, data + 0x100, (int)obj->position);
+            vec_build_spherical_offset((int)((BoltPurchaseVars *)data)->unk_100, 6.f, ang, pitch);
+            FastVecAdd((int)((BoltPurchaseVars *)data)->unk_100, (int)((BoltPurchaseVars *)data)->unk_100, (int)obj->position);
         }
-        if (*(s32 *)(data + 0x114)) {
+        if (((BoltPurchaseVars *)data)->unk_114) {
             qcopy(&target, (Vec4 *)g_hero.motion.body_center);
             speed = .04f;
         } else {
-            qcopy(&target, (void *)(data + 0x100));
+            qcopy(&target, (void *)((BoltPurchaseVars *)data)->unk_100);
         }
     }
 
@@ -201,12 +202,12 @@ destroy:
         else if (yaw < -1.5707964897155762f) yaw = -1.5707964897155762f;
         if (pitch > .52359885f) pitch = .52359885f;
         else if (pitch < -.52359885f) pitch = -.52359885f;
-        *(float *)(data + 0x64) = pitch;
-        *(float *)(data + 0x68) = yaw * .6f;
-        *(float *)(data + 0xe8) = yaw * .4f;
+        ((BoltPurchaseVars *)data)->pitch = pitch;
+        ((BoltPurchaseVars *)data)->unk_068 = yaw * .6f;
+        ((BoltPurchaseVars *)data)->unk_0E8 = yaw * .4f;
     }
 
-    if (g_unlocked_item_flags) *(float *)(data + 0x70) = 2.75f;
+    if (g_unlocked_item_flags) ((BoltPurchaseVars *)data)->unk_070 = 2.75f;
     update_joint(obj, data, 0, speed, .3f);
     update_joint(obj, data + 0x80, 1, speed, .3f);
 }

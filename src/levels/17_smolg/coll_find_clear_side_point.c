@@ -7,12 +7,12 @@
 #include "enums/item_id.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SmolgPlatformAttachVars {
+typedef struct SmolgPathLiftVars {
     /* 0x00 */ u8 pad_00[0xD0];
     /* 0xD0 */ s32 path_ref_D0;
     /* 0xD4 */ u8 pad_D4[0x54];
     /* 0x128 */ s32 path_ref_128;
-} SmolgPlatformAttachVars;
+} SmolgPathLiftVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SplashProjectileVars {
@@ -499,7 +499,7 @@ finish:
    remembers that path in the player data. */
 void platform_attach_path_to_lift(Moby *moby)
 {
-    SmolgPlatformAttachVars *vars;
+    SmolgPathLiftVars *vars;
     char *point;
     char *template;
     char *position;
@@ -597,7 +597,7 @@ zero:
 /* Same as func_L17_003C3250, but for the second path of the platform. */
 void platform_attach_path_to_transform(Moby *moby)
 {
-    SmolgPlatformAttachVars *vars;
+    SmolgPathLiftVars *vars;
     char *point;
     char *template;
     char *position;

@@ -1,0 +1,21 @@
+#ifndef PVARS_BLAST_PROJECTILE_H
+#define PVARS_BLAST_PROJECTILE_H
+
+#include "common.h"
+
+struct Moby;
+
+/*
+ * Class 3749.
+ * Its update: UpdateBlastProjectile.
+ */
+typedef struct BlastProjectileVars {
+    /* 0x00 */ f32 unk_00[4];
+    /* 0x10 */ struct Moby *owner;
+    /* 0x14 */ f32 speed;
+    /* 0x18 */ u8 pad_18[0x8];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ s32 unk_24;
+} BlastProjectileVars;
+
+#endif /* PVARS_BLAST_PROJECTILE_H */

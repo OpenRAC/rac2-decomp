@@ -1,26 +1,8 @@
 #include "names.h"
 /* func_PAL_L00_003AB208, the PAL copy of func_L00_003A7AF0: the same C, where 0.1f becomes 0.4166667f and both arms scale for 50 Hz. */
 #include "common.h"
+#include "pvars/lancer.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LancerInitVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ u8 pad_14[0x10];
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ u8 pad_38[0x4];
-    /* 0x3C */ s32 unk_3C;
-} LancerInitVars;
 
 extern float g_lancer_horizontal_arc __attribute__((section(".data")));
 extern float g_lancer_range __attribute__((section(".data")));
@@ -35,7 +17,7 @@ extern char *mem_round_up_to_16(int);
 /* Sets up a lancer shot: timers, colour, an entity slot with 16 sample buffers and the aim arcs (PAL: 50 Hz timings). */
 void lancer_init_pal(Moby *object)
 {
-    LancerInitVars *state = object->pvars;
+    LancerVars *state = object->pvars;
     int local[4];
     int value, i;
     int index;
@@ -44,14 +26,14 @@ void lancer_init_pal(Moby *object)
     float range;
     state->unk_04 = -1;
     state->unk_0C = 0.4166667f;
-    state->unk_00 = 0;
+    *(s32 *)&state->locked = 0;
     state->unk_06 = 0;
     state->unk_10 = 0;
     state->unk_08 = 0;
     state->unk_24 = -1;
     state->unk_28 = 0;
     state->unk_2C = 0;
-    state->unk_30 = 0;
+    *(s32 *)&state->unk_30 = 0;
     state->unk_3C = -1;
     if (object->oclass == 1490)
         state->unk_34 = ((s32)(g_lancer_state_int) * 5 + 2) / 6;
@@ -59,7 +41,7 @@ void lancer_init_pal(Moby *object)
         state->unk_34 = ((s32)(g_other_weapon_state_int) * 5 + 2) / 6;
     object->glow_color = 0xFF0020FF;
     index = AcquireEntitySlot(object, 0, local);
-    state->unk_12 = index;
+    state->owner_index = index;
     if (local[0] == 0) {
         table = (int *)level_get_slot_body(object->oclass, (short)index);
         value = mem_round_up_to_16((int)(table + 16));

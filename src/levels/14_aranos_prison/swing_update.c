@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/aranos_prison_swing.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AranosPrisonSwingVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ u8 pad_60[0x10];
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ f32 angle;
-    /* 0x84 */ f32 unk_84;
-} AranosPrisonSwingVars;
 
 /* func_L14_003CB258: a three-state moby update (spawn and link a 0xF4D moby, wait for the
    animation, then swing through a bounded angle with restitution). Its tuning floats are

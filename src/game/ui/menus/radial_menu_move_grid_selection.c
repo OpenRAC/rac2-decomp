@@ -23,36 +23,30 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/ui.h"
 
 extern s32 snd_play_from_global_bank(s32 a, s32 b, s32 c);
-extern void AddMenuItemToRing(void *o, void *p, s32 n);
+extern void quick_select_screen_add_item(void *o, void *p, s32 n);
 extern s16 g_menu_item_table_first[][5];
 
-struct Obj {
-    s8 pad[0x814];
-    s32 column;  /* 0x814 */
-    s32 page;  /* 0x818 */
-    s32 flag;  /* 0x81C */
-    s32 value;  /* 0x820 */
-};
 
 /* Moves the selection around the four-column item grid and remembers the selected value. */
-void radial_menu_move_grid_selection(struct Obj *o, s32 flags) {
+void quick_select_screen_move_weapon(UiQuickSelectScreen *o, s32 flags) {
     if (flags & 0x1000) {
         s32 minus_one;
         s32 new_page;
         s32 next_value;
         snd_play_from_global_bank(3, 0, 0);
         minus_one = -1;
-        next_value = o->page - 1;
+        next_value = o->row - 1;
         new_page = (minus_one < next_value) ? next_value : 5;
-        o->page = new_page;
+        o->row = new_page;
     } else if (flags & 0x4000) {
         s32 next_value;
         snd_play_from_global_bank(3, 0, 0);
-        next_value = o->page + 1;
+        next_value = o->row + 1;
         next_value = (5 < next_value) ? 0 : next_value;
-        o->page = next_value;
+        o->row = next_value;
     } else if (flags & 0x8000) {
         s32 next_value;
         s32 saved_page;
@@ -61,13 +55,13 @@ void radial_menu_move_grid_selection(struct Obj *o, s32 flags) {
         next_value = o->column - 1;
         o->column = next_value;
         if (next_value < 0) {
-            saved_page = o->page;
+            saved_page = o->row;
             o->column = 3;
             page_offset = saved_page - 4;
             if ((u32)page_offset < 2) {
                 o->column = 2;
-                o->page = page_offset;
-                o->flag = 1;
+                o->row = page_offset;
+                o->selected = 1;
             }
         }
     } else if (flags & 0x2000) {
@@ -78,18 +72,18 @@ void radial_menu_move_grid_selection(struct Obj *o, s32 flags) {
         o->column = next_value;
         if (next_value >= 4) {
             o->column = 0;
-            current_page = o->page;
+            current_page = o->row;
             if (current_page == 4) {
-                o->page = 0;
-                o->flag = 1;
+                o->row = 0;
+                o->selected = 1;
             } else if (current_page == 5) {
                 o->column = 1;
-                o->page = 1;
-                o->flag = 1;
+                o->row = 1;
+                o->selected = 1;
             }
         }
     } else if (flags & 0x40) {
-        AddMenuItemToRing(o, g_menu_item_table_first, 4);
+        quick_select_screen_add_item(o, g_menu_item_table_first, 4);
     }
-    o->value = g_menu_item_table_first[o->column + o->page * 4][3];
+    o->in_ring = g_menu_item_table_first[o->column + o->row * 4][3];
 }

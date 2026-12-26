@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/decoy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyApplyVars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ s32 timer_28;
-    /* 0x2C */ s32 timer_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-} MobyApplyVars;
 
 /* func_00308600 is defined in 00308600-spawn.c. */
 
@@ -117,22 +108,15 @@ void beam_spawn_trail_particles(X *moby) {
     vars->f0C = 1;
 }
 
-
 /* func_003092A0 is defined in 003092A0.c. */
 
-
 /* func_0030A188 is defined in 0030A188-g8.c. */
-
 
 /* func_0030BBA0 is defined in 00308600-beam-g8.c. */
 
 /* func_0030C188 is defined in 0030C188-g8.c. */
 
-
-
-
 /* func_0030CAD0 is defined in 0030CAD0-g8.c. */
-
 
 /* func_0030D430 is matched in its own unit, src/game/effects/beam_draw_ribbons_level.c. */
 
@@ -141,8 +125,6 @@ void beam_spawn_trail_particles(X *moby) {
 /* func_0030DB88 is defined in 0030DB88-g8.c. */
 
 /* func_0030DE88 is defined in 0030DE88-g8.c. */
-
-
 
 extern char *moby_get_hit(char *, int, int);
 extern int fast_dec_word_timer(int *);
@@ -158,7 +140,7 @@ extern void gfx_update_color_fade(char *, char *);
 /* Checks whether something hit the object. It takes damage from each hit and bursts when its health runs out. */
 void moby_apply_hit_damage(Moby *object)
 {
-    MobyApplyVars *vars = object->pvars;
+    DecoyVars *vars = object->pvars;
     char *hit = moby_get_hit(object, 0x30001, 0);
     float direction[4];
 

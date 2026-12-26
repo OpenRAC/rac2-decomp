@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hit_trigger.h"
 #include "structs/moby.h"
 
 extern double g_fade_in_param_c __attribute__((sda));
@@ -14,14 +15,14 @@ extern void DeleteMoby(void *);
 
 /* Moby class 4871 update. Waits for a hit, then plays its effect and sound (PAL: its own object-explode helper). */
 void hit_trigger_update_pal(Moby *moby) {
-    unsigned char *vars = moby->pvars;
+    HitTriggerVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x04010000, 0) != 0 && *(int *)vars == 0) {
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->unk_00 == 0) {
             moby_set_state(moby, 2, -1);
             PlayMobySound(0, 0, moby);
         }

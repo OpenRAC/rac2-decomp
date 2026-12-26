@@ -8,30 +8,10 @@
  * the scheduler move the 0x380 index read above the stack store of the leave weave, as retail does.
  */
 #include "common.h"
+#include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MutantSwampVars {
-    /* 0x00 */ u8 pad_00[0x160];
-    /* 0x160 */ f32 unk_160[4];
-    /* 0x170 */ u8 pad_170[0x30];
-    /* 0x1A0 */ u64 unk_1A0;
-    /* 0x1A8 */ u8 pad_1A8[0x58];
-    /* 0x200 */ f32 unk_200[4];
-    /* 0x210 */ u8 pad_210[0x20];
-    /* 0x230 */ f32 unk_230[4];
-    /* 0x240 */ u8 pad_240[0x90];
-    /* 0x2D0 */ f32 unk_2D0[4];
-    /* 0x2E0 */ f32 unk_2E0[4];
-    /* 0x2F0 */ f32 unk_2F0[4];
-    /* 0x300 */ u8 pad_300[0x3C];
-    /* 0x33C */ void *unk_33C;
-    /* 0x340 */ u8 pad_340[0x2C];
-    /* 0x36C */ void *unk_36C;
-    /* 0x370 */ void *unk_370;
-} MutantSwampVars;
 
 typedef struct {
     VecQuad previous_position, delta, target;
@@ -116,7 +96,7 @@ void mutant_swamp_beast_update(Moby *object)
                             &&pursuit_straight,&&pursuit_done,&&pursuit_group,&&pursuit_leave};
     MotionWorkspace local;
     float duration, weave, straight, pursuit;
-    MutantSwampVars *state;
+    OozlaSwampBeastVars *state;
     float speed,frame,angle,pitch,yaw;
     int animation,first,i;
     unsigned int phase,action;
@@ -138,9 +118,9 @@ phase_wait:
     switch (object->state) {
     case 0:
         if (STATE_INT(0x32C)>=21)
-            ApproachValue((float *)((u8 *)state+0x214),0.03333333507180214f,0.0011111111380159855f);
-        else ApproachValue((float *)((u8 *)state+0x214),0.0f,0.0011111111380159855f);
-        if (fast_dec_word_timer((int *)((u8 *)state+0x32C))) {
+            ApproachValue((float *)&state->movement_step,0.03333333507180214f,0.0011111111380159855f);
+        else ApproachValue((float *)&state->movement_step,0.0f,0.0011111111380159855f);
+        if (fast_dec_word_timer((int *)&state->handle)) {
             if (object->next_seq!=4) anim_start_blended(object,4,0,math_random_int_range(18,24));
             moby_set_state(object,1,-1);
         }
@@ -194,7 +174,7 @@ phase_airborne:
     FastVecAdd(object->position,object->position,state->unk_2F0);
     angle=fast_arc_tan(STATE_FLOAT(0x2E0)-object->position[0],STATE_FLOAT(0x2E4)-object->position[1]);
     MobySpringTurn(object,angle,STATE_FLOAT(0x124)*10.0f,STATE_FLOAT(0x134)*10.0f,STATE_FLOAT(0x12C)*10.0f,
-                  (u8 *)state+0x1C4);
+                  &state->move.turn_velocity);
     STATE_FLOAT(0x2F8)-=0.004999999888241291f;
     if (!(STATE_FLOAT(0x2F8)<0.0f)) goto phase_done;
     if (!(math_fabs(object->position[2]-STATE_FLOAT(0x2E8)) < -STATE_FLOAT(0x2F8))) goto phase_done;
@@ -213,9 +193,9 @@ phase_pursuit:
     goto pursuit_done;
 pursuit_idle:
     if (STATE_INT(0x32C)>=21)
-        ApproachValue((float *)((u8 *)state+0x214),0.03333333507180214f,0.0011111111380159855f);
-    else ApproachValue((float *)((u8 *)state+0x214),0.0f,0.0011111111380159855f);
-    if (fast_dec_word_timer((int *)((u8 *)state+0x32C))) {
+        ApproachValue((float *)&state->movement_step,0.03333333507180214f,0.0011111111380159855f);
+    else ApproachValue((float *)&state->movement_step,0.0f,0.0011111111380159855f);
+    if (fast_dec_word_timer((int *)&state->handle)) {
         if (!object->unk_BC) {
             STATE_INT(0x32C)=180;
             animation=object->next_seq;
@@ -237,7 +217,7 @@ pursuit_idle:
     goto pursuit_done;
 pursuit_wait:
     if (!math_random_int_below(7)) moby_step_at_own_position((char *)object);
-    if (fast_dec_word_timer((int *)((u8 *)state+0x32C)) && (object->anim_flags&2)) {
+    if (fast_dec_word_timer((int *)&state->handle) && (object->anim_flags&2)) {
         STATE_INT(0x32C)=math_random_int_range(120,400);
         animation=19;
         if ((u16)object->uid&1) animation=8;
@@ -247,15 +227,15 @@ pursuit_wait:
     goto pursuit_done;
 pursuit_weave:
     weave=FastSin(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.01163553074002266f))*0.8726646900177002f;
-    if (vec_distance_xy(object->position,state->unk_230)<4.75f) weave=0.0f;
+    if (vec_distance_xy(object->position,state->aim.position)<4.75f) weave=0.0f;
     swamp_beast_move_with_speed(object,state->unk_2E0,&weave);
     part_spawn_surface_particles((char *)object,1,-1.0f);
     if (vec_distance_xy(object->position,STATE_POINTER(0x240)+0x10)<3.75f) {
         if (math_fabs(object->position[2]-*(float *)(STATE_POINTER(0x240)+0x18))<0.5f) {
             angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-object->position[0],*(float *)(STATE_POINTER(0x240)+0x14)-object->position[1]);
             if (FastDiffRots(object->rot[2],angle)<0.174532949924469f) {
-                qzero((u8 *)state+0x1B0);
-                ((u8 *)state)[0x35C]=0;
+                qzero(state->move.velocity);
+                state->unk_35C=0;
                 if (object->next_seq!=10) anim_start_blended(object,10,g_swamp_beast_anim_blend_frames,math_random_int_range(16,22));
                 moby_set_state(object,1,4);
             }
@@ -270,7 +250,7 @@ pursuit_straight:
         else swamp_beast_move_with_speed(object,g_swamp_patrol_positions[destination].position,&straight);
     }
     part_spawn_surface_particles((char *)object,1,-1.0f);
-    if ((object->anim_flags&2) && (state->unk_1A0&0x18000000000ULL)!=0x10000000000ULL) {
+    if ((object->anim_flags&2) && (*(u64 *)&state->move.ground_height&0x18000000000ULL)!=0x10000000000ULL) {
         animation=object->next_seq;
         if (animation!=(func_001163B0()&1)) {
             animation=func_001163B0()&1;
@@ -349,14 +329,14 @@ pursuit_distance:
         if (math_fabs(object->position[2]-*(float *)(STATE_POINTER(0x240)+0x18))<0.5f) {
             angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-object->position[0],*(float *)(STATE_POINTER(0x240)+0x14)-object->position[1]);
             if (FastDiffRots(object->rot[2],angle)<0.523598849773407f) {
-                qzero((u8 *)state+0x1B0);
-                ((u8 *)state)[0x35C]=0;
+                qzero(state->move.velocity);
+                state->unk_35C=0;
                 if (object->next_seq!=10) anim_start_blended(object,10,g_swamp_beast_anim_blend_frames,math_random_int_range(8,12));
                 moby_set_state(object,1,4);
             } else {
                 float *heading=&object->rot[2];
                 angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-object->position[0],*(float *)(STATE_POINTER(0x240)+0x14)-object->position[1]);
-                math_approach_target_with_direction_mode(heading,angle,STATE_FLOAT(0x124),STATE_FLOAT(0x128),STATE_FLOAT(0x12C),(u8 *)state+0x1C4,0);
+                math_approach_target_with_direction_mode(heading,angle,STATE_FLOAT(0x124),STATE_FLOAT(0x128),STATE_FLOAT(0x12C),&state->move.turn_velocity,0);
             }
         }
     }
@@ -370,25 +350,25 @@ phase_attack:
         } else {
             float *heading=&object->rot[2];
             angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-object->position[0],*(float *)(STATE_POINTER(0x240)+0x14)-object->position[1]);
-            math_approach_target_with_direction_mode(heading,angle,STATE_FLOAT(0x124),STATE_FLOAT(0x128),STATE_FLOAT(0x12C),(u8 *)state+0x1C4,0);
+            math_approach_target_with_direction_mode(heading,angle,STATE_FLOAT(0x124),STATE_FLOAT(0x128),STATE_FLOAT(0x12C),&state->move.turn_velocity,0);
         }
     } else if (!math_random_int_below(7)) moby_step_at_own_position((char *)object);
     frame=moby_get_anim_value((char *)object);
     if (object->seq==10 && frame>=18.0f && frame<=25.0f) {
         for (i=0;i<5;i++) {
-            if (coll_test_hit_at_bone(0.5f,(float)((u8 *)state)[0x34],1.0f,object,i,0x4000001,0,1,0) &&
-                COLLISION_QUERY->object==g_hero.moby) ((u8 *)state)[0x35C]=1;
+            if (coll_test_hit_at_bone(0.5f,(float)state->info.damage,1.0f,object,i,0x4000001,0,1,0) &&
+                COLLISION_QUERY->object==g_hero.moby) state->unk_35C=1;
         }
     }
     if (!(frame>30.0f) && (object->seq==10 || object->next_seq==10)) goto phase_done;
-    if (((u8 *)state)[0x35C]) {
+    if (state->unk_35C) {
         STATE_INT(0x334)=100;
         if (object->next_seq!=11) anim_start_blended(object,11,0,math_random_int_range(25,30));
     } else {
         STATE_INT(0x334)=40;
         if (object->next_seq!=8) anim_start_blended(object,8,0,math_random_int_range(25,30));
     }
-    ((u8 *)state)[0x35C]=0;
+    state->unk_35C=0;
     swamp_beast_release_group_slot(object);
 finish_attack:
     STATE_UINT(0x398)=STATE_UINT(0x394);
@@ -397,7 +377,7 @@ finish_attack:
     goto phase_done;
 
 phase_dispatch:
-    flags=moby_dispatch_action_by_kind(object,(DispatchContext *)((u8 *)state+0x60));
+    flags=moby_dispatch_action_by_kind(object,(DispatchContext *)&state->reaction.fade.timer);
     if ((flags&1UL)==1UL) moby_set_state(object,0,7);
     else if ((flags&2UL)==2UL) {
         object->collision=object->pclass->collision;
@@ -443,7 +423,7 @@ phase_done:
                 v = &local.target;
                 qcopy(v, g_monster_vector_template);
             } else
-                vec_scale_to_length(&local.target,state->unk_160,1.0f);
+                vec_scale_to_length(&local.target,state->move.ground_normal,1.0f);
             v = &local.target;
             matrix_mul_vec3(v,v,local.inverse);
         }

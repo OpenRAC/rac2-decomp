@@ -7,27 +7,14 @@
  * Built -G8 (D_001A79F0 through $gp).  The entry byte is read at each use rather than
  * kept in a variable: that is what gives the row sum retail's register. */
 #include "common.h"
+#include "pvars/yeedil_rising_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilRisingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ f32 rise;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u32 unk_8C;
-    /* 0x90 */ f32 progress;
-} YeedilRisingPlatformVars;
-
-
 extern s32 g_current_map_index __attribute__((sda));
 
 extern u8 g_moby_group_flags[][16] __attribute__((nosda));
-
 
 extern int coll_point_inside_region(void *, int);
 

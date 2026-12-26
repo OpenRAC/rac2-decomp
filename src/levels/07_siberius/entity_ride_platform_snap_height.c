@@ -1,22 +1,8 @@
 #include "common.h"
+#include "pvars/siberius_shooter_entity.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntityRideVars {
-    /* 0x00 */ u8 pad_00[0x88];
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0xF4];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0x16C];
-    /* 0x2F0 */ f32 unk_2F0[4];
-    /* 0x300 */ f32 unk_300[4];
-    /* 0x310 */ u8 pad_310[0x4];
-    /* 0x314 */ void *platform;
-    /* 0x318 */ f32 unk_318;
-} SiberiusEntityRideVars;
-
 
 extern int CollLine(void *, void *, int, void *, int);
 extern char *moby_get_private_value_2(char *);
@@ -44,7 +30,7 @@ extern char g_default_hit_direction[] __attribute__((sda));
    gcse then shares them through the copies retail has. */
 void entity_ride_platform_snap_height(Moby *moby)
 {
-    SiberiusEntityRideVars *vars = moby->pvars;
+    SiberiusShooterEntityVars *vars = moby->pvars;
     float probe_start[4] __attribute__((aligned(16)));
     float probe_end[4] __attribute__((aligned(16)));
     float local_offset[4] __attribute__((aligned(16)));
@@ -65,10 +51,10 @@ void entity_ride_platform_snap_height(Moby *moby)
                 vars->unk_318 = local_offset[2] - 1.0f;
                 moby_get_attachment_rotation_angles(moby, vars->platform, pos, moby->rot, vars->unk_2F0, vars->unk_300);
             }
-            vars->unk_88 |= 0x100;
+            vars->move.flags |= 0x100;
         }
     } else {
-        *(VecQuad *)((char *)vars + 0x2E0) = *(VecQuad *)moby->position;
+        *(VecQuad *)vars->unk_2E0 = *(VecQuad *)moby->position;
         if (moby->state == 7 || moby->state == 11)
             coll_apply_push_to_object(moby, platform, vars->unk_2F0, vars->unk_300, moby->position, moby->rot);
         else
@@ -81,8 +67,8 @@ void entity_ride_platform_snap_height(Moby *moby)
             vec_transform_by_object_or_given(vars->platform, probe_start, probe_start, 0);
             probe_start[2] = vars->unk_318;
             matrix_mul_vec3(probe_start, probe_start, ((char *)vars->platform) + 0xC0);
-            vars->unk_180 = probe_start[2] + *(float *)(((char *)vars->platform) + 0x18);
-            if (moby->position[2] < vars->unk_180)
+            vars->reaction.min_height = probe_start[2] + *(float *)(((char *)vars->platform) + 0x18);
+            if (moby->position[2] < vars->reaction.min_height)
                 moby_queue_hit(moby, (int)g_hero.moby, 0x10000, moby->position, g_default_hit_direction, 7.0f);
         }
     }

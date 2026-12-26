@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "names.h"
+#include "structs/moby.h"
 
 extern char *g_moby_l02_pool __attribute__((sda));
 extern char *g_entity_group_lists[];
@@ -38,8 +39,8 @@ extern int g_tether_lock_active __attribute__((sda));
 
 /* Runs the kind's entry hook: the first when the level flag is set, the second when the third
    argument is clear, the third with the object's own angle otherwise. */
-int moby_run_entry_hook_by_mode_pal(char *a0, char *a1, int a2) {
-    char *p = *(char **)(a0 + 0x68);
+int moby_run_entry_hook_by_mode_pal(Moby *a0, char *a1, int a2) {
+    char *p = a0->pvars;
     int result;
 
     if (g_tether_lock_active)

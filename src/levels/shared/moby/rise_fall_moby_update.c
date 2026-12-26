@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void FastVecSub(void *,void *,void *);
@@ -61,19 +62,19 @@ extern Spark g_rise_fall_sparks[];
 /* Runs the five-step cycle that makes the object rise, hold, fall and rest, then redraws it. */
 void rise_fall_moby_update(Moby *object)
 {
-    char *work=(object->pvars);
+    RiseFallMobyVars *work=(object->pvars);
     int i,ticks;
     switch(object->state) {
     case 0:
-        if((*(int *)((char *)(work)+0x1C))<=0)(*(int *)((char *)(work)+0x1C))=20;
-        ticks=(*(int *)((char *)(work)+0x1C));
-        (*(int *)((char *)(work)+4))=0;
-        (*(float *)((char *)(work)+0x14))=((*(float *)((char *)(work)+0x18))+(*(float *)((char *)(work)+0x18)))/(float)ticks;
-        (*(float *)((char *)(work)+0))=(*(float *)((char *)(work)+0x18))*4/(float)(ticks*ticks);
+        if((work->ticks)<=0)(work->ticks)=20;
+        ticks=(work->ticks);
+        (*(int *)&work->unk_04)=0;
+        (work->unk_14)=((work->unk_18)+(work->unk_18))/(float)ticks;
+        (work->acceleration)=(work->unk_18)*4/(float)(ticks*ticks);
         surface_grid_build_control(object);
-        (*(float *)((char *)(work)+0x30))=1/(*(float *)((char *)(work)+0x30));
-        (*(int *)((char *)(work)+0x8C))=(*(int *)((char *)(work)+0x84));(*(int *)((char *)(work)+0x98))=-1;
-        if(!(*(int *)((char *)(work)+0x40))) {
+        (work->unk_30)=1/(work->unk_30);
+        (work->timer)=(work->unk_84);(work->unk_98)=-1;
+        if(!(work->surface)) {
             object->update_dist=255;
             for(i=0;i<64;++i) {
                 g_rise_fall_sparks[i].a=math_random_float_range(0.5f,2);
@@ -82,27 +83,27 @@ void rise_fall_moby_update(Moby *object)
         }
         moby_set_state(object,1,-1);return;
     case 1:
-        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+8))=0;(*(int *)((char *)(work)+0x20))=(*(int *)((char *)(work)+0x1C));}
-        if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,2,-1);
-        math_step_value_toward_target((float *)(work+4),(float *)(work+8),(*(float *)((char *)(work)+0x18)),(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0x14)));
+        if(flag_set_first_pending(object)){(work->unk_08)=0;(work->unk_20)=(work->ticks);}
+        if(fast_dec_word_timer((int *)&work->unk_20))moby_set_state(object,2,-1);
+        math_step_value_toward_target((float *)&work->unk_04,(float *)&work->unk_08,(work->unk_18),(work->acceleration),(work->acceleration),(work->unk_14));
         break;
     case 2:
-        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+0x20))=(*(int *)((char *)(work)+12));(*(float *)((char *)(work)+4))=(*(float *)((char *)(work)+0x18));}
-        if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,3,-1);
+        if(flag_set_first_pending(object)){(work->unk_20)=(work->unk_0C);(work->unk_04)=(work->unk_18);}
+        if(fast_dec_word_timer((int *)&work->unk_20))moby_set_state(object,3,-1);
         break;
     case 3:
-        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+8))=0;(*(int *)((char *)(work)+0x20))=(*(int *)((char *)(work)+0x1C));}
-        if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,4,-1);
-        math_step_value_toward_target((float *)(work+4),(float *)(work+8),0,(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0)),(*(float *)((char *)(work)+0x14)));
+        if(flag_set_first_pending(object)){(work->unk_08)=0;(work->unk_20)=(work->ticks);}
+        if(fast_dec_word_timer((int *)&work->unk_20))moby_set_state(object,4,-1);
+        math_step_value_toward_target((float *)&work->unk_04,(float *)&work->unk_08,0,(work->acceleration),(work->acceleration),(work->unk_14));
         break;
     case 4:
-        if(flag_set_first_pending(object)){(*(int *)((char *)(work)+4))=0;(*(int *)((char *)(work)+0x20))=(*(int *)((char *)(work)+16));}
-        if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,1,-1);
+        if(flag_set_first_pending(object)){(*(int *)&work->unk_04)=0;(work->unk_20)=(work->unk_10);}
+        if(fast_dec_word_timer((int *)&work->unk_20))moby_set_state(object,1,-1);
         break;
     case 5:break;
     default:break;
     }
-    if(!(*(int *)((char *)(work)+0x40)))surface_grid_update_wave_tables(object);
+    if(!(work->surface))surface_grid_update_wave_tables(object);
     surface_grid_update_heights(object);surface_grid_update(object);surface_grid_spawn_effect(object);
     gfx_add_draw_callback_second(surface_grid_draw,object);
 }

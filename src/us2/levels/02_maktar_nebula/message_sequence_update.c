@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/message_sequence.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MessageSequenceVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s32 cuboid_index;
-} MessageSequenceVars;
 
 extern void moby_set_state();
 extern u8 g_unlock_flag_c __attribute__((sda));

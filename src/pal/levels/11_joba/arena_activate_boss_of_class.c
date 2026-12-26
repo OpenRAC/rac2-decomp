@@ -3,8 +3,8 @@
    func_PAL_L11_003F72D0. */
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/moby.h"
-#include "pvars/joba_arena_activate.h"
 
 extern u8 *g_group_id_lists[];
 
@@ -17,8 +17,8 @@ extern void rotor_reset_group(u8 *);
 /* Finds the first free boss of the given class (chain creature or arachnoid) in the object's group,
    hands it to the object and starts it. */
 u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
-    JobaArenaActivateVars *state = obj->pvars;
-    s32 index = state->unk_C0;
+    JobaArenaVars *state = obj->pvars;
+    s32 index = state->unk_0C0;
     u16 *cursor;
     Moby *record;
     u8 *list;

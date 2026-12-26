@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/muckdweller.h"
 #include "structs/moby.h"
 typedef struct { u8 data[256]; } AttachObject;
 extern AttachObject *g_moby_l01_table __attribute__((sda));
@@ -48,10 +49,10 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
     f32 delta[4] __attribute__((aligned(16)));
     f32 matrix[16] __attribute__((aligned(16)));
     Moby *obj = arg;
-    u8 *state = obj->pvars;
+    MuckdwellerVars *state = obj->pvars;
     Moby *target;
     u8 *path;
-    s32 index = *(s32 *)(state+0x410);
+    s32 index = state->unk_410;
     if (index != -1) {
         target = (u8 *)&g_moby_l01_table[index];
         if (!target) return;
@@ -80,16 +81,16 @@ void moby_follow_attached_pal(void *arg, void *fallback) {
         FastVecAdd(obj->position,obj->position,delta);
         if (obj->position[2]<pos[2]) obj->position[2]=pos[2]+0.001f;
     } else {
-        s32 path_index=*(s32 *)(state+0x1FC);
+        s32 path_index=state->move.area_path;
         if(path_index!=-1) {
             path=g_path_l01_table[path_index];
             if(path && !point_in_path_xy(obj->position,path+0x10,*(s32 *)path)) qcopy(obj->position,fallback);
         }
         {
-            Moby *other = *(u8 **)(state + 0x248);
+            Moby *other = (u8 *)state->move.ground_moby;
             if (other && (other->oclass == 0xA56 ||
                           other->oclass == 0xA53))
-                *(s32 *)(state + 0x410) = (AttachObject *)other - g_moby_l01_table;
+                state->unk_410 = (AttachObject *)other - g_moby_l01_table;
         }
     }
 }

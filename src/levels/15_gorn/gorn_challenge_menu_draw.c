@@ -13,7 +13,7 @@
 extern f32 IntToFloat(s32);
 extern s32 FloatToInt(f32);
 extern s32 FastTweenColor(s32, s32, f32);
-extern void *table_find_by_id(u8 *, s32);
+extern void *image_table_find(u8 *, s32);
 extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, f32, f32, f32, f32, f32);
 extern char *GetLocalizedString(s32);
@@ -111,20 +111,20 @@ s32 gorn_challenge_menu_draw(void) {
     if (g_challenge_mode) return 1;
     if (g_challenge_menu_data) {
     g_gorn_menu_scratch_flag = 0;
-    sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x45);
+    sprite = image_table_find(g_challenge_menu_data + 0x8710, 0x45);
     gfx_draw_scaled_object((void *)sprite, center, (f32)label_y((void *)sprite, 200.0f, g_screen_l15_scale, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-    sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x44);
+    sprite = image_table_find(g_challenge_menu_data + 0x8710, 0x44);
     gfx_draw_scaled_object((void *)sprite, center, (f32)label_y((void *)sprite, 200.0f, g_screen_l15_scale, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
     remainder = g_gorn_challenge_count % 50;
     if (remainder >= 25) pulse = 1.0f - (remainder - 25) * 0.04f;
     else pulse = remainder * 0.04f;
     blink = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
     color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink;
-    sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x4A);
+    sprite = image_table_find(g_challenge_menu_data + 0x8710, 0x4A);
     imageY = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, color, 259.0f, imageY, 1.0f, 1.0f, 0.0f);
     color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blink;
-    sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x4B);
+    sprite = image_table_find(g_challenge_menu_data + 0x8710, 0x4B);
     imageY = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, color, 251.0f, imageY, 1.0f, 1.0f, 0.0f);
     sprintf(buf, GetLocalizedString(0x2F72), g_gorn_selected_challenge + 1);

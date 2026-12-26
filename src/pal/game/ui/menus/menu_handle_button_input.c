@@ -19,7 +19,7 @@ extern unsigned int stub_empty_24(void);
 extern unsigned int stub_empty_26(void);
 
 /* Reads the menu input flags and runs the handler for the current menu kind, playing a click when the input was handled (PAL). */
-int menu_handle_button_input_pal(void)
+int start_page_update_pal(void)
 {
     unsigned int flags = g_menu_input_flags;
     int result = 0;
@@ -55,7 +55,7 @@ int menu_handle_button_input_pal(void)
 
 
 extern void SetupGifPaging(long);
-extern void resident_list_menu_draw_centered_rows(void);
+extern void resident_choice_list_draw(void);
 extern void DoGifPaging(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
@@ -63,10 +63,10 @@ extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
 /* Runs the menu setup calls between SetupGifPaging and DoGifPaging (PAL). */
-int menu_run_setup_calls_pal(void)
+int start_page_draw_pal(void)
 {
   SetupGifPaging(0);
-  resident_list_menu_draw_centered_rows();
+  resident_choice_list_draw();
   DoGifPaging();
   return 0;
 }

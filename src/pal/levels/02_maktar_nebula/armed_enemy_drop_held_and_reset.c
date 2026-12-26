@@ -20,8 +20,8 @@ void armed_enemy_drop_held_and_reset_pal(Moby *self, int flag1, int flag2) {
     ArmedEnemyVars *state = self->pvars;
     float vec[4];
 
-    if (state->child != 0) {
-        *(VecQuad *)vec = *(VecQuad *)(((char *)state->child) + 0x10);
+    if ((void *)state->child != 0) {
+        *(VecQuad *)vec = *(VecQuad *)(((char *)(void *)state->child) + 0x10);
         armed_enemy_release_held_object_pal(self, (VecQuad *)vec);
     }
     if (state->unk_291 == 0) {

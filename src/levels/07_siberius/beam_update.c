@@ -1,23 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/homing_bomb.h"
+#include "pvars/siberius_beam.h"
+#include "pvars/siberius_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusBeamVars {
-    /* 0x00 */ u8 pad_00[0x24];
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 distance;
-} SiberiusBeamVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusMobySteerVars {
-    /* 0x00 */ u8 pad_00[0x1A8];
-    /* 0x1A8 */ f32 unk_1A8;
-} SiberiusMobySteerVars;
 
 extern f32 func_2E5318(f32 a, f32 b);
 
@@ -115,8 +104,6 @@ void beam_update(Moby *moby)
     }
 }
 
-
-
 /* The object up to its flag word, its state pointer and its counter. */
 
 /* The state record up to its two group words. */
@@ -181,7 +168,6 @@ void boss_enter_second_phase(Moby *moby)
     g_ship_phase_state = 2;
 }
 
-
 /* Seeds the two shared field defaults, then fills the 0x450 record once. */
 extern void follow_camera_set_distance(s32, f32, f32);
 extern void follow_camera_set_height(f32, f32);
@@ -241,7 +227,7 @@ extern u8 g_aim_yaw_init_flag;
 void moby_steer_aim_yaw(Moby *moby)
 {
     u8 *owner;
-    SiberiusMobySteerVars *vars;
+    SiberiusShipVars *vars;
     u8 *record;
     u8 *world_info;
     u8 *target_obj;
@@ -337,7 +323,7 @@ extern void part_spawn_falling_puff(u8 *a0);
 /* Updates the homing bomb: it flies toward the player and, when it touches something, explodes with a sound and damage, then waits to be reset. */
 void homing_bomb_update(Moby *moby)
 {
-    u8 *vars;
+    HomingBombVars *vars;
     u8 *hit_cursor;
     char *pos;
     char *tuning_base;
@@ -368,7 +354,7 @@ void homing_bomb_update(Moby *moby)
         snd_play_from_class_bank(6, 0, (char *)moby, 0xE5F);
         pos = moby->position;
         coll_sweep_from_object((char *)moby, pos, 0x10000, 6.0f, 5.0f, 1.0f, 0, 1, 0);
-        coll_sweep_from_object((char *)moby, pos, 1, 4.0f, (f32)vars[0x34], 1.0f, 0, 1, 0);
+        coll_sweep_from_object((char *)moby, pos, 1, 4.0f, (f32)vars->info.damage, 1.0f, 0, 1, 0);
         FastVecSub(dir, g_hero_position_block, pos);
         vec_scale_to_length(dir, dir, 1.0f);
         part_spawn_blast_effect_moby((char *)moby, pos, (char *)dir, 0.0f);

@@ -1,16 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/swamp_monster_arm.h"
+#include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/swamp_monster.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaSwampMonsterVars {
-    /* 0x00 */ u8 pad_00[0xD8];
-    /* 0xD8 */ void *unk_D8;
-    /* 0xDC */ u8 unk_DC;
-} OozlaSwampMonsterVars;
 
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 
@@ -63,7 +57,6 @@ extern int subtitle_request_voice_line(int, int);
 
 /* func_L01_003CAFE0 is in L01_003CAFE0-ctx-g16.c. */
 
-
 /* func_L01_003CB668 is in L01_003CB668-g16.c. */
 
 /* func_L01_003CBCD8 is in L01_003CBCD8-qcopy.c. */
@@ -72,11 +65,11 @@ extern int subtitle_request_voice_line(int, int);
 /* Gives back the shared attack slot this monster was holding, if any. */
 void swamp_monster_release_attack_slot(Moby *moby)
 {
-    OozlaSwampMonsterVars *vars = moby->pvars;
+    SwampMonsterArmVars *vars = moby->pvars;
 
-    if (moby->group != 0xFF && vars->unk_DC != 0)
-        fast_dec_word_timer(vars->unk_D8);
-    vars->unk_DC = 0;
+    if (moby->group != 0xFF && vars->unk_0DC != 0)
+        fast_dec_word_timer(vars->unk_0D8);
+    vars->unk_0DC = 0;
 }
 
 /* func_L01_003CBFF0 is defined in a sibling -g8.c unit. */
@@ -86,15 +79,15 @@ void swamp_monster_release_attack_slot(Moby *moby)
 void swamp_monster_release_arm_timers(u8 *moby)
 {
     Moby *moby_alias = moby;
-    u8 *vars = moby_alias->pvars;
+    SwampMonsterArmVars *vars = moby_alias->pvars;
 
-    if (*(s32 *)(vars + 0x74) == 0)
-        fast_dec_word_timer(vars + 0xC0);
+    if (vars->aim.found == 0)
+        fast_dec_word_timer(&vars->unk_0C0);
     if (moby_alias->state_time < 0xFFFE)
         moby_alias->state_time = moby_alias->state_time + 1;
-    fast_dec_word_timer(vars + 0xBC);
-    fast_dec_word_timer(vars + 0xC4);
-    FastDecTimer(vars + 0x26);
+    fast_dec_word_timer(&vars->unk_0BC);
+    fast_dec_word_timer((u8 *)vars + 0xC4);
+    FastDecTimer(&vars->info.hit_timer);
 }
 
 /* func_L01_003CC280 is defined in L01_003CC280-g8.c. */
@@ -116,7 +109,6 @@ void swamp_monster_test_attack_segment_hits_hero(u8 *moby, u32 segment_start, u3
     *sound_flag = 1;
 }
 
-
 extern void script_queue_keyed_request(s32 a0, s32 a1);
 extern void anim_start_blended(void *a0, s32 a1, s32 a2, s32 a3);
 extern s32 math_closest_point_on_polygon_edge(void *a0, void *a1, void *a2, s32 a3);
@@ -125,7 +117,7 @@ extern s32 math_closest_point_on_polygon_edge(void *a0, void *a1, void *a2, s32 
 /* Shares health between this body and its two linked parts. When it runs out, both play their death moves. */
 s32 swamp_monster_sync_linked_parts_health(Moby *moby)
 {
-    SwampMonsterVars *vars;
+    SwampMonsterEyeVars *vars;
     Moby *part;
     u8 *part_vars;
     s32 *part_ids;
@@ -151,10 +143,10 @@ s32 swamp_monster_sync_linked_parts_health(Moby *moby)
             shared_value = vars->unk_BC;
         vars->unk_BC = shared_value;
         *(s32 *)(part_vars + 0xC0) = shared_value;
-        if (vars->unk_20 <= 0.0f) {
+        if (vars->info.health <= 0.0f) {
             if (moby->next_seq != 5)
                 anim_start_blended(moby, 5, 0, 10);
-            vars->unk_20 = 0.0f;
+            vars->info.health = 0.0f;
             *(f32 *)(part_vars + 0x20) = 0.0f;
             if (part->next_seq != 4 && part->seq != 4)
                 anim_start_blended(part, 4, 0, 10);
@@ -179,29 +171,29 @@ extern void anim_start_immediate(void *a0, s32 a1, s32 a2);
 /* Sets up a body part when it appears, picks random timers and starts its first animation. */
 void swamp_monster_init_linked_body_part(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SwampMonsterEyeVars *vars = moby->pvars;
 
-    *(u8 *)(vars + 0x48) = FloatToInt(30.0f);
-    *(u8 *)(vars + 0x4A) = FloatToInt(24.0f);
+    vars->info.look_range = FloatToInt(30.0f);
+    vars->info.look_height = FloatToInt(24.0f);
     moby->scale = *(f32 *)((u8 *)moby->pclass + 0x24);
-    qcopy(vars + 0x60, moby->position);
-    *(u8 *)(vars + 0x28) = 3;
-    *(u8 *)(vars + 0x2E) = 3;
-    *(f32 *)(vars + 0x30) = 3.0f;
-    *(u32 *)(vars + 0xB4) = 0;
-    *(s32 *)(vars + 0xC0) = -1;
-    *(u8 *)(vars + 0x2A) = 8;
-    if (*(s32 *)(vars + 0xCC) != -1) {
-        u8 *linked_part = (u8 *)((*(s32 *)(vars + 0xCC) << 8) + (s32)D_L01_001B255C_sda[0]);
+    qcopy(vars->unk_60, moby->position);
+    vars->info.weight = 3;
+    vars->info.morph = 3;
+    vars->info.aim_height = 3.0f;
+    vars->unk_B4 = 0;
+    vars->unk_C0 = -1;
+    vars->info.radius = 8;
+    if (vars->unk_CC != -1) {
+        u8 *linked_part = (u8 *)((vars->unk_CC << 8) + (s32)D_L01_001B255C_sda[0]);
 
         if (*(u8 *)(linked_part + 0x20) != 0xFE) {
             if (*(u8 *)(linked_part + 0x20) != 0xFD)
                 *(f32 *)(linked_part + 0x18) = moby->position[2];
         }
     }
-    if (*(s32 *)(vars + 0xA8) != -1)
-        path_l01_compute_segment_lengths(g_path_l01_table[*(s32 *)(vars + 0xA8)]);
-    if (*(u32 *)(vars + 0xAC) != 0) {
+    if (vars->unk_A8 != -1)
+        path_l01_compute_segment_lengths(g_path_l01_table[vars->unk_A8]);
+    if (vars->unk_AC != 0) {
         moby->flags &= 0xEFFF;
         anim_start_immediate(moby, 0, 0);
         *(u32 *)&moby->anim_speed = 0;
@@ -217,13 +209,13 @@ void swamp_monster_init_linked_body_part(Moby *moby)
 /* Cleans up the part timers when it is removed. */
 void swamp_monster_release_timers(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SwampMonsterEyeVars *vars = moby->pvars;
 
     if (moby->state_time < 0xFFFE)
         moby->state_time = moby->state_time + 1;
-    fast_dec_word_timer(vars + 0xBC);
-    fast_dec_word_timer(vars + 0xB4);
-    FastDecTimer(vars + 0x26);
+    fast_dec_word_timer(&vars->unk_BC);
+    fast_dec_word_timer(&vars->unk_B4);
+    FastDecTimer(&vars->info.hit_timer);
 }
 
 /* The group count and the entity base, read as bare symbols (`sda` arrays of unknown size: the
@@ -253,7 +245,7 @@ extern void hud_start_overlay(s32, s32, f32);
 /* Handles damage to a body part, then switches it to a hit or death animation and pushes it away. */
 void swamp_monster_apply_damage(Moby *moby)
 {
-    SwampMonsterVars *state = moby->pvars;
+    SwampMonsterEyeVars *state = moby->pvars;
     u8 *attacker;
     u8 *hit_source;
     u8 *group_member;
@@ -264,10 +256,10 @@ void swamp_monster_apply_damage(Moby *moby)
     s32 hit_duration;
     u16 class_id;
 
-    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < state->unk_20) {
+    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < state->info.health) {
         attacker = moby_get_hit(moby, 0x10000, 0);
         hit_source = attacker;
-        if (state->unk_26 >= 1)
+        if (state->info.hit_timer >= 1)
             hit_source = 0;
         damage = moby_update_aim_target_strength(moby, hit_source);
         if (hit_source != 0 && 0.0f < damage) {
@@ -285,24 +277,24 @@ void swamp_monster_apply_damage(Moby *moby)
                     if (hit_record != 0) {
                         *(u16 *)(hit_record + 6) = hit_duration;
                         *(f32 *)hit_record = *(f32 *)hit_record - damage;
-                        hit_record[0x17] = ((u8 *)state)[0x37];
-                        *(s32 *)(hit_record + 0x18) = state->unk_38;
-                        *(u16 *)(hit_record + 0x1C) = state->unk_3C;
+                        hit_record[0x17] = state->info.hit_kind;
+                        *(s32 *)(hit_record + 0x18) = (s32)state->info.attacker;
+                        *(u16 *)(hit_record + 0x1C) = *(u16 *)&state->info.attack_time;
                     }
                     group_member[0xA8] = 0xFF;
                 }
             } else {
-                state->unk_20 = state->unk_20 - damage;
+                state->info.health = state->info.health - damage;
             }
         }
         moby->hit_slot = 0xFF;
-        if (state->unk_20 < 0.0f) {
+        if (state->info.health < 0.0f) {
             if (state->unk_CC != -1)
                 DeleteMoby(D_L01_001B255C_sda[0] + (state->unk_CC << 8));
             state->unk_CC = -1;
             if (moby->next_seq != 5)
                 anim_start_blended(moby, 5, 0, 10);
-            state->unk_20 = 0.0f;
+            state->info.health = 0.0f;
             moby_set_state(moby, 0, 6);
             moby->flags = moby->flags & 0xEFFF;
         } else {
@@ -327,9 +319,8 @@ void swamp_monster_apply_damage(Moby *moby)
     }
     swamp_monster_sync_linked_parts_health(moby);
     if (moby->behavior >= 5 && moby->behavior <= 6)
-        hud_start_overlay(1, 0, state->unk_20 / IntToFloat(state->unk_24));
+        hud_start_overlay(1, 0, state->info.health / IntToFloat(state->info.max_health));
 }
-
 
 /* func_L01_003CE868 is defined in L01_003CE868-g8.c. */
 
@@ -438,7 +429,6 @@ void cutscene_trigger_update(Moby *moby)
 /* func_L01_003D8C00 is defined in L01_003D8C00-qcopy-barrier.c. */
 
 /* func_L01_003D8E80 is defined in L01_003CAFE0-g8.c. */
-
 
 /* func_L01_003D98E0 is defined in L01_003D98E0-g8.c. */
 

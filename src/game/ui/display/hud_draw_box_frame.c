@@ -23,9 +23,10 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/ui.h"
 
 extern void text_box_draw_frame(char *, unsigned int, unsigned int, float, float, float, float);
-extern s32 g_resident_data_base;
+extern UiState *g_ui;
 
 /* Draws a text box frame between the given screen edges with the HUD object of the level data,
    if level data is loaded. */
@@ -35,7 +36,7 @@ void hud_draw_box_frame(s32 alpha, s32 color, float top, float bottom, float lef
 
     alpha_value = alpha;
     color_value = color;
-    if (g_resident_data_base != 0) {
-        text_box_draw_frame((char *)(g_resident_data_base + 0x36F28), alpha_value, color_value, top, bottom, left, right);
+    if (g_ui != 0) {
+        text_box_draw_frame(&g_ui->hud, alpha_value, color_value, top, bottom, left, right);
     }
 }

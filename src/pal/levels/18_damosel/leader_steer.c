@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/leader.h"
 #include "structs/moby.h"
 extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
 extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
@@ -37,53 +38,53 @@ extern u8 g_leader_steer_offsets[];
 /* Turns and tilts the leader toward its target spot, moves it there, places its attached pieces, and sprays exhaust particles. (PAL: 50 Hz timings) */
 void leader_steer_pal(Moby *moby, int turn, int tilt)
 {
-    u8 *state = moby->pvars;
+    LeaderVars *state = moby->pvars;
     int i;
 
     if (turn) {
         if (moby->state == 2)
-            math_update_wrapped_angle_offset(moby, state + 0xC8, state + 0xCC, g_leader_roll_blend,
+            math_update_wrapped_angle_offset(moby, (u8 *)state + 0xC8, (u8 *)state + 0xCC, g_leader_roll_blend,
                           g_leader_yaw_limit * 0.0003490659f, -1.0f);
         else
-            math_update_wrapped_angle_offset(moby, state + 0xC8, state + 0xCC, g_leader_yaw_blend,
+            math_update_wrapped_angle_offset(moby, (u8 *)state + 0xC8, (u8 *)state + 0xCC, g_leader_yaw_blend,
                           g_leader_yaw_limit * 0.0003490659f, -1.0f);
     }
     if (tilt) {
         if (moby->state == 2)
-            moby_scale_owner_words_by_angles(moby, state + 0xD0, state + 0xD4, g_leader_roll_scale,
+            moby_scale_owner_words_by_angles(moby, (u8 *)state + 0xD0, (u8 *)state + 0xD4, g_leader_roll_scale,
                           g_leader_pitch_limit * 0.0003490659f,
                           g_leader_pitch_rate * 0.0003490659f);
         else
-            moby_scale_owner_words_by_angles(moby, state + 0xD0, state + 0xD4, g_leader_pitch_blend,
+            moby_scale_owner_words_by_angles(moby, (u8 *)state + 0xD0, (u8 *)state + 0xD4, g_leader_pitch_blend,
                           g_leader_pitch_limit * 0.0003490659f,
                           g_leader_pitch_rate * 0.0003490659f);
     } else {
         ApproachValue(moby->rot, 0.0f, 0.062831864f);
         ApproachValue(&moby->rot[1], 0.0f, 0.062831864f);
     }
-    math_step_value_toward_target(moby->position, state + 0x80, *(float *)(state + 0x70),
+    math_step_value_toward_target(moby->position, state->unk_80, state->target[0],
                   g_leader_spin_rate_x * 0.00040000002f,
                   g_leader_spin_rate_y * 0.00040000002f,
                   g_leader_exhaust_speed * 0.020000001f);
-    math_step_value_toward_target(&moby->position[1], state + 0x84, *(float *)(state + 0x74),
+    math_step_value_toward_target(&moby->position[1], &state->unk_80[1], state->target[1],
                   g_leader_spin_rate_x * 0.00040000002f,
                   g_leader_spin_rate_y * 0.00040000002f,
                   g_leader_exhaust_speed * 0.020000001f);
-    math_step_value_toward_target(&moby->position[2], state + 0x88, *(float *)(state + 0x78),
+    math_step_value_toward_target(&moby->position[2], &state->unk_80[2], state->target[2],
                   g_leader_spin_rate_x * 0.00040000002f,
                   g_leader_spin_rate_y * 0.00040000002f,
                   g_leader_exhaust_speed * 0.020000001f);
-    if (vec_distance_xy(moby->position, state + 0x70) > 1.0f) {
+    if (vec_distance_xy(moby->position, state->target) > 1.0f) {
         u8 *heading = (u8 *)&moby->rot[2];
-        float angle = fast_arc_tan(*(float *)(state + 0x70) - moby->position[0],
-                                    *(float *)(state + 0x74) - moby->position[1]);
-        math_approach_target_with_direction_mode(heading, state + 0xD8, angle,
+        float angle = fast_arc_tan(state->target[0] - moby->position[0],
+                                    state->target[1] - moby->position[1]);
+        math_approach_target_with_direction_mode(heading, (u8 *)state + 0xD8, angle,
                       g_leader_roll_limit * 6.981318e-06f,
                       g_leader_roll_rate * 6.981318e-06f,
                       g_leader_sway_limit * 0.0003490659f, 0);
     }
     {
-        int *ids = (int *)(state + 0x90);
+        int *ids = (int *)((u8 *)state + 0x90);
         u8 *offset = g_leader_steer_offsets;
 
         for (i = 0; i < 6; i++, offset += 16, ids++) {

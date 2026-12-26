@@ -1,19 +1,8 @@
 #include "common.h"
+#include "pvars/point_route.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyFollowVars {
-    /* 0x00 */ u8 pad_00[0x1B0];
-    /* 0x1B0 */ s32 unk_1B0;
-    /* 0x1B4 */ s32 unk_1B4;
-    /* 0x1B8 */ s32 unk_1B8;
-    /* 0x1BC */ s32 unk_1BC;
-    /* 0x1C0 */ s32 sound_1C0;
-    /* 0x1C4 */ s32 sound_1C4;
-    /* 0x1C8 */ s32 timer;
-} MobyFollowVars;
 
 extern void *state_get_stored_pointer_value(void);
 extern void moby_init_effect_from_table(void *);
@@ -46,7 +35,7 @@ typedef struct { u8 pad[0x11C]; int mode; } Movement;
 void moby_follow_point_route(Moby *actor)
 {
     Vec4 direction, facing;
-    MobyFollowVars *state = actor->pvars;
+    PointRouteVars *state = actor->pvars;
     u8 *movement;
     char *path;
     int one, mode;
@@ -103,11 +92,11 @@ void moby_follow_point_route(Moby *actor)
                 vec_scale_to_length(&facing, *(u8 **)(movement + 0x120) + 0xC0, 1.0f);
                 alignment = FastVecDot(&facing, &direction);
                 if (alignment > 0.4f) {
-                    if (fast_dec_word_timer((u8 *)state + 0x1C8) != 0) {
+                    if (fast_dec_word_timer(&state->timer) != 0) {
                         state->sound_1C4 = snd_play_from_class_bank(14, 0, actor, 0xFBF);
                         state->timer = FloatToInt(math_random_float_range(180.0f, 240.0f));
                     }
-                } else if (alignment < -0.4f && fast_dec_word_timer((u8 *)state + 0x1C8) != 0) {
+                } else if (alignment < -0.4f && fast_dec_word_timer(&state->timer) != 0) {
                     snd_play_from_class_bank(11, 0, actor, 0xFBF);
                     state->timer = FloatToInt(math_random_float_range(180.0f, 240.0f));
                 }

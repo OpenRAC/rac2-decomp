@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/nanotech_upgrade.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NanotechUpgradeVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50[4];
-} NanotechUpgradeVars;
 
 /* The current level: read through $gp only from a branch delay slot, absolute elsewhere. */
 extern s32 g_current_map_index __attribute__((section(".sdata")));
@@ -14,7 +9,6 @@ extern s32 g_current_map_index __attribute__((section(".sdata")));
 /* One done flag per slot. `sda` on an unsized array makes cc1 emit the `la` macro, so the
    `lui`/`addiu` pair stays together, as in retail. */
 extern u8 g_collection_progress_flags[] __attribute__((sda));
-
 
 extern u8 g_nanotech_upgrade_flag __attribute__((nosda));
 
@@ -81,7 +75,7 @@ void nanotech_upgrade_update(Moby *moby) {
         moby->state = 1;
         moby->unk_BC = 0;
         moby->scale = moby->pclass->scale * 1.1f;
-        if (g_collection_progress_flags[*(s32 *)vars] == 1) {
+        if (g_collection_progress_flags[vars->unk_00] == 1) {
             DeleteMoby(moby);
             return;
         }
@@ -135,8 +129,8 @@ void nanotech_upgrade_update(Moby *moby) {
         gfx_draw_glow_ring_sprites(moby);
         return;
     case 2:
-        g_collection_progress_flags[*(s32 *)vars] = 1;
-        if (*(s32 *)vars == 0)
+        g_collection_progress_flags[vars->unk_00] = 1;
+        if (vars->unk_00 == 0)
             g_nanotech_upgrade_flag = 1;
         if (g_nanotech_upgrade_flag_2 == 0)
             hud_queue_hint_message(0xA31, 0x88);

@@ -9,28 +9,10 @@
  * table pointer and state[0x80], never the moby's position/rotation being written,
  * and retail keeps the table base and the scaled index across the first copy. */
 #include "common.h"
+#include "pvars/eased_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EasedPlatformVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ u8 unk_90;
-    /* 0x91 */ u8 pad_91[0x1];
-    /* 0x92 */ u8 unk_92;
-    /* 0x93 */ u8 unk_93;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ s32 unk_98;
-} EasedPlatformVars;
-
 
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 *g_group_l20_member_table __attribute__((sda));

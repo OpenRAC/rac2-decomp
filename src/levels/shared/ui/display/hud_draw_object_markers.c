@@ -50,7 +50,7 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 
 /* label_y with the rounded result as its own handle. Its display-mode and result tests
  * have no effect (dead-test rounding helper, allowed by owner ruling of 7 November 2026,
- * precedent src/game/render/page_viewer_draw_short.c); they set retail's block and register layout at entry. */
+ * precedent src/game/render/paintings_page_draw.c); they set retail's block and register layout at entry. */
 static __inline__ int hud_coord(float value, float scale, float half)
 {
     int mode = g_label_mode;

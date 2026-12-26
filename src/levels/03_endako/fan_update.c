@@ -1,16 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/ant_bridge.h"
+#include "pvars/three_scroll_offsets.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateThreeScrollOffsetsVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s32 unk_0C;
-} UpdateThreeScrollOffsetsVars;
 
 extern f32  g_fan_rotation_rate __attribute__((sda));
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
@@ -39,7 +35,6 @@ void fan_l03_update(Moby *moby)
     }
 }
 
-
 extern void moby_build_effect_packet(char *a0);
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void func_31B920(char *a0, s32 a1, s32 a2);
@@ -59,13 +54,13 @@ extern f32 g_trail_projectile_scale __attribute__((sda));
 void UpdateThreeScrollOffsets(Moby *moby)
 {
     s32 state = moby->state;
-    UpdateThreeScrollOffsetsVars *vars = moby->pvars;
+    ThreeScrollOffsetsVars *vars = moby->pvars;
 
     switch (state) {
     case 0:
         moby->update_dist = 0xFF;
         func_31B920(moby, 1, -1);
-        vars->unk_0C = 1;
+        vars->unk_00C = 1;
         break;
     case 1: {
         f32 *dst = (f32 *)vars;
@@ -138,18 +133,18 @@ extern f32  g_ant_bridge_angle_limit __attribute__((sda));
 void ant_bridge_update(char *moby)
 {
     Moby *self = moby;
-    char *vars = self->pvars;
+    AntBridgeVars *vars = self->pvars;
     char buf[0x40];
     char *offset;
 
     switch (self->state) {
     case 0:
-        if (*(s32 *)(vars + 0x70) != -1) {
+        if (vars->unk_70 != -1) {
             moby_set_state(self, 2, -1);
-            offset = vars + 0x60;
-            FastVecSub(offset, g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100 + 0x10, self->position);
-            *(s32 *)(vars + 0x7C) = -1;
-            *(s32 *)(vars + 0x78) = 0;
+            offset = ((char *)vars->unk_60);
+            FastVecSub(offset, g_moby_record_base + vars->unk_70 * 0x100 + 0x10, self->position);
+            vars->sound = -1;
+            vars->unk_78 = 0;
             matrix_from_basis_rows(buf, self->rot_rows);
             matrix_mul_vec3(offset, offset, buf);
         } else {
@@ -159,12 +154,12 @@ void ant_bridge_update(char *moby)
     case 2: {
         VoicePoolRow *sound_slot;
 
-        if (flag_is_third_pending_set(g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100) == 0) {
+        if (flag_is_third_pending_set(g_moby_record_base + vars->unk_70 * 0x100) == 0) {
             break;
         }
-        sound_slot = VOICE_ROW(*(s32 *)(vars + 0x7C));
+        sound_slot = VOICE_ROW(vars->sound);
         if ((char *)sound_slot->voice.moby != self || sound_slot->voice.state == VOICE_FREE) {
-            *(s32 *)(vars + 0x7C) = PlayMobySound(0, 4, self);
+            vars->sound = PlayMobySound(0, 4, self);
         }
         moby_set_state_in_list(self->group, 4);
         moby_set_state(self, 3, -1);
@@ -176,33 +171,33 @@ void ant_bridge_update(char *moby)
         f32 angle;
         f32 rate;
 
-        *(f32 *)(vars + 0x74) = *(f32 *)(vars + 0x74)
+        vars->rate = vars->rate
             + (self->rot[1] / (f32)g_ant_bridge_divisor + 9.69627508e-05f);
-        angle = self->rot[1] + *(f32 *)(vars + 0x74);
+        angle = self->rot[1] + vars->rate;
         self->rot[1] = angle;
         if (1.69646013f < angle) {
-            if (*(s32 *)(vars + 0x78) < 5) {
-                if (*(s32 *)(vars + 0x7C) != -1) {
-                    sound_slot = VOICE_ROW(*(s32 *)(vars + 0x7C));
+            if (vars->unk_78 < 5) {
+                if (vars->sound != -1) {
+                    sound_slot = VOICE_ROW(vars->sound);
                     if ((char *)sound_slot->voice.moby == self && sound_slot->voice.state != VOICE_FREE) {
-                        snd_stop_voice(*(s32 *)(vars + 0x7C));
+                        snd_stop_voice(vars->sound);
                     }
                 }
-                *(s32 *)(vars + 0x7C) = -1;
+                vars->sound = -1;
                 PlayMobySound(1, 0, self);
-                (*(s32 *)(vars + 0x78))++;
+                (vars->unk_78)++;
             }
             self->rot[1] = 1.69646013f;
-            rate = *(f32 *)(vars + 0x74);
+            rate = vars->rate;
             if (0.00058177649f < rate) {
-                *(f32 *)(vars + 0x74) = rate * -0.5f;
+                vars->rate = rate * -0.5f;
             } else {
-                *(s32 *)(vars + 0x74) = 0;    /* the retail stores the word, not the float */
+                *(s32 *)&vars->rate = 0;    /* the retail stores the word, not the float */
                 moby_set_state(self, 5, -1);
             }
         }
-        anchor_pos = g_moby_record_base + *(s32 *)(vars + 0x70) * 0x100 + 0x10;
-        matrix_mul_vec3(anchor_pos, vars + 0x60, self->rot_rows);
+        anchor_pos = g_moby_record_base + vars->unk_70 * 0x100 + 0x10;
+        matrix_mul_vec3(anchor_pos, vars->unk_60, self->rot_rows);
         FastVecAdd(anchor_pos, anchor_pos, self->position);
         break;
     }
@@ -212,17 +207,17 @@ void ant_bridge_update(char *moby)
         f32 rate;
 
         limit = g_ant_bridge_angle_limit * 3.14159274f;
-        *(f32 *)(vars + 0x74) = *(f32 *)(vars + 0x74)
+        vars->rate = vars->rate
             + (self->rot[1] / (f32)g_ant_bridge_divisor + 9.69627508e-05f);
-        angle = self->rot[1] + *(f32 *)(vars + 0x74);
+        angle = self->rot[1] + vars->rate;
         self->rot[1] = angle;
         if (limit < angle) {
             self->rot[1] = limit;
-            rate = *(f32 *)(vars + 0x74);
+            rate = vars->rate;
             if (0.00058177649f < rate) {
-                *(f32 *)(vars + 0x74) = rate * -0.5f;
+                vars->rate = rate * -0.5f;
             } else {
-                *(s32 *)(vars + 0x74) = 0;    /* the retail stores the word, not the float */
+                *(s32 *)&vars->rate = 0;    /* the retail stores the word, not the float */
                 moby_set_state(self, 5, -1);
             }
         }

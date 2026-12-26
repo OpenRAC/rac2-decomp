@@ -1,14 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/carried_marker.h"
+#include "pvars/warp_trigger.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WarpTriggerVars {
-    /* 0x00 */ u8 pad_00[0x120];
-    /* 0x120 */ s32 unk_120;
-} WarpTriggerVars;
 
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
 extern char *g_carried_marker_cam_slot __attribute__((sda));
@@ -30,9 +26,9 @@ extern void FastVecSub(char *, float *, char *);
 void carried_marker_update_pal(Moby *moby) {
     float offset[4];
     float target_position[4];
-    char *hero_ptr;
+    Moby *hero_ptr;
 
-    int *link = moby->pvars;
+    CarriedMarkerVars *link = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -41,8 +37,8 @@ void carried_marker_update_pal(Moby *moby) {
         moby->update_dist = 0xFF;
         return;
     case 1:
-        if (link[0] != -1) {
-            if (IsPointInCuboid(g_hero_origin_vec, link[0]) != 0) {
+        if (link->cuboid_index != -1) {
+            if (IsPointInCuboid(g_hero_origin_vec, link->cuboid_index) != 0) {
                 g_carried_marker_state = 2;
             } else if (g_carried_marker_state == 2) {
                 g_carried_marker_state = 0;
@@ -53,7 +49,7 @@ void carried_marker_update_pal(Moby *moby) {
         return;
     }
     if (g_hero.state.current == HERO_STATE_RIDE && (hero_ptr = g_hero.ship_moby) != 0) {
-        vec_build_spherical_offset(offset, g_carried_marker_radius, FLD(hero_ptr, float, 0xF8), -FLD(hero_ptr, float, 0xF4) * 0.5f);
+        vec_build_spherical_offset(offset, g_carried_marker_radius, hero_ptr->rot[2], -hero_ptr->rot[1] * 0.5f);
         FastVecAdd(target_position, offset, g_hero.ship_moby->position);
         if (g_carried_marker_cam_slot == 0) {
             g_carried_marker_cam_slot = cam_alloc_override_slot_pal(5);
@@ -122,7 +118,7 @@ void warp_trigger_update_pal(Moby *moby)
         }
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, vars->unk_120) != 0) {
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index) != 0) {
             if (req_push_queue(g_request_l19_queue, 0x96) != 0) {
                 req_push_queue(g_request_l19_queue, 0x14);
                 req_push_queue(g_request_l19_queue, 0x97);
@@ -142,8 +138,8 @@ void warp_trigger_update_pal(Moby *moby)
             g_glow_state_flags[1] = 0;
             moby_mark_flag_and_append_to_list(0x14);
             snd_play_indexed_pal(0x14);
-            hero_reset_position_and_direction_pal(g_linked_object_table[0] + (vars->unk_120 << 7) + 0x30,
-                        g_linked_object_table[0] + (vars->unk_120 << 7) + 0x70, 0, 1);
+            hero_reset_position_and_direction_pal(g_linked_object_table[0] + (vars->cuboid_index << 7) + 0x30,
+                        g_linked_object_table[0] + (vars->cuboid_index << 7) + 0x70, 0, 1);
             moby->flags &= 0xFFFE;
             moby->in_view = 1;
             if (moby->mission != 0xFF) {

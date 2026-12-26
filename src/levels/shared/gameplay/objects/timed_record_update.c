@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_record.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -23,7 +24,7 @@ extern void gfx_add_draw_callback_third(void (*callback)(char *), char *object);
 /* Per-frame update for moby class 3933 (also used for 4494): moves the object, hands it to the level callback and removes it once its sub-object finishes. */
 void timed_record_update(Moby *a0)
 {
-    char *handle = a0->pvars;
+    TimedRecordVars *handle = a0->pvars;
     char local[16];
 
     switch (a0->state) {
@@ -35,7 +36,7 @@ void timed_record_update(Moby *a0)
         qcopy(local, p);
         FastVecAdd(p, handle, p);
         projectile_check_hit_explode(a0, local);
-        if (fast_dec_word_timer(handle + 0x10) != 0)
+        if (fast_dec_word_timer(&handle->unk_10) != 0)
             a0->state = 2;
         break;
     }

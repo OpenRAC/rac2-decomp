@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern int FloatToInt(float);
@@ -19,82 +20,82 @@ extern char g_str_hover_init_debug[];
    the sweep below it when the context has none, and updates the shared counters at +0x1F8..+0x200. */
 void hover_init_defaults_pal(Moby *moby) {
     float vec[4];
-    char *vars = moby->pvars;
+    DesertDuneMonsterVars *vars = moby->pvars;
     float depth;
-    *(u8 *)(vars + 0x48) = FloatToInt(40.0f);
-    *(u8 *)(vars + 0x4A) = FloatToInt(64.0f);
-    *(u8 *)(vars + 0x29) = 1;
-    qcopy(vars + 0x170, moby->position);
-    *(float *)(vars + 0x208) = moby->rot[2];
+    vars->info.look_range = FloatToInt(40.0f);
+    vars->info.look_height = FloatToInt(64.0f);
+    vars->info.unk_09 = 1;
+    qcopy(vars->unk_170, moby->position);
+    vars->speed_208 = moby->rot[2];
     moby_update_ground_probe(moby);
-    if (moby->group != MOBY_NO_GROUP && **(int **)(vars + 0x200) != 0x4CB2F) {
-        **(int **)(vars + 0x1FC) = 0;
-        **(int **)(vars + 0x1F8) = 0;
-        **(int **)(vars + 0x200) = 0x4CB2F;
+    if (moby->group != MOBY_NO_GROUP && *(int *)vars->unk_200 != 0x4CB2F) {
+        *(int *)vars->unk_1FC = 0;
+        *(int *)vars->unk_1F8 = 0;
+        *(int *)vars->unk_200 = 0x4CB2F;
     }
-    *(u8 *)(vars + 0x20E) = moby->update_dist;
+    vars->unk_20E = moby->update_dist;
     *(VecQuad *)vec = *(VecQuad *)moby->position;
-    depth = coll_point_depth_in_volumes(vec, *(int *)(vars + 0x1D0), -1, *(int *)(vars + 0x1D4), -1);
+    depth = coll_point_depth_in_volumes(vec, vars->plane_list_index_1D0, -1, vars->face_box_index_1D4, -1);
     if (depth > 0.0f) moby->update_dist = FloatToInt(depth + 2.0f);
-    *(u8 *)(vars + 0x20E) = *(u8 *)(vars + 0x20F) = moby->update_dist;
+    vars->unk_20E = vars->unk_20F = moby->update_dist;
     *(VecQuad *)vec = *(VecQuad *)moby->position;
-    depth = coll_point_depth_in_volumes(vec, *(int *)(vars + 0x1D8), *(int *)(vars + 0x1E0), *(int *)(vars + 0x1DC), -1);
-    if (depth > 0.0f) *(u8 *)(vars + 0x20E) = FloatToInt(depth + 2.0f);
-    if (*(int *)(vars + 0x1E4) != -1) path_l01_compute_segment_lengths(g_path_list_table[*(int *)(vars + 0x1E4)]);
-    *(u8 *)(vars + 0x60) = 5;
-    *(int *)(vars + 0x98) = -1;
-    *(u8 *)(vars + 0x61) = 8;
-    *(u8 *)(vars + 0x62) = 8;
-    *(u8 *)(vars + 0x66) = 10;
-    *(u8 *)(vars + 0x67) = 11;
-    *(float *)(vars + 0x6C) = 0.46000004f;
-    *(float *)(vars + 0x70) = 0.28000003f;
-    *(float *)(vars + 0x74) = 0.006f;
-    *(float *)(vars + 0x78) = 0.012f;
-    *(float *)(vars + 0x7C) = 0.004f;
-    *(float *)(vars + 0x80) = 2.75f;
-    *(float *)(vars + 0x84) = 0.0f;
-    *(float *)(vars + 0x8C) = 0.4f;
-    *(u8 *)(vars + 0xBC) = 7;
-    *(u8 *)(vars + 0xBD) = 24;
-    *(u8 *)(vars + 0xBE) = 6;
-    *(u8 *)(vars + 0xBF) = 13;
-    *(u8 *)(vars + 0xC2) = 7;
-    *(u8 *)(vars + 0xC3) = 14;
-    *(u8 *)(vars + 0xC6) = 1;
-    *(u8 *)(vars + 0xC4) = 0;
-    *(u8 *)(vars + 0xC5) = 0;
-    *(u8 *)(vars + 0xC7) = 1;
-    *(int *)(vars + 0xCC) = *(int *)(vars + 0x1E4);
-    *(u8 *)(vars + 0x2E) = 3;
-    *(u8 *)(vars + 0x28) = 1;
-    *(float *)(vars + 0x30) = 0.0f;
-    *(float *)(vars + 0x1F0) = 1.0f;
-    qzero_nc(vars + 0x190);
-    qcopy(vars + 0x180, moby->position);
-    qzero_nc(vars + 0x1A0);
-    if (*(float *)(vars + 0x1C4) == 0.0f) {
-        float height = coll_find_ground_height_floor(moby->position, moby->position[2] + 20.0f, *(float *)(vars + 0x90), *(float *)(vars + 0x90));
-        *(float *)(vars + 0x1C4) = height;
-        *(float *)(vars + 0x1C8) = height <= *(float *)(vars + 0x178) ? height : *(float *)(vars + 0x178);
+    depth = coll_point_depth_in_volumes(vec, vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
+    if (depth > 0.0f) vars->unk_20E = FloatToInt(depth + 2.0f);
+    if (vars->unk_1E4 != -1) path_l01_compute_segment_lengths(g_path_list_table[vars->unk_1E4]);
+    vars->reaction.state = 5;
+    vars->reaction.behavior = -1;
+    vars->reaction.small_anim = 8;
+    vars->reaction.big_anim = 8;
+    vars->reaction.death_anim = 10;
+    vars->reaction.tumble_anim = 11;
+    vars->reaction.speed = 0.46000004f;
+    vars->reaction.rise_speed = 0.28000003f;
+    vars->reaction.gravity = 0.006f;
+    vars->reaction.fall_gravity = 0.012f;
+    vars->reaction.drag = 0.004f;
+    vars->reaction.radius = 2.75f;
+    vars->reaction.height = 0.0f;
+    vars->reaction.bounce = 0.4f;
+    vars->reaction.small_top_time = 7;
+    vars->reaction.small_land_time = 24;
+    vars->reaction.big_top_time = 6;
+    vars->reaction.big_land_time = 13;
+    vars->reaction.death_top_time = 7;
+    vars->reaction.death_land_time = 14;
+    vars->reaction.no_motion = 1;
+    vars->reaction.unk_74 = 0;
+    vars->reaction.no_repeat = 0;
+    vars->reaction.ignores_small = 1;
+    vars->reaction.area_path = vars->unk_1E4;
+    vars->info.morph = 3;
+    vars->info.weight = 1;
+    vars->info.aim_height = 0.0f;
+    vars->unk_1F0 = 1.0f;
+    qzero_nc(vars->movement);
+    qcopy(vars->unk_180, moby->position);
+    qzero_nc(vars->unk_1A0);
+    if (vars->height == 0.0f) {
+        float height = coll_find_ground_height_floor(moby->position, moby->position[2] + 20.0f, vars->reaction.min_height, vars->reaction.min_height);
+        vars->height = height;
+        vars->unk_1C8 = height <= vars->unk_170[2] ? height : vars->unk_170[2];
     }
-    if (*(float *)(vars + 0x1C4) > 0.0f) moby->position[2] = *(float *)(vars + 0x1C4) - 0.5f;
-    *(int *)(vars + 0x22C) = puff_spawn_linked_child(moby);
-    *(s16 *)(vars + 0x1BE) = 0;
-    if (*(u8 *)(vars + 0x20C) == 1 || *(u8 *)(vars + 0x20C) == 4) {
-        STUB_printf(g_str_hover_init_debug, moby->uid, *(u8 *)(vars + 0x20C), *(u8 *)(vars + 0x20C) + 1);
-        *(u8 *)(vars + 0x20C) += 1;
+    if (vars->height > 0.0f) moby->position[2] = vars->height - 0.5f;
+    *(int *)&vars->child = puff_spawn_linked_child(moby);
+    vars->unk_1BE = 0;
+    if (vars->unk_20C == 1 || vars->unk_20C == 4) {
+        STUB_printf(g_str_hover_init_debug, moby->uid, vars->unk_20C, vars->unk_20C + 1);
+        vars->unk_20C += 1;
     }
-    qcopy(vars + 0x170, moby->position);
+    qcopy(vars->unk_170, moby->position);
     moby->flags &= ~MOBY_IS_TARGET;
     moby_set_state(moby, 1, -1);
     if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 2);
     moby->collision = 0;
     moby->in_view = 0;
     moby->flags |= MOBY_HIDDEN;
-    *(u8 *)(vars + 0x20E) = moby->draw_dist < *(u8 *)(vars + 0x20E) ? *(u8 *)(vars + 0x20E) : moby->draw_dist;
+    vars->unk_20E = moby->draw_dist < vars->unk_20E ? vars->unk_20E : moby->draw_dist;
     if (moby->group != MOBY_NO_GROUP) {
-        if (*(u8 *)(vars + 0x20D) < **(int **)(vars + 0x1FC)) *(u8 *)(vars + 0x20D) = **(u8 **)(vars + 0x1FC);
-        **(int **)(vars + 0x1FC) += 1;
+        if (vars->unk_20D < *(int *)vars->unk_1FC) vars->unk_20D = *(u8 *)vars->unk_1FC;
+        *(int *)vars->unk_1FC += 1;
     }
 }

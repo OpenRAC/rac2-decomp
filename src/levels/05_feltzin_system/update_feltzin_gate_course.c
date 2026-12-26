@@ -1,17 +1,10 @@
 #include "common.h"
+#include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateFeltzinGateCourseVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-} UpdateFeltzinGateCourseVars;
-
 /* Built with -G8 and -frac2-zero-ti-por: the course state is reached through $gp, and the
    opening quadword clear of the up vector at 0($sp) keeps its por-materialised zero. */
-
 
 typedef struct {
     u8 pad00[0x10];
@@ -83,7 +76,7 @@ extern char *pickup_spawn_if_not_taken(void *pos, s32 a1, s32 a2, s32 a3);
 void UpdateFeltzinGateCourse(Moby *actor)
 {
     struct { Vec4 up, pos, toward, away; } v;
-    UpdateFeltzinGateCourseVars *state = actor->pvars;
+    FeltzinChallengeVars *state = actor->pvars;
     GatePath *path;
     GateMoby *gate;
     u8 *player;

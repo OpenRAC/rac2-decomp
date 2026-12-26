@@ -1,4 +1,10 @@
 #include "common.h"
+#include "pvars/feltzin_projectile.h"
+#include "pvars/space_pickup_c.h"
+#include "pvars/space_pickup_d.h"
+#include "pvars/projectile4482.h"
+#include "pvars/space_pickup_home_and_reward_a.h"
+#include "pvars/space_pickup_home_and_reward_b.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -10,31 +16,6 @@ typedef struct MobyResetVars {
     /* 0x1B8 */ s32 unk_1B8;
     /* 0x1BC */ s32 unk_1BC;
 } MobyResetVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateFeltzinProjectileVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ void *unk_04;
-    /* 0x08 */ u8 pad_08[0x8];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x4];
-    /* 0x24 */ u32 color;
-    /* 0x28 */ u8 pad_28[0x8];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ u8 pad_34[0x4];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-} UpdateFeltzinProjectileVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateProjectileVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 unk_2C;
-} UpdateProjectileVars;
 
 extern int g_route_l05_flag __attribute__((sda));
 
@@ -71,7 +52,6 @@ void moby_start_forward_light(char *moby)
     FastVecAdd(position, position, moby + 0x10);
     g_wobbling_light_slot = part_l00_alloc_effect_slot_2(position, 0.0f, 0.0f, 0.0f, one, 0.0f);
 }
-
 
 extern char *func_328508(int);
 
@@ -114,14 +94,14 @@ extern void glow_ring_draw_sprites(char *);
 /* Flies the pickup toward the player and gives a reward when it arrives. */
 void space_pickup_home_and_reward_a(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    SpacePickupHomeAndRewardAVars *pvars = moby->pvars;
     float distance;
 
     if (g_glow_effect_target_moby != 0) {
         distance = fast_vec_dist((void *)(g_glow_effect_target_moby + 0x10), moby->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars + 0x40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars->unk_40,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
             goto check_scale;
         }
@@ -136,7 +116,7 @@ void space_pickup_home_and_reward_a(Moby *moby)
                 if (size < min_size)
                     moby->scale = min_size;
             }
-            vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars + 0x40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_effect_target_moby + 0x10), pvars->unk_40,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
 check_scale:
@@ -163,14 +143,14 @@ extern void glow_l05_ring_draw_3(char *);
 /* Flies the pickup toward the player and gives a reward when it arrives. */
 void space_pickup_home_and_reward_b(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    SpacePickupHomeAndRewardBVars *pvars = moby->pvars;
     float distance;
 
     if (g_glow_ring_target_moby != 0) {
         distance = fast_vec_dist((void *)(g_glow_ring_target_moby + 0x10), moby->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars + 0x40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars->unk_40,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
             goto check_scale;
         }
@@ -185,7 +165,7 @@ void space_pickup_home_and_reward_b(Moby *moby)
                 if (size < min_size)
                     moby->scale = min_size;
             }
-            vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars + 0x40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_ring_target_moby + 0x10), pvars->unk_40,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
     check_scale:
@@ -205,14 +185,14 @@ void space_pickup_home_and_reward_b(Moby *moby)
 /* Flies the pickup toward the player and gives a reward when it arrives. */
 void space_pickup_home_and_reward_c(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    SpacePickupCVars *pvars = moby->pvars;
     float distance;
 
     if (g_glow_ring_follow_moby != 0) {
         distance = fast_vec_dist((void *)(g_glow_ring_follow_moby + 0x10), moby->position);
 
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars + 0x40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars->unk_40,
                          0.008888889104127884f, 0.0033333334140479565f, 1.0666667222976685f);
             goto check_scale;
         }
@@ -227,7 +207,7 @@ void space_pickup_home_and_reward_c(Moby *moby)
                 if (size < min_size)
                     moby->scale = min_size;
             }
-            vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars + 0x40,
+            vec_spring_to_target(moby->position, (void *)(g_glow_ring_follow_moby + 0x10), pvars->unk_40,
                          0.0055555556900799274f, 0.0016666667070239782f, 0.5f);
         }
 check_scale:
@@ -250,7 +230,7 @@ extern void glow_l05_ring_draw_4(void *);
 /* Flies the pickup toward the player and gives a reward when it arrives. */
 void space_pickup_home_and_reward_d(Moby *moby)
 {
-    char *pvars = moby->pvars;
+    SpacePickupDVars *pvars = moby->pvars;
     float distance;
 
     if (g_glow_ring_draw_target_moby != 0) {
@@ -261,7 +241,7 @@ void space_pickup_home_and_reward_d(Moby *moby)
 
         distance = fast_vec_dist((char *)g_glow_ring_draw_target_moby + 0x10, position);
         if (g_current_map_index == 0x14) {
-            vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars + 0x40,
+            vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars->unk_40,
                           0.008888889f, 0.0033333333f, 1.0666667f);
         } else {
             if (distance < 60.0f) {
@@ -271,7 +251,7 @@ void space_pickup_home_and_reward_d(Moby *moby)
                 min_size = *(float *)(class_data + 0x24) * 0.3f;
                 if (min_size > size)
                     moby->scale = min_size;
-                vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars + 0x40,
+                vec_spring_to_target(position, (char *)g_glow_ring_draw_target_moby + 0x10, pvars->unk_40,
                               0.0055555556f, 0.0016666667f, 0.5f);
             }
         }
@@ -316,7 +296,7 @@ void UpdateFeltzinProjectile(Moby *moby)
     Vec4 previous_position;
     HitInfo impact __attribute__((aligned(16)));
     Vec4 point, delta, closest;
-    UpdateFeltzinProjectileVars *pvars = moby->pvars;
+    FeltzinProjectileVars *pvars = moby->pvars;
     int hit_count, i;
 
     qcopy(&previous_position, moby->position);
@@ -357,14 +337,14 @@ void UpdateFeltzinProjectile(Moby *moby)
     impact.source_class = (u16)moby->oclass;
     /* The last Impact word is read by the receiver but not initialized by retail. */
     pvars->unk_3C += pvars->unk_40;
-    if (CollLine(&previous_position, moby->position, 0, pvars->unk_04, &impact) != 0 &&
+    if (CollLine(&previous_position, moby->position, 0, (void *)pvars->owner, &impact) != 0 &&
         GetCollHitMaterial() != 6) {
         snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
-        part_spawn_sprite_pair_burst(g_projectile_target_pos, 20, pvars->color, moby);
+        part_spawn_sprite_pair_burst(g_projectile_target_pos, 20, pvars->color_24, moby);
         DeleteMoby(moby);
         return;
     }
-    if (*(s16 *)(((u8 *)pvars->unk_04) + 0xAA) != 0xFBF) {
+    if (*(s16 *)(((u8 *)(void *)pvars->owner) + 0xAA) != 0xFBF) {
         coll_project_point_on_segment(&point, &previous_position, moby->position, g_camera_l05_state + 0x140);
         if (fast_vec_dist(&point, g_camera_l05_state + 0x140) < g_equipment_trigger_radius) {
             snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
@@ -374,7 +354,7 @@ void UpdateFeltzinProjectile(Moby *moby)
                 *(int *)(camera + 0x168) = 30;
                 *(float *)(camera + 0x160) = 0.05f;
             }
-            part_spawn_sprite_pair_burst(&point, 20, pvars->color, moby);
+            part_spawn_sprite_pair_burst(&point, 20, pvars->color_24, moby);
             DeleteMoby(moby);
             return;
         }
@@ -385,14 +365,14 @@ destroy:
     }
     lerp_vector(&point, &previous_position, moby->position, 0.5f);
     FastVecSub(&delta, moby->position, &previous_position);
-    hit_count = coll_process_hit(&point, 1, pvars->unk_04, 0, FastVecLength(&delta));
+    hit_count = coll_process_hit(&point, 1, (void *)pvars->owner, 0, FastVecLength(&delta));
     if (hit_count != 0) {
         for (i = 0; i < hit_count; i++) {
             coll_project_point_on_segment(&closest, &previous_position, moby->position, g_nearby_l05_mobys[i] + 0x10);
             FastVecSub(&delta, g_nearby_l05_mobys[i] + 0x10, &closest);
             if (FastVecLength(&delta) < pvars->unk_3C) {
                 snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
-                part_spawn_sprite_pair_burst(&closest, 20, pvars->color, moby);
+                part_spawn_sprite_pair_burst(&closest, 20, pvars->color_24, moby);
                 QueueMobyImpact(g_nearby_l05_mobys[i], &impact);
                 goto destroy;
             }
@@ -419,7 +399,7 @@ extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 typedef struct { char pad[0x18]; char *hit; int count; int point[4]; } Collision;
 
 /* End of a shot's flight: the optional burst, then the object is removed. */
-static __inline__ void ShotEndFlight(char *object, UpdateProjectileVars *state)
+static __inline__ void ShotEndFlight(char *object, Projectile4482Vars *state)
 {
     if (state->unk_2C) {
         if (state->unk_24)
@@ -438,7 +418,7 @@ static __inline__ void ShotEndFlight(char *object, UpdateProjectileVars *state)
 void UpdateProjectile(Moby *moby)
 {
     float previous_position[4], trail_position[4], trail_step[4], trail_velocity[4];
-    UpdateProjectileVars *pvars = moby->pvars;
+    Projectile4482Vars *pvars = moby->pvars;
     int hit;
     int i;
     char *particle;
@@ -453,7 +433,7 @@ void UpdateProjectile(Moby *moby)
     moby->scale += 0.07f;
     if (moby->scale > *(float *)(((u8 *)moby->pclass) + 0x24))
         moby->scale = moby->pclass->scale;
-    if (fast_dec_word_timer((char *)pvars + 0x18)) {
+    if (fast_dec_word_timer(&pvars->unk_18)) {
         DeleteMoby(moby);
         return;
     }
@@ -465,14 +445,14 @@ void UpdateProjectile(Moby *moby)
         DeleteMoby(moby);
         return;
     }
-    if (fast_dec_word_timer((char *)pvars + 0x28)) {
+    if (fast_dec_word_timer(&pvars->unk_28)) {
         hit = 0;
         radius = pvars->unk_24 ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
-        if (coll_test_point(moby->position, 16, pvars->unk_20, radius)) {
+        if (coll_test_point(moby->position, 16, (void *)pvars->target, radius)) {
             hit = 1;
             qcopy(moby->position, g_projectile_pos_scratch);
         }
-        if (hit || CollLine(previous_position, moby->position, 16, pvars->unk_20, 0)) {
+        if (hit || CollLine(previous_position, moby->position, 16, (void *)pvars->target, 0)) {
             collision = (Collision *)g_collision_l05_result;
             if (collision->hit) {
                 snd_play_from_class_bank(7, 0, moby, 0xFBF);
@@ -490,11 +470,11 @@ void UpdateProjectile(Moby *moby)
         radius = 1.0f;
         if (pvars->unk_24)
             radius = 1.5f;
-        if (coll_test_point(moby->position, 16, pvars->unk_20, radius)) {
+        if (coll_test_point(moby->position, 16, (void *)pvars->target, radius)) {
             hit = 1;
             qcopy(moby->position, g_projectile_pos_scratch);
         }
-        if (hit || CollLine(previous_position, moby->position, 16, pvars->unk_20, 0)) {
+        if (hit || CollLine(previous_position, moby->position, 16, (void *)pvars->target, 0)) {
             snd_play_from_class_bank(7, 0, moby, 0xFBF);
             qcopy(moby->position, &((Collision *)g_collision_l05_result)->point);
             projectile_apply_impact_sparks(moby, pvars, moby->position);

@@ -4,8 +4,8 @@
 
 
 #include "common.h"
+#include "pvars/slot.h"
 #include "structs/moby.h"
-#include "pvars/slot_machine.h"
 extern void moby_set_state(char *, int, int);
 extern void moby_set_state();
 extern void FastVecAdd(void *, void *, void *);
@@ -43,7 +43,7 @@ extern u8 g_actor_match_key;
    with 3. */
 void slot_machine_award_prize_pal(Moby *moby) {
     static void *tab[] = { &&c1, &&c2, &&c3, &&c4, &&c5 };
-    SlotMachineVars *state = moby->pvars;
+    SlotVars *state = moby->pvars;
     float spawn_point[4];
     float offset[4];
     int ammo_item;

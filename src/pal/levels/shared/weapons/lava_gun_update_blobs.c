@@ -1,9 +1,9 @@
 /* func_PAL_L00_0041F868, the PAL copy of func_L00_0041A5C0: the same C, where rename func_002BE278 becomes func_PAL_002BEF58; rename func_0032D758 becomes func_PAL_0032F0B8. */
 #include "common.h"
+#include "pvars/damosel_lava_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/lava_gun.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
@@ -61,7 +61,7 @@ void lava_gun_update_blobs_pal(Moby *object)
         int pad2, enabled;
         char tail[12];
     } hit;
-    LavaGunVars *state = object->pvars;
+    DamoselLavaGunVars *state = object->pvars;
     int i, index = state->ring_head;
     Hero *resident;
     Entry *entry;

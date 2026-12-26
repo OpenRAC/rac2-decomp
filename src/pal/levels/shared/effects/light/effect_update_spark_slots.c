@@ -1,14 +1,9 @@
 #include "common.h"
+#include "pvars/moving_effect.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EffectVars {
-    /* 0x00 */ u8 pad_00[0x54];
-    /* 0x54 */ s32 unk_54;
-} EffectVars;
 
 typedef struct {
     float out0[4];           
@@ -73,7 +68,7 @@ void effect_update_spark_slots_pal(Moby *owner)
         short id;
         char pad_1c[0x14];
     } packet;
-    EffectVars *ctx = owner->pvars;
+    MovingEffectVars *ctx = owner->pvars;
     Slot *slot;
     char *other;
     float ratio;

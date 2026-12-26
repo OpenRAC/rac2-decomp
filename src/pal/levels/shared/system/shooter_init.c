@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L18_0042C210, the PAL copy of func_L18_00427688: the same C, where rename func_L18_00426F78 becomes func_PAL_L18_0042BAE0; rename func_L18_00426F28 becomes func_PAL_L18_0042BA90. */
 #include "common.h"
+#include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 typedef struct { float f0,f4,f8,fC,f10,f14,f18; } MotionDefaults;
 extern MotionDefaults g_shooter_motion_defaults __attribute__((sda));
@@ -20,7 +21,7 @@ extern void moby_set_state(unsigned char *,int,int);
 /* Sets up a new shooter enemy: speeds, turn rates, sight angles and starting state (idle, hidden or active) (PAL). */
 int shooter_init_pal(Moby *moby)
 {
-    unsigned char *vars;
+    ReceiverBotVars *vars;
     float random_angle;
     unsigned int owner_class;
     if(moby->mission!=0xff) {
@@ -30,88 +31,88 @@ int shooter_init_pal(Moby *moby)
     }
     vars=moby->pvars;
     owner_class=moby->update_dist;
-    *(int *)(vars+0x98)=9;
-    vars[0x61]=7; vars[0x62]=8;
-    *(unsigned char *)(vars+0x67)=0xff;
-    *(float *)(vars+0x80)=0.4f;
-    *(float *)(vars+0x84)=0.4f;
-    *(float *)(vars+0x74)=0.006f;
-    vars[0xbe]=5; vars[0xbf]=11; vars[0x2e]=1;
-    vars[0x60]=10;
-    *(float *)(vars+0x6c)=0.22000001f;
-    *(float *)(vars+0x70)=0.10000001f;
-    *(float *)(vars+0x78)=0.012f;
-    *(float *)(vars+0x8c)=0.4f;
-    *(unsigned int *)(vars+0x3e0)=owner_class;
-    vars[0xbd]=6;
-    vars[0x66]=8; vars[0x65]=9;
-    *(float *)(vars+0x7c)=0.006f;
-    vars[0xbc]=3; vars[0xc2]=5; vars[0xc3]=11;
-    vars[0x28]=1;
-    *(float *)(vars+0x30)=0.75f;
-    *(unsigned char *)(vars+0x2f)=0xff;
-    vars[0x2a]=4; vars[0x4a]=7;
-    *(float *)(vars+0x100)=0.7f;
-    vars[0x4d]=0;
-    *(float *)(vars+0x104)=0.5f;
-    *(float *)(vars+0x108)=0.5f;
-    *(float *)(vars+0x10c)=0.5f;
-    *(float *)(vars+0x110)=1.22173059f;
+    vars->reaction.behavior=9;
+    vars->reaction.small_anim=7; vars->reaction.big_anim=8;
+    vars->reaction.tumble_anim=0xff;
+    vars->reaction.radius=0.4f;
+    vars->reaction.height=0.4f;
+    vars->reaction.gravity=0.006f;
+    vars->reaction.big_top_time=5; vars->reaction.big_land_time=11; vars->info.morph=1;
+    vars->reaction.state=10;
+    vars->reaction.speed=0.22000001f;
+    vars->reaction.rise_speed=0.10000001f;
+    vars->reaction.fall_gravity=0.012f;
+    vars->reaction.bounce=0.4f;
+    vars->update_dist=owner_class;
+    vars->reaction.small_land_time=6;
+    vars->reaction.death_anim=8; vars->reaction.air_anim=9;
+    vars->reaction.drag=0.006f;
+    vars->reaction.small_top_time=3; vars->reaction.death_top_time=5; vars->reaction.death_land_time=11;
+    vars->info.weight=1;
+    vars->info.aim_height=0.75f;
+    vars->info.unk_0F=0xff;
+    vars->info.radius=4; vars->info.look_height=7;
+    vars->move.radius=0.7f;
+    vars->info.unk_2D=0;
+    vars->move.clearance=0.5f;
+    vars->move.max_step_up=0.5f;
+    vars->move.max_step_down=0.5f;
+    vars->move.max_slope=1.22173059f;
     random_angle=math_random_float_range(20.0f,25.0f);
     { float speed=g_shooter_motion_defaults.f18;
-    *(float *)(vars+0x134)=0.5f;
-    vars[0x1e8]=0; vars[0x1e9]=0;
-    *(float *)(vars+0x130)=random_angle*0.017453294f;
-    *(float *)(vars+0x12c)=speed*0.00040000002f; }
-    if(moby->oclass==0xed4) *(float *)(vars+0x100)=1.0f;
-    if(moby->oclass==0xee1) *(float *)(vars+0x100)=1.1f;
-    if(*(float *)(vars+0x3c4)==0.0f && *(float *)(vars+0x3c0)==0.0f && *(float *)(vars+0x3cc)==0.0f && *(float *)(vars+0x3c8)==0.0f) {
+    vars->move.arrive_distance=0.5f;
+    vars->move.walk_anim=0; vars->move.run_anim=0;
+    vars->move.walk_angle=random_angle*0.017453294f;
+    vars->move.gravity=speed*0.00040000002f; }
+    if(moby->oclass==0xed4) vars->move.radius=1.0f;
+    if(moby->oclass==0xee1) vars->move.radius=1.1f;
+    if(vars->accel==0.0f && vars->speed==0.0f && vars->attack_accel==0.0f && vars->attack_speed==0.0f) {
         float a=g_shooter_motion_defaults.f0,b=g_shooter_motion_defaults.f4;
         float c=g_shooter_motion_defaults.f8,d=g_shooter_motion_defaults.fC;
         float e=g_shooter_motion_defaults.f10,f=g_shooter_motion_defaults.f14;
-        *(float *)(vars+0x3c4)=a;
-        *(float *)(vars+0x3c0)=b;
-        *(float *)(vars+0x3cc)=c;
-        *(float *)(vars+0x3c8)=d;
-        *(float *)(vars+0x3d4)=e;
-        *(float *)(vars+0x3d0)=f;
-        *(float *)(vars+0x3dc)=e;
-        *(float *)(vars+0x3d8)=f;
+        vars->accel=a;
+        vars->speed=b;
+        vars->attack_accel=c;
+        vars->attack_speed=d;
+        vars->turn_accel=e;
+        vars->turn_speed=f;
+        vars->attack_turn_accel=e;
+        vars->attack_turn_speed=f;
     }
-    moby_set_controller_speed_limits(moby,*(float *)(vars+0x3c4)*0.00040000002f,*(float *)(vars+0x3c0)*0.020000001f,*(float *)(vars+0x3d4)*6.981318e-06f,*(float *)(vars+0x3d0)*0.0003490659f);
+    moby_set_controller_speed_limits(moby,vars->accel*0.00040000002f,vars->speed*0.020000001f,vars->turn_accel*6.981318e-06f,vars->turn_speed*0.0003490659f);
     random_angle=math_random_float_range(20.0f,40.0f);
-    *(short *)(vars+0x1e4)=120; *(short *)(vars+0x1e2)=180;
-    *(float *)(vars+0x1dc)=random_angle*0.017453294f;
+    vars->move.weave_max_frames=120; vars->move.weave_min_frames=180;
+    vars->move.weave_angle=random_angle*0.017453294f;
     {
-        void *initial_position=vars+0x1f0;
+        void *initial_position=(unsigned char *)vars->wander.home;
         void *position=(unsigned char *)moby->position;
         qcopy(initial_position,position);
     }
-    *(float *)(vars+0x200)=*(float *)(vars+0x100);
-    *(float *)(vars+0x20c)=5.0f;
-    *(float *)(vars+0x210)=5.0f;
-    *(int *)(vars+0x37c)=*(int *)(vars+0x360);
-    *(short *)(vars+0x392)=math_random_int_range(0,45);
-    path_get_entry_length(*(int *)(vars+0x368));
-    path_get_entry_length(*(int *)(vars+0x13c));
-    path_get_entry_length(*(int *)(vars+0xcc));
-    path_get_entry_length(*(int *)(vars+0x380));
-    path_get_entry_length(*(int *)(vars+0x384));
-    *(int *)(vars+0x13c)=*(int *)(vars+0x380);
-    moby_set_path(moby,*(int *)(vars+0x36c),-1);
-    if(vars[0x399]!=0) vars[0x399]=1;
+    vars->wander.height=vars->move.radius;
+    vars->wander.home_radius=5.0f;
+    vars->wander.hero_radius=5.0f;
+    vars->sight_area_now=vars->sight_area;
+    vars->state_timer=math_random_int_range(0,45);
+    path_get_entry_length(vars->jump_points);
+    path_get_entry_length(vars->move.area_path);
+    path_get_entry_length(vars->reaction.area_path);
+    path_get_entry_length(vars->walk_area);
+    path_get_entry_length(vars->alert_walk_area);
+    vars->move.area_path=vars->walk_area;
+    moby_set_path(moby,vars->start_path,-1);
+    if(vars->wake_flags!=0) vars->wake_flags=1;
     moby_apply_pending_speed_limits_pal(moby);
     moby_release_shared_resource(moby);
     switch(moby->oclass) {
-    case 0xec0: vars[0x39b]=0; *(int *)(vars+0x1c)=0; break;
+    case 0xec0: vars->unk_39B=0; *(int *)&vars->blocks.parts=0; break;
     case 0xed4:
-    case 0xee1: vars[0x39b]=2; break;
+    case 0xee1: vars->unk_39B=2; break;
     }
     moby_start_or_forward_anim_pal(moby,func_001163B0()&1,0,1.0f);
-    if(vars[0x3e8]!=0) {
+    if(vars->waits_asleep!=0) {
         moby_set_state(moby,0,1);
         *(int *)&moby->anim_speed=0;
-    } else if(vars[0x39c]!=0) {
+    } else if(vars->unk_39C!=0) {
         moby->in_view=0;
         moby->flags|=1;
         moby_set_state(moby,0,2);

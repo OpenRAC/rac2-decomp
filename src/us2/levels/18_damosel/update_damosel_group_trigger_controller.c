@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/damosel_group_trigger.h"
 #include "structs/hero.h"
 extern u16 *g_condition_target_lists[];
 extern u8 *g_moby_l18_table[] __attribute__((sda));
@@ -52,16 +54,10 @@ extern void moby_mark_table_entry_flagged(int);
 extern void hero_detach_from_object_us2(int);
 extern void moby_set_flag_bit(void *, int);
 extern int snd_play_from_global_bank(int, int, void *);
-#define WORD(p, o) (*(s32 *)((p) + (o)))
-#define HALF(p, o) (*(s16 *)((p) + (o)))
-#define FLAGS(p) (*(u16 *)((p) + 0x34))
-#define ENTITY(o) (D_L18_001B281C[0] + (WORD(state, (o)) << 8))
-#define LOCAL_ENTITY(o) ((u8 *)((WORD(state, (o)) << 8) + (s32)base))
-#define TRIGGER(o) (D_0019B2E8[WORD(state, (o)) + D_001A79F0[0] * 16] & 0x80)
-static __inline__ s16 *StreamFlag(u8 *state, int i)
+static __inline__ s16 *StreamFlag(DamoselGroupTriggerVars *state, int i)
 {
     int off = i << 1;
-    s16 *flags = (s16 *)(state + 0xA0);
+    s16 *flags = (s16 *)((u8 *)state + 0xA0);
     return (s16 *)((u8 *)flags + off);
 }
 static __inline__ s32 *StateSlot(u8 *state, int i, int base)
@@ -83,18 +79,18 @@ static __inline__ int StreamGroup(u8 *state, int i, int base)
  */
 /* Runs the level's main sequence: it tracks four groups of enemies, steps through
    its stages as triggers fire, and opens and closes the linked doors and gates (USA v2.00 copy). */
-void UpdateDamoselGroupTriggerController_us2(u8 *object)
+void UpdateDamoselGroupTriggerController_us2(Moby *object)
 {
-    u8 *state = *(u8 **)(object + 0x68);
+    DamoselGroupTriggerVars *state = object->pvars;
     int mode;
     int i;
 
-    if (!object[0x20]) {
+    if (!object->state) {
         int i;
         u16 *entry;
         u8 *entity;
-        HALF(object, 0x32) = 0;
-        object[0x30] = 255;
+        (object->draw_dist) = 0;
+        object->update_dist = 255;
         for (i = 0; i < 4; i++) {
             *StreamFlag(state, i) = 0;
             for (entry = g_condition_target_lists[StreamGroup(state, i, 0)];
@@ -107,28 +103,28 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
                 owner_set_word(entity, object);
             }
         }
-        HALF(state, 0xA8) = 1;
-        object[0x20] = 1;
-        WORD(state, 0x88) = -1;
-        HALF(state, 0xAA) = math_random_int_below(g_state_random_range);
-        HALF(state, 0xAE) = -1;
-        HALF(state, 0xAC) = 0;
+        (state->unk_0A8) = 1;
+        object->state = 1;
+        (state->mode) = -1;
+        (state->unk_0AA) = math_random_int_below(g_state_random_range);
+        (state->unk_0AE) = -1;
+        (state->unk_0AC) = 0;
         protopet_reset_group_members(object);
-        if (WORD(state, 0xC4) != -1) {
+        if ((state->unk_0C4) != -1) {
             u8 *base = g_moby_l18_table[0];
-            FLAGS(LOCAL_ENTITY(0xC4)) |= 2;
-            FLAGS(LOCAL_ENTITY(0xC4)) |= 1;
-            WORD(LOCAL_ENTITY(0xC4), 0x98) = 0;
+            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) |= 2;
+            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) |= 1;
+            (*(s32 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x98)) = 0;
         }
-        if (WORD(state, 0xC8) != -1) {
+        if ((state->unk_0C8) != -1) {
             u8 *base = g_moby_l18_table[0];
-            FLAGS(LOCAL_ENTITY(0xC8)) |= 2;
-            FLAGS(LOCAL_ENTITY(0xC8)) |= 1;
-            WORD(LOCAL_ENTITY(0xC8), 0x98) = 0;
+            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) |= 2;
+            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) |= 1;
+            (*(s32 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x98)) = 0;
         }
-        if (TRIGGER(0xB4) && !TRIGGER(0xB8)) {
+        if ((g_moby_group_flags[(*(s32 *)((u8 *)state + 0xB4)) + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[(state->unk_0B8) + g_current_map_index[0] * 16] & 0x80)) {
             state_set_flag_one();
-            hero_reset_position_and_direction(ENTITY(0xE4) + 0x10, ENTITY(0xE4) + 0xF0, 0, 1);
+            hero_reset_position_and_direction((g_moby_l18_table[0] + ((*(s32 *)((u8 *)state + 0xE4)) << 8)) + 0x10, (g_moby_l18_table[0] + ((*(s32 *)((u8 *)state + 0xE4)) << 8)) + 0xF0, 0, 1);
         }
         if (g_game_flag_table[0x9F]) {
             state_set_flag_one();
@@ -136,8 +132,8 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
             g_game_flag_table[0x9F] = 0;
             g_reset_sequence_stage = 1;
         }
-        if (IsPointInCuboid(&g_hero.motion, WORD(state, 0x84)))
-            WORD(state, 0x88) = 5;
+        if (IsPointInCuboid(&g_hero.motion, (state->cuboid_index_84)))
+            (state->mode) = 5;
     } else {
         if (g_frame_l18_counter[0] < 10 && g_reset_sequence_stage == 1) {
             if (req_push_queue(g_request_l18_queue, 0x95)) {
@@ -149,8 +145,8 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
             if (game_is_either_mode_two()) {
                 g_door_trigger_flags[1] = 1;
                 if (g_game_l18_mode_state[0] == 2) {
-                    object[0x31] = 0;
-                    FLAGS(object) |= 1;
+                    object->in_view = 0;
+                    (object->flags) |= 1;
                 }
             } else {
                 g_door_trigger_flags[1] = 0;
@@ -171,30 +167,30 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
                     if (IsPointInCuboid(&g_hero.motion, *StateSlot(state, i, 0x30)))
                         *StreamFlag(state, i) = 1;
                 } else if (*StreamFlag(state, i) > 0) {
-                    if (FastDecTimer((s16 *)(state + 0xAA)) &&
+                    if (FastDecTimer((s16 *)&state->unk_0AA) &&
                         SelectGroupMembersAndTarget(object, i))
-                        HALF(state, 0xAA) = math_random_int_below(g_state_random_range);
+                        (state->unk_0AA) = math_random_int_below(g_state_random_range);
                 }
             }
         }
-        if (IsPointInCuboid(&g_hero.motion, *StateSlot(state, WORD(state, 0x88) + 1, 0x40))) {
-            WORD(state, 0x88)++;
-            if (WORD(state, 0x88) == 6) {
+        if (IsPointInCuboid(&g_hero.motion, *StateSlot(state, (state->mode) + 1, 0x40))) {
+            (state->mode)++;
+            if ((state->mode) == 6) {
                 protopet_wake_group_members(object);
-                script_queue_keyed_request(WORD(state, 0x104), -1);
+                script_queue_keyed_request((state->request_key), -1);
             } else {
-                if (!WORD(state, 0x88))
-                    script_queue_keyed_request(WORD(state, 0x100), -1);
-                L18_DisableModeGroups(object, WORD(state, 0x88));
+                if (!(state->mode))
+                    script_queue_keyed_request((state->reach), -1);
+                L18_DisableModeGroups(object, (state->mode));
             }
         }
-        if (WORD(state, 0x88) == 5 && IsPointInCuboid(&g_hero.motion, WORD(state, 0x44))) {
+        if ((state->mode) == 5 && IsPointInCuboid(&g_hero.motion, (state->cuboid_index_44))) {
             protopet_wake_group_members(object);
-            WORD(state, 0x88) = 1;
+            (state->mode) = 1;
             L18_DisableModeGroups(object, 1);
         }
         mode = 0;
-        switch (WORD(state, 0x88)) {
+        switch (state->mode) {
         case 2:
             mode = 2;
             break;
@@ -203,7 +199,7 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
             break;
         }
         moby_set_color_effect(object, mode);
-        if (HALF(state, 0xAC)) {
+        if (state->unk_0AC) {
             part_update_timed_sequence(object);
         } else {
             int i;
@@ -212,7 +208,7 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
                     ((u32)i >= 8 || (((g_game_flag_table[0x94] >> i) ^ 1) & 1)) &&
                     IsPointInCuboid(&g_hero.motion, *StateSlot(state, i, 0x90))) {
                     *StateSlot(state, i, 0x90) = -1;
-                    HALF(state, 0xAE) = i;
+                    (state->unk_0AE) = i;
                     part_start_timed_sequence(object);
                     if ((u32)i < 8) g_game_flag_table[0x94] |= 1 << i;
                 }
@@ -220,82 +216,82 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
         }
     }
     gfx_add_draw_callback_third(DrawSegmentedBeams, object);
-    if (TRIGGER(0xBC) || (TRIGGER(0xB0) && !TRIGGER(0xB4))) {
-        if (WORD(state, 0xC8) != -1 && WORD(state, 0xCC) != -1) {
+    if ((g_moby_group_flags[(*(s32 *)((u8 *)state + 0xBC)) + g_current_map_index[0] * 16] & 0x80) || ((g_moby_group_flags[(*(s32 *)((u8 *)state + 0xB0)) + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[(*(s32 *)((u8 *)state + 0xB4)) + g_current_map_index[0] * 16] & 0x80))) {
+        if ((state->unk_0C8) != -1 && (state->unk_0CC) != -1) {
             u8 *base = g_moby_l18_table[0];
-            if ((FLAGS(LOCAL_ENTITY(0xC8)) & 1) && ((FLAGS(LOCAL_ENTITY(0xCC)) ^ 1) & 1)) {
-                FLAGS(LOCAL_ENTITY(0xC8)) &= 0xFFFD;
-                FLAGS(LOCAL_ENTITY(0xC8)) &= 0xFFFE;
-                WORD(LOCAL_ENTITY(0xC8), 0x98) = WORD(*(u8 **)(LOCAL_ENTITY(0xC8) + 0x24), 0x10);
-                if (WORD(state, 0xCC) != -1) FLAGS(LOCAL_ENTITY(0xCC)) |= 2;
+            if (((*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) & 1) && (((*(u16 *)((((u8 *)(((state->unk_0CC) << 8) + (s32)base))) + 0x34)) ^ 1) & 1)) {
+                (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
+                (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
+                (*(s32 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)(((state->unk_0C8) << 8) + (s32)base)) + 0x24)) + 0x10));
+                if ((state->unk_0CC) != -1) (*(u16 *)((((u8 *)(((state->unk_0CC) << 8) + (s32)base))) + 0x34)) |= 2;
                 {
                     u8 *next_base = g_moby_l18_table[0];
-                    FLAGS((u8 *)((WORD(state, 0xCC) << 8) + (s32)next_base)) |= 1;
-                    WORD((u8 *)((WORD(state, 0xCC) << 8) + (s32)next_base), 0x98) = 0;
+                    (*(u16 *)(((u8 *)(((state->unk_0CC) << 8) + (s32)next_base)) + 0x34)) |= 1;
+                    (*(s32 *)(((u8 *)(((state->unk_0CC) << 8) + (s32)next_base)) + 0x98)) = 0;
                 }
             }
         }
     }
-    if (TRIGGER(0xB4) && !TRIGGER(0xB8)) {
+    if ((g_moby_group_flags[(*(s32 *)((u8 *)state + 0xB4)) + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[(state->unk_0B8) + g_current_map_index[0] * 16] & 0x80)) {
         u8 *base = g_moby_l18_table[0];
-        if (WORD(state, 0xC8) != -1) {
-            FLAGS(LOCAL_ENTITY(0xC8)) |= 2;
-            FLAGS(LOCAL_ENTITY(0xC8)) |= 1;
-            WORD(LOCAL_ENTITY(0xC8), 0x98) = 0;
-            protopet_clear_link_minus_one(base + (WORD(state, 0xD8) << 8));
-            protopet_clear_link_minus_one(ENTITY(0xDC));
+        if ((state->unk_0C8) != -1) {
+            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) |= 2;
+            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) |= 1;
+            (*(s32 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x98)) = 0;
+            protopet_clear_link_minus_one(base + ((state->unk_0D8) << 8));
+            protopet_clear_link_minus_one((g_moby_l18_table[0] + ((*(s32 *)((u8 *)state + 0xDC)) << 8)));
         }
     }
-    if (!TRIGGER(0xB8) && flag_is_third_pending_set(object)) {
-        object[0xBC] = 1;
-        object[0xBE] &= 0xFB;
-        moby_mark_table_entry_flagged(WORD(state, 0xB8));
+    if (!(g_moby_group_flags[(state->unk_0B8) + g_current_map_index[0] * 16] & 0x80) && flag_is_third_pending_set(object)) {
+        object->unk_BC = 1;
+        object->pending_flags &= 0xFB;
+        moby_mark_table_entry_flagged((state->unk_0B8));
         hero_detach_from_object_us2(0);
-        if (WORD(state, 0xC4) != -1) {
+        if ((state->unk_0C4) != -1) {
             u8 *base = g_moby_l18_table[0];
-            FLAGS(LOCAL_ENTITY(0xC4)) &= 0xFFFD;
-            FLAGS(LOCAL_ENTITY(0xC4)) &= 0xFFFE;
-            WORD(LOCAL_ENTITY(0xC4), 0x98) = WORD(*(u8 **)(LOCAL_ENTITY(0xC4) + 0x24), 0x10);
+            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
+            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
+            (*(s32 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)(((state->unk_0C4) << 8) + (s32)base)) + 0x24)) + 0x10));
         }
-        if (WORD(state, 0xC0) != -1) {
-            if (WORD(state, 0xD0) != -1) moby_set_flag_bit(ENTITY(0xD0), 1);
-            if (WORD(state, 0xD4) != -1) moby_set_flag_bit(ENTITY(0xD0), 1);
-            ((u8 *)((WORD(state, 0xC0) << 8) + (s32)g_moby_l18_table[0]))[0xBC] = 1;
+        if ((state->unk_0C0) != -1) {
+            if ((state->unk_0D0) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->unk_0D0) << 8)), 1);
+            if ((state->unk_0D4) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->unk_0D0) << 8)), 1);
+            ((u8 *)(((state->unk_0C0) << 8) + (s32)g_moby_l18_table[0]))[0xBC] = 1;
         }
     }
-    if (object[0xBC] && TRIGGER(0xBC)) {
-        object[0xBC] = 0;
-        if (WORD(state, 0xC8) != -1) {
+    if (object->unk_BC && (g_moby_group_flags[(*(s32 *)((u8 *)state + 0xBC)) + g_current_map_index[0] * 16] & 0x80)) {
+        object->unk_BC = 0;
+        if ((state->unk_0C8) != -1) {
             u8 *base = g_moby_l18_table[0];
-            FLAGS(LOCAL_ENTITY(0xC8)) &= 0xFFFD;
-            FLAGS(LOCAL_ENTITY(0xC8)) &= 0xFFFE;
-            WORD(LOCAL_ENTITY(0xC8), 0x98) = WORD(*(u8 **)(LOCAL_ENTITY(0xC8) + 0x24), 0x10);
+            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
+            (*(u16 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
+            (*(s32 *)((((u8 *)(((state->unk_0C8) << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)(((state->unk_0C8) << 8) + (s32)base)) + 0x24)) + 0x10));
         }
-        if (WORD(state, 0xC4) != -1) {
+        if ((state->unk_0C4) != -1) {
             u8 *base = g_moby_l18_table[0];
-            FLAGS(LOCAL_ENTITY(0xC4)) |= 2;
-            FLAGS(LOCAL_ENTITY(0xC4)) |= 1;
-            WORD(LOCAL_ENTITY(0xC4), 0x98) = 0;
+            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) |= 2;
+            (*(u16 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x34)) |= 1;
+            (*(s32 *)((((u8 *)(((state->unk_0C4) << 8) + (s32)base))) + 0x98)) = 0;
         }
-        if (WORD(state, 0xD0) != -1) moby_set_flag_bit(ENTITY(0xD0), 1);
-        if (WORD(state, 0xD4) != -1) moby_set_flag_bit(ENTITY(0xD0), 1);
-        protopet_clear_link_zero(ENTITY(0xD8));
-        protopet_clear_link_zero(ENTITY(0xDC));
+        if ((state->unk_0D0) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->unk_0D0) << 8)), 1);
+        if ((state->unk_0D4) != -1) moby_set_flag_bit((g_moby_l18_table[0] + ((state->unk_0D0) << 8)), 1);
+        protopet_clear_link_zero((g_moby_l18_table[0] + ((state->unk_0D8) << 8)));
+        protopet_clear_link_zero((g_moby_l18_table[0] + ((*(s32 *)((u8 *)state + 0xDC)) << 8)));
     }
     {
         if (!g_trigger_event_flags[3]) {
             int ready;
             u16 *entry;
-            u8 *entity;
+            Moby *entity;
             ready = 1;
-            for (entry = g_condition_target_lists[WORD(state, 0xE0)];
-            (WORD(state, 0xE0) & 255) != 255 && WORD(state, 0xE0) <= g_max_l18_group_index[0] && entry &&
-            ((entry && (s16)entry[-1] >= 0) || entry == g_condition_target_lists[WORD(state, 0xE0)]); entry++) {
+            for (entry = g_condition_target_lists[(state->unk_0E0)];
+            ((state->unk_0E0) & 255) != 255 && (state->unk_0E0) <= g_max_l18_group_index[0] && entry &&
+            ((entry && (s16)entry[-1] >= 0) || entry == g_condition_target_lists[(state->unk_0E0)]); entry++) {
                 entity = g_moby_l18_table[0] + ((*entry & 0x7FFF) << 8);
                 if (!entity) break;
-                if (entity[0x20] != 0xFE) {
-                    if (entity[0x20] != 0xFD) {
-                        if (!(FLAGS(entity) & 1)) continue;
+                if (entity->state != 0xFE) {
+                    if (entity->state != 0xFD) {
+                        if (!((entity->flags) & 1)) continue;
                     }
                 }
                 ready = 0;
@@ -304,7 +300,7 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
             if (ready) {
                 int all_ready = 1;
                 u16 *entry;
-                u8 *entity;
+                Moby *entity;
                 for (i = 0; i < 4 && all_ready; i++) {
                     for (entry = g_condition_target_lists[StreamGroup(state, i, 0xF0)];
                     (StreamGroup(state, i, 0xF0) & 255) != 255 &&
@@ -313,9 +309,9 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
                     entry++) {
                         entity = g_moby_l18_table[0] + ((*entry & 0x7FFF) << 8);
                         if (!entity) break;
-                        if (entity[0x20] != 0xFE) {
-                            if (entity[0x20] != 0xFD) {
-                                if ((FLAGS(entity) ^ 1) & 1) {
+                        if (entity->state != 0xFE) {
+                            if (entity->state != 0xFD) {
+                                if (((entity->flags) ^ 1) & 1) {
                                     all_ready = 0;
                                     break;
                                 }
@@ -330,7 +326,7 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
                         value_set_entry_by_index_us2(0x1233, -1);
                         g_two_step_trigger_step[0] = 1;
                     }
-                    moby_mark_table_entry_flagged(WORD(state, 0xE8));
+                    moby_mark_table_entry_flagged((state->unk_0E8));
                 }
             }
         }

@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copy. */
 #include "common.h"
+#include "pvars/colliding_trail_projectile.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/color_changing.h"
@@ -9,7 +10,7 @@
 extern u8 *g_accelerated_puff_byte; /* the picture */
 
 /* Spawns a puff that goes from orange to a dark grey and is pushed by a second velocity, drift. */
-Particle *part_spawn_accelerated_puff(VecQuad *position, float *velocity, float *drift, int blend, int life, float scale)
+Particle *part_spawn_accelerated_puff(VecQuad *position, CollidingTrailProjectileVars *velocity, float *drift, int blend, int life, float scale)
 {
     Particle *particle = part_alloc(PARTICLE_COLOR_CHANGING);
     ColorChanging *data;
@@ -25,9 +26,9 @@ Particle *part_spawn_accelerated_puff(VecQuad *position, float *velocity, float 
         particle->spin = math_random_int_below(255);
         particle->texture = *g_accelerated_puff_byte;
         particle->timer = life;
-        data->velocity[0] = velocity[0];
-        data->velocity[1] = velocity[1];
-        data->velocity[2] = velocity[2];
+        data->velocity[0] = velocity->unk_00;
+        data->velocity[1] = velocity->unk_04;
+        data->velocity[2] = velocity->unk_08;
         drift_out = data->drift;
         drift_out[0] = drift[0];
         drift_out[1] = drift[1];

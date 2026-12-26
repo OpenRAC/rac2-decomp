@@ -1,18 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/vaporizer_bolt.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct VaporizerVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ s16 unk_18;
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ s16 unk_20;
-} VaporizerVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDrawVars {
@@ -63,7 +55,7 @@ extern int FastDecTimer(char *a0);
 /* Updates the Vaporizer joint chain each frame: it fires each joint, eases a shared offset back toward zero, and returns 1 when the chain timer has run out. */
 int vaporizer_update_joint_chain(Moby *moby)
 {
-    VaporizerVars *state;
+    VaporizerBoltVars *state;
     char *table;
     char *base;
     char *rec;
@@ -270,7 +262,7 @@ typedef struct {
 /* Adds one new joint to the Vaporizer chain at the given position with random-looking angle and speed values. */
 void vaporizer_add_chain_joint(Moby *object, char *position)
 {
-    VaporizerVars *state = object->pvars;
+    VaporizerBoltVars *state = object->pvars;
     char **table = (char **)level_get_slot_body(0xc04, state->unk_1A);
     short index = state->unk_20;
     char **entry;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 #include "enums/hero_state.h"
 typedef struct SmallSlotReset128Owner {
@@ -17,7 +18,7 @@ extern s32 hero_l18_set_move_state(s32, s32);
 extern void set_hero_animation(s32, s32, float);
 extern u8 g_hero[];
 /* Puts the hero under control of another object (for example a vehicle) and saves the hero position. */
-void hero_attach_to_object(s32 mode, s32 index, u8 *object)
+void hero_attach_to_object(s32 mode, s32 index, Moby *object)
 {
     u8 *base = g_hero;
     u8 *current;
@@ -45,8 +46,8 @@ void hero_attach_to_object(s32 mode, s32 index, u8 *object)
     func_002A677C(*(u8 **)(g_hero + 0x2290));
     *(s16 *)(g_hero + 0x24F2) = index;
     if (mode == 4) {
-        *(VecQuad *)(g_hero + 0x80) = *(VecQuad *)(object + 0x10);
-        *(VecQuad *)(g_hero + 0x90) = *(VecQuad *)(object + 0xF0);
+        *(VecQuad *)(g_hero + 0x80) = *(VecQuad *)object->position;
+        *(VecQuad *)(g_hero + 0x90) = *(VecQuad *)object->rot;
         *(s16 *)(g_hero + 0x24D4) = *(u16 *)(g_hero + 0x24CC);
         *(s32 *)(g_hero + 0x24CC) = 3;
     }

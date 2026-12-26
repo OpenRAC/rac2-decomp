@@ -4,38 +4,6 @@
 #include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct MothershipRelatchVars {
-    /* 0x00 */ u8 pad_00[0x58C];
-    /* 0x58C */ s32 unk_58C;
-    /* 0x590 */ u8 pad_590[0x3C];
-    /* 0x5CC */ s32 unk_5CC;
-    /* 0x5D0 */ f32 unk_5D0;
-    /* 0x5D4 */ f32 unk_5D4;
-    /* 0x5D8 */ s32 unk_5D8;
-    /* 0x5DC */ s32 unk_5DC;
-} MothershipRelatchVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MothershipPushVars {
-    /* 0x00 */ u8 pad_00[0x394];
-    /* 0x394 */ u16 unk_394;
-    /* 0x396 */ u8 pad_396[0x8];
-    /* 0x39E */ s16 unk_39E;
-} MothershipPushVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MothershipSpringVars {
-    /* 0x00 */ u8 pad_00[0x74];
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ u8 pad_78[0x510];
-    /* 0x588 */ f32 unk_588;
-    /* 0x58C */ s32 unk_58C;
-    /* 0x590 */ u8 pad_590[0x44];
-    /* 0x5D4 */ f32 unk_5D4;
-    /* 0x5D8 */ s32 unk_5D8;
-} MothershipSpringVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct DamoselPartResetVars {
     /* 0x00 */ u8 pad_00[0x2FA];
     /* 0x2FA */ s16 unk_2FA;
@@ -121,9 +89,9 @@ s32 math_get_mask_bit(u64 value, s32 shift) { return (s32)((value >> shift) & 1)
 
 /* Advances the three-slot ring at +0x398, storing the previous value of +0x394. */
 void mothership_push_path_history(Moby *moby, s16 newValue) {
-    MothershipPushVars *state = moby->pvars;
+    MothershipVars *state = moby->pvars;
     s16 ringPos = state->unk_39E;
-    u16 oldValue = state->unk_394;
+    u16 oldValue = *(u16 *)&state->unk_394;
     int byteOffset;
     int nextPos;
 
@@ -191,7 +159,7 @@ extern float math_fabs(float);
 
 /* Relatches the first measure when the incoming one has moved at least a tenth away. */
 void mothership_relatch_first_measure(Moby *moby, float *newMeasure) {
-    MothershipRelatchVars *state = moby->pvars;
+    MothershipVars *state = moby->pvars;
 
     if (!(math_fabs(state->unk_5D0 - *newMeasure) < 0.1f)) {
         state->unk_5D0 = *newMeasure;
@@ -205,7 +173,7 @@ void mothership_clear_measure_flags(Moby *moby) {
     MothershipVars *state = moby->pvars;
 
     state->unk_5CC = 0;
-    state->unk_5C8 = 0;
+    *(s32 *)&state->unk_5C8 = 0;
     state->unk_5DC = 0;
 }
 
@@ -216,14 +184,14 @@ extern float math_step_value_toward_target(float *, float *, float, float, float
 /* Springs the second measure toward its target, doubles the word at +0x74, and latches the
  * measure once it is within a tenth of the target. */
 void mothership_spring_second_measure(Moby *moby) {
-    MothershipSpringVars *state = moby->pvars;
+    MothershipVars *state = moby->pvars;
 
     if (state->unk_5D8 != 0)
         return;
-    math_step_value_toward_target(&state->unk_588, &state->unk_58C, state->unk_5D4,
+    math_step_value_toward_target(&state->height_offset, &state->unk_58C, state->unk_5D4,
                   0.016666668f, 0.016666668f, 0.40833336f);
-    state->unk_74 *= 2.0f;
-    if (math_fabs(state->unk_588 - state->unk_5D4) < 0.1f) {
+    state->move.braking *= 2.0f;
+    if (math_fabs(state->height_offset - state->unk_5D4) < 0.1f) {
         state->unk_5D8 = 1;
         state->unk_58C = 0;
     }
@@ -231,7 +199,7 @@ void mothership_spring_second_measure(Moby *moby) {
 
 /* The same relatch as the first measure, for the second one and its own flags. */
 void mothership_relatch_second_measure(Moby *moby, float *newMeasure) {
-    MothershipRelatchVars *state = moby->pvars;
+    MothershipVars *state = moby->pvars;
 
     if (!(math_fabs(state->unk_5D4 - *newMeasure) < 0.1f)) {
         state->unk_5D4 = *newMeasure;
@@ -242,9 +210,7 @@ void mothership_relatch_second_measure(Moby *moby, float *newMeasure) {
 
 /* func_L23_0041B6D8 is matched in L23_0041B6D8-g8.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
 
-
 /* func_L23_0041B9F0 is defined in L23_0041B9F0-g8.c. */
-
 
 /* func_L23_0041C0E8 is defined in L23_00416388-g8.c (it reads $gp data). */
 
@@ -260,7 +226,6 @@ extern s32 g_effect_pool_total __attribute__((sda));
 extern s32 g_effect_pool_counts[3] __attribute__((sda));
 
 extern s32 g_effect_pools[3][60];
-
 
 extern char *SpawnLinkedScaledObject(char *, VecQuad *, s32, float);
 

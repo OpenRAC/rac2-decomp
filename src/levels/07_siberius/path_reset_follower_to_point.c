@@ -1,20 +1,7 @@
 #include "common.h"
+#include "pvars/launcher_sequence.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusPathResetVars {
-    /* 0x00 */ u8 pad_00[0x94];
-    /* 0x94 */ s32 path_index;
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ u8 pad_9C[0x34];
-    /* 0xD0 */ f32 unk_D0[4];
-    /* 0xE0 */ u8 pad_E0[0x8];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x4];
-    /* 0xF0 */ f32 unk_F0[4];
-} SiberiusPathResetVars;
-
 
 extern void moby_set_state(unsigned char *, int, int);
 
@@ -33,7 +20,7 @@ void path_reset_follower_to_point(Moby *moby)
 {
     VecQuad scratch;
     char *moby_alias = moby;
-    SiberiusPathResetVars *vars;
+    LauncherSequenceVars *vars;
     char *definition;
     unsigned short flags;
     int path_index;
@@ -49,11 +36,11 @@ void path_reset_follower_to_point(Moby *moby)
     moby->update_dist = 0xFF;
     moby->draw_dist = 0xFF;
 
-    if (vars->unk_98 != 0) {
+    if (vars->unk_098 != 0) {
         scale_vector(&scratch, moby_alias, 0.0009765625f);
         path_index = fast_bsphere_check(&scratch, 128.0f);
         if (path_index != -1) {
-            qcopy(moby->position, &g_shooter_mount_table[vars->unk_98].bytes[0x30]);
+            qcopy(moby->position, &g_shooter_mount_table[vars->unk_098].bytes[0x30]);
         }
     }
 
@@ -61,7 +48,7 @@ void path_reset_follower_to_point(Moby *moby)
     path_point = (char *)(path_index * 128 + (int)g_shooter_mount_table);
     pos_x = moby->position[0];
     pos_y = moby->position[1];
-    vars->unk_E8 = fast_arc_tan(*(float *)(path_point + 0x30) - pos_x, *(float *)(path_point + 0x34) - pos_y);
-    qcopy(vars->unk_F0, moby->position);
-    qcopy(vars->unk_D0, &g_shooter_mount_table[vars->path_index].bytes[0x30]);
+    vars->unk_0E0[2] = fast_arc_tan(*(float *)(path_point + 0x30) - pos_x, *(float *)(path_point + 0x34) - pos_y);
+    qcopy(vars->unk_0F0, moby->position);
+    qcopy(vars->unk_0D0, &g_shooter_mount_table[vars->path_index].bytes[0x30]);
 }

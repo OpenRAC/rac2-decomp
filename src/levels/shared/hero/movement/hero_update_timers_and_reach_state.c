@@ -168,9 +168,9 @@ history_done:
     }
     else qcopy(((unsigned char *)&g_hero_l01_state_block)+0xD0, ((unsigned char *)&g_hero_l01_state_block)+0xE0);
     {
-        unsigned char *heldMoby = g_hero_l01_state_block.lock_moby;
+        Moby *heldMoby = g_hero_l01_state_block.lock_moby;
         if (heldMoby) {
-            if (!(*(unsigned short *)(heldMoby + 0x34)&0x1000) || heldMoby == g_hero_l01_state_block.ground_moby) g_hero_l01_state_block.lock_moby = 0;
+            if (!(heldMoby->flags&0x1000) || heldMoby == g_hero_l01_state_block.ground_moby) g_hero_l01_state_block.lock_moby = 0;
             if (g_hero_l01_state_block.lock_moby && g_hero_l01_state_block.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero_l01_state_block.lock_moby = 0;
         }
     }

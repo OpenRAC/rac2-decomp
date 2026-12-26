@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/item_seller.h"
 #include "structs/moby.h"
 
 extern s8 *ref_L14_00425C08_00(s32);
@@ -30,13 +31,13 @@ extern void ref_L14_00425C08_01(s8 *, s8 *, s32, s32);
 
 /* Returns the helper moby linked to this one, creating a new one (class 4418) if it is missing or dead. */
 s8 *moby_get_or_create_linked(Moby *self) {
-    s8 *vars;
+    ItemSellerVars *vars;
     s8 *existing;
     s8 *created;
     u8 state;
 
     vars = (self->pvars);
-    existing = (*(s8 **)((s8 *)(vars) + (0x120)));
+    existing = ((s8 *)vars->existing);
     if (existing == 0) {
         goto create;
     }
@@ -49,13 +50,13 @@ s8 *moby_get_or_create_linked(Moby *self) {
     }
 create:
     created = ref_L14_00425C08_00(0x1142 /* moby class 4418 */);
-    (*(s8 **)((s8 *)(vars) + (0x120))) = created;
+    ((s8 *)vars->existing) = created;
     if (created != 0) {
         (*(u16 *)((s8 *)(created) + (0x32))) = ((u16)self->draw_dist);
-        (*(u8 *)((s8 *)((*(s8 **)((s8 *)(vars) + (0x120)))) + (0x30))) = (self->update_dist);
-        (*(s64 *)((s8 *)((*(s8 **)((s8 *)(vars) + (0x120)))) + (0x38))) = ((s64)self->light);
-        (*(s8 *)((s8 *)((*(s8 **)((s8 *)(vars) + (0x120)))) + (0x31))) = 1;
-        ref_L14_00425C08_01(self, (*(s8 **)((s8 *)(vars) + (0x120))), 2, 0);
+        (*(u8 *)((s8 *)(((s8 *)vars->existing)) + (0x30))) = (self->update_dist);
+        (*(s64 *)((s8 *)(((s8 *)vars->existing)) + (0x38))) = ((s64)self->light);
+        (*(s8 *)((s8 *)(((s8 *)vars->existing)) + (0x31))) = 1;
+        ref_L14_00425C08_01(self, ((s8 *)vars->existing), 2, 0);
     }
-    return (*(s8 **)((s8 *)(vars) + (0x120)));
+    return ((s8 *)vars->existing);
 }

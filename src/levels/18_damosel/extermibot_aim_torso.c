@@ -23,7 +23,7 @@ void extermibot_aim_torso(Moby *moby) {
     if (animation == -1) animation = moby->next_seq;
     switch (animation) {
     case 1:
-        if (vars->target_7C0) qcopy(((u8 *)vars->target_7C0) + 0xF0, moby->rot);
+        if ((void *)vars->target_7C0) qcopy(((u8 *)(void *)vars->target_7C0) + 0xF0, moby->rot);
         break;
     case 3: case 4: case 5: case 6: case 7:
     case 10: case 11: case 12: case 13: case 14: case 15:
@@ -31,8 +31,8 @@ void extermibot_aim_torso(Moby *moby) {
             if (FastDiffRots(vars->unk_7A4, moby->rot[2]) > 0.6108652949333191f) {
                 moby_step_at_own_position_factor(moby, vars->unk_7A4);
             } else {
-                if (vars->target_7C0)
-                    math_approach_target_with_direction_mode(((u8 *)vars->target_7C0) + 0xF8, vars->unk_7A4, (u8 *)vars + 0x7CC,
+                if ((void *)vars->target_7C0)
+                    math_approach_target_with_direction_mode(((u8 *)(void *)vars->target_7C0) + 0xF8, vars->unk_7A4, (u8 *)vars + 0x7CC,
                                   0.006981317885220051f, 0.006981317885220051f,
                                   0.20943955f, 0);
                 moby_step_at_own_position(moby);
@@ -40,8 +40,8 @@ void extermibot_aim_torso(Moby *moby) {
         } else {
             if (vars->unk_808 == 2) moby_step_at_own_position_factor(moby, vars->unk_7A4);
             else moby_step_at_own_position(moby);
-            if (vars->target_7C0)
-                math_approach_target_with_direction_mode(((u8 *)vars->target_7C0) + 0xF8, moby->rot[2], (u8 *)vars + 0x7CC,
+            if ((void *)vars->target_7C0)
+                math_approach_target_with_direction_mode(((u8 *)(void *)vars->target_7C0) + 0xF8, moby->rot[2], (u8 *)vars + 0x7CC,
                               0.006981317885220051f, 0.006981317885220051f,
                               0.20943955f, 0);
         }
@@ -54,14 +54,14 @@ void extermibot_aim_torso(Moby *moby) {
         } else {
             moby_turn_toward_target_and_step(moby, vars->target_750, vars->unk_7A0);
         }
-        if (vars->target_7C0) {
+        if ((void *)vars->target_7C0) {
             if (vars->unk_808 == 1 &&
                 FastDiffRots(vars->unk_7A4, moby->rot[2]) < 0.6108652949333191f) {
-                math_approach_target_with_direction_mode(((u8 *)vars->target_7C0) + 0xF8, vars->unk_7A4, (u8 *)vars + 0x7CC,
+                math_approach_target_with_direction_mode(((u8 *)(void *)vars->target_7C0) + 0xF8, vars->unk_7A4, (u8 *)vars + 0x7CC,
                               0.006981317885220051f, 0.006981317885220051f,
                               0.20943955f, 0);
             } else {
-                math_approach_target_with_direction_mode(((u8 *)vars->target_7C0) + 0xF8, moby->rot[2], (u8 *)vars + 0x7CC,
+                math_approach_target_with_direction_mode(((u8 *)(void *)vars->target_7C0) + 0xF8, moby->rot[2], (u8 *)vars + 0x7CC,
                               0.006981317885220051f, 0.006981317885220051f,
                               0.20943955f, 0);
             }

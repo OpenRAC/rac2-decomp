@@ -1,13 +1,6 @@
 #include "common.h"
+#include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaEnemyResetVars {
-    /* 0x00 */ u8 pad_00[0x270];
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ u8 pad_274[0xE];
-    /* 0x282 */ s16 unk_282;
-} JobaEnemyResetVars;
 
 extern void anim_start_blended(void *, int, int, int);
 extern void moby_set_state(void *, int, int);
@@ -22,7 +15,7 @@ extern void moby_set_state(void *, int, int);
 /* Retires the measured stage-46 record: clears the guard, drops the effect and re-tags the object. */
 void enemy_reset_to_idle_pal(Moby *obj)
 {
-    JobaEnemyResetVars *state = obj->pvars;
+    JobaEnemy3Vars *state = obj->pvars;
 
     if (state->unk_282 == 1) {
         arena_add_waiting_fighter(obj->parent, 0xD37);

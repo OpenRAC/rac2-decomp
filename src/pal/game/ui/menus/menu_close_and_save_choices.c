@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/menu.h"
 
 typedef struct {
     char reserved_000[0x1248];
@@ -8,27 +8,7 @@ typedef struct {
     int value_22C8;
 } GameState;
 extern GameState g_hero;
-typedef struct {
-    int mode, pad4, value;
-    int padC[2];
-    char *source;
-    char *destination;
-    int state;
-} MenuState_2CBAE0;
-extern MenuState_2CBAE0 g_pause_menu_state;
-typedef struct {
-    int state;
-    int field4;
-    char pad08[0xC];
-    char *object;
-    char pad18[0xC];
-    int mode;
-    int value;
-    char pad2C[0x14];
-    int choices[4];
-    char pad50[0xD0];
-    int frames;
-} MenuState;
+extern MenuSystem g_menu_system;
 typedef struct { char pad[0x22C8]; int choices[4]; } SavedChoices;
 typedef struct { char pad[0x10]; unsigned int flags; } Flags;
 typedef struct { char pad[0xEC]; char *children[14]; } CallbackGroup;
@@ -55,25 +35,25 @@ void menu_close_and_save_choices_pal(void)
 {
     int i, j;
 
-    if (((MenuState *)&g_pause_menu_state)->frames < 10)
+    if (g_menu_system.update_count < 10)
         return;
     gfx_wait_for_dma_status_bits(1);
     gfx_reset_packet_buffer();
-    if (((MenuState *)&g_pause_menu_state)->object) {
+    if (g_menu_system.current) {
         for (i = 0; i < 14; i++) {
-            char *obj = ((CallbackGroup *)((MenuState *)&g_pause_menu_state)->object)->children[i];
+            char *obj = ((CallbackGroup *)g_menu_system.current)->children[i];
             if (obj && *(void (**)(char *, int))(obj + 12))
                 (*(void (**)(char *, int))(obj + 12))(obj, 0);
         }
-        ((MenuState *)&g_pause_menu_state)->object = 0;
+        g_menu_system.current = 0;
     }
     for (j = 0; j < 4; j++) {
         int old = g_menu_choice_table[j];
-        int selected = ((MenuState *)&g_pause_menu_state)->choices[j];
+        int selected = g_menu_system.equipped[j];
         if (old != selected)
             ((SavedChoices *)&g_hero)->choices[j] = selected ? selected : 0x77;
     }
-    g_vram_frame_base = ((MenuState *)&g_pause_menu_state)->value;
+    g_vram_frame_base = g_menu_system.saved_texture_start;
     Hud_SendResidentBank(0, g_hud_group_size_table->c[0], 0);
     hud_unlink_bank_group(2);
     if (g_hud_group_size_table->c[3])
@@ -82,9 +62,9 @@ void menu_close_and_save_choices_pal(void)
         hud_unlink_bank_group(4);
     level_forward_value_b_pal(300);
     level_forward_value(150);
-    ((MenuState *)&g_pause_menu_state)->state = 5;
-    ((MenuState *)&g_pause_menu_state)->field4 = 0;
-    ((MenuState *)&g_pause_menu_state)->mode = 2;
+    g_menu_system.state = 5;
+    g_menu_system.page_frames = 0;
+    g_menu_system.timer = 2;
     ((Flags *)g_collision_hit)->flags &= 0x7FFFFFFF;
     SubmitBufferedDmaChain();
     gfx_wait_for_dma_status_bits(1);

@@ -26,7 +26,7 @@ extern char g_turret_debris_vectors[];
 /* the model index the object's data block points at */
 s32 turret_get_model_index_pal(Moby *moby) {
     SnivelakTurretVars *vars = moby->pvars;
-    return vars->unk_60;
+    return vars->unk_060;
 }
 
 /* func_L16_00417798 is defined in L16_00417798-g8.c. */

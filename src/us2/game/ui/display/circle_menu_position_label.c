@@ -1,33 +1,34 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
+
 extern float g_circle_menu_label_offset_x __attribute__((sda));
 extern float g_circle_menu_label_offset_y;
-extern void object_set_first_float4(char *, float, float, float, float);
+extern void widget_set_position(char *, float, float, float, float);
 
 /* Offsets the record position by the two resident biases and hands it to the
    shared spawn helper with no rotation. */
-void circle_menu_position_label_us2(char *a0)
+void circle_menu_position_label_us2(UiCircleMenu *a0)
 {
-    if (*(int *)(a0 + 0x21C) != 0) {
-        float *position = *(float **)(a0 + 0x20C);
+    if (a0->enabled != 0) {
+        float *position = a0->position;
 
-        object_set_first_float4(a0 + 0x170, position[0] + g_circle_menu_label_offset_x,
+        widget_set_position(&a0->label, position[0] + g_circle_menu_label_offset_x,
                       position[1] + g_circle_menu_label_offset_y, 0.0f, 0.0f);
     }
 }
 
-extern int *object_get_fourth_field(void *);
+extern int *widget_get_colors(void *);
 extern char *GetLocalizedString(int);
-extern void hud_set_widget_field_b(void *, int);
-extern void object_set_flag_value(char *, int);
+extern void label_set_text(void *, int);
+extern void widget_set_visible(char *, int);
 extern float FastCos(float);
 extern float FastSin(float);
-extern void object_set_second_float4(char *, float, float, float, float);
-extern int *object_get_fourth_field(void *);
-extern void hud_draw_colored_quad_widget(char *);
-extern void hud_set_widget_value_pair(char *, int, int);
+extern void widget_set_scale(char *, float, float, float, float);
+extern int *widget_get_colors(void *);
+extern void icon_draw(char *);
+extern void icon_set(char *, int, int);
 extern char *GetLocalizedString(int);
-extern void text_label_draw(char *);
+extern void label_draw(char *);
 extern float g_circle_menu_second_value_x __attribute__((sda));
 extern float g_circle_menu_second_value_y;
 extern int g_circle_menu_icon_offset_x __attribute__((sda));
@@ -37,8 +38,7 @@ extern float g_circle_menu_self_offset_x __attribute__((sda));
 extern float g_circle_menu_self_offset_y;
 typedef struct { int first, second, color; float angle; short id; short pad; int text; } Entry;
 typedef struct { char pad[8]; short n; void (*fn)(char *); } Vtable;
-#define ENTRY_0033A6D8 (*(Entry **)self)[i]
-extern int *object_get_fourth_field(void *);
+extern int *widget_get_colors(void *);
 
 /* Draws the selection list: two fixed sprites, then one sprite per entry placed around the stored
    position (the radius at +0x204 scales the cosine and the sine of the entry's angle), and for the
@@ -50,77 +50,77 @@ extern int *object_get_fourth_field(void *);
    hoisted out of the loop. The pointer to the modes is assigned where it is first used, and the
    cursor sprite (self + 4) reaches its virtual call through a variable: these decide which
    induction variable and which register the compiler picks. */
-void circle_menu_draw_us2(char *self)
+void circle_menu_draw_us2(UiCircleMenu *self)
 {
-    if (*(int *)(self + 0x21C) != 0) {
-        char *rec0 = self + 0x50;
-        char *rec1 = self + 0x9C;
-        float *position = *(float **)(self + 0x20C);
+    if (self->enabled != 0) {
+        UiSprite *rec0 = &self->sprites[1];
+        UiSprite *rec1 = &self->sprites[2];
+        float *position = self->position;
         int i;
 
-        object_set_first_float4(rec0, position[0], position[1], 0.0f, 0.0f);
-        object_set_second_float4(rec0, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
-        (*(Vtable **)(self + 0x80))->fn(rec0 + (*(Vtable **)(self + 0x80))->n);
-        position = *(float **)(self + 0x20C);
-        object_set_first_float4(rec1, position[0], position[1], 0.0f, 0.0f);
-        object_set_second_float4(rec1, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
-        (*(Vtable **)(self + 0xCC))->fn(rec1 + (*(Vtable **)(self + 0xCC))->n);
-        for (i = 0; i < *(int *)(self + 0x208); i++) {
-            char *rec = self + 0x134;
+        widget_set_position(rec0, position[0], position[1], 0.0f, 0.0f);
+        widget_set_scale(rec0, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
+        ((Vtable *)self->sprites[1].base.vtable)->fn((char *)rec0 + ((Vtable *)self->sprites[1].base.vtable)->n);
+        position = self->position;
+        widget_set_position(rec1, position[0], position[1], 0.0f, 0.0f);
+        widget_set_scale(rec1, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
+        ((Vtable *)self->sprites[2].base.vtable)->fn((char *)rec1 + ((Vtable *)self->sprites[2].base.vtable)->n);
+        for (i = 0; i < self->count; i++) {
+            UiIcon *rec = &self->icon;
             int *mode;
             int one = 1;
             float cs, sn;
 
-            cs = *(float *)(self + 0x214) * FastCos(ENTRY_0033A6D8.angle);
-            sn = *(float *)(self + 0x214) * FastSin(ENTRY_0033A6D8.angle);
-            hud_set_widget_value_pair(rec, ENTRY_0033A6D8.first, ENTRY_0033A6D8.second);
-            position = *(float **)(self + 0x20C);
-            object_set_first_float4(rec, position[0] + (float)g_circle_menu_icon_offset_x + cs,
+            cs = self->radius * FastCos(((Entry *)self->entries)[i].angle);
+            sn = self->radius * FastSin(((Entry *)self->entries)[i].angle);
+            icon_set(rec, ((Entry *)self->entries)[i].first, ((Entry *)self->entries)[i].second);
+            position = self->position;
+            widget_set_position(rec, position[0] + (float)g_circle_menu_icon_offset_x + cs,
                           position[1] + (float)g_circle_menu_icon_offset_y + g_circle_menu_sin_scale * sn, 0.0f, 0.0f);
-            mode = (int *)(self + 0x1C8) + i;
-            *object_get_fourth_field(rec) = (*mode == one) ? 0x80808080 : ENTRY_0033A6D8.color;
-            object_set_flag_value(rec, *mode != 2);
-            hud_draw_colored_quad_widget(rec);
-            if (i == *(int *)(self + 0x218)) {
-                char *cursor;
+            mode = ((int *)&self->modes[i]);
+            *widget_get_colors(rec) = (*mode == one) ? 0x80808080 : ((Entry *)self->entries)[i].color;
+            widget_set_visible(rec, *mode != 2);
+            icon_draw(rec);
+            if (i == self->selected) {
+                UiSprite *cursor;
 
-                object_set_second_float4(self + 4, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
+                widget_set_scale(self->sprites, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
                 if (*mode != 2) {
-                    position = *(float **)(self + 0x20C);
-                    object_set_first_float4(self + 4, position[0] + g_circle_menu_self_offset_x + cs,
+                    position = self->position;
+                    widget_set_position(self->sprites, position[0] + g_circle_menu_self_offset_x + cs,
                                   position[1] + g_circle_menu_self_offset_y + g_circle_menu_sin_scale * sn, 0.0f, 0.0f);
                     {
-                        int text = ENTRY_0033A6D8.text;
+                        int text = ((Entry *)self->entries)[i].text;
 
                         if (text != 0) {
-                            hud_set_widget_field_b(self + 0x170, text);
+                            label_set_text(&self->label, text);
                         } else {
-                            text = GetLocalizedString(ENTRY_0033A6D8.id);
-                            hud_set_widget_field_b(self + 0x170, text);
+                            text = GetLocalizedString(((Entry *)self->entries)[i].id);
+                            label_set_text(&self->label, text);
                         }
-                        text_label_draw(self + 0x170);
+                        label_draw(&self->label);
                     }
                 }
-                cursor = self + 4;
-                (*(Vtable **)(self + 0x34))->fn(cursor + (*(Vtable **)(self + 0x34))->n);
+                cursor = self->sprites;
+                ((Vtable *)self->sprites[0].base.vtable)->fn((char *)cursor + ((Vtable *)self->sprites[0].base.vtable)->n);
             }
         }
     }
 }
 
-extern void object_init_derived_arrays(void *, void *, void *);
-extern void object_set_helper_result(void *, void *, int);
-extern char *g_resident_data_base[] __attribute__((sda));
-extern char *g_resident_data_base[] __attribute__((sda));
+extern void sprite_init(void *, void *, void *);
+extern void sprite_set_image(void *, void *, int);
+extern UiState *g_ui[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern char g_circle_menu_icon_data[];
 extern int g_circle_menu_icon_colors __attribute__((sda));
-extern void object_init_derived_arrays(void *, void *, void *);
-extern void object_set_helper_result(void *, void *, int);
+extern void sprite_init(void *, void *, void *);
+extern void sprite_set_image(void *, void *, int);
 extern char g_circle_menu_header_data[], g_circle_menu_icon_data[];
 
-void circle_menu_init_entries_us2(char *obj, int *arr, char *third)
+void circle_menu_init_entries_us2(UiCircleMenu *obj, int *arr, char *third)
 {
-    char *p = obj + 4;
+    char *p = (char *)obj->sprites;
     int *q = (int *)&g_circle_menu_icon_colors;
     int i;
     int n;
@@ -129,32 +129,32 @@ void circle_menu_init_entries_us2(char *obj, int *arr, char *third)
 
     for (i = 3; i >= 0; i--) {
         if (*arr != 0) {
-            object_init_derived_arrays(p, g_circle_menu_icon_data, *(int *)(obj + 0x210));
-            *(int *)object_get_fourth_field(p) = *q;
-            object_set_helper_result(p, g_resident_data_base[0] + 0x8710, *arr);
+            sprite_init(p, g_circle_menu_icon_data, (int)obj->pool);
+            *(int *)widget_get_colors(p) = *q;
+            sprite_set_image(p, g_ui[0]->images, *arr);
         } else {
-            object_set_helper_result(p, g_resident_data_base[0] + 0x8710, 0);
-            object_set_flag_value(p, 0);
+            sprite_set_image(p, g_ui[0]->images, 0);
+            widget_set_visible(p, 0);
         }
         p += 76;
         q += 1;
         arr += 1;
     }
-    *(int *)(obj + 0x208) = 0;
-    *(int *)obj = (int)third;
+    obj->count = 0;
+    *(int *)&obj->entries = (int)third;
     n = 0;
     if (*(int *)(third + 4) != -1) {
         /* The named -1 makes the compiler keep the loop's comparison constant
            in the preheader, where the retail body has it. */
         int minus = -1;
         off = 0;
-        out = (int *)(obj + 0x1C8);
+        out = (int *)obj->modes;
         do {
             *out++ = 0;
             off += 0x18;
-            *(int *)(obj + 0x208) = *(int *)(obj + 0x208) + 1;
+            obj->count = obj->count + 1;
             n++;
-            if (*(int *)(off + (int)*(int *)obj + 4) == minus)
+            if (*(int *)(off + (int)(int)obj->entries + 4) == minus)
                 break;
         } while (n < 16);
     }

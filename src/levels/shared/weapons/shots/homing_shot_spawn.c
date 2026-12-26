@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/homing_shot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -28,7 +29,8 @@ char *homing_l00_shot_spawn(char *position, char *source, char *target)
 {
     Vec4 scratch_a,scratch_b,scratch_c,scratch_d;
     Moby *object = CreateMoby(0xCBB /* moby class 3259 */);
-    char *state, *info;
+    HomingShotVars *state;
+    char *info;
     float speed;
     if (object) {
         object->update_dist = 255;
@@ -50,11 +52,11 @@ char *homing_l00_shot_spawn(char *position, char *source, char *target)
             FastVecScale((char *)&scratch_d,g_camera_l00_position+0x230,20.0f);
             FastVecAdd(&scratch_d,g_camera_l00_position,&scratch_d);
             if(CollLine(g_camera_l00_position,&scratch_d,0,g_hero.moby,0)) qcopy(&scratch_d,g_hero_l00_position);
-            FastVecSub(state+0x20,&scratch_d,object->position);
-            vec_scale_to_length(state+0x20,state+0x20,speed);
+            FastVecSub(state->unk_20,&scratch_d,object->position);
+            vec_scale_to_length(state->unk_20,state->unk_20,speed);
         } else {
             if (g_hero.item_near_wall==1) {
-                vec_scale_to_length(state+0x20,source+0xD0,-speed);
+                vec_scale_to_length(state->unk_20,source+0xD0,-speed);
                 qcopy(object->position,position);
             } else {
                 if(target) {
@@ -65,37 +67,37 @@ char *homing_l00_shot_spawn(char *position, char *source, char *target)
                         FastVecScale((char *)&scratch_b,(char *)&scratch_b,*(float *)(info+0x10));
                         FastVecAdd(&scratch_a,&scratch_a,&scratch_b);
                     }
-                    FastVecSub(state+0x20,&scratch_a,position);
-                    vec_scale_to_length(state+0x20,state+0x20,speed);
-                } else vec_scale_to_length(state+0x20,source+0xC0,speed);
+                    FastVecSub(state->unk_20,&scratch_a,position);
+                    vec_scale_to_length(state->unk_20,state->unk_20,speed);
+                } else vec_scale_to_length(state->unk_20,source+0xC0,speed);
                 qcopy(object->position,position);
             }
         }
-        *(float *)(state+0x2C)=speed;
-        vec_add_transformed_or_copy(state+0x20,state+0x20,position);
+        state->unk_20[3]=speed;
+        vec_add_transformed_or_copy(state->unk_20,state->unk_20,position);
         moby_pulse_axis_scale(object);
-        *(int *)(state+0x38)=FloatToInt(20.0f);
-        { float duration = IntToFloat(*(int *)(state+0x38));
-            *(float *)(state+0x3C)=1.0f/duration; }
+        state->timer=FloatToInt(20.0f);
+        { float duration = IntToFloat(state->timer);
+            state->unk_3C=1.0f/duration; }
         object->scale=object->pclass->scale*6.0f;
         object->state=0;
-        *(char **)(state+0x1C)=target;
+        state->target=target;
         if(target) {
             info=moby_get_private_value_0(target);
             if(info) *(unsigned short *)(info+0x1E)|=0x80;
         }
-        *(float *)(state+0x30)=0.0f;
-        *(float *)(state+0x40)=1.0f;
-        speed=*(float *)(state+0x30);
-        *(float *)(state+0x44)=math_random_float_range(speed,0.069813177f);
-        *(float *)(state+0x48)=math_random_float_range(speed,0.13962635f);
-        *(float *)(state+0x4C)=math_random_float_range(speed,0.2792527f);
+        state->speed=0.0f;
+        state->unk_40=1.0f;
+        speed=state->speed;
+        state->unk_44=math_random_float_range(speed,0.069813177f);
+        state->unk_48=math_random_float_range(speed,0.13962635f);
+        state->unk_4C=math_random_float_range(speed,0.2792527f);
         object->rot[0]=math_random_angle();
         object->rot[1]=math_random_angle();
         object->rot[2]=math_random_angle();
-        *(float *)(state+4)=math_random_angle();
-        *(float *)(state+8)=math_random_angle();
-        *(float *)(state+12)=math_random_angle();
+        state->unk_04=math_random_angle();
+        state->unk_08=math_random_angle();
+        state->unk_0C=math_random_angle();
         func_002A0F48(object);
     }
     return object;

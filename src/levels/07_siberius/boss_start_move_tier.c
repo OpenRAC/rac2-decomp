@@ -33,17 +33,17 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
     obj->flags = (obj->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
     obj->collision = obj->pclass->collision;
     obj->flags &= 0xFF7F;
-    if (state->unk_410) {
-        *(u16 *)(((u8 *)state->unk_410) + 0x34) &= 0xFFBE;
-        *(u16 *)(((u8 *)state->unk_410) + 0x34) |= 0x1000;
-        *(s32 *)(((u8 *)state->unk_410) + 0x98) = *(s32 *)(*(u8 **)(((u8 *)state->unk_410) + 0x24) + 0x10);
-        *(u16 *)(((u8 *)state->unk_410) + 0x34) &= 0xFF7F;
+    if (state->main_part) {
+        *(u16 *)(((u8 *)state->main_part) + 0x34) &= 0xFFBE;
+        *(u16 *)(((u8 *)state->main_part) + 0x34) |= 0x1000;
+        *(s32 *)(((u8 *)state->main_part) + 0x98) = *(s32 *)(*(u8 **)(((u8 *)state->main_part) + 0x24) + 0x10);
+        *(u16 *)(((u8 *)state->main_part) + 0x34) &= 0xFF7F;
     }
-    if (state->unk_414) {
-        *(u16 *)(((u8 *)state->unk_414) + 0x34) &= 0xFFBE;
-        *(u16 *)(((u8 *)state->unk_414) + 0x34) |= 0x1000;
-        *(s32 *)(((u8 *)state->unk_414) + 0x98) = *(s32 *)(*(u8 **)(((u8 *)state->unk_414) + 0x24) + 0x10);
-        *(u16 *)(((u8 *)state->unk_414) + 0x34) &= 0xFF7F;
+    if ((void *)state->child) {
+        *(u16 *)(((u8 *)(void *)state->child) + 0x34) &= 0xFFBE;
+        *(u16 *)(((u8 *)(void *)state->child) + 0x34) |= 0x1000;
+        *(s32 *)(((u8 *)(void *)state->child) + 0x98) = *(s32 *)(*(u8 **)(((u8 *)(void *)state->child) + 0x24) + 0x10);
+        *(u16 *)(((u8 *)(void *)state->child) + 0x34) &= 0xFF7F;
     }
     if (target) {
         tier_index = tier;
@@ -61,11 +61,11 @@ void boss_start_move_tier(Moby *obj, void *target, s32 tier)
         FastMemSet(g_boss_hit_counters, 0, 0xE0);
     }
     start = (tier + 1) * 0.166944921f;
-    duration = state->duration;
+    duration = state->info.max_health;
     end = tier * 0.166944921f;
-    state->unk_2E = 1;
+    state->info.morph = 1;
     state->unk_430 = duration - duration * start;
-    state->unk_20 = duration - duration * end;
+    state->info.health = duration - duration * end;
     if (state->unk_430 < 0.0f) state->unk_430 = 0.0f;
     obj->rot[1] = obj->rot[0] = 0.0f;
     matrix_mul_vec3(obj->position, g_boss_move_vector, g_hero_position_block + 0x230);

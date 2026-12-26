@@ -1,13 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/challenge_controller.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PulseGroupMobyColors2Vars {
-    /* 0x00 */ u8 pad_00[0x128];
-    /* 0x128 */ f32 color_a;
-} PulseGroupMobyColors2Vars;
 
 extern char *g_moby_l02_pool __attribute__((sda));
 extern char *g_entity_group_lists[];
@@ -23,7 +18,7 @@ extern float FastAddRotations(float, float);
    pulsing color between COLOR1 and COLOR2 on the group's 0xAF9-0xAFD, 0xB03 and 0x873
    mobys. */
 void pulse_group_moby_colors_pal(Moby *obj, u32 color1, u32 color2) {
-    PulseGroupMobyColors2Vars *vars = obj->pvars;
+    ChallengeControllerVars *vars = obj->pvars;
     u16 *list;
     Moby *moby;
     char *child;
@@ -64,6 +59,4 @@ void pulse_group_moby_colors_pal(Moby *obj, u32 color1, u32 color2) {
         }
     } while ((short)*list++ >= 0);
 }
-
-
 

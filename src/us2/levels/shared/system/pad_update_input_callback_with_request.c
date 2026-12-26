@@ -12,7 +12,7 @@ typedef struct {
 extern CallbackState g_pause_input_state;
 extern PadState g_pad_state;
 extern int module_l00_call_handler_with_arg_12(int);
-extern char *tab_menu_get_selected_entry(int);
+extern char *tab_screen_get_selected_entry(int);
 extern void menu_start_action(int);
 
 /* Menu input callback: reports the pending value or 1 for confirm/cancel; otherwise forwards the input flags to a level module handler and, when the 0x40 button is pressed, starts the action of the selected tab menu entry. */
@@ -40,7 +40,7 @@ return_value:
     else {
         module_l00_call_handler_with_arg_12(flags);
         if ((state[0x1C4 / 4] & 0x40) && D_L00_001A904C_3) {
-            char *entry = (char *)tab_menu_get_selected_entry(D_L00_001A904C_3 + 0x3C160);
+            char *entry = (char *)tab_screen_get_selected_entry(D_L00_001A904C_3 + 0x3C160);
             struct { short unused; unsigned short id; int value; } request;
 
             request.id = *(unsigned short *)(entry + 8);

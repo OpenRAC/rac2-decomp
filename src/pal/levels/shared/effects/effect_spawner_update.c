@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/effect_spawner4769.h"
 #include "structs/moby.h"
 extern f32 g_puff_fall_speed_range[2];
 extern f32 g_puff_size_a __attribute__((sda));
@@ -26,7 +27,7 @@ extern f32 g_l07_spawner_piece_velocity_range[2] __attribute__((sda));
 void effect_l07_spawner_update_pal(u8 *moby)
 {
     Moby *spawner = moby;
-    u8 *vars = spawner->pvars;
+    EffectSpawner4769Vars *vars = spawner->pvars;
 
     switch (spawner->state) {
     case 0:
@@ -35,7 +36,7 @@ void effect_l07_spawner_update_pal(u8 *moby)
     case 1:
         if (moby_get_hit(spawner, 0x04010000, 0) == 0)
             goto done;
-        if (*(int *)vars != 0)
+        if (vars->is_blocked != 0)
             goto done;
         moby_set_state(spawner, 2, -1);
     done:

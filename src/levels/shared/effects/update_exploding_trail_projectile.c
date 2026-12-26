@@ -1,19 +1,9 @@
 #include "common.h"
+#include "pvars/exploding_trail_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateExplodingTrailProjectileVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ void *unk_34;
-} UpdateExplodingTrailProjectileVars;
-
 
 extern float math_random_angle(void);
 extern void FastVecAdd(void *,void *,void *),vec_transform_or_copy(char *,char *);
@@ -39,7 +29,7 @@ void UpdateExplodingTrailProjectile(Moby *arg)
 {
     float old[4],delta[4];
     char hit[48] __attribute__((aligned(16)));
-    UpdateExplodingTrailProjectileVars *ctx=arg->pvars;
+    ExplodingTrailProjectileVars *ctx=arg->pvars;
     int n, count, boosted;
     char **objects;
     Moby *obj;

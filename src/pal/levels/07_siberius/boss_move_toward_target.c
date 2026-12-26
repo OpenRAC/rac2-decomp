@@ -42,15 +42,15 @@ void boss_move_toward_target_pal(Moby *moby,f32 limit)
  f32 *yaw;
  flyer_steer_pal(moby);
  if(!moby->behavior) {
-  func_2E47D0(target,vars->unk_3E0,((u8 *)vars->target)+0xc0);
-  func_2E4310(target,target,((u8 *)vars->target)+0x10);
-  target_moby=func_316FD8(vars->target);
+  func_2E47D0(target,vars->unk_3E0,((u8 *)(void *)vars->target)+0xc0);
+  func_2E4310(target,target,((u8 *)(void *)vars->target)+0x10);
+  target_moby=func_316FD8((void *)vars->target);
   if(limit>=0.0f) {
    qcopy(delta,target_moby+0x10);
    func_316638(delta,limit);
    func_2E4310(moby->position,moby->position,delta);
   } else func_2E4310(moby->position,moby->position,target_moby+0x10);
-  moby->rot[2]=func_2E5318(*(f32 *)(((u8 *)vars->target)+0xf8),3.1415927f);
+  moby->rot[2]=func_2E5318(*(f32 *)(((u8 *)(void *)vars->target)+0xf8),3.1415927f);
  } else {
   qcopy(target,vars->unk_3E0);
   yaw=&moby->rot[2];

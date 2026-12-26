@@ -46,7 +46,7 @@ void homing_l00_shot_update_2(Moby *obj)
     unsigned char hit[48];
     float particle[4];
     HomingShotVars *state = obj->pvars;
-    char *target;
+    Moby *target;
     char *info;
     char *spark;
     float *tracking_delta;
@@ -56,18 +56,18 @@ void homing_l00_shot_update_2(Moby *obj)
     qcopy(old, obj->position);
     gravity_get_up_direction(obj->position, scratch, 1);
     qcopy(previous, obj->position);
-    target = state->target;
+    target = (void *)state->target;
     if (target) {
-        if (*(unsigned char *)(target + 0x20) == 0xFE) goto clear_target;
-        if (*(unsigned char *)(target + 0x20) == 0xFD) goto clear_target;
+        if (target->state == 0xFE) goto clear_target;
+        if (target->state == 0xFD) goto clear_target;
         if (weapon_can_target_object(target)) goto clear_target;
         {
             { float *t = delta;
-            FastVecSub(t, ((char *)state->target) + 0x10, obj->position);
+            FastVecSub(t, ((char *)(void *)state->target) + 0x10, obj->position);
             tracking_delta = t; }
-            info = moby_get_private_value_0(state->target);
+            info = moby_get_private_value_0((void *)state->target);
             if (info) {
-                FastVecScale((char *)temp, ((char *)state->target) + 0xE0, *(float *)(info + 0x10));
+                FastVecScale((char *)temp, ((char *)(void *)state->target) + 0xE0, *(float *)(info + 0x10));
                 FastVecAdd(tracking_delta, tracking_delta, temp);
             }
             length = FastVecLength(tracking_delta);
@@ -113,13 +113,13 @@ target_done:
             obj->state = 1;
             state->target = 0;
             obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            state->timer_38 = 6;
-        } else if (fast_dec_word_timer(&state->timer_38)) {
+            state->timer = 6;
+        } else if (fast_dec_word_timer(&state->timer)) {
             part_spawn_small_spark_burst(obj->position);
             obj->state = 1;
             state->target = 0;
             obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
-            state->timer_38 = 6;
+            state->timer = 6;
         }
         temp_word = math_random_int_below(255);
         spark = part_spawn_gravity_fade(obj->position, g_default_vector, 2, 0x202080, temp_word, 64, 16, 420000.0f, 420000.0f, 0.0f, 1);
@@ -147,7 +147,7 @@ target_done:
         ref_L00_003ED198_00(homing_shot_draw_trail, obj);
         break;
     case 1:
-        if (fast_dec_word_timer(&state->timer_38)) {
+        if (fast_dec_word_timer(&state->timer)) {
             DeleteMoby(obj);
             return;
         }

@@ -1,18 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/damosel_effect_ring.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselEffectRingVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-} DamoselEffectRingVars;
 
 typedef struct {
     u8 pad00[8];

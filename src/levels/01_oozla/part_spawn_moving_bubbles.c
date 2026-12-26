@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -17,7 +18,7 @@ extern f32 g_water_l01_height[];
 /* Makes bubbles while the object moves and spawns a splash when it is fast enough. */
 void part_spawn_moving_bubbles(Moby *moby)
 {
-    u8 *state = moby->pvars;
+    MuckdwellerVars *state = moby->pvars;
     float bubble_pos[4];
     float size;
     int i;
@@ -27,7 +28,7 @@ void part_spawn_moving_bubbles(Moby *moby)
         return;
     {
         u8 *obj_pos = moby->position;
-        u8 *velocity_vec = state + 0x190;
+        u8 *velocity_vec = (u8 *)state->reaction.velocity;
         i = 0;
         while (i >= 0) {
             *(VecQuad *)bubble_pos = *(VecQuad *)obj_pos;

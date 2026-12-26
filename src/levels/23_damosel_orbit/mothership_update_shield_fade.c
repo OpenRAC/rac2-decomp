@@ -66,11 +66,11 @@ void mothership_update_shield_fade(Moby *obj) {
             state->unk_578 = 1.4726216f;
             build_axis_rotation_quaternion((char *)state + 0x4C0, 1, 1.4726216f);
         }
-        qzero_nc((char *)state + 0x480);
+        qzero_nc(state->unk_480);
         active_duration = g_shield_fade_time_scale * (float)g_shield_fade_frames * 4.0f;
         state->unk_473 = 1;
         state->unk_47C = 1.0f;
-        state->unk_48C = 1.0f;
+        state->unk_480[3] = 1.0f;
         state->unk_49C = 1.0f;
         active_fade = 1.0f - scale / active_duration;
         state->active_fade_498 = active_fade;
@@ -90,11 +90,11 @@ void mothership_update_shield_fade(Moby *obj) {
             g_shield_fade_param_b = g_shield_saved_value_b;
             g_shield_fade_state = 0;
         }
-        qzero_nc((char *)state + 0x480);
+        qzero_nc(state->unk_480);
         inactive_duration = g_shield_fade_time_scale * (float)g_shield_fade_frames;
         state->unk_473 = 1;
         state->unk_47C = 1.0f;
-        state->unk_48C = 1.0f;
+        state->unk_480[3] = 1.0f;
         state->unk_49C = 1.0f;
         inactive_fade = 1.0f - scale / (inactive_duration * 2.0f);
         state->active_fade_498 = inactive_fade;

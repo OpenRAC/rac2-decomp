@@ -9,13 +9,8 @@
  * later calls, and sched2 issues that copy after F14/F15, A0 and A1.
  * The arguments interleave by bank; each bank keeps its order. */
 #include "common.h"
+#include "pvars/sheep.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SheepVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ s32 timer;
-} SheepVars;
 
 extern struct { char pad[0x80]; float pos[4]; char gap[0x2200]; int surface; } g_hero;
 extern struct { char pad[0x18]; int surface; int gap; float point[4]; } g_collision_result;
@@ -46,7 +41,6 @@ extern void moby_forward_position_call(void *,void *,int);
 extern int CollLine(void *,void *,int,void *,int);
 extern int GetCollHitMaterial(void);
 extern float coll_probe_ground_height_below(void *,int,float);
-
 
 /* Updates a Sheep (moby class 3709): it wanders around, picks a new action now and then, and is removed if it falls into the wrong place. (PAL: 50 Hz timings) */
 void sheep_update_pal(Moby *object)

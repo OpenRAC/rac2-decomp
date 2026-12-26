@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/scripted_light.h"
 #include "structs/moby.h"
 
 extern u8 *g_moby_record_base __attribute__((sda));
@@ -23,7 +24,7 @@ extern void moby_set_light_color(u8 *a0, s32 a1);
 
 /* Flashes a scripted light on the target moby during the boss cutscene timeline (PAL). */
 void scripted_light_update_pal(Moby *moby) {
-    u8 *state = moby->pvars;
+    ScriptedLightVars *state = moby->pvars;
     s32 old_count, new_count, rounded, phase;
     s32 red, green, blue;
 
@@ -45,9 +46,9 @@ void scripted_light_update_pal(Moby *moby) {
                 u8 *target = g_endako_state.field190;
                 if (g_endako_state.field34 < 0x376) goto other;
                 if (g_endako_state.field34 >= 0x3B3) goto other;
-                old_count = *(s32 *)state;
+                old_count = state->ticks;
                 new_count = old_count + 1;
-                *(s32 *)state = new_count;
+                state->ticks = new_count;
                 rounded = (new_count > -1) ? new_count : old_count + 4;
                 rounded = (rounded >> 2) << 2;
                 phase = new_count - rounded;
@@ -64,9 +65,9 @@ void scripted_light_update_pal(Moby *moby) {
                 return;
             other:
                 if (g_endako_state.field34 < 0x395) {
-                    *(s32 *)(state + 4) = moby_pack_handle(target);
+                    state->color = moby_pack_handle(target);
                 } else {
-                    moby_set_light_color(target, *(s32 *)(state + 4));
+                    moby_set_light_color(target, state->color);
                 }
             }
         }

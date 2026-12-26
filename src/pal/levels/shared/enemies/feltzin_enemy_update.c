@@ -1,24 +1,9 @@
 #include "include_asm.h"
 
-
 #include "common.h"
+#include "pvars/space_enemy.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinEnemyUpdateVars {
-    /* 0x00 */ u8 pad_00[0x260];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ s32 timer;
-    /* 0x26C */ u8 pad_26C[0x14];
-    /* 0x280 */ f32 unk_280[4];
-    /* 0x290 */ u8 pad_290[0x30];
-    /* 0x2C0 */ f32 unk_2C0[4];
-    /* 0x2D0 */ u8 pad_2D0[0x20];
-    /* 0x2F0 */ s32 sound_2F0;
-    /* 0x2F4 */ s32 sound_2F4;
-} FeltzinEnemyUpdateVars;
 
 typedef struct Sub {
       char pad000[0x104];
@@ -61,7 +46,7 @@ extern void feltzin_enemy_spawn_exhaust_pal(char *);
    its two vectors, may take its next step, and keeps its looping sound playing. */
 void feltzin_enemy_update_pal(Moby *obj)
 {
-    FeltzinEnemyUpdateVars *state = obj->pvars;
+    SpaceEnemyVars *state = obj->pvars;
     Sub *sub;
     float scratch_vec[4];
     int one, mode;
@@ -130,8 +115,6 @@ void feltzin_enemy_update_pal(Moby *obj)
     }
 }
 
-
-
 extern char *func_379CA0(char *);
 extern void func_379FA0(char *, int, int, int, float, float, float, float, int, int, int);
 extern int func_332AB8(int);
@@ -140,7 +123,7 @@ extern void func_3719A8(int, int, char *, int);
 /* Spawns the object's effect after three guards, then runs the timer. */
 void moby_spawn_effect_after_guards_pal(Moby *object)
 {
-    FeltzinEnemyUpdateVars *s1 = object->pvars;
+    SpaceEnemyVars *s1 = object->pvars;
     char *r;
 
     r = func_379CA0(object);

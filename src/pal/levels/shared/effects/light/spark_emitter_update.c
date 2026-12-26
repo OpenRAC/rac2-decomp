@@ -1,15 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/challenge_controller.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkEmitterVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x108];
-    /* 0x124 */ s32 timer;
-} SparkEmitterVars;
 
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -41,11 +34,11 @@ void spark_emitter_update_pal(Moby *self)
     f32 origin[4] __attribute__((aligned(16)));
     f32 dir0[4] __attribute__((aligned(16)));
     f32 dir1[4] __attribute__((aligned(16)));
-    SparkEmitterVars *state = self->pvars;
+    ChallengeControllerVars *state = self->pvars;
 
     if (fast_dec_word_timer(&state->timer) == 0)
         return;
-    if (state->unk_18 != 0) {
+    if (state->unk_018 != 0) {
         qcopy(origin, self->position);
     } else {
         matrix_mul_vec3(origin, g_spark_origin_vector, self->rot_rows);

@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L06_004485C0, the PAL copy of func_L06_00443A38: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; rename func_L06_00443F30 becomes func_PAL_L06_00448AB8; rename func_002A6C58 becomes func_PAL_002A7650; rename func_002AC728 becomes func_PAL_002AD288. */
 #include "common.h"
+#include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -53,7 +54,7 @@ void notak_enemy_update_pal(Moby *moby)
             raise_kernel_trap();
         }
         moby->update_dist = 0x40;
-        qcopy(v + 0x2E0, moby->position);
+        qcopy(((NotakWanderingCreatureVars *)v)->unk_2E0, moby->position);
         F(0x324) = 1.0f;
         B(0x48) = FloatToInt(15.0f);
         B(0x4A) = FloatToInt(4.8f);
@@ -100,7 +101,7 @@ void notak_enemy_update_pal(Moby *moby)
         moby_update_ground_check(moby);
         moby->shadow_range = 0x16;
     }
-    hit = moby_apply_damage_to_object_pal((char *)moby, (char *)(v + 0x50), 0);
+    hit = moby_apply_damage_to_object_pal((char *)moby, (char *)&((NotakWanderingCreatureVars *)v)->reaction.fade.timer, 0);
     if (hit != 0) {
         actor_alert_group_and_markers(moby);
         if (hit >= 4)

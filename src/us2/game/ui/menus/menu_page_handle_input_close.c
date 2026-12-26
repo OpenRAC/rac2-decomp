@@ -4,14 +4,14 @@
 extern int g_save_menu_flags;
 extern int g_save_menu_screen;
 extern PadState g_pad_state;
-extern char g_pause_menu_state[];
+extern char g_menu_system[];
 extern char *ref_L00_002D55E0_00 __attribute__((sda));
 extern int resident_list_menu_set_selection_alt(int);
 extern int small_list_menu_get_selected_record(char *);
 extern void menu_start_action(int);
 
 /* Reads the buttons on a menu page: cancel goes back, other keys close it, and confirm sends the chosen entry to the menu request handler. (USA v2.00) */
-int menu_page_handle_input_close_us2(void)
+int title_page_update_us2(void)
 {
     int result = 0;
     int *state = (int *)&g_pad_state;
@@ -19,7 +19,7 @@ int menu_page_handle_input_close_us2(void)
     g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
     flags = state[0x1c4 / 4];
     if (flags & 0x10) {
-        char *root = g_pause_menu_state;
+        char *root = g_menu_system;
         int value = *(int *)(*(char **)(root + 0x14) + 0xe0);
         int status;
         if (value != 0) {

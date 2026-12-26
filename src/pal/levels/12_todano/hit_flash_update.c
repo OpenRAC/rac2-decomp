@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/flash4364.h"
 #include "structs/moby.h"
 
 extern double ref_L12_00420838_00 __attribute__((sda));
@@ -15,14 +16,14 @@ extern void DeleteMoby(void *);
 /* Hand-adapted from func_L12_00388090. */
 /* Waits until the hero hits it, then plays a flash, a sound and an effect (PAL: 50 Hz timings). */
 void hit_l12_flash_update_pal(Moby *moby) {
-    unsigned char *vars = moby->pvars;
+    Flash4364Vars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x04010000, 0) != 0 && *(int *)vars == 0) {
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && vars->unk_00 == 0) {
             moby_set_state(moby, 2, -1);
             PlayMobySound(0, 0, moby);
         }

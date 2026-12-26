@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/homing_follower.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HomingFollowerVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ u8 pad_40[0x1C];
-    /* 0x5C */ u32 unk_5C;
-    /* 0x60 */ u8 pad_60[0x80];
-    /* 0xE0 */ s32 unk_E0;
-} HomingFollowerVars;
 
 extern int g_hero_l12_control_mode __attribute__((nosda));
 
@@ -93,7 +84,6 @@ void todano_build_trail_slice_meshes(void)
         g_trail_slice_state.mesh = 0;
 }
 
-
 extern float FastVecDot(void *, void *);
 extern float FastCos(float);
 extern float FastSin(float);
@@ -120,17 +110,17 @@ void homing_follower_update(Moby *object) {
 
     switch (object->state) {
     case 0:
-        state->unk_5C |= 4;
+        state->unk_05C |= 4;
         object->parts_left = 3;
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (state->unk_E0 == -1 ||
-            moby_is_state_two(g_homing_follower_check_moby_base + (state->unk_E0 << 8)) == 0) {
-            vec_scale_to_length(state->unk_30, object->rot_rows[1], -(g_homing_follower_free_speed * 0.016666668f));
+        if (state->unk_0E0 == -1 ||
+            moby_is_state_two(g_homing_follower_check_moby_base + (state->unk_0E0 << 8)) == 0) {
+            vec_scale_to_length(state->unk_030, object->rot_rows[1], -(g_homing_follower_free_speed * 0.016666668f));
             object->anim_speed = g_homing_follower_free_side_speed;
         } else {
-            moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (state->unk_E0 << 8), object->position,
+            moby_transform_point_and_rotation_by_parent(object, g_homing_follower_parent_moby_base + (state->unk_0E0 << 8), object->position,
                           object->rot, targetOffset, sideDir);
             targetOffset[2] = 0.0f;
             FastVecSub(push, targetOffset, object->position);

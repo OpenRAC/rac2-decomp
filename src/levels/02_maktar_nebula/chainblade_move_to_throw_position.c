@@ -42,17 +42,17 @@ int chainblade_move_to_throw_position(Moby *self) {
         delta[2] = 0.0f;
         FastVecScale(delta, delta, scale);
         FastVecAdd(&goal_position, &goal_position, delta);
-        math_step_value_toward_target(self->position, (char *)state + 0x1B0, goal[0], 0.025f, 0.025f, 2.5000002f);
-        math_step_value_toward_target(&self->position[1], (char *)state + 0x1B4, goal[1], 0.025f, 0.025f, 2.5000002f);
+        math_step_value_toward_target(self->position, state->move.velocity, goal[0], 0.025f, 0.025f, 2.5000002f);
+        math_step_value_toward_target(&self->position[1], &state->move.velocity[1], goal[1], 0.025f, 0.025f, 2.5000002f);
         math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->unk_30C) + 0x10) - self->position[0],
-                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.003490659f, 0.003490659f, 0.22107507f, (char *)state + 0x1C4, 0);
+                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.003490659f, 0.003490659f, 0.22107507f, &state->move.turn_velocity, 0);
     } else {
-        math_step_value_toward_target(&self->position[2], &state->unk_1B8, goal[2], 0.025f, 0.025f, 2.5000002f);
+        math_step_value_toward_target(&self->position[2], (s32 *)&state->move.velocity[2], goal[2], 0.025f, 0.025f, 2.5000002f);
         math_approach_target_with_direction_mode(&self->rot[2], fast_arc_tan(*(float *)(((char *)state->unk_30C) + 0x10) - self->position[0],
-                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.003490659f, 0.003490659f, 0.22107507f, (char *)state + 0x1C4, 0);
+                         *(float *)(((char *)state->unk_30C) + 0x14) - self->position[1]), 0.003490659f, 0.003490659f, 0.22107507f, &state->move.turn_velocity, 0);
     }
     if (fast_vec_dist(self->position, &goal_position) < 0.0001f) {
-        state->unk_1B8 = 0;
+        *(s32 *)&state->move.velocity[2] = 0;
         return 2;
     }
     return 1;

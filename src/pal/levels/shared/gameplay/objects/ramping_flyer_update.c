@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/ramping_flyer.h"
 #include "structs/moby.h"
 extern f32 g_flyer_ramp_start __attribute__((sda));
 extern f32 g_flyer_ramp_end __attribute__((sda));
@@ -22,9 +23,9 @@ extern void DeleteMoby(void *);
  * the turn it must make plus the angle it turns at. */
 void ramping_flyer_update_pal(u8 *moby) {
     Moby *obj = moby;
-    u8 *vars = obj->pvars;
+    RampingFlyerVars *vars = obj->pvars;
     u8 *class_data = obj->pclass;
-    u8 *slot;
+    Moby *slot;
     u8 *dst;
     u8 *buf;
     f32 offset[8];
@@ -32,9 +33,9 @@ void ramping_flyer_update_pal(u8 *moby) {
     f32 x, y, z, angle, scale, control_speed;
 
     obj->scale = *(f32 *)(class_data + 0x24)
-        * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * *(f32 *)(vars + 0x18));
-    slot = *(u8 **)(vars + 0x10);
-    if (slot == 0 || *(u8 *)(slot + 0x20) == 0xFE || *(u8 *)(slot + 0x20) == 0xFD) {
+        * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * vars->unk_18);
+    slot = (u8 *)vars->target;
+    if (slot == 0 || slot->state == 0xFE || slot->state == 0xFD) {
         DeleteMoby(obj);
         return;
     }
@@ -43,7 +44,7 @@ void ramping_flyer_update_pal(u8 *moby) {
     x = g_flyer_offset_x;
     y = g_flyer_offset_y;
     z = g_flyer_offset_z;
-    *(f32 *)(vars + 0xC) = control_speed;
+    vars->speed = control_speed;
     offset[0] = x;
     offset[1] = y;
     offset[2] = z;
@@ -51,10 +52,10 @@ void ramping_flyer_update_pal(u8 *moby) {
     buf = (u8 *)(offset + 4);
     FastVecAdd(buf, (u8 *)offset, g_camera_l22_position);
     qcopy(dst, buf);
-    obj->rot[2] = fast_arc_tan(*(f32 *)(vars + 0x0) - obj->position[0],
-                                         *(f32 *)(vars + 0x4) - obj->position[1]);
+    obj->rot[2] = fast_arc_tan(vars->unk_00 - obj->position[0],
+                                         vars->unk_04 - obj->position[1]);
     dist = vec_distance_xy(dst, vars);
-    angle = -fast_arc_tan(dist, *(f32 *)(vars + 0x8) - obj->position[2]);
+    angle = -fast_arc_tan(dist, vars->unk_08 - obj->position[2]);
     scale = g_flyer_scale;
     obj->rot[1] = angle;
     obj->rot[0] = FastAddRotations(obj->rot[0], scale * 0.0003490659f);

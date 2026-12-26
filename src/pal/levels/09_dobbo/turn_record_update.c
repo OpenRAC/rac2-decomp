@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "pvars/record.h"
 #include "structs/moby.h"
 extern float FastAddRotations(float, float);
 extern void BuildObjectAttachmentTransforms();
@@ -17,25 +18,25 @@ extern void moby_update_attached_transforms(unsigned char *, unsigned char *);
    angle before its track block is stepped again. */
 void turn_record_update_pal(unsigned char *moby_in) {
     Moby *moby = moby_in;
-    unsigned char *vars = moby->pvars;
+    RecordVars *vars = moby->pvars;
     switch (moby->state) {
     case 0:
-        if (*(long long *)vars == -1) {
+        if (vars->tie_group == -1) {
             break;
         }
         {
             unsigned char stamp = 0xFF;
             moby->update_dist = stamp;
         }
-        BuildObjectAttachmentTransforms(moby, vars + 0x30, 0x64, *(int *)(vars + 4), *(int *)vars,
+        BuildObjectAttachmentTransforms(moby, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), *(int *)&vars->tie_group,
                           -1, 7, 0);
-        vars[0xC5A] = 1;
+        vars->unk_C5A = 1;
         moby->state = 1;
         break;
     case 1:
         moby->rot[0] = FastAddRotations(
-            moby->rot[0], *(float *)(vars + 8) * 0.0003490659f);
-        moby_update_attached_transforms(moby, vars + 0x30);
+            moby->rot[0], vars->unk_008 * 0.0003490659f);
+        moby_update_attached_transforms(moby, (unsigned char *)vars + 0x30);
         break;
     }
 }

@@ -1,21 +1,12 @@
 #include "common.h"
+#include "pvars/orbiting_moby.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JammingTrailAdvanceVars {
-    /* 0x00 */ u8 pad_00[0x190];
-    /* 0x190 */ s32 unk_190;
-    /* 0x194 */ s32 unk_194;
-    /* 0x198 */ f32 phase;
-    /* 0x19C */ s32 unk_19C;
-} JammingTrailAdvanceVars;
 
 /* func_L26_003D4930 is a unit of its own: it needs the opt-in quadword-copy profile and its
    scheduling barrier (-frac2-qcopy -frac2-qcopy-barrier, config/cflags.txt), which give
    retail's grouped `lq`/`sq` with register addresses and keep the instructions around the
    copy on their own side of it. */
-
 
 extern int g_trail_group_count __attribute__((sda));
 
@@ -39,7 +30,7 @@ extern void part_submit_group_trail_effects(u8 *a0);
    When the state's stamp (+0x19C) differs from the frame word, every entity of the object's group
    is stamped and the object is registered with func_L26_003D4AE8 first. */
 void trail_advance_samples(Moby *moby) {
-    JammingTrailAdvanceVars *trail = moby->pvars;
+    OrbitingMobyVars *trail = moby->pvars;
     u16 *member_id;
     u8 *member;
     float phase;

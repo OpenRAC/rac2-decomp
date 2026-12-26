@@ -1,20 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/sliding_part.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlidingPartVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ s32 sound;
-    /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ f32 unk_20[4];
-} SlidingPartVars;
 
 extern SoundVoices g_sound_state;
 extern void snd_stop_voice(int);

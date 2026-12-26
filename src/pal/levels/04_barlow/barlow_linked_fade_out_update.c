@@ -1,13 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/barlow_linked_fade.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowLinkedFadeOutUpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ u32 unk_10;
-} BarlowLinkedFadeOutUpdateVars;
 
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
@@ -20,7 +15,7 @@ extern int PlayMobySound(int, int, char *);
    vars is alive (or the zone byte says go), 2 fades it out, 4 is done. */
 void barlow_linked_fade_out_update_pal(Moby *moby)
 {
-    BarlowLinkedFadeOutUpdateVars *vars = moby->pvars;
+    BarlowLinkedFadeVars *vars = moby->pvars;
     s32 i;
 
     if (moby->state == 0) {
@@ -36,7 +31,7 @@ void barlow_linked_fade_out_update_pal(Moby *moby)
         }
         if (vars->unk_10 != 0) {
             if (flag_is_byte_set() != 0) {
-                if (moby_count_group_not_in_state(*(u32 *)vars, -1) == 0)
+                if (moby_count_group_not_in_state(vars->unk_00, -1) == 0)
                     found = 0;
             }
         }

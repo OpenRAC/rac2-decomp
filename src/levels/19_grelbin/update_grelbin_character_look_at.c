@@ -1,27 +1,8 @@
 #include "common.h"
+#include "pvars/grelbin_character_look_at.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateGrelbinCharacterLookAtVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ u8 pad_11C[0x2];
-    /* 0x11E */ s16 timer_11E;
-    /* 0x120 */ u8 pad_120[0x4];
-    /* 0x124 */ s32 unk_124;
-} UpdateGrelbinCharacterLookAtVars;
 
 typedef struct { u8 prefix[0x30]; int field30,field34,field38,field3c,field40,field44; } L19UtilityQueueView;
 extern int g_frame_l19_counter[] __attribute__((sda));
@@ -62,7 +43,7 @@ extern void moby_update_eased_node(void *,void *,int,float,float);
 void UpdateGrelbinCharacterLookAt(Moby *moby)
 {
     Vec4 target, origin, direction;
-    UpdateGrelbinCharacterLookAtVars *vars = moby->pvars;
+    GrelbinCharacterLookAtVars *vars = moby->pvars;
     float rate, yaw, pitch, rotation, radians;
     int aiming;
     float blend = 0.3f;
@@ -155,10 +136,10 @@ void UpdateGrelbinCharacterLookAt(Moby *moby)
         if (pitch>0.52359885f) pitch=0.52359885f;
         else if (pitch< -0.52359885f) pitch= -0.52359885f;
         vars->pitch=pitch;
-        vars->unk_68=yaw*0.6f;
-        vars->unk_E8=yaw*0.4f;
+        vars->unk_068=yaw*0.6f;
+        vars->unk_0E8=yaw*0.4f;
     }
-    if (g_unlocked_item_flags[0]) vars->unk_70=1.9f;
+    if (g_unlocked_item_flags[0]) vars->unk_070=1.9f;
     moby_update_eased_node(moby,vars,0,rate,blend);
     moby_update_eased_node(moby,(u8 *)vars+0x80,1,rate,blend);
 }

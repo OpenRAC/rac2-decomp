@@ -1,23 +1,7 @@
 #include "common.h"
+#include "pvars/todano_shuttle_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateTodanoShuttlePlatformVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ u32 unk_70;
-    /* 0x74 */ u8 pad_74[0x68];
-    /* 0xDC */ u32 unk_DC;
-    /* 0xE0 */ u8 pad_E0[0x8];
-    /* 0xE8 */ s32 cuboid_index;
-    /* 0xEC */ s32 extent;
-    /* 0xF0 */ u8 pad_F0[0x40];
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ s32 timer;
-    /* 0x13C */ f32 unk_13C;
-    /* 0x140 */ f32 unk_140;
-} UpdateTodanoShuttlePlatformVars;
 
 typedef union {
     f32 f[4];
@@ -62,7 +46,7 @@ extern void mat_combine_and_store(void *, void *, void *, void *);
 /* Moves between the two node-relative endpoints and pauses before reversing. */
 void UpdateTodanoShuttlePlatform(Moby *self)
 {
-    UpdateTodanoShuttlePlatformVars *vars = self->pvars;
+    TodanoShuttlePlatformVars *vars = self->pvars;
     f32 oldPos[4] __attribute__((aligned(16)));
     f32 oldRot[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
@@ -72,13 +56,13 @@ void UpdateTodanoShuttlePlatform(Moby *self)
     f32 speed, oldSpeed, angle;
     s32 *node_ids, i;
 
-    vars->unk_70|=2;
+    vars->unk_070|=2;
     qcopy(oldPos, self->position);
     qcopy(oldRot, self->rot);
     switch (self->state) {
     case 0:
         self->flags|=MOBY_IS_TARGET;
-        vars->unk_DC|=1;
+        vars->unk_0DC|=1;
         self->state=1;
         vars->unk_140=vars->unk_13C=g_speed_gate_limit;
         break;
@@ -112,7 +96,7 @@ void UpdateTodanoShuttlePlatform(Moby *self)
         if (g_hero.ground_moby!=self && g_frame_l12_counter%30==0) {
             FastVecSub(&temp, self->position, &motion);
             angle=FastVecDot(&temp, g_hero.motion.displacement);
-            if (math_fabs(angle)<vars->unk_134*0.9f) {
+            if (math_fabs(angle)<vars->speed*0.9f) {
                 if (vars->unk_13C>3.0f) vars->unk_13C-=0.5f;
                 if (vars->unk_140<9.0f) vars->unk_140+=0.5f;
             } else {
@@ -120,11 +104,11 @@ void UpdateTodanoShuttlePlatform(Moby *self)
                 if (vars->unk_140>3.0f) vars->unk_140-=0.5f;
             }
         }
-        oldSpeed=vars->unk_134;
-        math_approach_target_with_braking(&vars->unk_134, speed, vars->unk_13C*0.00027777778f, vars->unk_140*0.00027777778f, g_speed_gate_braking*0.016666668f);
+        oldSpeed=vars->speed;
+        math_approach_target_with_braking(&vars->speed, speed, vars->unk_13C*0.00027777778f, vars->unk_140*0.00027777778f, g_speed_gate_braking*0.016666668f);
         FastVecSub(delta, &motion, self->position);
         delta[2]=0;
-        vec_scale_to_length(delta, delta, vars->unk_134);
+        vec_scale_to_length(delta, delta, vars->speed);
         qcopy(&temp, g_hero.motion.pos);
         if (math_fabs(temp.f[2]-g_path_waypoint_table[vars->cuboid_index].z)<2.5f)
             temp.f[2]=D_L12_001B2F8C_gp[vars->cuboid_index].z;
@@ -139,7 +123,7 @@ void UpdateTodanoShuttlePlatform(Moby *self)
                     positive = 0;
                 if (positive == g_speed_gate_direction_flag &&
                     fast_vec_dist(&temp, self->position) < g_speed_gate_distance) {
-                    vars->unk_134 = oldSpeed;
+                    vars->speed = oldSpeed;
                     break;
                 }
             }

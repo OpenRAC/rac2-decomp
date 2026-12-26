@@ -1,20 +1,8 @@
 #include "common.h"
+#include "pvars/water_sheet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WaterSheetVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0xC];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ s32 unk_38;
-} WaterSheetVars;
 
 typedef struct { float u, v; } ScrollLayer;
 

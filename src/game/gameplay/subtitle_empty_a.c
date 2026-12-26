@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
 #include "structs/music.h"
 
 /* Qwen draft (branch qwen/autonomy, 2e797515), checked by tools/check.py */
@@ -242,7 +244,7 @@ extern CounterState g_bolt_counter_state __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda));
 extern int level_has_value_pair(void);
-extern void resident_menu_set_screen_field_2bc(int);
+extern void resident_hud_set_bolt_counter(int);
 extern void hud_reset_bolt_counter_display(void);
 extern void level_forward_value(int);
 
@@ -259,7 +261,7 @@ void UpdateBoltCounter(void)
 
     if (level_has_value_pair())
         return;
-    resident_menu_set_screen_field_2bc((int)&g_bolt_counter_state.shown);
+    resident_hud_set_bolt_counter((int)&g_bolt_counter_state.shown);
     if (g_current_game_mode[0] == 5 && g_player_bolts[0] < g_bolt_counter_state.shown) {
         hud_reset_bolt_counter_display();
     } else {
@@ -344,12 +346,12 @@ void UpdateBoltCounter(void)
 typedef struct { float value[7]; } CounterWidths;
 extern float g_bolt_counter_widths[];
 extern char g_str_bolt_counter_format[];
-extern unsigned char *g_resident_data_base __attribute__((sda));
+extern UiState *g_ui __attribute__((sda));
 extern float g_hud_scale __attribute__((sda));
 extern int FastTweenColor(int, int, float);
 extern int sprintf(char *, char *, ...);
 extern int func_001157AC(char *);
-extern void *table_find_by_id(unsigned char *, int);
+extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern void text_draw_right_aligned_small(int, int, unsigned long long, unsigned char *, int);
 
@@ -459,10 +461,10 @@ void DrawBoltCounterDeltas(void)
             if (len > 0) {
                 width = widths.value[len - 1];
                 active = one;
-                id = table_find_by_id(g_resident_data_base + 0x8710, 178);
+                id = image_table_find(g_ui->images, 178);
                 gfx_draw_scaled_object_two_axes((char *)id, first,
                     (float)firstX, (float)hud_coord((float)firstY, g_hud_scale, 0.5f, active), scale, scale, width);
-                id = table_find_by_id(g_resident_data_base + 0x8710, 179);
+                id = image_table_find(g_ui->images, 179);
                 gfx_draw_scaled_object_two_axes((char *)id, second,
                     (float)secondX, (float)hud_coord((float)secondY, g_hud_scale, 0.5f, active), scale, scale, width);
                 text_draw_right_aligned_small(x, hud_coord((float)y, g_hud_scale, 0.5f, one), (int)color, (unsigned char *)text, func_001157AC(text));
@@ -528,8 +530,7 @@ typedef struct HudState {
 } HudState;
 extern HudState g_hud_state __attribute__((sda));
 extern void LinkHudBank(int, int);
-typedef struct { char pad[0x20]; int dest; char gap[0xf0]; int offset; } LoadGroupRoot;
-extern LoadGroupRoot g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern int g_hud_bank_buffer_size_a;
 extern int g_hud_bank_buffer_size_b;
 extern int g_hud_bank_buffer_size_c;
@@ -544,9 +545,9 @@ void LoadStashedHudBanks(int mode)
     int dest, offset;
     {
         int size;
-        dest = g_pause_menu_state.dest;
+        dest = g_menu_system.background;
         size = g_hud_state.header.bank->has54;
-        offset = g_pause_menu_state.offset;
+        offset = g_menu_system.memory;
         if (size) {
             gfx_upload_records_to_buffer_slot(dest, g_hud_state.header.bank->unk94, 0, g_hud_bank_buffer_size_a/16, 0);
             fast_decompress(dest, offset);

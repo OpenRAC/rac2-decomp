@@ -1,13 +1,6 @@
 #include "common.h"
+#include "pvars/two_item_trader_npc.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateTwoItemTraderNpcVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0xC];
-    /* 0x80 */ s32 unk_80;
-} UpdateTwoItemTraderNpcVars;
 
 /* One entity of the group: the kind word is at 0xAA. */
 typedef struct L19Thing {
@@ -120,7 +113,7 @@ void moby_glow_all_same_class(L19Thing *ref_moby)
 /* Runs a trader's talk. It offers two purchases, plays a short movie after each, then buys the player's leftover items for bolts. */
 void UpdateTwoItemTraderNpc(Moby *moby)
 {
-    UpdateTwoItemTraderNpcVars *vars = moby->pvars;
+    TwoItemTraderNpcVars *vars = moby->pvars;
     u8 *companion;
     int remaining;
 

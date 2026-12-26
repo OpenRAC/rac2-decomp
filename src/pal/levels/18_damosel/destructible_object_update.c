@@ -1,19 +1,10 @@
 #include "include_asm.h"
 
-
-
 #include "common.h"
+#include "pvars/destructible_object.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DestructibleObjectVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0xDC];
-    /* 0x100 */ s32 voice_index;
-} DestructibleObjectVars;
 
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -60,8 +51,8 @@ void destructible_object_update_pal(Moby *object)
     case 0:
         state->voice_index = -1;
         object->flags |= MOBY_IS_TARGET;
-        ((char *)state)[0x48] = FloatToInt(15.0f);
-        ((char *)state)[0x4a] = FloatToInt(6.0f);
+        state->info.look_range = FloatToInt(15.0f);
+        state->info.look_height = FloatToInt(6.0f);
         moby_set_state(object, 1, -1);
         break;
     case 1:
@@ -79,8 +70,8 @@ void destructible_object_update_pal(Moby *object)
         zero = 0.0f;
         damage = moby_update_aim_target_strength_pal(object, hit);
         object->hit_slot = MOBY_NO_HIT;
-        state->unk_20 -= damage;
-        if (state->unk_20 <= zero) {
+        state->info.health -= damage;
+        if (state->info.health <= zero) {
             SpawnExplosionEffects_pal(object, object->position, 0, zero, zero, 10, 3, 9,
                          4.0f, 2.0f, 9.0f, zero, -1, 15.0f, 1, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);
@@ -97,5 +88,4 @@ intact:
         break;
     }
 }
-
 

@@ -7,32 +7,13 @@
    join and the explosion are one block (retail's mov.s-first join and beqz slot). */
 
 #include "common.h"
+#include "pvars/homing_shot2.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HomingShot2Vars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ void *unk_0C;
-    /* 0x10 */ void *target;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x8];
-    /* 0x24 */ s16 timer;
-    /* 0x26 */ u8 unk_26;
-    /* 0x27 */ u8 unk_27;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ f32 unk_40[4];
-    /* 0x50 */ s32 unk_50;
-} HomingShot2Vars;
 
 typedef float Vector[4] __attribute__((aligned(16)));
 /* What the shot hands the collision test and its target: direction, owner and damage. */
@@ -120,7 +101,7 @@ void homing_l00_shot_update(Moby *object)
 
     owner = 0;
     state = object->pvars;
-    target = state->target;
+    target = (void *)state->target;
     qcopy(start, object->position);
     gravity_get_up_direction(object->position, forward, 1);
     if (target != 0) {
@@ -157,7 +138,7 @@ void homing_l00_shot_update(Moby *object)
             if (FastVecDot(offset, u.t.side) < 0.0f) {
                 angle = -angle;
             }
-            length = distance / state->unk_18;
+            length = distance / state->trail_length;
             angle = length * FastSin(angle);
             if (math_fabs(angle) > 100.0f) {
                 angle = 0.0f;
@@ -180,7 +161,7 @@ void homing_l00_shot_update(Moby *object)
                 FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
                 qcopy(state->unk_30, object->rot_rows);
             }
-            if (fast_vec_dist(aim, object->position) <= state->unk_18
+            if (fast_vec_dist(aim, object->position) <= state->trail_length
                 && CollLine(object->position, aim, 0x12, g_hero.moby, 0) == 0) {
                 locked = 1;
                 qcopy(g_collision_result.point.f, aim);
@@ -202,7 +183,7 @@ void homing_l00_shot_update(Moby *object)
         state->unk_08 = aim[2];
     }
     object->rot_rows[0][3] = object->rot_rows[1][3] = object->rot_rows[2][3] = 0.0f;
-    FastVecScale(step, object->rot_rows, state->unk_18);
+    FastVecScale(step, object->rot_rows, state->trail_length);
     FastVecAdd(object->position, object->position, step);
     vec_transform_or_copy(object->position, object->position);
     if (target != 0 && target->oclass == 0xCEA) {
@@ -312,7 +293,7 @@ checked:
     DeleteMoby(object);
     return;
 far:
-    if (FastDecTimer((char *)state + 0x24) != 0 || vec_distance_xy(object->position, g_hero.motion.pos) > 75.0f) {
+    if (FastDecTimer(&state->timer) != 0 || vec_distance_xy(object->position, g_hero.motion.pos) > 75.0f) {
         RemoveMobyFromIndexList(object, g_homing_moby_index_list);
         table_clear_entry_flag(state->unk_50);
         DeleteMoby(object);

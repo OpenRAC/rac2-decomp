@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hopping_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -24,7 +25,7 @@ void hopping_enemy_play_death_blast_pal(Moby *obj) {
     union { VecQuad q; float f[4]; } offset;
     char dir[16];
     int color;
-    if (*(short *)(obj->pvars + 0x358))
+    if (((HoppingEnemyVars *)obj->pvars)->on_sphere)
         mat_get_euler_angles(obj->rot_rows, obj->rot);
     SetDeathBits_pal(obj, 0, 3);
     PlayMobySound(1, 0, obj);

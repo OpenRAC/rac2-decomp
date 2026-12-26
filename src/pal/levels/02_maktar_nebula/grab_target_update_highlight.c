@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/countdown_explosive.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GrabTargetVars {
-    /* 0x00 */ u8 pad_00[0xC4];
-    /* 0xC4 */ s32 cuboid_index;
-    /* 0xC8 */ u8 pad_C8[0x14];
-    /* 0xDC */ s32 unk_DC;
-} GrabTargetVars;
 
 extern int IsPointInCuboid(void *point, int index);
 extern void FastVecSub(float *out, const float *a, const float *b);
@@ -21,7 +14,7 @@ extern float g_grab_highlight_level __attribute__((sda));
 
 /* Flags the actor's target when its record is on screen, and refreshes it afterwards. */
 void grab_target_update_highlight_pal(Moby *self) {
-    GrabTargetVars *state = self->pvars;
+    CountdownExplosiveVars *state = self->pvars;
     float v[4];
 
     if (state->unk_DC == 0) {

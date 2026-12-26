@@ -1,12 +1,13 @@
 #include "common.h"
+#include "structs/ui.h"
 
 extern int g_hud_mode;
 extern float g_hud_scale;
 extern float g_menu_screen_y_scale_a __attribute__((sda));
 extern float g_menu_alpha_scale __attribute__((sda));
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern struct { int w0, w1, w2; } g_pad_menu_flags;
-extern void *table_find_by_id(void *, int);
+extern void *image_table_find(void *, int);
 extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern void AppendScreenRectPacket(int, int, int, int, u64, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
@@ -36,19 +37,19 @@ void DrawMenuNavigationFramesAndLabels(int show_left, int show_right)
     AppendScreenRectPacket(463, menu_screen_y(342.0f, g_menu_screen_y_scale_a), 487, menu_screen_y(344.0f, g_menu_screen_y_scale_a), 0x55F0C070, 0);
     dim_color = math_ping_pong_blend_values(0x60241700, 0x55F0C070, 25, 0, 0);
     if (show_left) {
-        char *root = g_resident_data_base;
+        UiState *root = g_ui;
         int selected = 0x80F0F0F0;
         if (!(g_pad_menu_flags.w0 & 0x8000))
             selected = dim_color;
-        sprite = table_find_by_id(root + 0x8710, 75);
+        sprite = image_table_find(root->images, 75);
         gfx_draw_scaled_object_two_axes((char *)sprite, selected, 213.0f, 322.0f, 1.0f, g_menu_alpha_scale, 0.0f);
     }
     if (show_right) {
-        char *root = g_resident_data_base;
+        UiState *root = g_ui;
         int selected = 0x80F0F0F0;
         if (!(g_pad_menu_flags.w0 & 0x2000))
             selected = dim_color;
-        sprite = table_find_by_id(root + 0x8710, 74);
+        sprite = image_table_find(root->images, 74);
         gfx_draw_scaled_object_two_axes((char *)sprite, selected, 311.0f, 322.0f, 1.0f, g_menu_alpha_scale, 0.0f);
     }
 }

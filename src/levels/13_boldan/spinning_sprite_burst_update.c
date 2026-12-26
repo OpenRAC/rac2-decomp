@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spinning_sprite_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -20,7 +21,7 @@ extern void DeleteMoby(char *);
 void spinning_sprite_burst_update(Moby *obj)
 {
     Vec4 v;
-    s32 *vars = obj->pvars;
+    SpinningSpriteBurstVars *vars = obj->pvars;
     s32 i;
     char *pos, *rot;
 
@@ -32,7 +33,7 @@ void spinning_sprite_burst_update(Moby *obj)
         moby_set_state(obj, 1, -1);
         return;
     case 1:
-        if (moby_get_hit(obj, 0x04010000, 0) != 0 && *vars == 0)
+        if (moby_get_hit(obj, 0x04010000, 0) != 0 && vars->unk_00 == 0)
             moby_set_state(obj, 2, -1);
         obj->hit_slot = MOBY_NO_HIT;
         return;

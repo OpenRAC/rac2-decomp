@@ -1,66 +1,7 @@
 #include "common.h"
+#include "pvars/guard.h"
+#include "pvars/trooper.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct InitStateDataWithPartnerVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0xA];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x38];
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ u8 pad_88[0x4];
-    /* 0x8C */ f32 unk_8C;
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ u8 pad_94[0x4];
-    /* 0x98 */ s32 animation;
-    /* 0x9C */ u8 pad_9C[0x5C];
-    /* 0xF8 */ f32 unk_F8;
-    /* 0xFC */ u8 pad_FC[0x4];
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ f32 unk_104;
-    /* 0x108 */ f32 unk_108;
-    /* 0x10C */ f32 unk_10C;
-    /* 0x110 */ f32 unk_110;
-    /* 0x114 */ u8 pad_114[0x18];
-    /* 0x12C */ f32 acceleration;
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ u8 pad_134[0x4];
-    /* 0x138 */ s32 unk_138;
-    /* 0x13C */ u8 pad_13C[0x94];
-    /* 0x1D0 */ s32 unk_1D0;
-    /* 0x1D4 */ f32 unk_1D4;
-    /* 0x1D8 */ u8 pad_1D8[0x4];
-    /* 0x1DC */ s32 unk_1DC;
-    /* 0x1E0 */ u8 pad_1E0[0x2];
-    /* 0x1E2 */ u16 unk_1E2;
-    /* 0x1E4 */ u16 unk_1E4;
-    /* 0x1E6 */ u8 pad_1E6[0xCA];
-    /* 0x2B0 */ s32 unk_2B0;
-    /* 0x2B4 */ s32 path_index;
-    /* 0x2B8 */ s32 unk_2B8;
-    /* 0x2BC */ s32 unk_2BC;
-    /* 0x2C0 */ u8 pad_2C0[0x10];
-    /* 0x2D0 */ s32 unk_2D0;
-    /* 0x2D4 */ u8 pad_2D4[0x4];
-    /* 0x2D8 */ s32 unk_2D8;
-    /* 0x2DC */ s32 unk_2DC;
-    /* 0x2E0 */ u8 pad_2E0[0x10];
-    /* 0x2F0 */ void *unk_2F0;
-    /* 0x2F4 */ void *unk_2F4;
-    /* 0x2F8 */ void *spawned;
-    /* 0x2FC */ u8 pad_2FC[0x8];
-    /* 0x304 */ s32 *unk_304;
-    /* 0x308 */ u8 pad_308[0x8];
-    /* 0x310 */ f32 unk_310;
-} InitStateDataWithPartnerVars;
 
 typedef struct { u8 bytes[16]; } InitBytes;
 typedef struct { float data[12]; } InitBlock;
@@ -78,91 +19,91 @@ extern void FastVecSub(void *,void *,void *), shared_counter_release(void *), mo
 /* Sets up a creature moby on creation: its stats and animations, then it spawns a helper moby
    (moby class 4427) with two small child mobies attached to it. */
 void InitStateDataWithPartner(Moby *creature) {
-    InitStateDataWithPartnerVars *vars=creature->pvars;
+    GuardVars *vars=creature->pvars;
     Moby *spawned;
-    u8 *spawned_vars; InitBytes init_bytes=g_guard_init_bytes; float attach_pos[4]; int child_index,byte_index; u8 *parameters; float acceleration; int animation=9; float slow=0.004166666883975267f;
+    TrooperTorsoVars *spawned_vars; InitBytes init_bytes=g_guard_init_bytes; float attach_pos[4]; int child_index,byte_index; u8 *parameters; float acceleration; int animation=9; float slow=0.004166666883975267f;
     creature->scale*=g_guard_child_scale;
-    ((u8 *)vars)[0x60]=14;
-    vars->animation=animation;
-    ((u8 *)vars)[0x61]=18;
-    ((u8 *)vars)[0x62]=17;
-    ((u8 *)vars)[0x66]=20;
-    ((u8 *)vars)[0x67]=255;
-    vars->unk_6C=0.36666667461395264f;
-    vars->unk_70=0.11666667461395264f;
-    vars->unk_74=slow;
-    vars->unk_78=0.008333333767950535f;
-    vars->unk_7C=slow;
-    vars->unk_8C=0.4f;
-    ((u8 *)vars)[0xBC]=5;
-    ((u8 *)vars)[0xBD]=animation;
-    ((u8 *)vars)[0xBE]=4;
-    ((u8 *)vars)[0xBF]=7;
-    ((u8 *)vars)[0xC2]=10;
-    ((u8 *)vars)[0xC3]=17;
-    vars->unk_90=vars->unk_310;
-    vars->unk_F8=0.45f;
-    ((u8 *)vars)[0x28]=3;
-    vars->spawned=0;
-    vars->unk_2F0=0;
-    vars->unk_2F4=0;
-    vars->unk_80=0.7f;
-    vars->unk_84=0.7f;
-    vars->unk_30=1.7f;
-    ((u8 *)vars)[0x2A]=2;
-    ((u8 *)vars)[0x2E]=1;
-    ((u8 *)vars)[0x4D]=0;
-    ((u8 *)vars)[0x2F]=8;
-    ((u8 *)vars)[0x48]=FloatToInt(25.0f);((u8 *)vars)[0x4A]=FloatToInt(16.0f);
+    *(u8 *)&vars->move.max_slope=14;
+    *(s32 *)vars->move.body_turns=animation;
+    *(u8 *)((u8 *)vars + 0x61)=18;
+    *(u8 *)((u8 *)vars + 0x62)=17;
+    *(u8 *)((u8 *)vars + 0x66)=20;
+    *(u8 *)((u8 *)vars + 0x67)=255;
+    vars->move.max_turn_speed=0.36666667461395264f;
+    vars->move.accel=0.11666667461395264f;
+    vars->move.braking=slow;
+    vars->move.max_speed=0.008333333767950535f;
+    vars->move.gravity=slow;
+    *(f32 *)&vars->move.area_path=0.4f;
+    *(u8 *)&vars->move.wall_point[3]=5;
+    *(u8 *)((u8 *)vars + 0xBD)=animation;
+    *(u8 *)((u8 *)vars + 0xBE)=4;
+    *(u8 *)((u8 *)vars + 0xBF)=7;
+    *(u8 *)((u8 *)vars + 0xC2)=10;
+    *(u8 *)((u8 *)vars + 0xC3)=17;
+    *(f32 *)vars->move.unk_40=vars->head_turn.manip.offset[0];
+    vars->move.velocity[2]=0.45f;
+    vars->info.weight=3;
+    *(void **)&vars->head_turn.manip.quat[2]=0;
+    *(void **)vars->head_turn.manip.quat=0;
+    *(void **)&vars->head_turn.manip.quat[1]=0;
+    vars->move.walk_angle=0.7f;
+    vars->move.arrive_distance=0.7f;
+    vars->info.aim_height=1.7f;
+    vars->info.radius=2;
+    vars->info.morph=1;
+    vars->info.unk_2D=0;
+    vars->info.unk_0F=8;
+    vars->info.look_range=FloatToInt(25.0f);vars->info.look_height=FloatToInt(16.0f);
     { float value_a,value_b,value_c,value_d;
     acceleration=g_guard_acceleration*0.00027777778450399637f;
-    ((u8 *)vars)[0x1E8]=12;((u8 *)vars)[0x1E9]=11;
+    *(u8 *)&vars->reaction.own_class_damage=12;*(u8 *)((u8 *)vars + 0x1E9)=11;
     value_b=g_guard_anim_rate_b*0.01666666753590107f;value_c=g_guard_anim_rate_c*0.000004848137454391923f;
     value_d=g_guard_anim_rate_d*0.0002908882452175021f;value_a=g_guard_anim_rate_a*0.00027777778450399637f;
-    vars->unk_100=0.7f;vars->unk_104=0.5f;vars->unk_108=0.5f;vars->unk_10C=0.5f;
-    vars->unk_110=0.7853982448577881f;vars->unk_130=0.349065899848938f;
-    vars->acceleration=acceleration;
+    vars->move.speed=0.7f;vars->move.turn_velocity=0.5f;*(f32 *)&vars->move.unk_B8=0.5f;*(f32 *)&vars->move.last_frame=0.5f;
+    *(f32 *)&vars->move.ground_frames=0.7853982448577881f;*(f32 *)&vars->move.weave_timer=0.349065899848938f;
+    vars->move.weave_angle=acceleration;
     moby_set_controller_speed_limits(creature,value_a,value_b,value_c,value_d); }
-    vars->unk_138|=0x80;vars->unk_1DC=0;vars->unk_1D4=3.0f;
-    vars->unk_1E4=0;vars->unk_1E2=0;vars->unk_1D0=0;
-    if(vars->unk_2BC!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->unk_2BC]);
-    if(vars->path_index!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->path_index]);
-    if(vars->unk_2B8!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->unk_2B8]);
+    *(s32 *)&vars->move.walk_anim|=0x80;vars->reaction.spin[3]=0;vars->reaction.spin[1]=3.0f;
+    *(u16 *)&vars->reaction.unk_A0[4]=0;*(u16 *)&vars->reaction.unk_A0[2]=0;vars->reaction.spin[0]=0;
+    if(vars->follows_shield!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->follows_shield]);
+    if(vars->leave_area!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->leave_area]);
+    if(vars->target_in_leave_area!=-1)path_l01_compute_segment_lengths(g_path_zone_table[vars->target_in_leave_area]);
     spawned=CreateMoby(0x114B /* moby class 4427 */);
     if(spawned) {
-        vars->spawned=spawned;spawned->draw_dist=(u16)creature->draw_dist;spawned->update_dist=creature->update_dist;
+        *(void **)&vars->head_turn.manip.quat[2]=spawned;spawned->draw_dist=(u16)creature->draw_dist;spawned->update_dist=creature->update_dist;
         spawned->light=creature->light;spawned->glow_color=creature->glow_color;spawned->in_view=1;
         spawned->scale*=g_guard_child_scale;
         moby_transform_joint_to_world(creature,0,spawned->position);qcopy(spawned->rot,creature->rot);
-        spawned_vars=spawned->pvars;*(InitBlock *)(spawned_vars+0x20)=*(InitBlock *)&vars->unk_20;
-        *(float *)(spawned_vars+0x20)=vars->unk_20;*(u16 *)(spawned_vars+0x24)=(u16)vars->unk_24;spawned_vars[0x28]=((u8 *)vars)[0x28];
-        *(float *)(spawned_vars+0x30)=0.7f;spawned_vars[0x2F]=4;spawned_vars[0x2A]=2;spawned_vars[0x4A]=3;spawned_vars[0x4D]=1;*(u8 **)(spawned_vars+0x70)=creature;
+        spawned_vars=spawned->pvars;*(InitBlock *)&spawned_vars->info.health=*(InitBlock *)&vars->info.health;
+        spawned_vars->info.health=vars->info.health;spawned_vars->info.max_health=(u16)vars->info.max_health;spawned_vars->info.weight=vars->info.weight;
+        spawned_vars->info.aim_height=0.7f;spawned_vars->info.unk_0F=4;spawned_vars->info.radius=2;spawned_vars->info.look_height=3;spawned_vars->info.unk_2D=1;spawned_vars->legs=creature;
         for(child_index=0;child_index<2;child_index++) {
             Moby *child;
-            moby_transform_joint_to_world(vars->spawned,child_index,attach_pos);FastVecSub(attach_pos,attach_pos,((u8 *)vars->spawned)+0x10);
-            child=part_spawn_flying_fragment(vars->spawned,0xD66,attach_pos,g_zero_l12_vec,0,0,g_zero_l12_vec,g_zero_l12_vec,g_zero_l12_vec,0);
+            moby_transform_joint_to_world(*(void **)&vars->head_turn.manip.quat[2],child_index,attach_pos);FastVecSub(attach_pos,attach_pos,((u8 *)*(void **)&vars->head_turn.manip.quat[2])+0x10);
+            child=part_spawn_flying_fragment(*(void **)&vars->head_turn.manip.quat[2],0xD66,attach_pos,g_zero_l12_vec,0,0,g_zero_l12_vec,g_zero_l12_vec,g_zero_l12_vec,0);
             if(child && child->oclass==0xD66 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
-                child->draw_dist=(u16)creature->draw_dist;*(u8 **)((u8 *)vars+0x2F0+child_index*4)=child;child->flags|=MOBY_NO_UPDATE;
+                child->draw_dist=(u16)creature->draw_dist;*(u8 **)(((u8 *)vars->head_turn.manip.quat)+child_index*4)=child;child->flags|=MOBY_NO_UPDATE;
             }
         }
-        parameters=spawned_vars+0x50;
+        parameters=((u8 *)spawned_vars->parts.thresholds);
         for(byte_index=0;byte_index<10;byte_index++)parameters[byte_index]=init_bytes.bytes[byte_index];
         switch(func_001163B0()%3) {
-        case 0:parameters[4]=FloatToInt((2.0f/ vars->unk_24)*255.0f);parameters[8]=FloatToInt((1.0f/ vars->unk_24)*255.0f);break;
-        case 1:parameters[5]=FloatToInt((2.0f/ vars->unk_24)*255.0f);parameters[9]=FloatToInt((1.0f/ vars->unk_24)*255.0f);break;
-        case 2:parameters[7]=FloatToInt((2.0f/ vars->unk_24)*255.0f);break;
+        case 0:parameters[4]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[8]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
+        case 1:parameters[5]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);parameters[9]=FloatToInt((1.0f/ vars->info.max_health)*255.0f);break;
+        case 2:parameters[7]=FloatToInt((2.0f/ vars->info.max_health)*255.0f);break;
         }
-        part_spawn_damage_debris(vars->spawned,spawned_vars+0x50,spawned_vars+0x20);{ u8 *partner=vars->spawned;*(u16 *)(partner+0x7C)&=0xFCFF; }
+        part_spawn_damage_debris(*(void **)&vars->head_turn.manip.quat[2],spawned_vars->parts.thresholds,&spawned_vars->info.health);{ u8 *partner=*(void **)&vars->head_turn.manip.quat[2];*(u16 *)(partner+0x7C)&=0xFCFF; }
     }
-    if(((u8 *)vars)[0x302] && !(((u8 *)vars)[0x302]&2))((u8 *)vars)[0x302]=1;
-    enemy_select_path(creature,vars->path_index,-1);shared_counter_release(creature);*vars->unk_304=0;
-    if(vars->unk_2B0!=-1) {
-        vars->unk_2DC=vars->unk_2B0;vars->unk_138|=4;moby_set_state(creature,1,1);
+    if(*(u8 *)((u8 *)vars + 0x302) && !(*(u8 *)((u8 *)vars + 0x302)&2))*(u8 *)((u8 *)vars + 0x302)=1;
+    enemy_select_path(creature,vars->leave_area,-1);shared_counter_release(creature);**(s32 **)&vars->head_turn.manip.scale[1]=0;
+    if(vars->walk_path!=-1) {
+        *(s32 *)&vars->charge_angle=vars->walk_path;*(s32 *)&vars->move.walk_anim|=4;moby_set_state(creature,1,1);
         guard_switch_animation(creature,13,0,math_random_int_range(10,20));
-        vars->unk_2D8=vars->unk_2D0;
+        vars->charges=vars->starts_absent;
     } else {
         int state;moby_set_state(creature,5,1);state=func_001163B0()&1;
         guard_switch_animation(creature,state,0,math_random_int_range(10,20));
-        vars->unk_2D8=vars->unk_2D0;
+        vars->charges=vars->starts_absent;
     }
 }

@@ -1,27 +1,9 @@
 #include "common.h"
+#include "pvars/rotating_object.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RotatingObjectVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 range;
-    /* 0x74 */ f32 speed;
-    /* 0x78 */ s32 timer;
-    /* 0x7C */ u32 unk_7C;
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ void *unk_84;
-    /* 0x88 */ void *child;
-    /* 0x8C */ u8 pad_8C[0x4];
-    /* 0x90 */ s32 slot;
-} RotatingObjectVars;
 
 typedef struct PoolRecord64 PoolRecord64;
 extern SoundVoices g_sound_state;
@@ -49,7 +31,7 @@ extern Vec4 g_camera_l20_position;
 void rotating_object_update(Moby *moby) {
     Vec4 oldPosition, oldRotation, delta, offset;
     RotatingObjectVars *state = moby->pvars;
-    unsigned char *child;
+    Moby *child;
     VoicePoolRow *slot;
     int index;
     oldPosition.q = *(VecQuad *)moby->position;
@@ -67,23 +49,23 @@ void rotating_object_update(Moby *moby) {
         state->unk_60 = 0;
         state->unk_68 = 0;
         state->unk_80 = 0;
-        state->unk_7C = saved_value;
+        state->original = saved_value;
         state->unk_64 = one;
         state->unk_6C = one;
         moby_set_state(moby, 1, -1);
         break;
     }
     case 1:
-        if ((unsigned)moby->unk_BC != state->unk_7C) {
-            if (!state->child) {
+        if ((unsigned)moby->unk_BC != state->original) {
+            if (!(void *)state->child) {
                 if (!(state->child = CreateMoby(moby->oclass)))
                     goto clone_failed;
             }
             {
-                moby_init_child_from_parent(state->child, 0);
-                *(unsigned short *)(((unsigned char *)state->child) + 0x34) |= 2;
-                *(int *)(((unsigned char *)state->child) + 0x98) = 0;
-                (((unsigned char *)state->child))[0x23] = 0;
+                moby_init_child_from_parent((void *)state->child, 0);
+                *(unsigned short *)(((unsigned char *)(void *)state->child) + 0x34) |= 2;
+                *(int *)(((unsigned char *)(void *)state->child) + 0x98) = 0;
+                (((unsigned char *)(void *)state->child))[0x23] = 0;
             }
 clone_failed:
             {
@@ -102,7 +84,7 @@ clone_failed:
             if ((unsigned char *)slot->voice.moby != moby || !slot->voice.state)
                 state->slot = PlayMobySound(1, 4, (char *)moby);
         } else {
-            moby->unk_BC = *(unsigned char *)&state->unk_7C;
+            moby->unk_BC = *(unsigned char *)&state->original;
             moby_set_state(moby, 1, -1);
             index = state->slot;
             if (index != -1) {
@@ -124,19 +106,19 @@ clone_failed:
     }
     FastVecSub(&delta, moby->position, &oldPosition);
     mat_combine_and_store((unsigned char *)state + 0x20, &delta, &oldRotation, moby->rot);
-    child = state->child;
+    child = (void *)state->child;
     if (child) {
         glow_flicker_update(child, (float *)((unsigned char *)state + 0x8C), moby->state == 2);
-        child = state->child;
-        if (!child[0x23]) {
+        child = (void *)state->child;
+        if (!child->alpha) {
             DeleteMoby(child);
             state->child = 0;
         } else {
-            *(VecQuad *)(child + 0xF0) = *(VecQuad *)moby->rot;
+            *(VecQuad *)child->rot = *(VecQuad *)moby->rot;
             FastVecSub(&offset, &g_camera_l20_position, moby->position);
             FastVecScale(&offset, &offset, 0.01f);
-            FastVecAdd(((unsigned char *)state->child) + 0x10, &offset, moby->position);
-            func_002A0F48(state->child);
+            FastVecAdd(((unsigned char *)(void *)state->child) + 0x10, &offset, moby->position);
+            func_002A0F48((void *)state->child);
         }
     }
 }

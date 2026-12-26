@@ -23,16 +23,8 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/hrugis_cloud_boss.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CarriedFlashVars {
-    /* 0x00 */ u8 pad_00[0x2C0];
-    /* 0x2C0 */ s32 unk_2C0;
-    /* 0x2C4 */ s32 unk_2C4;
-    /* 0x2C8 */ u8 pad_2C8[0x1C];
-    /* 0x2E4 */ s32 unk_2E4;
-} CarriedFlashVars;
 
 #ifndef NULL
 #define NULL 0
@@ -46,15 +38,15 @@ extern s32 ref_L10_004176C0_03(s32, s32);
 /* When the target is close enough, plays a sound and a green flash on both carried
    objects, then waits a random time before it can happen again. */
 void hrugis_play_carried_flash(Moby *moby) {
-    CarriedFlashVars *vars;
+    HrugisCloudBossVars *vars;
     s8 *target;
 
     vars = moby->pvars;
     target = (s8 *)ref_L10_004176C0_00();
     if (target != NULL && *(s32 *)(target + 0x120) != 0 && vars->unk_2E4 == 0) {
         ref_L10_004176C0_01(0, 0, moby, 0xF86 /* moby class 3974 */);
-        ref_L10_004176C0_02(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, vars->unk_2C0);
-        ref_L10_004176C0_02(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, vars->unk_2C4);
+        ref_L10_004176C0_02(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, (s32)vars->list_2C0);
+        ref_L10_004176C0_02(moby, 0x6000FF00, 1, 0.5f, 0, 2.0f, 0.9f, 1.3f, 0x1E, 2, (s32)vars->list_2C4);
         vars->unk_2E4 = ref_L10_004176C0_03(0x32, 0x78);
     }
 }

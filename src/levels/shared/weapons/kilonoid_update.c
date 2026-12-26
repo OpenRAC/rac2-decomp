@@ -1,26 +1,8 @@
 #include "common.h"
+#include "pvars/kilonoid.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct KilonoidVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x8];
-    /* 0x2C */ s32 kilonoid_state;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ u8 pad_34[0x4];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u8 pad_3C[0x4];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ u8 pad_44[0x2];
-    /* 0x46 */ s16 unk_46;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ f32 unk_54;
-} KilonoidVars;
 
 /* Kilonoid update. The four active slots require -G16. This unit also uses
  * the qualified copy, expression-order and unsplit-GCSE profiles. */
@@ -72,7 +54,6 @@ static __inline__ void ReleaseSound(int slot, unsigned char *owner)
     }
 }
 
-
 /* Per-frame update of a kilonoid: it follows the hero, runs its shooting helpers while it has
    shots left, then fades out and frees its slot. A jump of the hero too large for one frame also
    removes it, except on map 7 next to a moby of class 4569. */
@@ -99,27 +80,27 @@ void kilonoid_update(Moby *moby)
     switch (moby->state) {
     case 0:
         qzero_nc(vars);
-        qzero_nc((char *)vars+0x10);
-        ((char *)vars)[0x26] = 0;
+        qzero_nc(&vars->unk_10);
+        vars->unk_26 = 0;
         vars->unk_20 = 0;
         vars->unk_46 = 0;
         if (moby->next_seq) ref_L00_003D4A20_00(moby, 0, 0, 10);
         moby->update_dist = 255;
         moby->draw_dist = 255;
-        ((char *)vars)[0x25] = 0;
+        vars->unk_25 = 0;
         vars->unk_30 = 0;
         vars->kilonoid_state = g_kilonoid_state_value;
-        *(VecQuad *)((char *)vars + 0x60) = *(VecQuad *)&g_hero.motion;
+        *(VecQuad *)vars->unk_60 = *(VecQuad *)&g_hero.motion;
         {
-            unsigned char *current = g_sound_state + (signed char)((char *)vars)[0x27] * 0x70;
+            unsigned char *current = g_sound_state + (signed char)vars->unk_27 * 0x70;
             if (*(unsigned char **)(current+0x88) != moby || !current[0x74]) {
                 unsigned char *fallback = g_sound_state - 0x70;
-                ((char *)vars)[0x27] = -1;
+                vars->unk_27 = -1;
                 if (*(unsigned char **)(fallback+0x88) != moby || !fallback[0x74])
-                    ((char *)vars)[0x27] = ref_L00_003D4A20_01(1, 4, moby);
+                    vars->unk_27 = ref_L00_003D4A20_01(1, 4, moby);
             }
         }
-        qzero_nc((char *)vars+0x10);
+        qzero_nc(&vars->unk_10);
         vars->unk_48 = ref_L00_003D4A20_02();
         vars->unk_4C = ref_L00_003D4A20_02();
         vars->unk_54 = ref_L00_003D4A20_02();
@@ -129,54 +110,54 @@ void kilonoid_update(Moby *moby)
     case 1:
         if ((moby->anim_flags&2) && moby->next_seq != 1) ref_L00_003D4A20_00(moby, 1, 0, 10);
         {
-            unsigned char *current = g_sound_state + (signed char)((char *)vars)[0x27] * 0x70;
+            unsigned char *current = g_sound_state + (signed char)vars->unk_27 * 0x70;
             if (*(unsigned char **)(current+0x88) != moby || !current[0x74]) {
                 unsigned char *fallback = g_sound_state - 0x70;
-                ((char *)vars)[0x27] = -1;
+                vars->unk_27 = -1;
                 if (*(unsigned char **)(fallback+0x88) != moby || !fallback[0x74])
-                    ((char *)vars)[0x27] = ref_L00_003D4A20_01(1, 4, moby);
+                    vars->unk_27 = ref_L00_003D4A20_01(1, 4, moby);
             }
         }
         displaced = 0;
-        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03((char *)vars+0x60, &g_hero.motion)>400.0f) displaced = 1;
+        if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP && ref_L00_003D4A20_03(vars->unk_60, &g_hero.motion)>400.0f) displaced = 1;
         if (displaced) {
             if (g_current_map_index == 7 && g_hero.ground_moby && g_hero.ground_moby->oclass == 0x11d9 /* moby class 4569 */) {
-                ref_L00_003D4A20_04(scratch, &g_hero.motion, (char *)vars+0x60);
+                ref_L00_003D4A20_04(scratch, &g_hero.motion, vars->unk_60);
                 ref_L00_003D4A20_05(moby->position, moby->position, scratch);
             } else {
-                ReleaseSound((signed char)((char *)vars)[0x27], moby);
-                ((char *)vars)[0x27] = -1;
+                ReleaseSound((signed char)vars->unk_27, moby);
+                vars->unk_27 = -1;
                 moby->alpha = 128;
-                qzero_nc((char *)vars+0x10);
+                qzero_nc(&vars->unk_10);
                 goto destroy;
             }
         }
-        *(VecQuad *)((char *)vars + 0x60) = *(VecQuad *)&g_hero.motion;
+        *(VecQuad *)vars->unk_60 = *(VecQuad *)&g_hero.motion;
         if (vars->unk_20>20 && (moby->anim_flags&2)) {
             if (moby->next_seq != 1) ref_L00_003D4A20_00(moby, 1, 0, ref_L00_003D4A20_07(7, 12));
             moby->anim_speed = ref_L00_003D4A20_08(0.95f, 1.05f);
         }
-        if ((unsigned char)((char *)vars)[0x25]<vars->unk_40 && g_hero.state.control_mode != 22 && g_hero.state.control_mode != HERO_MODE_DYING && !g_hero.vehicle_mode) {
+        if ((unsigned char)vars->unk_25<vars->unk_40 && g_hero.state.control_mode != 22 && g_hero.state.control_mode != HERO_MODE_DYING && !g_hero.vehicle_mode) {
             ref_L00_003D4A20_09(moby, vars);
             ref_L00_003D4A20_10(moby, vars);
         } else {
-            qzero_nc((char *)vars+0x10);
+            qzero_nc(&vars->unk_10);
             vars->unk_20 = g_kilonoid_fade_frames;
-            ReleaseSound((signed char)((char *)vars)[0x27], moby);
-            ((char *)vars)[0x27] = -1;
+            ReleaseSound((signed char)vars->unk_27, moby);
+            vars->unk_27 = -1;
             ref_L00_003D4A20_01(2, 0, moby);
             moby->state = 2;
         }
         ref_L00_003D4A20_11(moby, vars);
         break;
     case 2:
-        ReleaseSound((signed char)((char *)vars)[0x27], moby);
-        ((char *)vars)[0x27] = -1;
+        ReleaseSound((signed char)vars->unk_27, moby);
+        vars->unk_27 = -1;
         if (ref_L00_003D4A20_12(&vars->unk_20)) {
-            ReleaseSound((signed char)((char *)vars)[0x27], moby);
-            ((char *)vars)[0x27] = -1;
+            ReleaseSound((signed char)vars->unk_27, moby);
+            vars->unk_27 = -1;
             moby->alpha = 128;
-            qzero_nc((char *)vars+0x10);
+            qzero_nc(&vars->unk_10);
 destroy:
             ((Moby *)moby)->flags &= 0xfdff;
             if (vars->unk_38 != -1)

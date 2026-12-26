@@ -185,7 +185,7 @@ void hero_update_state_handler_pal(void) {
     s32 blend2F;
     f32 k005;
     void *pA60;
-    void* var_v0_3_u2;
+    Moby *var_v0_3_u2;
     void* var_s1_5_u2;
     f32 var_f12_16_u2;
     void* var_a1_5_u2;
@@ -509,15 +509,15 @@ void hero_update_state_handler_pal(void) {
     void* temp_s2;
     void* temp_s2_2;
     void* temp_s2_3;
-    void* temp_s2_4;
+    Moby *temp_s2_4;
     void* temp_s2_5;
     void* temp_s4;
     void* temp_s4_2;
     void* temp_s5;
     Moby *temp_v0_10;
-    void* temp_v0_5;
+    Moby *temp_v0_5;
     void* temp_v0_6;
-    void* temp_v0_7;
+    Moby *temp_v0_7;
     Moby *temp_v0_9;
     Moby *temp_v1_15;
     Moby *temp_v1_17;
@@ -530,7 +530,7 @@ void hero_update_state_handler_pal(void) {
     void* var_a1_5;
     void* var_s0_3;
     void* var_s1_5;
-    void* var_v0_3;
+    Moby *var_v0_3;
 
     sp114 = g_hero.state.step;
     temp_fp = g_hero.moby;
@@ -699,7 +699,7 @@ void hero_update_state_handler_pal(void) {
         }
         var_v0_3 = g_hero.pull_target;
         if (var_v0_3 != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(var_v0_3) + 0x10)) - (temp_fp->position[0]), (*(f32*)((s8 *)(var_v0_3) + 0x14)) - (temp_fp->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((var_v0_3->position[0]) - (temp_fp->position[0]), (var_v0_3->position[1]) - (temp_fp->position[1]));
             hero_steer_heading(0, 0.028800001f, 0.21600002f, 0.12566373f);
         }
         break;
@@ -717,7 +717,7 @@ void hero_update_state_handler_pal(void) {
         }
         var_v0_3_u2 = g_hero.grapple_target;
         if (var_v0_3_u2 != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(var_v0_3_u2) + 0x10)) - (temp_fp->position[0]), (*(f32*)((s8 *)(var_v0_3_u2) + 0x14)) - (temp_fp->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((var_v0_3_u2->position[0]) - (temp_fp->position[0]), (var_v0_3_u2->position[1]) - (temp_fp->position[1]));
             hero_steer_heading(0, 0.028800001f, 0.21600002f, 0.12566373f);
         }
         break;
@@ -733,7 +733,7 @@ void hero_update_state_handler_pal(void) {
         if (temp_v1_16 == 0) {
             ApproachValue((s32) &g_hero.grapple_pull_speed, 0.54f, 0.032f);
             temp_v0_5 = g_hero.grapple_target;
-            var_f20_2 = fast_arc_tan((*(f32*)((s8 *)(temp_v0_5) + 0x10)) - (temp_fp->position[0]), (*(f32*)((s8 *)(temp_v0_5) + 0x14)) - (temp_fp->position[1]));
+            var_f20_2 = fast_arc_tan((temp_v0_5->position[0]) - (temp_fp->position[0]), (temp_v0_5->position[1]) - (temp_fp->position[1]));
             if (g_hero.platform_moby != 0) {
                 if (FastDiffRots(g_hero.motion.rot[2], var_f20_2) > 1.5707964f) {
                     var_f20_2 = FastAddRotations(var_f20_2, 3.1415927f);
@@ -850,7 +850,7 @@ void hero_update_state_handler_pal(void) {
         }
         temp_v0_7 = g_hero.swing_target_moby;
         if (temp_v0_7 != 0) {
-            temp_s0 = (*(void**)((s8 *)(temp_v0_7) + 0x68));
+            temp_s0 = (temp_v0_7->pvars);
             temp_s1_3 = g_hero.motion.velocity;
             if (temp_s0 != 0) {
                 temp_f0_9 = FastVecLength((s32) temp_s1_3);
@@ -1250,7 +1250,7 @@ void hero_update_state_handler_pal(void) {
                     vec_a[3] = HIT_PUSH_MARK;
                     (*(u8*)((u8*)vec_b+8)) = 0;
                     temp_f22_2 = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)vec_b+10)) = (*(u16*)((s8 *)(temp_s2_4) + 0xAA));
+                    (*(u16*)((u8*)vec_b+10)) = ((u16)temp_s2_4->oclass);
                     vec_e[0] = FastCos(temp_f22_2) * 0.8f;
                     temp_f0_15 = FastSin(temp_f22_2) * 0.8f;
                     vec_e[2] = 0.55f;

@@ -1,28 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/emitter.h"
+#include "pvars/emitter_alt.h"
+#include "pvars/emitter_burst.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EmitterUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 target_id;
-    /* 0x08 */ s32 timer;
-} EmitterUpdateVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EmitterBurstUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 target_id;
-    /* 0x08 */ s32 timer;
-} EmitterBurstUpdateVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EmitterAltUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 target_id;
-    /* 0x08 */ s32 timer;
-} EmitterAltUpdateVars;
 
 extern s32 g_moby_array __attribute__((sda));
 extern f32 g_emitter_spawn_fraction __attribute__((sda));
@@ -41,7 +23,7 @@ extern void DeleteMoby(char *moby);
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
 void emitter_update_pal(Moby *moby) {
-    EmitterUpdateVars *vars = moby->pvars;
+    EmitterVars *vars = moby->pvars;
     u8 state = moby->state;
     char *effect_slot;
     s32 target_id;
@@ -53,12 +35,12 @@ void emitter_update_pal(Moby *moby) {
         return;
     case 1:
         effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
-        if (effect_slot != 0 && *(s32 *)vars == 0) {
+        if (effect_slot != 0 && vars->unk_00 == 0) {
             moby_set_state(moby, 2, -1);
             return;
         }
         moby->hit_slot = MOBY_NO_HIT;
-        target_id = vars->target_id;
+        target_id = vars->child_index;
         if (target_id > 0) {
             char *target = (char *)(g_moby_array + (target_id << 8));
 
@@ -92,7 +74,7 @@ void emitter_update_pal(Moby *moby) {
             g_active_emitter_count = count + 1;
             vars->timer = 0x64;
         }
-        if (fast_dec_word_timer((char *)vars + 8) != 0) {
+        if (fast_dec_word_timer(&vars->timer) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
             DeleteMoby(moby);
         }
@@ -100,14 +82,13 @@ void emitter_update_pal(Moby *moby) {
     }
 }
 
-
 extern void vec_local_offset_to_world(char *,void *,float,float,float);
 extern void SpawnExplosionEffects_pal(char *,float,float,float,float,float,float,float,char *,void *,int,int,int,int,int,int,int,int,int);
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
 void emitter_burst_update_pal(Moby *moby) {
-    EmitterBurstUpdateVars *vars = moby->pvars;
+    EmitterBurstVars *vars = moby->pvars;
     u8 state = moby->state;
     char *effect_slot;
     s32 target_id;
@@ -120,12 +101,12 @@ void emitter_burst_update_pal(Moby *moby) {
         return;
     case 1:
         effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
-        if (effect_slot != 0 && *(s32 *)vars == 0) {
+        if (effect_slot != 0 && vars->unk_00 == 0) {
             moby_set_state(moby, 2, -1);
             return;
         }
         moby->hit_slot = MOBY_NO_HIT;
-        target_id = vars->target_id;
+        target_id = vars->child_index;
         if (target_id > 0) {
             char *target = (char *)(g_moby_array + (target_id << 8));
 
@@ -163,7 +144,7 @@ void emitter_burst_update_pal(Moby *moby) {
             g_active_emitter_count = count + 1;
             vars->timer = 0x64;
         }
-        if (fast_dec_word_timer((char *)vars + 8) != 0) {
+        if (fast_dec_word_timer(&vars->timer) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
             DeleteMoby(moby);
         }
@@ -171,12 +152,10 @@ void emitter_burst_update_pal(Moby *moby) {
     }
 }
 
-
-
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
 void emitter_alt_update_pal(Moby *moby) {
-    EmitterAltUpdateVars *vars = moby->pvars;
+    EmitterAltVars *vars = moby->pvars;
     u8 state = moby->state;
     char *effect_slot;
     s32 target_id;
@@ -188,12 +167,12 @@ void emitter_alt_update_pal(Moby *moby) {
         return;
     case 1:
         effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
-        if (effect_slot != 0 && *(s32 *)vars == 0) {
+        if (effect_slot != 0 && vars->unk_00 == 0) {
             moby_set_state(moby, 2, -1);
             return;
         }
         moby->hit_slot = MOBY_NO_HIT;
-        target_id = vars->target_id;
+        target_id = vars->child_index;
         if (target_id > 0) {
             char *target = (char *)(g_moby_array + (target_id << 8));
 
@@ -227,12 +206,11 @@ void emitter_alt_update_pal(Moby *moby) {
             g_active_emitter_count = count + 1;
             vars->timer = 0x64;
         }
-        if (fast_dec_word_timer((char *)vars + 8) != 0) {
+        if (fast_dec_word_timer(&vars->timer) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
             DeleteMoby(moby);
         }
         return;
     }
 }
-
 

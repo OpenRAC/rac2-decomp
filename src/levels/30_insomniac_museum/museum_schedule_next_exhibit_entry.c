@@ -23,18 +23,9 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/museum_exhibit_selector.h"
 #include "structs/music.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MuseumScheduleVars {
-    /* 0x00 */ u8 pad_00[0xF8];
-    /* 0xF8 */ s32 unk_F8;
-    /* 0xFC */ u8 pad_FC[0x28];
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ u8 pad_128[0x1C];
-    /* 0x144 */ s32 slot;
-} MuseumScheduleVars;
 
 extern s32 g_museum_played_exhibit_kinds __attribute__((sda));
 extern s32 g_museum_exhibit_slot_kinds[];
@@ -42,7 +33,7 @@ extern MusicStreamState g_music_state;
 
 /* Picks the next time value for the chosen entry and stores it in the game state; returns 1 if it did, 0 if not. */
 s32 museum_schedule_next_exhibit_entry(Moby *moby) {
-    MuseumScheduleVars *vars;
+    MuseumExhibitSelectorVars *vars;
     MusicStreamState *game_state;
     MusicStreamState *state;
     s32 kind;
@@ -70,7 +61,7 @@ s32 museum_schedule_next_exhibit_entry(Moby *moby) {
                     value = *(s32 *)((s8 *)vars + second_offset + 0x10C);
                 }
             } else if (slot == 1) {
-                value = vars->unk_F8;
+                value = vars->unk_0F8;
             } else {
                 value = vars->unk_124;
             }

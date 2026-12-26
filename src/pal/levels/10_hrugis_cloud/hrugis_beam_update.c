@@ -1,19 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/hrugis_beam.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HrugisBeamVars {
-    /* 0x00 */ u8 pad_00[0x260];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ u8 pad_264[0x4];
-    /* 0x268 */ s32 unk_268;
-    /* 0x26C */ s32 joint_index;
-    /* 0x270 */ u8 pad_270[0xC];
-    /* 0x27C */ f32 angle;
-} HrugisBeamVars;
 
 extern u8 *g_moby_pool_base[] __attribute__((sda));
 extern void hrugis_beam_init_pal(u8 *);

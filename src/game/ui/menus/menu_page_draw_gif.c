@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
 #include "structs/pad.h"
 
 /*
@@ -43,13 +45,13 @@ extern void SetupGifPaging(long arg0);
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
-extern void resident_menu_draw_with_prompts_alt(void);
+extern void resident_popup_draw_alt(void);
 
 /* Draws a menu page between the start and end of screen drawing. */
-long long menu_page_draw_gif(void)
+long long card_prompts_draw(void)
 {
     SetupGifPaging(0);
-    resident_menu_draw_with_prompts_alt();
+    resident_popup_draw_alt();
     DoGifPaging();
     return 0;
 }
@@ -57,7 +59,7 @@ long long menu_page_draw_gif(void)
 /* func_002D5570 is matched in 002D5540-g8.c (-G8 small data). */
 
 /* Does nothing and returns zero. */
-int menu_page_noop_first(void) {
+int card_prompts_leave(void) {
     return 0;
 }
 
@@ -66,65 +68,49 @@ int menu_page_noop_first(void) {
 extern void resident_small_list_menu_draw_rows_alt(void);
 
 /* Draws a second kind of menu page between the start and end of screen drawing. */
-int menu_page_draw_second(void) {
+int title_page_draw(void) {
     SetupGifPaging(0);
     resident_small_list_menu_draw_rows_alt();
     DoGifPaging();
     return 0;
 }
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern void menu_set_value(char *, int);
-extern void list_menu_set_records(char *, char *);
-extern char g_list_menu_records_first[];
+extern void small_list_menu_set_rows(char *, char *);
+extern char g_title_rows[];
 
 /* Sets up the text of a menu page when the menu data is loaded. */
-int menu_page_text_init_first(void)
+int title_page_enter(void)
 {
-    if (g_resident_data_base[0] != 0) {
-        menu_set_value(g_resident_data_base[0] + 0x3E430, 1);
-        list_menu_set_records(g_resident_data_base[0] + 0x3E430, g_list_menu_records_first);
+    if (g_ui[0] != 0) {
+        menu_set_value(&g_ui[0]->small_list_menu, 1);
+        small_list_menu_set_rows(&g_ui[0]->small_list_menu, g_title_rows);
     }
     return 0;
 }
 
 extern PadState g_pad_state;
-extern char g_pause_menu_state[];
+extern MenuSystem g_menu_system;
 extern int resident_list_menu_update_alt(int);
 extern int list_menu_get_selected_record(unsigned char *);
 extern void menu_start_action(int);
 
 /* Reads the buttons on a menu page: cancel goes back, other keys close it, and confirm sends the chosen entry to the menu request handler. */
-int menu_page_handle_input_confirm(void)
+int title_options_page_update(void)
 {
     int result = 0;
     int *state = (int *)&g_pad_state;
     int flags = state[0x1C4 / 4];
-    if (flags & 0x10) {
-        char *root = g_pause_menu_state;
-        int value = *(int *)(*(char **)(root + 0x14) + 0xE0);
-        int status;
-        if (value != 0) {
-            *(int *)(root + 0x18) = value;
-        } else {
-            switch (*(int *)(root + 0x134)) {
-            case 0:
-                status = -1;
-                goto finish;
-            default:
-                break;
-            }
-        }
-        status = 0;
-finish:
-        return status;
+    if (flags & PAD_TRIANGLE) {
+        return menu_go_back();
     }
     if (flags & 0x900)
         result = 1;
     else {
         resident_list_menu_update_alt(flags);
-        if ((state[0x1C4 / 4] & 0x40) && g_resident_data_base[0]) {
-            char *entry = (char *)list_menu_get_selected_record((unsigned char *)(g_resident_data_base[0] + 0x3E1D8));
+        if ((state[0x1C4 / 4] & 0x40) && g_ui[0]) {
+            char *entry = (char *)list_menu_get_selected_record(&g_ui[0]->list_menu);
             struct { short unused; unsigned short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
             request.value = *(int *)(entry + 12);
@@ -138,7 +124,7 @@ finish:
 extern void resident_menu_draw_if_active_alt(void);
 
 /* Draws a third kind of menu page between the start and end of screen drawing. */
-int menu_page_draw_third(void) {
+int title_options_page_draw(void) {
     SetupGifPaging(0);
     resident_menu_draw_if_active_alt();
     DoGifPaging();
@@ -147,14 +133,14 @@ int menu_page_draw_third(void) {
 
 extern void list_menu_set_enabled(char *, int);
 extern void list_menu_set_record_table(char *, char *);
-extern char g_list_menu_record_table_second[];
+extern char g_title_options_rows[];
 
 /* Sets up the text of another menu page when the menu data is loaded. */
-int menu_page_text_init_second(void)
+int title_options_page_enter(void)
 {
-    if (g_resident_data_base[0] != 0) {
-        list_menu_set_enabled(g_resident_data_base[0] + 0x3E1D8, 1);
-        list_menu_set_record_table(g_resident_data_base[0] + 0x3E1D8, g_list_menu_record_table_second);
+    if (g_ui[0] != 0) {
+        list_menu_set_enabled(&g_ui[0]->list_menu, 1);
+        list_menu_set_record_table(&g_ui[0]->list_menu, g_title_options_rows);
     }
     return 0;
 }
@@ -163,7 +149,7 @@ extern int g_menu_input_flags;
 extern int resident_map_screen_update_layout(int);
 
 /* Draws a menu page using the current button state. */
-int menu_page_draw_with_pad_state(void) {
+int planets_map_update(void) {
     resident_map_screen_update_layout(g_menu_input_flags);
     return 0;
 }
@@ -171,7 +157,7 @@ int menu_page_draw_with_pad_state(void) {
 extern void resident_map_screen_draw(void);
 
 /* Draws a fourth kind of menu page between the start and end of screen drawing. */
-int menu_page_draw_fourth(void) {
+int planets_map_draw(void) {
     SetupGifPaging(0);
     resident_map_screen_draw();
     DoGifPaging();
@@ -181,13 +167,13 @@ int menu_page_draw_fourth(void) {
 extern int g_menu_choice;
 
 /* Clears the saved menu choice to "none". */
-int menu_clear_choice(void) {
+int planets_map_enter(void) {
     g_menu_choice = -1;
     return 0;
 }
 
 /* Does nothing and returns zero. */
-int menu_page_noop_second(void) {
+int planets_map_leave(void) {
     return 0;
 }
 
@@ -202,32 +188,17 @@ extern int stub_empty_23(void);
 extern int stub_empty_24(void);
 extern void data_set_small_value_and_refresh(int, int);
 extern int request_begin_slot(int, int, int, int, int);
-extern int resident_info_panel_update(int);
+extern int resident_planet_screen_update(int);
 
 /* Reads the buttons on the page-select menu: cancel closes, confirm picks the highlighted page and plays a sound or starts the change. */
-int menu_page_select_handle_input(void)
+int planet_info_update(void)
 {
     int result = 0;
     int flags = g_menu_input_flags;
-    if (flags & 0x10) {
-        char *root;
-        int value;
+    if (flags & PAD_TRIANGLE) {
         FadeToBlack(4);
         menu_set_pause_scale_inverse(4.0f);
-        root = g_pause_menu_state;
-        value = *(int *)(*(char **)(root + 0x14) + 0xE0);
-        if (value != 0) {
-            *(int *)(root + 0x18) = value;
-        } else {
-            switch (*(int *)(root + 0x134)) {
-            case 0:
-                result = -1;
-                goto finish;
-            default:
-                break;
-            }
-        }
-        result = 0;
+        result = menu_go_back();
     } else if (flags & 0xD00) {
         result = 1;
         g_selected_map_index = g_current_map_index;
@@ -249,18 +220,18 @@ int menu_page_select_handle_input(void)
             FadeToBlack(4);
         }
     } else {
-        resident_info_panel_update(flags);
+        resident_planet_screen_update(flags);
     }
 finish:
     return result;
 }
 
-extern void resident_radial_menu_destroy(void);
+extern void resident_planet_screen_draw(void);
 
 /* Draws a fifth kind of menu page between the start and end of screen drawing. */
-int menu_page_draw_fifth(void) {
+int planet_info_draw(void) {
     SetupGifPaging(0);
-    resident_radial_menu_destroy();
+    resident_planet_screen_draw();
     DoGifPaging();
     return 0;
 }
@@ -274,20 +245,6 @@ int menu_send_request(int first, int second) {
     return menu_process_request(first, second, result);
 }
 
-typedef struct {
-    char pad0[8];
-    int f08;
-    char pad1[8];
-    int f14;
-    int f18;
-    int f1C;
-    char pad2[0xF4 - 0x20];
-    int fF4;
-    int fF8;
-    int fFC;
-    int f100;
-    int f104;
-} Root;
 extern int g_save_menu_flags __attribute__((sda));
 extern char g_language __attribute__((sda));
 extern int g_map_targets[];
@@ -312,7 +269,7 @@ int menu_process_request(int type, int value, int *result)
         goto done;
     goto *g_menu_request_jump_table[type];
 set_next_page:
-    ((Root *)g_pause_menu_state)->f18 = value;
+    g_menu_system.next = value;
     goto done;
 request_with_panel_off:
     snd_play_from_global_bank(4, 0, 0);
@@ -328,58 +285,58 @@ request_with_panel_on:
     g_message_panel_flags = 1;
     goto done;
 enter_state_5: {
-    Root *root;
+    MenuSystem *root;
     int index = value >> 16;
     if (index != 0) {
-        Root *first = (Root *)g_pause_menu_state;
-        first->fFC = g_map_targets[index];
+        MenuSystem *first = &g_menu_system;
+        first->scene_moby = g_map_targets[index];
     }
-    root = (Root *)g_pause_menu_state;
-    root->f100 = root->f14;
-    root->f104 = root->f08;
-    root->f1C = 5;
-    root->fF4 = value & 0xFFFF;
+    root = &g_menu_system;
+    root->return_page = root->current;
+    root->return_kind = root->opened_as;
+    root->close_request = MENU_CLOSE_SCENE;
+    root->action_value = value & 0xFFFF;
     ret = 1;
     snd_play_menu_sound_if_enabled(0, 0x11);
     *result = 0;
     goto done;
 }
 enter_state_3: {
-    Root *root = (Root *)g_pause_menu_state;
-    root->fF4 = value;
-    root->f100 = root->f14;
-    root->f1C = 3;
-    root->f104 = root->f08;
+    MenuSystem *root = &g_menu_system;
+    root->action_value = value;
+    root->return_page = root->current;
+    root->close_request = MENU_CLOSE_MOVIE;
+    root->return_kind = root->opened_as;
     snd_play_menu_sound_if_enabled(0, 0x11);
     *result = 0;
 }
 enter_state_4: {
-    Root *root = (Root *)g_pause_menu_state;
-    root->f100 = root->f14;
-    root->f104 = root->f08;
-    root->f1C = 4;
-    root->fF4 = value;
+    MenuSystem *root = &g_menu_system;
+    root->return_page = root->current;
+    root->return_kind = root->opened_as;
+    root->close_request = MENU_CLOSE_MOVIE_IN_LANGUAGE;
+    root->action_value = value;
     ret = 1;
     snd_play_menu_sound_if_enabled(0, 0x11);
     *result = 0;
     goto done;
 }
 enter_state_6: {
-    Root *root = (Root *)g_pause_menu_state;
-    root->f100 = root->f14;
-    root->f104 = root->f08;
-    root->f1C = 6;
-    root->fF4 = value;
+    MenuSystem *root = &g_menu_system;
+    root->return_page = root->current;
+    root->return_kind = root->opened_as;
+    root->close_request = MENU_CLOSE_MOVIE_LANGUAGE_0;
+    root->action_value = value;
     ret = 1;
     snd_play_menu_sound_if_enabled(0, 0x11);
     *result = 0;
     goto done;
 }
 enter_state_7: {
-    Root *root = (Root *)g_pause_menu_state;
-    root->f100 = root->f14;
-    root->f104 = root->f08;
-    root->f1C = 7;
+    MenuSystem *root = &g_menu_system;
+    root->return_page = root->current;
+    root->return_kind = root->opened_as;
+    root->close_request = 7;
     ret = 1;
     snd_play_menu_sound_if_enabled(0, 0x11);
     *result = 0;
@@ -397,10 +354,10 @@ clear_settings_and_request:
     snd_play_from_global_bank(4, 0, 0);
     settings_store_four(0, 0, 0, 0);
     menu_set_size_limits(0, 0);
-    request_begin_slot(4, 1, 9, ((Root *)g_pause_menu_state)->f14, 0);
+    request_begin_slot(4, 1, 9, (int)g_menu_system.current, 0);
     goto done;
 request_type_11:
-    request_begin_slot(4, 1, 11, ((Root *)g_pause_menu_state)->f14, 0);
+    request_begin_slot(4, 1, 11, (int)g_menu_system.current, 0);
 done:
     return ret;
 }

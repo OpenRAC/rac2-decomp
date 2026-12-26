@@ -27,7 +27,7 @@ extern int math_ping_pong_blend_values(int a, int b, int c, int d, int e);
 extern void DrawFramebufferRect(int a, int b, int c, int d, int e, int f, int g);
 
 /* Draws the coloured frame around a menu panel at its current position. */
-void menu_panel_draw_frame(VEC **positionPtr)
+void item_list_draw_fade(VEC **positionPtr)
 {
     int left, top, bottom, right;
     int colour;

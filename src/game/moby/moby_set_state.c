@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/bouncing_debris2.h"
+#include "pvars/sweeping_laser.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -180,7 +182,7 @@ void part_spawn_random_direction_effect(s32 target, f32 low, f32 high) {
 }
 
 /* Writes a random direction vector with a random length between low and high. */
-void vec_random_direction(float *out, float low, float high)
+void vec_random_direction(BouncingDebris2Vars *out, float low, float high)
 {
     float length = math_random_float_range(low, high);
     float yaw = Fc3394786_FUN_002A7940();
@@ -189,11 +191,11 @@ void vec_random_direction(float *out, float low, float high)
 
     value = Fc3394786_FUN_00283180(yaw) * Fc3394786_FUN_00283198(pitch);
     value = value * length;
-    out[0] = value;
+    out->unk_00 = value;
     value = Fc3394786_FUN_00283198(yaw) * Fc3394786_FUN_00283198(pitch);
     value = value * length;
-    out[1] = value;
-    out[2] = Fc3394786_FUN_00283180(pitch) * length;
+    out->unk_04 = value;
+    out->unk_08 = Fc3394786_FUN_00283180(pitch) * length;
 }
 
 /* Cubic interpolation from start (t = 0) to end (t = 1), using the neighboring values before and
@@ -260,7 +262,7 @@ f32 math_cosine_blend (f32 start, f32 end, f32 t)
    *velocity. The drive saturates once the error reaches pi/20, max_speed of 0 means no speed
    limit, and the speed never exceeds the remaining angle. Returns the new heading. */
 float MobySpringTurn(family_27f9_object *moby,
-                                         float *velocity,
+                                         Moby *velocity,
                                          float target_angle, float acceleration, float damping, float max_speed)
 {
     float angle_error;
@@ -277,25 +279,25 @@ float MobySpringTurn(family_27f9_object *moby,
             drive = -1.0f;
         }
     }
-    old_velocity = velocity[0];
-    velocity[0] = old_velocity + (acceleration * drive - damping * old_velocity);
+    old_velocity = velocity->bsphere[0];
+    velocity->bsphere[0] = old_velocity + (acceleration * drive - damping * old_velocity);
     if (max_speed != 0.0f) {
-        if (velocity[0] > max_speed) {
-            velocity[0] = max_speed;
+        if (velocity->bsphere[0] > max_speed) {
+            velocity->bsphere[0] = max_speed;
         } else {
-            if (velocity[0] < -max_speed) {
-                velocity[0] = -max_speed;
+            if (velocity->bsphere[0] < -max_speed) {
+                velocity->bsphere[0] = -max_speed;
             }
         }
     }
-    if (F27f9be8e_FUN_00282C48(angle_error) < velocity[0]) {
-        velocity[0] = F27f9be8e_FUN_00282C48(angle_error);
+    if (F27f9be8e_FUN_00282C48(angle_error) < velocity->bsphere[0]) {
+        velocity->bsphere[0] = F27f9be8e_FUN_00282C48(angle_error);
     } else {
-        if (velocity[0] < -F27f9be8e_FUN_00282C48(angle_error)) {
-            velocity[0] = -F27f9be8e_FUN_00282C48(angle_error);
+        if (velocity->bsphere[0] < -F27f9be8e_FUN_00282C48(angle_error)) {
+            velocity->bsphere[0] = -F27f9be8e_FUN_00282C48(angle_error);
         }
     }
-    heading = F27f9be8e_FUN_00283B98(moby->heading, velocity[0]);
+    heading = F27f9be8e_FUN_00283B98(moby->heading, velocity->bsphere[0]);
     moby->heading = heading;
     return heading;
 }
@@ -743,7 +745,7 @@ f32 moby_update_aim_target_strength(s32 id, SourceView *src) {
 
 /* Queues a hit on every moby in a list except skip_moby, with a knockback vector pointing away
    from center: push_speed horizontally and lift_speed upward. */
-void moby_queue_knockback_for_nodes(void *attacker, Vec4f *center, int *targets, int count,
+void moby_queue_knockback_for_nodes(Moby *attacker, Vec4f *center, int *targets, int count,
                                         int skip_moby, int hit_flags, int t2, int t3,
                                         float damage, float push_speed, float lift_speed)
 {
@@ -760,7 +762,7 @@ void moby_queue_knockback_for_nodes(void *attacker, Vec4f *center, int *targets,
         float angle;
         if ((int)*target_ptr == skip_moby) continue;
         hit.i16 = (int)attacker;
-        hit.h26 = *(unsigned short *)((char *)attacker + 170);
+        hit.h26 = (unsigned short)attacker->oclass;
         hit.i20 = hit_flags;
         hit.f28 = damage;
         hit.i32 = hit_flags;
@@ -864,7 +866,7 @@ float math_spring_float_to_goal(float *value, float *velocity, float target_valu
 /* Moves a position toward a target point with a damped spring whose speed along that line is in
    *speed. Once within 1% of max_speed it snaps to the target, zeroes the speed and returns 0;
    otherwise it returns the remaining distance. */
-float vec_spring_to_target(void *pos, void *target, void *speed, float acceleration, float damping, float max_speed)
+float vec_spring_to_target(void *pos, SweepingLaserVars *target, void *speed, float acceleration, float damping, float max_speed)
 {
     float delta[4];
     float distance;
@@ -879,7 +881,7 @@ float vec_spring_to_target(void *pos, void *target, void *speed, float accelerat
     abs_distance = func_00282C48_9(distance);
     if (!(abs_distance < max_speed * 0.01f))
         return distance;
-    *(VecQuad *)pos = *(VecQuad *)target;
+    *(VecQuad *)pos = *(VecQuad *)target->unk_00;
     *(float *)speed = 0.0f;
     return *(float *)speed;
 }

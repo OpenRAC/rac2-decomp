@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/vector.h"
 
 
@@ -36,7 +37,7 @@ typedef struct {
 
 /* Advances the morph progress by the step, clamps it to its range, lerps the two
    position pairs into the destination vectors and updates the second morph. */
-void anim_step_morph(u8 *anim)
+void morph_update(UiMorph *anim)
 {
     MorphObject *morph = (MorphObject *)anim;
     float blend, inverse;

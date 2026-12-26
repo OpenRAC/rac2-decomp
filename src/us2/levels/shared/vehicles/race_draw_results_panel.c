@@ -31,7 +31,7 @@ extern RaceChallenge g_race_challenge_table[];
 extern char g_str_race_time_format_a[], g_str_race_time_format_b[], g_str_race_time_format_padded[], g_str_race_time_format_plain[];
 extern float FastSin(float), FastCos(float);
 extern void UpdateViewContext(void);
-extern void *table_find_by_id(void *, int);
+extern void *image_table_find(void *, int);
 extern void gfx_draw_scaled_object_two_axes(void *, float, unsigned int, float, float, float, float);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern char *GetLocalizedString(int);
@@ -126,13 +126,13 @@ int race_draw_results_panel_us2(void)
     centerf = (float)center;
     g_water_camera[44] = tangent;
     UpdateViewContext();
-    icon = table_find_by_id(g_popup_resource_table + 0x8710,0x45);
+    icon = image_table_find(g_popup_resource_table + 0x8710,0x45);
     py = (float)label_y(icon, 200.0f, g_race_hud_layout_scale, 0.5f, 1);
     scale = 0.92f;
     if (g_is_pal_video) scale = 0.9f;
     w = 1.0f;
     gfx_draw_scaled_object_two_axes(icon,centerf,0x60442d00,py,w,scale,(float)0);
-    icon = table_find_by_id(g_popup_resource_table + 0x8710,0x44);
+    icon = image_table_find(g_popup_resource_table + 0x8710,0x44);
     w = (float)label_y(icon, 200.0f, g_race_hud_layout_scale, 0.5f, 1);
     v = 1.0f;
     scale = 0.92f;
@@ -144,11 +144,11 @@ int race_draw_results_panel_us2(void)
     input = (unsigned char *)&g_pad_state;
     tint = 0x80f0f0f0;
     if (!(*(int *)(input + 0x1a0) & 0x2000)) tint = count;
-    icon = table_find_by_id(g_popup_resource_table+0x8710,0x4a);
+    icon = image_table_find(g_popup_resource_table+0x8710,0x4a);
     gfx_draw_scaled_object_two_axes(icon,259.0f,tint,(float)label_y(icon, 283.0f, g_race_hud_layout_scale, 0.5f, one),1.0f,1.0f,0.0f);
     tint = 0x80f0f0f0;
     if (!(*(int *)(input + 0x1a0) & 0x8000)) tint = count;
-    icon = table_find_by_id(g_popup_resource_table+0x8710,0x4b);
+    icon = image_table_find(g_popup_resource_table+0x8710,0x4b);
     gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)label_y(icon, 283.0f, g_race_hud_layout_scale, 0.5f, one),1.0f,1.0f,0.0f);
     if (controller->state != 3) {
         float projection_angle = *(float *)(vars+0x28c)*0.008726647f;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/charged_projectile_effects.h"
+#include "pvars/effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/damosel_orbit_boss_part.h"
@@ -159,7 +161,7 @@ void snd_stop_both_looping(void) {
 /* Per-frame update of the effect controller object. It sets up on the first frame, runs
    the active effect, and stops the looping sounds when they are no longer needed. */
 void effect_controller_update(Moby *moby) {
-    s32 *payload = moby->pvars;
+    EffectVars *payload = moby->pvars;
 
     effect_controller_init_link_table(moby);
     if (D_L23_001B1484_2 != 0) {
@@ -170,7 +172,7 @@ void effect_controller_update(Moby *moby) {
         } else if (mothership_is_blast_cooling_down() != 0) {
             hero_spawn_trail_effect(moby);
         } else {
-            payload[1] = 0;
+            payload->unk_04 = 0;
         }
         if (mothership_is_blast_timer_running() == 0) {
             s16 handle = g_effect_sound_handle_a;
@@ -299,7 +301,7 @@ extern s16 gfx_add_point_light(VecQuad *, s32, float, float);
    that side already has one. */
 u8 *charged_shot_create(u8 *owner, VecQuad *position) {
     Moby *obj;
-    u8 *payload;
+    ChargedProjectileEffectsVars *payload;
     s32 *word;
 
     obj = CreateMoby(0x1190 /* moby class 4496 */);
@@ -322,8 +324,8 @@ u8 *charged_shot_create(u8 *owner, VecQuad *position) {
         g_charged_shot_zero_words[0] = 0;
         g_charged_shot_flag[0] = 0;
         g_screen_effect[0] = 0;
-        *(s32 *)(payload + 0x10) = 0;
-        *(s16 *)(payload + 0x2C) = gfx_add_point_light(position, 0, 0.0f, 0.0f);
+        payload->unk_10 = 0;
+        payload->unk_2C = gfx_add_point_light(position, 0, 0.0f, 0.0f);
     }
     if (g_hero_special_mode != 0) {
         obj->flags = obj->flags | 0x100;
@@ -394,8 +396,8 @@ void boss_part_init_health(Moby *moby) {
         moby->draw_dist = 0xFF;
         moby->update_dist = 0xFF;
         moby->flags = moby->flags | 0x100;
-        vars->health_ratio = 2000.0f;
-        vars->unk_24 = 2000;
+        vars->info.health = 2000.0f;
+        vars->info.max_health = 2000;
         moby->parts_left = 0x3FF;
         moby_set_state(moby, 1, 0);
         moby->flags = moby->flags | 0x4000;
@@ -403,8 +405,8 @@ void boss_part_init_health(Moby *moby) {
         float t = g_mothership_max_health;
 
         if (t != 0.0f) {
-            vars->health_ratio = t;
-            vars->unk_24 = (s16)t;
+            vars->info.health = t;
+            vars->info.max_health = (s16)t;
         }
         moby_set_state(moby, 2, 0);
     }

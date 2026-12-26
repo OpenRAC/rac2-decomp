@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/moving_beam.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -23,7 +24,7 @@ void SpawnConfiguredImpactEffects_pal(Moby *object, void *point)
     float position[4];
     float normal[4];
     char query[48];
-    char *state = object->pvars;
+    MovingBeamVars *state = object->pvars;
     int i, effect, sign;
     *(VecQuad *)position = *(VecQuad *)point;
     if (g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].level) {
@@ -33,7 +34,7 @@ void SpawnConfiguredImpactEffects_pal(Moby *object, void *point)
         *(int *)(query + 32) = 1;
         *(char **)(query + 16) = object;
         *(float *)(query + 28) = g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]].damage_more[0];
-        *(VecQuad *)query = *(VecQuad *)state;
+        *(VecQuad *)query = *(VecQuad *)state->unk_00;
         vec_scale_to_length(query, query, 1.0f);
         *(float *)(query + 12) = HIT_PUSH_MARK;
         query[24] = 3;

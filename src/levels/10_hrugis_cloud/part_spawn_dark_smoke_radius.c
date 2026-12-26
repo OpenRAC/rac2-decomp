@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -22,15 +23,15 @@ extern float func_00309C80(int);
 
 /* Throws out one dark puff of smoke from the object, flying away at a random angle. The
    radius sets how far and how fast it goes. */
-void part_spawn_dark_smoke_radius(char *object, int joint, float radius) {
+void part_spawn_dark_smoke_radius(Moby *object, int joint, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     unsigned char *particle;
     unsigned char *data;
 
-    *(VecQuad *)initial = *(VecQuad *)(object + 0x10);
-    heading = func_003091E8(g_effect_camera.position[0] - *(float *)(object + 0x10),
-                            g_effect_camera.position[1] - *(float *)(object + 0x14));
+    *(VecQuad *)initial = *(VecQuad *)object->position;
+    heading = func_003091E8(g_effect_camera.position[0] - object->position[0],
+                            g_effect_camera.position[1] - object->position[1]);
     point[0] = initial[0] + func_003352B8(0, radius);
     point[1] = initial[1] + func_003352B8(0, radius);
     point[2] = initial[2] + func_003352B8(0, radius);

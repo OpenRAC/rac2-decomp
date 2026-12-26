@@ -1,18 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/flashing.h"
+#include "pvars/smolg_part_burst.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmolgPartBurstVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 timer;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-} SmolgPartBurstVars;
 
 extern s32 g_flashing_frame;
 
@@ -27,7 +19,7 @@ void flashing_update_pal(Moby *moby)
     s32 dark_color = 0x80404040;
     s32 bright_color = 0x80FFFFFF;
     s32 color;
-    s32 sub_object;
+    FlashingVars *sub_object;
 
     counter = counter + value;
     value = counter % period;
@@ -37,8 +29,8 @@ void flashing_update_pal(Moby *moby)
         color = bright_color;
     moby->glow_color = color;
     sub_object = (s32)moby->pvars;
-    *(u32 *)(sub_object + 0x8C) |= 1;
-    *(u16 *)(sub_object + 0x3E) |= 8;
+    sub_object->unk_8C |= 1;
+    *(u16 *)&sub_object->info.unk_1E |= 8;
     moby->update_dist = 0;
 }
 
@@ -86,7 +78,7 @@ void part_burst_update_pal(Moby *obj)
         qcopy(&position, obj->position);
         euler_to_matrix(matrix, obj->rot);
         vec_clear_128(&velocity);
-        velocity.f[0] = *(float *)state * (g_burst_l17_speed_scale * 3.0f) * 0.020000001f;
+        velocity.f[0] = state->unk_00 * (g_burst_l17_speed_scale * 3.0f) * 0.020000001f;
         FastVecScale(&jitter, &jitter, velocity.f[0] * g_burst_jitter_scale);
         transform_vector(&velocity, &velocity, matrix);
         add_vectors(&random, &velocity, &jitter);

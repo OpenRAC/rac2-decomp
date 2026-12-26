@@ -1,12 +1,6 @@
 #include "common.h"
+#include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionVars {
-    /* 0x00 */ u8 pad_00[0x44];
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
-} MissionVars;
 
 /* func_L05_00420360: draws a Feltzin System HUD panel: two sprites, the counter line, a wrapped text
    box, the count line (its own text when the count is zero) and two option labels. The same code as
@@ -30,7 +24,7 @@ extern s32 g_feltzin_reward_table[][3] SDATA(D_L05_001B13F8);
 
 extern f32 IntToFloat(s32);
 extern s32 FloatToInt(f32);
-extern void *table_find_by_id(void *, s32);
+extern void *image_table_find(void *, s32);
 extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
@@ -39,7 +33,7 @@ extern s32 text_draw_centered_medium(s32, s32, u64, char *, s32);
 extern s32 text_print_wrapped_default(s32, s32, s32, s32, u64, u8 *, s32);
 extern void text_draw_medium(s32, s32, u64, char *, s32);
 
-/* The shape of scaled_screen_coord in src/game/ui/menus/menu_page_draw_9.c, with this level's display scale. */
+/* The shape of scaled_screen_coord in src/game/ui/menus/old_options_page_draw.c, with this level's display scale. */
 static __inline__ s32 screen_coord(s32 mode, f32 value, f32 offset)
 {
     f32 scaled = value * g_screen_l05_scale + 0.5f;
@@ -82,9 +76,9 @@ s32 hud_draw_feltzin_mission_reward(void) {
     s32 x, y, reward, tier;
 
     if (g_feltzin_mission_data != 0) {
-        sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x45);
+        sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x45);
         gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_screen_l05_scale, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-        sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x44);
+        sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x44);
         gfx_draw_scaled_object(sprite, center_x, (f32)label_y(sprite, 200.0f, g_screen_l05_scale, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
         sprintf(line, GetLocalizedString(0x2F72), g_feltzin_selected_entry + 1);
         text = GetLocalizedString(0x2F93);
@@ -122,8 +116,6 @@ s32 hud_draw_feltzin_mission_reward(void) {
 /* Built with -G8: the level's reset flag is reached through $gp in retail (level 5's $gp
    base is 0x1AEFF0, so `sw $zero,0x23F4($gp)` is 0x001B13E4). */
 
-
-
 extern s32 func_003062A0(u8 *a0);
 
 extern void func_002FF9F8(s32 a0);
@@ -142,17 +134,17 @@ extern s32 g_feltzin_failure_flag __attribute__((sda));
    gadget lookup for one of the two fixed item strings and forwards it to the dispatcher. */
 void feltzin_mission_handle_failure(Moby *actor, s32 mission)
 {
-    MissionVars *vars = actor->pvars;
+    FeltzinChallengeVars *vars = actor->pvars;
 
-    if (func_003062A0(&vars->unk_48) == 0) {
+    if (func_003062A0(&vars->timer_48) == 0) {
         if (mission == 1)
             thrown_object_update(func_0030CBA8(0x31C9), -1);
         else if (mission == 3)
             thrown_object_update(func_0030CBA8(0x31DE), -1);
     } else {
         /* The two stores are written against the retail order: 0x48 first. */
-        vars->unk_48 = 0x96;
-        vars->unk_44 = 0x1C20;
+        vars->timer_48 = 0x96;
+        vars->timer_44 = 0x1C20;
         func_002FF9F8(0x1E);
         feltzin_challenge_reset(actor);
         func_0037B210();

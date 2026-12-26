@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/collectible_spot.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -32,7 +33,7 @@ extern void DeleteMoby(void *);
 void collectible_spot_update(Moby *moby) {
     float position[4];
     float rotation[4];
-    int *childIds = moby->pvars;
+    CollectibleSpotVars *childIds = moby->pvars;
     int count, slot;
     VoicePoolRow *record;
     u8 *counter;
@@ -60,17 +61,17 @@ void collectible_spot_update(Moby *moby) {
     }
     if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
         if (g_current_map_index == 11) {
-            record = VOICE_ROW(childIds[8]);
+            record = VOICE_ROW(childIds->slot);
             if ((int)record->voice.moby != (int)g_hero.moby || record->voice.state == VOICE_FREE)
-                childIds[8] = snd_start_in_slot(27, 6, (int)g_hero.moby);
+                childIds->slot = snd_start_in_slot(27, 6, (int)g_hero.moby);
         }
     } else {
-        slot = childIds[8];
+        slot = childIds->slot;
         if (slot != -1) {
             record = VOICE_ROW(slot);
             if ((int)record->voice.moby == (int)g_hero.moby && record->voice.state) snd_stop_voice(slot);
         }
-        childIds[8] = -1;
+        childIds->slot = -1;
     }
     if (!flag_is_third_pending_set(moby)) {
         u16 id = (u16)moby->uid;
@@ -85,7 +86,7 @@ void collectible_spot_update(Moby *moby) {
     }
 cleanup:
     for (count = 0; count < 8; count++) {
-        if (childIds[count] != -1) DeleteMoby(g_moby_l11_table + childIds[count] * 0x100);
+        if (((int *)childIds)[count] != -1) DeleteMoby(g_moby_l11_table + ((int *)childIds)[count] * 0x100);
     }
     {
         int counter_id = (u16)moby->uid;
@@ -98,12 +99,12 @@ cleanup:
         }
     }
     {
-        int final_slot = childIds[8];
+        int final_slot = childIds->slot;
         if (final_slot != -1) {
             record = VOICE_ROW(final_slot);
             if ((int)record->voice.moby == (int)g_hero.moby && record->voice.state) snd_stop_voice(final_slot);
         }
-        childIds[8] = -1;
+        childIds->slot = -1;
         DeleteMoby(moby);
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/breakable_object4327.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void vec_local_offset_to_world(void *, void *, float, float, float);
@@ -21,7 +22,7 @@ extern float g_break_piece_params_a[2] __attribute__((sda));
 /* Breakable object: waits to be hit, then bursts into smoke, sparks and pieces and removes itself. */
 void breakable_l09_object_update(Moby *obj) {
     float offset[4], first[4], second[4], velocity[4], extra[4];
-    char *data = obj->pvars;
+    BreakableObject4327Vars *data = obj->pvars;
     *(VecQuad *)offset = 0;
     offset[1] = 5.0f;
     offset[2] = 18.0f;
@@ -36,7 +37,7 @@ void breakable_l09_object_update(Moby *obj) {
         moby_set_state(obj,1,-1);
         break;
     case 1:
-        if (moby_get_hit(obj,0x4010000,0) && !*(int *)data) moby_set_state(obj,2,-1);
+        if (moby_get_hit(obj,0x4010000,0) && !data->unk_00) moby_set_state(obj,2,-1);
         obj->hit_slot = MOBY_NO_HIT;
         break;
     case 2:

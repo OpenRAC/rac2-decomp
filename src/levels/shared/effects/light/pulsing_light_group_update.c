@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/pulsing_light_group.h"
 #include "structs/moby.h"
 
 /* func_L12_00424078 is a unit of its own: -g (config/cflags.txt) gives the line label that
@@ -23,7 +24,7 @@ extern int PulseColor(int, int, float);
  * the period in word 8. */
 /* Makes a group of lights pulse between two colours once the group is switched on. */
 void pulsing_light_group_update(Moby *obj) {
-    int *vars = obj->pvars;
+    PulsingLightGroupVars *vars = obj->pvars;
     int i;
     int n;
     int first;
@@ -36,20 +37,20 @@ void pulsing_light_group_update(Moby *obj) {
     switch (obj->state) {
     case 0:
         n = 0;
-        first = vars[3] << 24; first |= vars[2] << 16; first |= vars[1] << 8; first |= vars[0];
-        vars[10] = first;
-        second = vars[7] << 24; second |= vars[6] << 16; second |= vars[5] << 8; second |= vars[4];
-        vars[11] = second;
-        vars[9] = 0;
-        if (vars[12] != -1) {
-            vars[9] = 1;
+        first = vars->unk_0C << 24; first |= vars->unk_08 << 16; first |= vars->unk_04 << 8; first |= vars->unk_00;
+        vars->color_a = first;
+        second = vars->unk_1C << 24; second |= vars->unk_18 << 16; second |= vars->unk_14 << 8; second |= vars->unk_10;
+        vars->color_b = second;
+        vars->unk_24 = 0;
+        if (vars->unk_30 != -1) {
+            vars->unk_24 = 1;
             do {
                 if (++n >= 4) break;
-                if (vars[12 + n] == -1) break;
-                vars[9]++;
+                if (((int *)vars)[12 + n] == -1) break;
+                vars->unk_24++;
             } while (1);
         }
-        if (vars[9]) {
+        if (vars->unk_24) {
             STUB_printf(g_str_pulsing_light_debug_a, obj->uid);
             func_L12_0031E1D0(obj, 2, -1);
         } else {
@@ -63,19 +64,19 @@ void pulsing_light_group_update(Moby *obj) {
             do {
                 member = g_moby_list_start[0] + ((*(u16 *)ids & 0x7FFF) << 8);
                 if (member[0x31]) {
-                    period = vars[8];
+                    period = vars->period;
                     phase = IntToFloat(g_frame_l12_counter % period) * 6.2831855f / IntToFloat(period) - 3.1415927f;
-                    *(int *)(member + 0x78) = PulseColor(vars[10], vars[11], phase);
+                    *(int *)(member + 0x78) = PulseColor(vars->color_a, vars->color_b, phase);
                 }
             } while (*ids++ >= 0);
         }
     case 2:
-        for (i = 0; i < vars[9]; i++) {
-            u8 *target = g_moby_list_start[0] + (vars[12 + i] << 8);
+        for (i = 0; i < vars->unk_24; i++) {
+            u8 *target = g_moby_list_start[0] + (((int *)vars)[12 + i] << 8);
             if (target[0x31]) {
-                period = vars[8];
+                period = vars->period;
                 phase = IntToFloat(g_frame_l12_counter % period) * 6.2831855f / IntToFloat(period) - 3.1415927f;
-                *(int *)(target + 0x78) = PulseColor(vars[10], vars[11], phase);
+                *(int *)(target + 0x78) = PulseColor(vars->color_a, vars->color_b, phase);
             }
         }
         break;

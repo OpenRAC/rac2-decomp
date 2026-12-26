@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_US2_L17_004203E8, the USA v2.00 copy of func_L17_0041ED58: the same C, where rename func_002B0A18 becomes func_US2_002B1880; rename func_00288E18 becomes func_US2_00289840. */
 #include "common.h"
+#include "pvars/proximity_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -50,7 +51,7 @@ extern int subtitle_request_voice_line_us2(int,int);
    that entity dies. */
 void UpdateProximityPickup_us2(Moby *moby)
 {
-    int *vars=moby->pvars;
+    ProximityPickupVars *vars=moby->pvars;
     unsigned short id;
     unsigned char *position;
     int n,sign,count;
@@ -95,10 +96,10 @@ void UpdateProximityPickup_us2(Moby *moby)
                     counter=(((short)pickup_id>>1)+(g_current_map_index<<10))+g_moby_nibble_table;
                     if((*counter&7)!=7)++*counter;
                 }
-                if(*(int *)vars!=-1) {
+                if(vars->unk_00!=-1) {
                     ((unsigned short *)moby)[0x1a]|=1;
                     moby->in_view=0;
-                    moby_set_flag_bit(&entity_base_ptr[*vars],1);
+                    moby_set_flag_bit(&entity_base_ptr[vars->unk_00],1);
                     moby_set_state(moby,1,-1);
                 } else goto remove_self;
             }
@@ -109,9 +110,9 @@ remove_self:
     DeleteMoby(moby);
     return;
 inactive:
-    if(*(int *)vars!=-1) {
+    if(vars->unk_00!=-1) {
         int state;
-        state=entity_base_gp[*vars].state;
+        state=entity_base_gp[vars->unk_00].state;
         if(state==0xfe)goto dead;
         if(state!=0xfd)goto done;
     }

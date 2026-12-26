@@ -3,6 +3,7 @@
    func_L01_0031AB20 becomes func_PAL_L01_0031C9C0, func_0032C700 becomes func_PAL_L00_003FB330
    and func_L02_003D02F0 becomes func_PAL_L02_003D4340. */
 #include "common.h"
+#include "pvars/countdown_explosive.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 extern int g_arena_l02_active_flag NOT_SDA;
@@ -27,7 +28,7 @@ extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, 
 /* Drives the timed platform through activation, falling, detonation and respawn. */
 void UpdateCountdownExplosive_pal(char *self) {
     Vec4 point;
-    char *state;
+    CountdownExplosiveVars *state;
     float shake, radius;
     int timer, hits, i, old;
     if (g_arena_l02_active_flag) return;
@@ -35,39 +36,39 @@ void UpdateCountdownExplosive_pal(char *self) {
     switch (((u8 *)self)[0x20]) {
     case 0:
         ((u8 *)self)[0x30] = 0xFF; *(u16 *)(self + 0x34) |= 0x1000;
-        *(float *)(state + 0x84) = 2.75f; *(float *)(state + 0xE0) = 0.333f;
-        *(u32 *)(state + 0x70) |= 6; ((u8 *)self)[0x20] = 1;
+        state->unk_84 = 2.75f; state->radius = 0.333f;
+        state->unk_70 |= 6; ((u8 *)self)[0x20] = 1;
         *(float *)(self + 0x18) = coll_probe_ground_height_below((self + 0x10), 0, 0.5f) + 0.7f;
-        if (g_hit_l02_result) *(float *)(state + 0x88) = 14.5f;
-        else *(float *)(state + 0x88) = 10.0f;
-        qcopy(state + 0xA0,(self + 0x10));
+        if (g_hit_l02_result) state->unk_88 = 14.5f;
+        else state->unk_88 = 10.0f;
+        qcopy(state->unk_A0,(self + 0x10));
         break;
     case 1:
-        pushable_moby_update_pal(self, state + 0x50, -1, 0.5f, 0.5f, 0.1f);
+        pushable_moby_update_pal(self, (char *)state + 0x50, -1, 0.5f, 0.5f, 0.1f);
         if (g_actor_stop_flag) { g_actor_stop_flag = 0; moby_set_state((u8 *)self, 5, -1); break; }
         if (g_hero.lock_moby != self) break;
         g_moby_link_id = 0xFFFF; moby_set_state((u8 *)self, 2, -1);
-        *(int *)(state + 0xD4) = FloatToInt((*(float *)(state + 0xC0) * 300.0f + 2.0f) * 0.16666667f);
+        state->timer = FloatToInt((state->unk_C0 * 300.0f + 2.0f) * 0.16666667f);
         break;
     case 2:
-        if (flag_set_first_pending((u8 *)self)) *(int *)(state + 0xDC) = 0;
-        pushable_moby_update_pal(self, state + 0x50, -1, 0.5f, 0.5f, 0.1f);
-        if (*(int *)(state + 0xC4) != -1 && g_hero.lock_moby == self) grab_target_update_highlight_pal(self);
-        timer = *(int *)(state + 0xD4);
+        if (flag_set_first_pending((u8 *)self)) state->unk_DC = 0;
+        pushable_moby_update_pal(self, (char *)state + 0x50, -1, 0.5f, 0.5f, 0.1f);
+        if (state->cuboid_index != -1 && g_hero.lock_moby == self) grab_target_update_highlight_pal(self);
+        timer = state->timer;
         if (timer % 50 == 8 || (timer < 100 && timer % 25 == 8)) snd_play_from_class_bank(1, 0, self, 0x1F9);
-        if (fast_dec_word_timer((int *)(state + 0xD4))) { moby_set_state((u8 *)self, 5, -1); break; }
+        if (fast_dec_word_timer((int *)&state->timer)) { moby_set_state((u8 *)self, 5, -1); break; }
         if (flag_is_third_pending_set((u8 *)self)) moby_set_state((u8 *)self, 3, -1);
         break;
     case 4:
-        FastVecAdd((self + 0x10), (self + 0x10), state + 0xB0);
-        *(float *)(state + 0xB8) -= 0.006f;
+        FastVecAdd((self + 0x10), (self + 0x10), state->unk_B0);
+        state->unk_B0[2] -= 0.006f;
         hits = 0; i = 0;
         do {
             qcopy(&point,(self + 0x10));
             point.f[2] += (float)i; ++i;
-            if (coll_test_point(&point, 0, self, *(float *)(state + 0xE0))) hits = 1;
+            if (coll_test_point(&point, 0, self, state->radius)) hits = 1;
         } while (i < 1);
-        if (hits || *(float *)(self + 0x18) < *(float *)(state + 0xA8) - 1.0f) moby_set_state((u8 *)self, 5, -1);
+        if (hits || *(float *)(self + 0x18) < state->unk_A0[2] - 1.0f) moby_set_state((u8 *)self, 5, -1);
         if (*(float *)((self + 0x10)) < 2 || *(float *)((self + 0x10)) > 1021 || *(float *)(self + 0x14) < 2 ||
             *(float *)(self + 0x14) > 1021 || *(float *)(self + 0x18) < 2 || *(float *)(self + 0x18) > 1021)
             moby_set_state((u8 *)self, 6, -1);
@@ -86,18 +87,18 @@ void UpdateCountdownExplosive_pal(char *self) {
             }
         }
         coll_sweep_from_object(self, (float)*(u16 *)(self + 0x96) * 0.6f, (float *)((self + 0x10)), 0x830000, 5.0f, 1.0f, 0, 1, 0);
-        if (g_hit_l02_result && *(short *)(g_hit_l02_result + 0xAA) == 0xC82) math_step_int_toward_target((int *)(state + 0xE4), 0, 4);
+        if (g_hit_l02_result && *(short *)(g_hit_l02_result + 0xAA) == 0xC82) math_step_int_toward_target((int *)&state->unk_E4, 0, 4);
         if (*(u16 *)(self + 0x96) < 9) break;
-        old = *(int *)(state + 0xE4); *(int *)(state + 0xE4) = old + 1;
+        old = state->unk_E4; state->unk_E4 = old + 1;
         if (old + 1 >= 8) {
             radius = (float)(old - 6) * 0.09514286f + 0.333f;
-            *(float *)(state + 0xE0) = radius;
-            if (radius > 1) *(float *)(state + 0xE0) = 1;
-        } else *(float *)(state + 0xE0) = 0.333f;
+            state->radius = radius;
+            if (radius > 1) state->radius = 1;
+        } else state->radius = 0.333f;
         coll_sweep_from_object(self, 6.0f, (float *)((self + 0x10)), 0x830000, 10.0f, 1.0f, 0, 1, 0);
         moby_set_state((u8 *)self, 6, -1); break;
     case 6:
-        qcopy(&point,state + 0xA0); point.f[2] += 0.7f;
+        qcopy(&point,state->unk_A0); point.f[2] += 0.7f;
         if (!coll_test_point(&point, 5, self, 0.75f)) platform_respawn_timed(self);
         break;
     case 3: default: break;
@@ -107,8 +108,8 @@ void UpdateCountdownExplosive_pal(char *self) {
         *(float *)(self + 0xF8) = FastAddRotations(*(float *)(self + 0xF4), 0.018151427f);
         if (((u8 *)self)[0x20] == 1) *(int *)(self + 0x78) = g_platform_pulse_colors[0];
         else {
-            *(float *)(state + 0xD8) = FastAddRotations(*(float *)(state + 0xD8), 0.25132746f);
-            *(int *)(self + 0x78) = PulseColor(g_platform_pulse_colors[1], g_platform_pulse_colors[2], *(float *)(state + 0xD8));
+            state->phase = FastAddRotations(state->phase, 0.25132746f);
+            *(int *)(self + 0x78) = PulseColor(g_platform_pulse_colors[1], g_platform_pulse_colors[2], state->phase);
         }
     }
     ++*(u16 *)(self + 0x96);

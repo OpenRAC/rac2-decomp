@@ -23,13 +23,8 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/flying_creature.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JammingCreatureTickVars {
-    /* 0x00 */ u8 pad_00[0x27C];
-    /* 0x27C */ f32 angle;
-} JammingCreatureTickVars;
 
 extern s8 ref_L26_003DC048_00[];
 extern void ref_L26_003DC048_01(s8 *);
@@ -39,12 +34,12 @@ extern void ref_L26_003DC048_04(s8 *, s8 *, s32, s8 *, f32);
 
 /* Counts down two timers, eases a turning angle towards its goal and keeps the age counter going up. */
 void creature_tick_timers(Moby *moby) {
-    JammingCreatureTickVars *vars;
+    FlyingCreatureVars *vars;
     f32 angle;
     u16 age;
 
     vars = moby->pvars;
-    ref_L26_003DC048_01((s8 *)vars + 0x220);
+    ref_L26_003DC048_01(&vars->unk_220);
     ref_L26_003DC048_01((s8 *)vars + 0x222);
     ref_L26_003DC048_02(moby, (s8 *)vars + 0x278);
     if (moby->behavior == 2) {

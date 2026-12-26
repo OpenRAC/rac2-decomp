@@ -5,6 +5,7 @@
    blends the instance's colors and vectors from the state timer, steps the timer, and
    handles the hero hit loop and the sound slots. Needs -g and -ffast-math (min/max). */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -12,9 +13,9 @@
 
 
 /* the frame counter of the effect moby, a u16 at +0x96 */
-static inline u16 moby_timer(char *m)
+static inline u16 moby_timer(Moby *m)
 {
-    return *(u16 *)(m + 0x96);
+    return m->state_time;
 }
 
 /* the moby's per-instance variables (m + 0x68) */

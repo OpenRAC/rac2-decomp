@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/destructible_smoke_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void FastVecScale(void *,void *,float);
@@ -22,7 +23,7 @@ extern int g_destructible_smoke_group_bit __attribute__((sda));
 void destructible_smoke_burst_update(Moby *object)
 {
     VecQuad position[1],velocity[1],zero[1];
-    int *state=object->pvars;
+    DestructibleSmokeBurstVars *state=object->pvars;
     *(VecQuad *)position=0;
     *(VecQuad *)velocity=0;
     ((float *)position)[0]=13.0f;
@@ -35,8 +36,8 @@ void destructible_smoke_burst_update(Moby *object)
         break;
     case 1:
         FastVecScale(position,position,object->scale);
-        state[1]=(int)part_spawn_object_following_effect(position,object,0x28202080u,-1,1,2,0,0x60,object->scale*3780000.0f,0.75f);
-        if(moby_get_hit(object,0x4010000u,0)!=0 && state[0]==0) moby_set_state((unsigned char *)object,2,-1);
+        state->child=(int)part_spawn_object_following_effect(position,object,0x28202080u,-1,1,2,0,0x60,object->scale*3780000.0f,0.75f);
+        if(moby_get_hit(object,0x4010000u,0)!=0 && state->unk_00==0) moby_set_state((unsigned char *)object,2,-1);
         object->hit_slot=MOBY_NO_HIT;
         break;
     case 2:
@@ -45,25 +46,25 @@ void destructible_smoke_burst_update(Moby *object)
         *(VecQuad *)zero=0;
         vec_local_offset_to_world(object,(char *)position,13.0f,0.0f,14.0f);
         SpawnExplosionEffects(object,zero,position,0.0f,0.0f,10,3,5,0.0f,-1,1.0f,9.0f,0.75f,0.0f,0,0,-1,0,0x810001);
-        if(state[1]!=0) part_kill((void *)state[1]);
+        if(state->child!=0) part_kill((void *)state->child);
         moby_l00_spawn_child(object,0x10f2,0);
         object->collision=0;
         object->in_view=0;
         object->flags|=MOBY_HIDDEN;
-        state[2]=100;
+        state->unk_08=100;
         moby_set_state((unsigned char *)object,3,-1);
         break;
     case 3:
-        if(state[2]>80) {
+        if(state->unk_08>80) {
             FastVecScale(velocity,velocity,0.5f);
             part_l00_spawn_spark_burst(object,position,0.0f,velocity,0.05000000447f,4,1,1.0f,5.0f,1.0f);
         }
-        if(fast_dec_word_timer(state+2)!=0) {
+        if(fast_dec_word_timer((int *)&state->unk_08)!=0) {
             FastVecScale(velocity,velocity,0.3333333433f);
             ((float *)velocity)[2]*=0.3333333433f;
             part_l00_spawn_spark_burst(object,position,0.0f,velocity,0.05000000447f,math_random_int_range(3,6),1,0.5f,15.0f,1.0f);
             part_l00_spawn_spark_burst(object,position,0.0f,velocity,0.05000000447f,math_random_int_range(3,6),0,0.5f,15.0f,1.0f);
-            state[2]=math_random_int_range(30,80);
+            state->unk_08=math_random_int_range(30,80);
         }
         break;
     }

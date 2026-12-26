@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/destructible_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DestructibleBurstVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 timer;
-} DestructibleBurstVars;
 
 extern char g_destructible_burst_params_c[8] __attribute__((sda));
 extern char g_destructible_burst_params_b[8] __attribute__((sda));
@@ -38,7 +33,7 @@ void destructible_burst_update(Moby *self) {
             else self->glow_color = 0x7F4C6C01;
             st->timer = 2;
         }
-        if (moby_get_hit(self, 0x04010000, 0) && *(s32 *)st == 0)
+        if (moby_get_hit(self, 0x04010000, 0) && st->unk_00 == 0)
             moby_set_state(self, 2, -1);
         self->hit_slot = MOBY_NO_HIT;
         break;

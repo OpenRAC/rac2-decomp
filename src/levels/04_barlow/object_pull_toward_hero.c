@@ -1,15 +1,6 @@
 #include "common.h"
+#include "pvars/gadgetron_hound.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowObjectPullVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x1EC];
-    /* 0x220 */ f32 unk_220;
-    /* 0x224 */ u8 pad_224[0xC];
-    /* 0x230 */ f32 unk_230;
-} BarlowObjectPullVars;
 
 extern void FastVecSub(char *, char *, char *);
 
@@ -34,7 +25,7 @@ extern float IntToFloat(int);
 /* Pulls the object toward the hero while it shrinks. Returns 1 when the hero is gone or can no longer be followed. */
 int object_pull_toward_hero(Moby *object) {
     float delta[4];
-    BarlowObjectPullVars *data = object->pvars;
+    GadgetronHoundVars *data = object->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
@@ -71,7 +62,7 @@ int object_pull_toward_hero(Moby *object) {
         ratio = object->scale / data->unk_230;
         if (ratio > 1.0f)
             ratio = 1.0f;
-        scale = g_pull_base_scale + (data->unk_30 - g_pull_base_scale) * ratio;
+        scale = g_pull_base_scale + (data->info.aim_height - g_pull_base_scale) * ratio;
         {
             u8 *hero = g_hero_l04_moby;
             data->unk_220 = scale;

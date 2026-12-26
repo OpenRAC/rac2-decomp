@@ -3,16 +3,9 @@
    becomes func_PAL_L01_003C05E8; func_002A6C58 becomes func_PAL_002A7650; func_002A7470 becomes
    func_PAL_002A7E68. */
 #include "common.h"
+#include "pvars/breakable_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BreakableDebrisVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 distance;
-    /* 0x54 */ f32 unk_54;
-} BreakableDebrisVars;
-
 
 extern float math_random_float_range(float, float), math_random_angle(void), FastAddRotations(float, float);
 extern void DeleteMoby(void *);

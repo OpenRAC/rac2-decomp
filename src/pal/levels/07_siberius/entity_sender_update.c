@@ -1,21 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/siberius_entity_sender.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntitySenderVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 cuboid_index;
-    /* 0x08 */ u8 pad_08[0x8];
-    /* 0x10 */ s32 platform;
-    /* 0x14 */ s32 timer;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-} SiberiusEntitySenderVars;
 
 extern float coll_get_ground_distance_below(void *, void *, void *);
 extern char *moby_get_private_value_2(void *);
@@ -87,7 +76,7 @@ void entity_sender_update_pal(Moby *moby)
     case 2:
         if (flag_set_first_pending(moby) && moby->next_seq!=1) anim_start_blended_pal(moby,1,0,17);
         if (fast_dec_word_timer(&vars->timer)) {
-            target=entity_find_last_idle_member(*(int *)vars,&count);
+            target=entity_find_last_idle_member(vars->group,&count);
             if (target) {
                 *(VecQuad *)point_a=0;
                 point_a[2]=0.7f;

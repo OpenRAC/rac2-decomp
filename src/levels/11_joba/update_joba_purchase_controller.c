@@ -1,28 +1,9 @@
 #include "common.h"
+#include "pvars/joba_purchase.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateJobaPurchaseControllerVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ u8 pad_11C[0x2];
-    /* 0x11E */ s16 timer_11E;
-    /* 0x120 */ s32 cuboid_index;
-    /* 0x124 */ s32 unk_124;
-} UpdateJobaPurchaseControllerVars;
 
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_inventory_have_flags, g_unlocked_item_flags;
@@ -81,7 +62,7 @@ void UpdateJobaPurchaseController(Moby *object) {
     float destination[4] __attribute__((aligned(16)));
     float origin[4] __attribute__((aligned(16)));
     float difference[4] __attribute__((aligned(16)));
-    UpdateJobaPurchaseControllerVars *vars = object->pvars;
+    JobaPurchaseVars *vars = object->pvars;
     int index, tracking;
     float rate;
     float yaw, pitch, distance, yaw_offset, pitch_offset, heading;
@@ -212,10 +193,10 @@ void UpdateJobaPurchaseController(Moby *object) {
         if (pitch > 0.52359885f) pitch = 0.52359885f;
         else if (pitch < -0.52359885f) pitch = -0.52359885f;
         vars->pitch = pitch;
-        vars->unk_68 = yaw * 0.6f;
-        vars->unk_E8 = yaw * 0.4f;
+        vars->unk_068 = yaw * 0.6f;
+        vars->unk_0E8 = yaw * 0.4f;
     }
-    if (g_unlocked_item_flags) vars->unk_70 = 2.75f;
+    if (g_unlocked_item_flags) vars->unk_070 = 2.75f;
     for (index = 0; index < 2; index++)
         moby_update_eased_node((char *)object, (u8 *)vars + index * 0x80, (char *)index, rate, 0.3f);
     return;

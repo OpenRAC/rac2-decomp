@@ -13,7 +13,7 @@ extern float g_projectile_spawn_scale __attribute__((sda));
 extern int g_spark_particle_texture_a __attribute__((sda)), g_spark_particle_texture_b __attribute__((sda));
 extern char g_particle_spawn_template[] __attribute__((sda)) NOT_SDA;
 /* Spawns a museum projectile with a given velocity, points it along its flight direction and adds a trail of particles. */
-char *museum_projectile_spawn(char *owner, float *velocity, void *position, int type, float scale) {
+char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int type, float scale) {
     Moby *moby = func_316A50(0x11EA /* moby class 4586 */);
     char *vars;
     float angle, size;
@@ -23,7 +23,7 @@ char *museum_projectile_spawn(char *owner, float *velocity, void *position, int 
         moby->in_view = 1;
         moby->unk_BC = type;
         moby->state = 0;
-        *(unsigned long long *)&moby->light = *(unsigned long long *)(owner + 0x38);
+        *(unsigned long long *)&moby->light = owner->light;
         qcopy(moby->position, position);
         vars = moby->pvars;
         qcopy(vars, velocity);

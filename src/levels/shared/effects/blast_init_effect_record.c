@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 typedef struct { VecQuad pos; VecQuad dir; float target[4]; int owner, kind, busy; float scale; int state, count, pad[2]; } EffectRecord;
@@ -15,7 +16,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern float FastAddRotations(float a, float b);
 
 /* Takes a free blast record for the owner and fills it, then adds 48 pieces around it. */
-void blast_init_effect_record(char *owner, int kind, void *target_pos, void *start_vec, float scale)
+void blast_init_effect_record(Moby *owner, int kind, void *target_pos, void *start_vec, float scale)
 {
     EffectRecord *base = g_blast_effect_records;
     EffectRecord *rec;
@@ -33,7 +34,7 @@ void blast_init_effect_record(char *owner, int kind, void *target_pos, void *sta
             rec->busy = 0;
             qcopy(rec, start_vec);
             qcopy(rec->target, target_pos);
-            rec->target[2] = *(float *)((char *)owner + 0x18);
+            rec->target[2] = owner->position[2];
             vec_scale_to_length((char *)&local, (char *)start_vec, 2.0f);
             FastVecAdd((char *)&local, (char *)&local, (char *)rec->target);
             FastVecCross((char *)&rec->dir, (char *)rec->target, (char *)&local);

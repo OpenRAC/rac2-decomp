@@ -1,21 +1,15 @@
+#include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
-typedef struct {
-    char reserved00[0x14];
-    char *source;
-    int value;
-    char reserved1c[0x118];
-    int fallback;
-} CallbackState;
 
 
 extern void SetupGifPaging(long);
 
 extern void DoGifPaging(void);
 
-extern void resident_menu_screen_draw_parts(void);
+extern void resident_item_screen_draw(void);
 
 extern void SetupGifPaging(long arg0);
 
@@ -25,31 +19,31 @@ extern int F750245c6_D_001A7340 __attribute__((sda));
 
 extern void F750245c6_FUN_0028FC48(int a, int b, int c, int d, char *e, int f);
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 
-extern void tab_menu_set_enabled(void *, int);
+extern void tab_screen_set_enabled(void *, int);
 
-extern void tab_menu_set_tables(char *, char *, char *, char *);
+extern void tab_screen_set_tables(char *, char *, char *, char *);
 
-extern void tab_menu_switch_tab(char *, int);
+extern void tab_screen_switch_tab(char *, int);
 
-extern char g_extras_tab_table_a[];
+extern char g_help_rows[];
 
-extern char g_extras_tab_table_b[];
+extern char g_options_rows[];
 
-extern char g_extras_tab_table_c[];
+extern char g_special_rows[];
 
 extern int g_item_list_cursor __attribute__((sda));
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 
-extern void *tab_menu_get_selected_value(void *);
+extern void *tab_screen_get_selected_value(void *);
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 
 extern int g_menu_scroll_timer;
 
-extern CallbackState g_pause_menu_state;
+extern MenuSystem g_menu_system;
 
 extern int g_menu_input_flags;
 
@@ -63,11 +57,11 @@ extern void vec_scale_to_length(void *, void *, float);
 
 extern int g_menu_input_flags;
 
-extern int resident_simple_page_update(int);
+extern int resident_help_log_screen_update(int);
 
-extern void resident_menu_draw_frame(void);
+extern void resident_help_log_screen_draw(void);
 
-extern int resident_two_toggle_b_update(int);
+extern int resident_controls_screen_update(int);
 
 /*
  * Disassembled at 0x002cd220
@@ -106,26 +100,26 @@ void DoGifPaging(void);
 /* External functions declared with exact aliases from task.externals */
 
 /* Draws a menu screen through the shared screen-drawing helper and reports that nothing was chosen. */
-long long menu_draw_screen_via_helper(void)
+long long items_page_draw(void)
 {
     SetupGifPaging(0LL);
-    resident_menu_screen_draw_parts();
+    resident_item_screen_draw();
     DoGifPaging();
     return 0LL;
 }
 
 /* Sets up the menu list widget and hands the object its text-list pointer. */
-int menu_init_list_object(void *object) { char *root=g_resident_data_base[0]; if (root != 0) { tab_menu_set_enabled(root+0x3BE08,1); *(void **)((char *)object+0x34)=tab_menu_get_selected_value(g_resident_data_base[0]+0x3BE08); } return 0; }
+int help_page_text_update(void *object) { UiState *root=g_ui[0]; if (root != 0) { tab_screen_set_enabled(&root->tab_screen,1); *(void **)((char *)object+0x34)=tab_screen_get_selected_value(&g_ui[0]->tab_screen); } return 0; }
 
 /* func_002CDA20 is defined in 002CDA20.c. */
 
 /* Builds the three-entry Extras menu list and selects its first entry. */
-int menu_build_extras_list(void)
+int help_page_enter(void)
 {
-    if (g_resident_data_base[0] != 0) {
-        tab_menu_set_enabled(g_resident_data_base[0] + 0x3BE08, 1);
-        tab_menu_set_tables(g_resident_data_base[0] + 0x3BE08, g_extras_tab_table_a, g_extras_tab_table_b, g_extras_tab_table_c);
-        tab_menu_switch_tab(g_resident_data_base[0] + 0x3BE08, 0);
+    if (g_ui[0] != 0) {
+        tab_screen_set_enabled(&g_ui[0]->tab_screen, 1);
+        tab_screen_set_tables(&g_ui[0]->tab_screen, g_help_rows, g_options_rows, g_special_rows);
+        tab_screen_switch_tab(&g_ui[0]->tab_screen, 0);
     }
     return 0;
 }
@@ -135,13 +129,13 @@ int menu_build_extras_list(void)
 /* func_002CDD88 is built from 002CDD88-g8.c. */
 
 /* Marks the menu cursor as reset. */
-int menu_reset_cursor_flag(void) {
+int monsterpedia_page_enter(void) {
     g_item_list_cursor = 1;
     return 0;
 }
 
 /* Menu callback that does nothing. */
-int menu_noop_callback(void) {
+int monsterpedia_page_leave(void) {
     return 0;
 }
 
@@ -164,9 +158,9 @@ void menu_draw_text_highlight_frame(int textWidth, char *color)
 }
 
 /* Gives the object its text-list pointer when the menu list exists. */
-int menu_assign_list_text_pointer(char *object) {
-    if (g_resident_data_base[0] != 0)
-        *(void **)(object + 0x34) = tab_menu_get_selected_value(g_resident_data_base[0] + 0x3BE08);
+int special_page_text_update(char *object) {
+    if (g_ui[0] != 0)
+        *(void **)(object + 0x34) = tab_screen_get_selected_value(&g_ui[0]->tab_screen);
     return 0;
 }
 
@@ -179,7 +173,7 @@ int menu_assign_list_text_pointer(char *object) {
 /* func_002CF7F0 is built from 002CF7F0-g8.c. */
 
 /* Menu callback that does nothing. */
-int menu_noop_callback_b(void) {
+int cheats_page_enter(void) {
     return 0;
 }
 
@@ -187,7 +181,7 @@ int menu_noop_callback_b(void) {
 /* func_002CFDA8 is built from 002CFDA8-g8.c. */
 
 /* Menu callback that does nothing. */
-int menu_noop_callback_c(void) {
+int skill_points_page_enter(void) {
     return 0;
 }
 
@@ -219,9 +213,9 @@ extern unsigned char g_special_item_collected_g[] __attribute__((sda));
 extern unsigned char g_special_item_collected_h[] __attribute__((sda));
 
 /* Remembers which special items the player has just collected by setting their flags. */
-int menu_record_collected_special_items(void)
+int short_cuts_page_enter(void)
 {
-    if (g_resident_data_base[0] != 0 && ((unsigned char *)g_player_stats)[0xA] != 0) {
+    if (g_ui[0] != 0 && ((unsigned char *)g_player_stats)[0xA] != 0) {
         if (g_language_settings[0x3A] != 0 && g_special_items_flag != 0)
             g_special_item_collected_flags = 1;
         if (g_language_settings[0x3C] != 0 && (g_game_flag_table[0x4D] != 0 || g_game_flag_table[0x52] != 0))
@@ -251,15 +245,15 @@ int menu_record_collected_special_items(void)
 
 
 /* Menu callback that does nothing. */
-int menu_noop_callback_d(void) {
+int clanks_day_page_enter(void) {
     return 0;
 }
 
 
 
 /* Sets the menu scroll timer back to its start value. */
-int menu_reset_scroll_timer(void) {
-    if (g_resident_data_base[0] != 0) g_menu_scroll_timer = -300;
+int paintings_page_enter(void) {
+    if (g_ui[0] != 0) g_menu_scroll_timer = -300;
     return 0;
 }
 
@@ -267,26 +261,17 @@ int menu_reset_scroll_timer(void) {
 
 
 /* Menu callback that does nothing. */
-int menu_noop_callback_e(void) {
+int endorsements_page_enter(void) {
     return 0;
 }
 
 /* Handles menu input for the page: closes on cancel, and on confirm toggles between two display states. */
-int menu_handle_page_toggle_input(void)
+int first_person_page_update(void)
 {
     int result = 0;
     int flags = g_menu_input_flags;
     if (flags & 0x10) {
-        int value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            value = -1;
-            goto return_value;
-        }
-        value = 0;
-return_value:
-        return value;
+        return menu_go_back();
     }
     if (flags & 0x900)
         result = 1;
@@ -310,38 +295,29 @@ return_value:
 /* func_002D2918 is built from 002D2918-g8.c. */
 
 /* Passes the current pad buttons to the menu update helper. */
-int menu_forward_pad_buttons(void) {
-    resident_simple_page_update(g_menu_input_flags);
+int help_log_page_update(void) {
+    resident_help_log_screen_update(g_menu_input_flags);
     return 0;
 }
 
 /* Draws a menu screen through the shared screen-drawing helper and reports that nothing was chosen. */
-int menu_draw_screen_via_helper_b(void) {
+int help_log_page_draw(void) {
     SetupGifPaging(0);
-    resident_menu_draw_frame();
+    resident_help_log_screen_draw();
     DoGifPaging();
     return 0;
 }
 
 /* Handles menu input: closes on cancel, otherwise passes the buttons on to the page handler. */
-int menu_handle_page_input(void) {
+int controls_page_update(void) {
     int result = 0;
     int flags = g_menu_input_flags;
     if (flags & 0x10) {
-        int value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            value = -1;
-            goto return_value;
-        }
-        value = 0;
-return_value:
-        return value;
+        return menu_go_back();
     }
     if (flags & 0x900)
         result = 1;
     else
-        resident_two_toggle_b_update(flags);
+        resident_controls_screen_update(flags);
     return result;
 }

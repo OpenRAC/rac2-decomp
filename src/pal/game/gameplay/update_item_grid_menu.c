@@ -2,6 +2,7 @@
    and later fields move, its last two widgets sit at +0x268 and +0x2C0, and the text ids change. */
 #include "common.h"
 #include "structs/weapon_row.h"
+#include "structs/ui_pal.h"
 
 /* A 4 x 6 item grid menu: the pad moves the cursor (sound 3, wrapping at the edges), the
    widgets are placed from the menu's origin, and an owned entry under the cursor gets its
@@ -22,21 +23,12 @@ typedef struct {
     char tail[0x50];
 } ItemRecord;
 
-typedef struct {
-    char pad0[0x4E8];
-    float *origin;              /* +0x4E8: position the widgets are placed from */
-    char pad4EC[4];
-    char detail[0x40];          /* +0x4F0 */
-    char name[0x44];            /* +0x530 */
-    int column;                 /* +0x574 */
-    int row;                    /* +0x578 */
-} ItemMenu;
 
 extern int snd_play_from_global_bank(int, int, void *);
 extern void *memset(void *, int, unsigned int);
 extern int math_ping_pong_blend_values_pal(int, int, int, int, int);
-extern int *object_get_fourth_field(void *);
-extern void object_set_first_float4(void *, float, float, float, float);
+extern int *widget_get_colors(void *);
+extern void widget_set_position(void *, float, float, float, float);
 extern char *GetLocalizedString(int);
 extern int sprintf(char *, char *, ...);
 extern char g_shop_cursor_pos[], g_shop_item_pos_a[], g_shop_item_pos_b[], g_shop_item_pos_c[];
@@ -51,7 +43,7 @@ extern int g_item_ammo_counts[];
 extern int g_selected_item_material __attribute__((sda));
 extern int g_selection_grid_cursor[];
 
-int UpdateItemGridMenu_pal(ItemMenu *menu, int buttons)
+int weapon_screen_update_pal(UiWeaponScreen *menu, int buttons)
 {
     float pos0[2] __attribute__((aligned(16)));
     float pos4C[2] __attribute__((aligned(16)));
@@ -100,18 +92,18 @@ int UpdateItemGridMenu_pal(ItemMenu *menu, int buttons)
     __builtin_memcpy(pos2C0, g_shop_item_pos_c, 8);
     if (old_selection != selection)
         math_ping_pong_blend_values_pal(0, 0, 1, 0, 1);
-    color = object_get_fourth_field((char *)menu + 0xE4);
+    color = widget_get_colors((char *)menu + 0xE4);
     *color = math_ping_pong_blend_values_pal(0x60442D00, 0x70FFFEED, 20, 0, 0);
 
-    object_set_first_float4((char *)menu + 0x0, pos0[0] + menu->origin[0], pos0[1] + menu->origin[1], 0.0f, 0.0f);
-    object_set_first_float4((char *)menu + 0x4C, pos4C[0] + menu->origin[0], pos4C[1] + menu->origin[1], 0.0f, 0.0f);
-    object_set_first_float4((char *)menu + 0x130, pos130[0] + menu->origin[0], pos130[1] + menu->origin[1], 0.0f, 0.0f);
-    object_set_first_float4((char *)menu + 0x98, pos98[0] + menu->origin[0], pos98[1] + menu->origin[1], 0.0f, 0.0f);
-    object_set_first_float4((char *)menu + 0xE4,
-                  cursor[0] + menu->origin[0] + (float)menu->column * 53.5f,
-                  cursor[1] + menu->origin[1] + (float)menu->row * 47.0f, 0.0f, 0.0f);
-    object_set_first_float4((char *)menu + 0x17C, pos17C[0] + menu->origin[0], pos17C[1] + menu->origin[1], 0.0f, 0.0f);
-    object_set_first_float4((char *)menu + 0x210, pos210[0] + menu->origin[0], pos210[1] + menu->origin[1], 0.0f, 0.0f);
+    widget_set_position((char *)menu + 0x0, pos0[0] + ((float *)menu->position)[0], pos0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position((char *)menu + 0x4C, pos4C[0] + ((float *)menu->position)[0], pos4C[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position((char *)menu + 0x130, pos130[0] + ((float *)menu->position)[0], pos130[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position((char *)menu + 0x98, pos98[0] + ((float *)menu->position)[0], pos98[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position((char *)menu + 0xE4,
+                  cursor[0] + ((float *)menu->position)[0] + (float)menu->column * 53.5f,
+                  cursor[1] + ((float *)menu->position)[1] + (float)menu->row * 47.0f, 0.0f, 0.0f);
+    widget_set_position((char *)menu + 0x17C, pos17C[0] + ((float *)menu->position)[0], pos17C[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position((char *)menu + 0x210, pos210[0] + ((float *)menu->position)[0], pos210[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
 
     g_selected_item_material = -1;
     if (selection >= 0) {
@@ -123,9 +115,9 @@ int UpdateItemGridMenu_pal(ItemMenu *menu, int buttons)
             g_help_unlocked_flags[entry] = 1;
         }
         if (g_item_owned_flags[entry]) {
-            text = menu->detail;
+            text = menu->ammo_text;
             g_selected_item_material = g_weapon_table[g_item_slot_to_record[entry]].unk_06;
-            sprintf(menu->name, GetLocalizedString(g_weapon_table[g_item_slot_to_record[entry]].name_text));
+            sprintf(((char *)&menu->name[0]), GetLocalizedString(g_weapon_table[g_item_slot_to_record[entry]].name_text));
             record = (ItemRecord *)&g_weapon_table[g_item_slot_to_record[entry]].is_weapon;
             ammo = g_item_ammo_counts[entry];
             max_ammo = record->max_ammo;
@@ -148,14 +140,14 @@ int UpdateItemGridMenu_pal(ItemMenu *menu, int buttons)
                 g_selection_grid_cursor[0] = entry;
             }
         } else {
-            menu->detail[0] = 0;
+            menu->ammo_text[0] = 0;
             menu->name[0] = 0;
             if (buttons & 0x40)
                 snd_play_from_global_bank(5, 0, 0);
         }
     }
 
-    object_set_first_float4((char *)menu + 0x268, pos268[0] + menu->origin[0], pos268[1] + menu->origin[1], 0.0f, 0.0f);
-    object_set_first_float4((char *)menu + 0x2C0, pos2C0[0] + menu->origin[0], pos2C0[1] + menu->origin[1], 0.0f, 0.0f);
+    widget_set_position((char *)menu + 0x268, pos268[0] + ((float *)menu->position)[0], pos268[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
+    widget_set_position((char *)menu + 0x2C0, pos2C0[0] + ((float *)menu->position)[0], pos2C0[1] + ((float *)menu->position)[1], 0.0f, 0.0f);
     return result;
 }

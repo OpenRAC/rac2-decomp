@@ -1,7 +1,8 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/ui_us2.h"
 extern void text_box_draw_frame(char *, unsigned int, unsigned int, float, float, float, float);
-extern s32 g_resident_data_base;
+extern UiState *g_ui;
 
 /* The renderer consumes all four FP bounds, unchanged by this setup. */
 /* Passes a screen rectangle (top, bottom, left, right) to the level object, if one is loaded. */
@@ -11,7 +12,7 @@ void hud_draw_box_frame_us2(s32 alpha, s32 color, float top, float bottom, float
 
     alpha_copy = alpha;
     color_copy = color;
-    if (g_resident_data_base != 0) {
-        text_box_draw_frame((char *)(g_resident_data_base + 0x36F28), alpha_copy, color_copy, top, bottom, left, right);
+    if (g_ui != 0) {
+        text_box_draw_frame(&g_ui->hud, alpha_copy, color_copy, top, bottom, left, right);
     }
 }

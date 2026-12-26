@@ -1,27 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarrierPiecesUpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 nearest;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 group;
-    /* 0x18 */ u8 pad_18[0x88];
-    /* 0xA0 */ f32 unk_A0;
-    /* 0xA4 */ s32 unk_A4;
-    /* 0xA8 */ s32 timer;
-    /* 0xAC */ f32 unk_AC;
-    /* 0xB0 */ u8 pad_B0[0xC];
-    /* 0xBC */ f32 unk_BC;
-    /* 0xC0 */ u8 pad_C0[0x8];
-    /* 0xC8 */ s32 unk_C8;
-    /* 0xCC */ u8 pad_CC[0x51];
-    /* 0x11D */ u8 unk_11D;
-} BarrierPiecesUpdateVars;
 
 extern int g_barrier_tie_group_count;
 extern u16 **g_barrier_tie_group_table;
@@ -61,7 +43,7 @@ typedef struct {
 
 /* Per-frame update for moby class 3389: finds the nearby group of level pieces, spawns layered copies of it, swaps pieces for solid objects when they are hit, and cleans up at the end. */
 void barrier_pieces_update_pal(Moby *obj) {
-    BarrierPiecesUpdateVars *vars=obj->pvars;
+    BarrierPiecesVars *vars=obj->pvars;
     float matrix[12] __attribute__((aligned(16)));
     float rotation[4] __attribute__((aligned(16)));
     switch(obj->state) {
@@ -70,7 +52,7 @@ void barrier_pieces_update_pal(Moby *obj) {
             int i,known,layer,nearest,kind;
             u16 *list;
             float best_dist,max_dist,dist,scale,offset;
-            u8 *created;
+            Moby *created;
             nearest=-1;
             best_dist=9999.0f;
             max_dist=0.0f;
@@ -97,7 +79,7 @@ void barrier_pieces_update_pal(Moby *obj) {
                 return;
             }
             vars->nearest=nearest;
-            vars->unk_A4=kind;
+            vars->unk_0A4=kind;
             euler_rotation_basis(obj->rot_rows,obj->rot);
             {
                 u16 group=*(u16 *)&vars->nearest;
@@ -123,25 +105,25 @@ void barrier_pieces_update_pal(Moby *obj) {
                     if(max_dist<dist) max_dist=dist;
                 }
             }
-            vars->unk_14=FloatToInt((max_dist-fast_vec_dist(obj->position,ref_L22_003F45D8_11)+4.5f)*0.25f);
-            vars->unk_A0=vars->unk_14*4.0f;
+            vars->unk_014=FloatToInt((max_dist-fast_vec_dist(obj->position,ref_L22_003F45D8_11)+4.5f)*0.25f);
+            vars->height=vars->unk_014*4.0f;
             qcopy_nc(vars,obj->rot_rows[2]);
             scale=1.0f;
             offset=0.0f;
-            for(layer=0;layer<vars->unk_14;layer++) {
+            for(layer=0;layer<vars->unk_014;layer++) {
                 if(kind==0xc4c) created=CreateMoby(0xdcb);
                 else created=CreateMoby(0xdcc);
                 if(created) {
-                    qcopy(created+0x10,obj->position);
-                    qcopy(created+0xf0,obj->rot);
-                    *(VecQuad *)(created+0xc0)=*(VecQuad *)obj->rot_rows;
-                    *(VecQuad *)(created+0xd0)=*(VecQuad *)obj->rot_rows[1];
-                    *(VecQuad *)(created+0xe0)=*(VecQuad *)obj->rot_rows[2];
-                    vec_add_transformed_point(obj,created+0x10,0.0f,0.0f,offset);
+                    qcopy(created->position,obj->position);
+                    qcopy(created->rot,obj->rot);
+                    *(VecQuad *)created->rot_rows=*(VecQuad *)obj->rot_rows;
+                    *(VecQuad *)created->rot_rows[1]=*(VecQuad *)obj->rot_rows[1];
+                    *(VecQuad *)created->rot_rows[2]=*(VecQuad *)obj->rot_rows[2];
+                    vec_add_transformed_point(obj,created->position,0.0f,0.0f,offset);
                     offset+=4.0f;
-                    FastVecScale(created+0xc0,created+0xc0,scale);
-                    FastVecScale(created+0xd0,created+0xd0,scale);
-                    *(u16 *)((u8 *)created + 0x34)|=0x4100;
+                    FastVecScale(created->rot_rows,created->rot_rows,scale);
+                    FastVecScale(created->rot_rows[1],created->rot_rows[1],scale);
+                    created->flags|=0x4100;
                     func_002A0F48(created);
                     *(u8 **)((u8 *)vars + (0x18+layer*4))=created;
                 }
@@ -149,7 +131,7 @@ void barrier_pieces_update_pal(Moby *obj) {
             }
             BuildObjectAttachmentTransforms(obj,(u8 *)vars+0xd0,90,-1,vars->nearest,vars->group,7,0);
             vars->unk_11D=1;
-            vars->unk_AC=50.0f;
+            vars->unk_0AC=50.0f;
             obj->update_dist=255;
             obj->state=1;
             break;
@@ -158,14 +140,16 @@ void barrier_pieces_update_pal(Moby *obj) {
         {
             int j,i,index,type,second,first,active;
             u16 *list;
-            u8 *entity,*inst,*created,*hit,*scan,*rec,*found,*end;
+            u8 *entity,*inst;
+            Moby *created;
+            u8 *hit,*scan,*rec,*found,*end;
             hit=0;
-            for(i=0;i<vars->unk_14;i++) {
+            for(i=0;i<vars->unk_014;i++) {
                 if(!((ControllerPrefix *)vars)->children[i]) continue;
                 found=moby_get_hit(((ControllerPrefix *)vars)->children[i],0x80000,0);
                 if(!found) continue;
                 hit=found;
-                if(vars->timer || !(*(float *)((u8 *)hit + 0x2c)<vars->unk_AC)) continue;
+                if(vars->timer || !(*(float *)((u8 *)hit + 0x2c)<vars->unk_0AC)) continue;
                 for(list=g_barrier_tie_group_table[vars->nearest];list && ((s16)list[-1]>=0 || list==g_barrier_tie_group_table[vars->nearest]);list++) {
                     index=*list&0x7fff;
                     entity=g_barrier_tie_matrix_table+index*64;
@@ -242,7 +226,7 @@ void barrier_pieces_update_pal(Moby *obj) {
                             DeleteMoby(((ControllerPrefix *)vars)->converted[i]);
                             rec=vars;
                             do {
-                                if(!*(u8 *)((u8 *)rec + 0x11c) && ((ControllerPrefix *)vars)->converted[i]==g_barrier_moby_array_base+*(s16 *)((u8 *)rec + 0x118)*256) *(s16 *)((u8 *)rec + 0x118)=(created-g_barrier_moby_array_base)>>8;
+                                if(!*(u8 *)((u8 *)rec + 0x11c) && ((ControllerPrefix *)vars)->converted[i]==g_barrier_moby_array_base+*(s16 *)((u8 *)rec + 0x118)*256) *(s16 *)((u8 *)rec + 0x118)=((u8 *)created-g_barrier_moby_array_base)>>8;
                                 rec+=0x50;
                             } while((int)rec<(int)((u8 *)vars+0x1c20));
                             ((ControllerPrefix *)vars)->converted[i]=created;
@@ -254,40 +238,40 @@ void barrier_pieces_update_pal(Moby *obj) {
                         for(scan=vars;(int)scan<(int)end;scan+=0x50) {
                             if(*(u8 *)((u8 *)scan + 0x11c)==active && *(s16 *)((u8 *)scan + 0x118)==index) {
                                 *(u8 *)((u8 *)scan + 0x11c)=0;
-                                *(s16 *)((u8 *)scan + 0x118)=(created-g_barrier_moby_array_base)>>8;
+                                *(s16 *)((u8 *)scan + 0x118)=((u8 *)created-g_barrier_moby_array_base)>>8;
                                 break;
                             }
                         }
                         moby_init_child_from_parent(created,((ControllerPrefix *)vars)->children[i]);
                         ((ControllerPrefix *)vars)->converted[i]=created;
-                        *(VecQuad *)(created+0xc0)=*(VecQuad *)(entity);
-                        *(VecQuad *)(created+0xd0)=*(VecQuad *)(entity+0x10);
-                        *(VecQuad *)(created+0xe0)=*(VecQuad *)(entity+0x20);
-                        *(u16 *)((u8 *)created + 0x34)|=0x100;
+                        *(VecQuad *)created->rot_rows=*(VecQuad *)(entity);
+                        *(VecQuad *)created->rot_rows[1]=*(VecQuad *)(entity+0x10);
+                        *(VecQuad *)created->rot_rows[2]=*(VecQuad *)(entity+0x20);
+                        created->flags|=0x100;
                         *(u8 *)((u8 *)inst + 0x1e)|=4;
                     }
                     break;
                 }
             }
-            if(fast_dec_word_timer((u8 *)vars+0xa8) && hit) {
-                ApproachValue(&vars->unk_AC,0.0f,*(float *)((u8 *)hit + 0x2c));
-                if(vars->unk_AC==0.0f) {
+            if(fast_dec_word_timer(&vars->timer) && hit) {
+                ApproachValue(&vars->unk_0AC,0.0f,*(float *)((u8 *)hit + 0x2c));
+                if(vars->unk_0AC==0.0f) {
                     obj->state=2;
                     break;
                 }
                 sway_start_pal(obj);
                 vars->timer=33;
             }
-            for(j=0;j<vars->unk_14;j++) *(u8 *)((u8 *)(((ControllerPrefix *)vars)->children[j]) + 0xa8)=255;
+            for(j=0;j<vars->unk_014;j++) *(u8 *)((u8 *)(((ControllerPrefix *)vars)->children[j]) + 0xa8)=255;
             sway_update_decaying_pal(obj);
-            if(vars->unk_C8) {
+            if(vars->unk_0C8) {
                 qzero_nc(rotation);
                 rotation[2]=0.010471977f;
                 euler_rotation_basis(matrix,rotation);
                 multiply_matrix3x3(obj->rot_rows,obj->rot_rows,matrix);
             }
             moby_toggle_linked_by_distance(obj);
-            if(vars->unk_BC!=0.0f || vars->unk_C8) moby_update_attached_transforms(obj,(u8 *)vars+0xd0);
+            if(vars->amplitude!=0.0f || vars->unk_0C8) moby_update_attached_transforms(obj,(u8 *)vars+0xd0);
             break;
         }
         case 2:
@@ -300,8 +284,8 @@ void barrier_pieces_update_pal(Moby *obj) {
             part_emit_column_pal(obj,1);
             if(g_current_map_index==22) SpawnRandomKindAt(obj->position,0);
             else if(g_current_map_index==23) ref_L22_003F45D8_13(obj->position,0);
-            for(i=0;i<vars->unk_14;i++) if(((ControllerPrefix *)vars)->children[i]) DeleteMoby(((ControllerPrefix *)vars)->children[i]);
-            for(j=0;j<vars->unk_14;j++) if(((ControllerPrefix *)vars)->converted[j]) DeleteMoby(((ControllerPrefix *)vars)->converted[j]);
+            for(i=0;i<vars->unk_014;i++) if(((ControllerPrefix *)vars)->children[i]) DeleteMoby(((ControllerPrefix *)vars)->children[i]);
+            for(j=0;j<vars->unk_014;j++) if(((ControllerPrefix *)vars)->converted[j]) DeleteMoby(((ControllerPrefix *)vars)->converted[j]);
             if(vars->nearest>=0) {
                 for(list=g_barrier_tie_group_table[vars->nearest];list && ((s16)list[-1]>=0 || list==g_barrier_tie_group_table[vars->nearest]);list++) {
                     inst=g_barrier_tie_table+(*list&0x7fff)*32;

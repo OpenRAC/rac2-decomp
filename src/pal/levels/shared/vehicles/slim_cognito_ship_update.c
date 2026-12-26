@@ -1,15 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/slim_cognito2.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlimCognito2Vars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10;
-} SlimCognito2Vars;
 
 extern void moby_set_state(u8 *, s32, s32);
 extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);

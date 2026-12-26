@@ -1,22 +1,7 @@
 #include "common.h"
+#include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselOrbitBossRaiseVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2CA];
-    /* 0x2F0 */ s16 unk_2F0;
-    /* 0x2F2 */ s16 unk_2F2;
-    /* 0x2F4 */ s16 unk_2F4;
-    /* 0x2F6 */ u8 pad_2F6[0x2];
-    /* 0x2F8 */ s16 unk_2F8;
-    /* 0x2FA */ s16 boss_hud_stat;
-    /* 0x2FC */ s16 unk_2FC;
-    /* 0x2FE */ s16 unk_2FE;
-} DamoselOrbitBossRaiseVars;
 
 extern int g_boss_hud_stat_index __attribute__((sda));
 
@@ -37,7 +22,7 @@ extern char g_hud_counters[];
  * does too (gcse otherwise keeps the earlier load across those stores). The stores through
  * $gp and through $at are retail's two forms of the same globals. */
 int boss_raise_stat_by_step(Moby *obj, int unused, int mode, int flag) {
-    DamoselOrbitBossRaiseVars *state = obj->pvars;
+    MothershipVars *state = obj->pvars;
     char *entry = g_hud_counters + flag * 16;
     int result = 0;
 
@@ -54,12 +39,12 @@ int boss_raise_stat_by_step(Moby *obj, int unused, int mode, int flag) {
                 g_boss_hud_stat_index = 0;
             }
         } else {
-            float lim = (float)state->unk_24;
+            float lim = (float)state->info.max_health;
 
-            if (state->unk_20 < lim) {
-                state->unk_20 = state->unk_20 + (float)state->unk_2F2;
-                if (lim < state->unk_20)
-                    state->unk_20 = lim;
+            if (state->info.health < lim) {
+                state->info.health = state->info.health + (float)state->unk_2F2;
+                if (lim < state->info.health)
+                    state->info.health = lim;
                 result = 1;
             }
         }

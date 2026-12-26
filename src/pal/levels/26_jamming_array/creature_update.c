@@ -4,28 +4,10 @@
  * argument of func_PAL_002A7E68 goes 20 > 17 and 10 > 8, and func_00282F20's factor goes
  * 0.083333336f > 0.10000001f. */
 #include "common.h"
+#include "pvars/flying_creature.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CreatureUpdateVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0xAC];
-    /* 0xD0 */ f32 unk_D0[4];
-    /* 0xE0 */ u8 pad_E0[0xEC];
-    /* 0x1CC */ f32 unk_1CC;
-    /* 0x1D0 */ u8 pad_1D0[0x20];
-    /* 0x1F0 */ f32 plane_in[4];
-    /* 0x200 */ u8 pad_200[0x20];
-    /* 0x220 */ s16 unk_220;
-    /* 0x222 */ u8 pad_222[0x2];
-    /* 0x224 */ s16 unk_224;
-    /* 0x226 */ s16 unk_226;
-    /* 0x228 */ u8 pad_228[0x8];
-    /* 0x230 */ f32 plane_out[4];
-} CreatureUpdateVars;
 
 typedef struct { int action[4]; } ActionChoices;
 extern int g_hero_tether_enabled;
@@ -61,7 +43,7 @@ void creature_update_pal(Moby *object) {
     union { ActionChoices choices; Vec4 position; } workspace;
     Vec4 seed;
     Vec4 velocity;
-    CreatureUpdateVars *private;
+    FlyingCreatureVars *private;
     unsigned long flags;
     float time;
     int next;
@@ -94,8 +76,8 @@ void creature_update_pal(Moby *object) {
         }
         break;
     case 3:
-        flags = moby_dispatch_action_by_kind(object, (char *)private + 0x50);
-        if (((flags & 1UL) == 1UL) || private->unk_20 <= 0.0f) {
+        flags = moby_dispatch_action_by_kind(object, &private->reaction.fade.timer);
+        if (((flags & 1UL) == 1UL) || private->info.health <= 0.0f) {
             group_destroy_attached_parts((char *)object, (char *)private + 0x270);
             SetDeathBits_pal(object, 0, 3);
             seed.q = 0;
@@ -105,12 +87,12 @@ void creature_update_pal(Moby *object) {
             PlayMobySound(13, 0, (char *)object);
             SpawnExplosion_pal(&workspace.position, 0, 25, 20, 20, 20, 45, 0, 0, 1, 0, 0, 0.8f, 20.0f);
             mat_get_euler_angles(object->rot_rows, object->rot);
-            vec_scale_to_length(&velocity, private->unk_D0, 0.10000001f);
+            vec_scale_to_length(&velocity, private->reaction.velocity, 0.10000001f);
             part_spawn_masked_debris_pal((char *)object, 0x3F8, velocity.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             DeleteMoby(object);
             return;
         }
-        if (((flags & 2UL) == 2UL) || (unsigned char)((char *)private)[0x6A] > 1) {
+        if (((flags & 2UL) == 2UL) || (unsigned char)*(char *)&private->reaction.phase > 1) {
             moby_set_state(object, 6, 2);
             private->unk_220 = ((s32)(math_random_int_range(580, 600)) * 5 + 2) / 6;
         }
@@ -140,9 +122,9 @@ void creature_update_pal(Moby *object) {
     case 5:
         if (flag_set_first_pending(object) && object->next_seq != 8)
             anim_start_blended_pal(object, 8, 0, 17);
-        moby_aim_at_target_offset_pal((char *)object, private->plane_in);
-        if ((private->unk_1CC < g_creature_float_threshold) &&
-            (math_fabs(coll_sample_height_at_position(object, private->plane_in, private->plane_out)) < 0.17453295f))
+        moby_aim_at_target_offset_pal((char *)object, private->aim.position);
+        if ((private->move.target_distance < g_creature_float_threshold) &&
+            (math_fabs(coll_sample_height_at_position(object, private->aim.position, private->plane_out)) < 0.17453295f))
             moby_set_state(object, 6, -1);
         break;
     case 6:
@@ -153,7 +135,7 @@ void creature_update_pal(Moby *object) {
         if (object->seq == object->next_seq && time >= 18.0f && time <= 24.0f) {
             for (i = 0; i < 2; i++)
                 coll_sweep_from_object(object, *(char **)((char *)private + 0x270 + i * 4) + 0x10,
-                              0x4000001, 0, 1, 0, 0.333f, (float)(unsigned char)((char *)private)[0x34], 1.0f);
+                              0x4000001, 0, 1, 0, 0.333f, (float)(unsigned char)*(char *)&private->info.damage, 1.0f);
         }
         break;
     }

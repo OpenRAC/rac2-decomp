@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/projectile4850.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void FastVecAdd(char *, char *, char *);
@@ -18,16 +19,16 @@ extern char g_spark_position[];
 /* Flies a shot forward each frame, checks what it hits, and on a hit makes sparks and removes the shot. (PAL version) */
 void projectile_l20_update_pal(Moby *moby) {
     char *position = moby->position;
-    char *vars = moby->pvars;
+    Projectile4850Vars *vars = moby->pvars;
     char *velocity;
     char buf[0x30];
 
-    *(VecQuad *)vars = *(VecQuad *)position;
-    velocity = vars + 0x10;
+    *(VecQuad *)vars->unk_00 = *(VecQuad *)position;
+    velocity = ((char *)vars->unk_10);
     FastVecAdd(position, position, velocity);
-    make_hit_descriptor(buf, (int)moby, 0x10001, velocity, *(float *)(vars + 0x2C));
+    make_hit_descriptor(buf, (int)moby, 0x10001, velocity, vars->radius);
     if (CollLine(vars, position, 0, (int)moby->parent, buf) != 0
-        || fast_dec_word_timer(vars + 0x20) != 0) {
+        || fast_dec_word_timer(&vars->unk_20) != 0) {
         part_l20_spawn_spark_burst_pal(g_spark_position, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
         DeleteMoby((int)moby);
@@ -41,7 +42,7 @@ void projectile_l20_update_pal(Moby *moby) {
 /* Spawns an object of type 0x12F2 and fills its position and its sub-record vector. */
 /* Creates a Yeedil shot at a position with a direction and a size, owned by another object. (PAL version) */
 char *projectile_l20_spawn_pal(char *moby, char *position, char *direction, float radius) {
-    char *vars;
+    Projectile4850Vars *vars;
     Moby *shot = CreateMoby(0x12F2);
 
     if (shot != 0) {
@@ -49,9 +50,9 @@ char *projectile_l20_spawn_pal(char *moby, char *position, char *direction, floa
         *(VecQuad *)shot->position = *(VecQuad *)position;
         vars = shot->pvars;
         shot->update_dist = 0xFF;
-        *(VecQuad *)(vars + 0x10) = *(VecQuad *)direction;
-        *(float *)(vars + 0x2C) = radius;
-        *(int *)(vars + 0x20) = 0xFA;
+        *(VecQuad *)vars->unk_10 = *(VecQuad *)direction;
+        vars->radius = radius;
+        vars->unk_20 = 0xFA;
     }
     return shot;
 }

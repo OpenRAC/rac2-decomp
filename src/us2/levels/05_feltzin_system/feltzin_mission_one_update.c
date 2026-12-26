@@ -1,15 +1,7 @@
 #include "common.h"
+#include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MissionOneVars {
-    /* 0x00 */ u8 pad_00[0x2C];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x28];
-    /* 0x58 */ s32 timer;
-} MissionOneVars;
-
 
 extern int g_feltzin_challenge_active __attribute__((sda));
 extern int g_feltzin_no_challenge_flag __attribute__((sda));
@@ -43,7 +35,7 @@ void feltzin_mission_one_update_us2(Moby *actor)
     Vec4 a;
     Vec4 b;
     Vec4 c;
-    MissionOneVars *state = actor->pvars;
+    FeltzinChallengeVars *state = actor->pvars;
     char **item;
     int count;
     int count2;
@@ -79,9 +71,9 @@ void feltzin_mission_one_update_us2(Moby *actor)
     if (g_feltzin_challenge_state[4] != 0 || g_feltzin_mission_index < 6)
         return;
     if (g_feltzin_challenge_state[5] <= 0) {
-        if (fast_dec_word_timer(&state->timer) == 0)
+        if (fast_dec_word_timer(&state->timer_58) == 0)
             return;
-        state->timer = 120;
+        state->timer_58 = 120;
         ship_start_transition(g_str_feltzin_transition_src, g_str_feltzin_transition_dest, 200);
         a.q = 0;
         b.q = 0;
@@ -115,15 +107,15 @@ void feltzin_mission_one_update_us2(Moby *actor)
             } while (--n != 0);
         }
     } else if (g_feltzin_no_challenge_flag != 0) {
-        if (fast_dec_word_timer((char *)state + 0x58) != 0) {
-            state->timer = 25;
+        if (fast_dec_word_timer(&state->timer_58) != 0) {
+            state->timer_58 = 25;
             moby_mark_flag_and_append_to_list(6);
             moby_set_flag_bit(g_feltzin_target_mobys + (state->unk_2C << 8), 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
             hero_set_state_value_c(1);
         }
-    } else if (fast_dec_word_timer((char *)state + 0x58) != 0) {
+    } else if (fast_dec_word_timer(&state->timer_58) != 0) {
         UpdateFeltzinMissionReward_us2(actor, 0);
     }
 }

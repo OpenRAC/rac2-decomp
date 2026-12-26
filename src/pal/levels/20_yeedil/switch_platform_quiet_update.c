@@ -1,17 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/switch_platform_quiet.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilSwitchPlatformVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ u8 pad_04[0x4];
-    /* 0x08 */ f32 acceleration;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ s32 unk_14;
-} YeedilSwitchPlatformVars;
 
 extern void moby_set_state(int, int, int);
 extern int flag_set_first_pending(char *);
@@ -29,7 +20,7 @@ extern unsigned char g_moby_group_flags[];
 /* Updates a platform that rises when a switch is pressed, like the one above but silent. (PAL) */
 void switch_platform_quiet_update_pal(Moby *moby) {
     static void * volatile tab[] = { &&c0, &&c1, &&c2, &&c3, &&c4 };
-    YeedilSwitchPlatformVars *state;
+    SwitchPlatformQuietVars *state;
     unsigned char sel;
 
     sel = moby->state;

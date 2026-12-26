@@ -1,15 +1,8 @@
 #include "common.h"
+#include "pvars/ride_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmolgPlatformMove2Vars {
-    /* 0x00 */ u8 pad_00[0x90];
-    /* 0x90 */ f32 speed_squared;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ f32 unk_98;
-} SmolgPlatformMove2Vars;
 
 extern char *g_path_l17_table[];
 extern float g_platform_move_speed __attribute__((sda));
@@ -40,15 +33,15 @@ extern void snd_stop_voice(int);
 int platform_move_along_path_with_sound(Moby *object,int pathIndex,int *sound)
 {
     Vec4 target,delta;
-    SmolgPlatformMove2Vars *state=object->pvars;
+    RidePlatformVars *state=object->pvars;
     char **path=&g_path_l17_table[pathIndex];
     int complete=0;
     float speedSquared,deceleration,distance,pitch;
-    qcopy(&target,*path+16+state->unk_94*16);
+    qcopy(&target,*path+16+state->unk_094*16);
     FastVecSub(&delta,&target,object->position);
     if(FastVecLength(&delta)<(g_platform_move_speed*0.016666668f)*2.0f) {
-        (state->unk_94)--;
-        complete=state->unk_94==-1;
+        (state->unk_094)--;
+        complete=state->unk_094==-1;
     }
     distance=fast_vec_dist(object->position,*path+16);
     deceleration=g_platform_deceleration*0.0002777777845f;
@@ -62,8 +55,8 @@ int platform_move_along_path_with_sound(Moby *object,int pathIndex,int *sound)
     if(pitch>0.261799425f) pitch=0.261799425f;
     else if(pitch< -0.261799425f) pitch= -0.261799425f;
     math_approach_target_with_direction_mode(&object->rot[1],pitch,(char *)state+0x9c,0,g_platform_stop_angle_rate*0.00000484813743f,g_platform_stop_angle_rate*0.00000484813743f,0.209439546f);
-    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->unk_98,g_platform_yaw_rate*0.00000484813743f,g_platform_yaw_rate*0.00000484813743f,0.209439546f,0);
-    math_approach_target_with_direction_mode(object->rot,state->unk_98* state->speed_squared*g_platform_turn_scale,(char *)state+0xa0,0,g_platform_turn_rate*0.00000484813743f,g_platform_turn_rate*0.00000484813743f,0.209439546f);
+    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->unk_098,g_platform_yaw_rate*0.00000484813743f,g_platform_yaw_rate*0.00000484813743f,0.209439546f,0);
+    math_approach_target_with_direction_mode(object->rot,state->unk_098* state->speed_squared*g_platform_turn_scale,(char *)state+0xa0,0,g_platform_turn_rate*0.00000484813743f,g_platform_turn_rate*0.00000484813743f,0.209439546f);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)
             *sound=snd_play_from_class_bank(0,4,object,0x922);

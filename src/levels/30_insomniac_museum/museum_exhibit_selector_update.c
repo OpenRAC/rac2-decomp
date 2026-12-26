@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/museum_exhibit_selector.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MuseumExhibitVars {
-    /* 0x00 */ u8 pad_00[0x140];
-    /* 0x140 */ s32 cuboid_index;
-    /* 0x144 */ s32 unk_144;
-} MuseumExhibitVars;
 
 extern int g_museum_selector_flag __attribute__((sda));
 extern struct { char pad[0x24]; int pending; char gap[0x40]; int busy; short timer; char gap2[4]; unsigned short mode; } g_music_state;
@@ -19,11 +13,11 @@ extern int museum_find_active_exhibit_entry(void *),museum_start_exhibit_entry_t
 extern void gfx_queue_draw_callback(void *,void *),museum_draw_selected_exhibit_entry(char *);
 /* Updates the museum exhibit selector (moby class 4878). It finds an active entry, shows it, and steps through the show and wait states. */
 void museum_exhibit_selector_update(Moby *obj) {
-    MuseumExhibitVars *st=obj->pvars;
+    MuseumExhibitSelectorVars *st=obj->pvars;
     switch(obj->state) {
     case 0:
         obj->update_dist=255; g_museum_selector_flag=0;
-        st->cuboid_index=-1; st->unk_144=0;
+        st->cuboid_index=-1; st->slot=0;
         moby_set_state(obj,1,-1); break;
     case 1: if(museum_find_active_exhibit_entry(obj)!=-1) moby_set_state(obj,2,-1); break;
     case 2:

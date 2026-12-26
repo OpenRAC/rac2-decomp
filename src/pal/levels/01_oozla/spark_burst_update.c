@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spark_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern s32 g_spark_burst_flag_bit __attribute__((sda));
@@ -24,7 +25,7 @@ void spark_l01_burst_update_pal(void *arg) {
     Vec4 offset, point, lift;
     f32 direction[4] __attribute__((aligned(16)));
     Moby *moby=arg;
-    u8 *vars=moby->pvars;
+    SparkBurstVars *vars=moby->pvars;
     s32 i;
     point.q=0;
     point.f[2]=21.5f * moby->scale;
@@ -36,7 +37,7 @@ void spark_l01_burst_update_pal(void *arg) {
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(moby_get_hit(moby,0x4010000,0) && !*(s32 *)vars) moby_set_state(moby,2,-1);
+        if(moby_get_hit(moby,0x4010000,0) && !vars->unk_00) moby_set_state(moby,2,-1);
         moby->hit_slot=MOBY_NO_HIT;
         break;
     case 2:

@@ -1,12 +1,6 @@
 #include "common.h"
+#include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorMoveVars {
-    /* 0x00 */ u8 pad_00[0x220];
-    /* 0x220 */ f32 unk_220[4];
-    /* 0x230 */ f32 movement[4];
-} NotakActorMoveVars;
 
 extern void FastVecSub(char *, char *, char *);
 extern void transform_vector(float *, float *, char *);
@@ -23,7 +17,7 @@ int actor_move_local_axes(Moby *moby, char *unused, char *mat, char *inv,
                         float verticalBlend, float verticalLimit)
 {
     float delta[4], vel[4];
-    NotakActorMoveVars *vars = moby->pvars;
+    NotakPathGunnerVars *vars = moby->pvars;
     float accel = 0.0f, speed, value, dist, limit;
     float yAccel, ySpeed, yValue, yDist;
     int done = 0;

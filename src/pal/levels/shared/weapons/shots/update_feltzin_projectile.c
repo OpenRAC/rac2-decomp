@@ -1,25 +1,10 @@
 #include "names.h"
 /* func_PAL_L05_0041E5C8, the PAL copy of func_L05_00419888: the same C, where rename func_L05_0041A218 becomes func_PAL_L05_0041EF70; rename func_L05_00419F10 becomes func_PAL_L05_0041EC50. */
 #include "common.h"
+#include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateFeltzinProjectileVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ void *unk_04;
-    /* 0x08 */ u8 pad_08[0x8];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x4];
-    /* 0x24 */ u32 color;
-    /* 0x28 */ u8 pad_28[0x8];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ u8 pad_34[0x4];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-} UpdateFeltzinProjectileVars;
 
 extern void FastVecAdd(void *a, void *b, void *c);
 
@@ -58,7 +43,7 @@ void UpdateFeltzinProjectile_pal(Moby *actor)
     Vec4 previous;
     HitInfo impact __attribute__((aligned(16)));
     Vec4 point, delta, closest;
-    UpdateFeltzinProjectileVars *state = actor->pvars;
+    FeltzinProjectileVars *state = actor->pvars;
     int count, i;
 
     qcopy(&previous, actor->position);
@@ -99,14 +84,14 @@ void UpdateFeltzinProjectile_pal(Moby *actor)
     impact.source_class = (u16)actor->oclass;
     /* The last Impact word is read by the receiver but not initialized by retail. */
     state->unk_3C += state->unk_40;
-    if (CollLine(&previous, actor->position, 0, state->unk_04, &impact) != 0 &&
+    if (CollLine(&previous, actor->position, 0, (void *)state->owner, &impact) != 0 &&
         GetCollHitMaterial() != 6) {
         snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
-        part_spawn_sprite_pair_burst_pal(g_projectile_target_pos, 20, state->color, actor);
+        part_spawn_sprite_pair_burst_pal(g_projectile_target_pos, 20, state->color_24, actor);
         DeleteMoby(actor);
         return;
     }
-    if (*(s16 *)(((u8 *)state->unk_04) + 0xAA) != 0xFBF) {
+    if (*(s16 *)(((u8 *)(void *)state->owner) + 0xAA) != 0xFBF) {
         coll_project_point_on_segment(&point, &previous, actor->position, g_camera_l05_state + 0x140);
         if (fast_vec_dist(&point, g_camera_l05_state + 0x140) < g_equipment_trigger_radius) {
             snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
@@ -116,7 +101,7 @@ void UpdateFeltzinProjectile_pal(Moby *actor)
                 *(int *)(camera + 0x168) = 25;
                 *(float *)(camera + 0x160) = 0.05f;
             }
-            part_spawn_sprite_pair_burst_pal(&point, 20, state->color, actor);
+            part_spawn_sprite_pair_burst_pal(&point, 20, state->color_24, actor);
             DeleteMoby(actor);
             return;
         }
@@ -127,14 +112,14 @@ destroy:
     }
     lerp_vector(&point, &previous, actor->position, 0.5f);
     FastVecSub(&delta, actor->position, &previous);
-    count = coll_process_hit(&point, 1, state->unk_04, 0, FastVecLength(&delta));
+    count = coll_process_hit(&point, 1, (void *)state->owner, 0, FastVecLength(&delta));
     if (count != 0) {
         for (i = 0; i < count; i++) {
             coll_project_point_on_segment(&closest, &previous, actor->position, g_nearby_l05_mobys[i] + 0x10);
             FastVecSub(&delta, g_nearby_l05_mobys[i] + 0x10, &closest);
             if (FastVecLength(&delta) < state->unk_3C) {
                 snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
-                part_spawn_sprite_pair_burst_pal(&closest, 20, state->color, actor);
+                part_spawn_sprite_pair_burst_pal(&closest, 20, state->color_24, actor);
                 QueueMobyImpact(g_nearby_l05_mobys[i], &impact);
                 goto destroy;
             }

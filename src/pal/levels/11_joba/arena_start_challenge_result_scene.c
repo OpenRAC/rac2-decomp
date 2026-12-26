@@ -1,6 +1,6 @@
+#include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
 extern unsigned char g_game_flag_table[0x100];
 extern int g_challenge_score_words[2];
@@ -24,8 +24,8 @@ extern int MemcardSave(int, int);
    +0x22C8; otherwise it takes scene func_002A77E0(2) + 0x1E, adds the two scores and starts
    func_PAL_L00_0030E648(0x168). For a1 == 10
    with the once-only byte clear it sets it, starts func_002E5E58 and raises D_001A903C. */
-void arena_start_challenge_result_scene_pal(char *arena, int challenge) {
-    char *state = *(char **)(arena + 0x68);
+void arena_start_challenge_result_scene_pal(Moby *arena, int challenge) {
+    char *state = arena->pvars;
     int saved;
     int reward;
 

@@ -52,5 +52,5 @@ void chainblade_start_swing_hit(Moby *self, int joint) {
         closeness = 1.0f;
     }
     coll_sweep_from_object(self, (char *)closest, 0x10001, closeness * 0.2f + 0.3f,
-                  (float)state->unk_34, 1.0f, 0, 1, 0);
+                  (float)state->info.damage, 1.0f, 0, 1, 0);
 }

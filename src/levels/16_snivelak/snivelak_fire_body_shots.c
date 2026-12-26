@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/snivelak.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakBodyShotsVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ void *unk_1F0;
-} SnivelakBodyShotsVars;
 
 extern float g_snivelak_muzzle_offset[4] __attribute__((sda));
 extern float g_snivelak_shot_speed __attribute__((sda));
@@ -28,17 +23,17 @@ void snivelak_fire_body_shots(Moby *moby)
     float origin[4];
     float direction[4];
     float offset[4];
-    SnivelakBodyShotsVars *state;
+    SnivelakVars *state;
     float angle;
     float radius;
     float zero = 0.0f;
     float scale = 0.016666668f;
     state = moby->pvars;
-    moby_transform_joint_point(state->unk_1F0, 2, matrix);
+    moby_transform_joint_point(state->body, 2, matrix);
     transform_vector(origin, g_snivelak_muzzle_offset, matrix);
     FastVecSub(direction, g_snivelak_shot_origin, origin);
     vec_scale_to_length(direction, direction, g_snivelak_shot_speed * scale);
-    SpawnEA7Moby(moby, direction, origin, 0, (float)((u8 *)state)[0x34]);
+    SpawnEA7Moby(moby, direction, origin, 0, (float)state->info.damage);
     angle = math_random_angle();
     radius = math_random_float_range(zero, 4.0f);
     FastVecSub(direction, g_snivelak_shot_origin, moby->position);
@@ -50,5 +45,5 @@ void snivelak_fire_body_shots(Moby *moby)
     FastVecAdd(direction, direction, offset);
     FastVecSub(direction, direction, origin);
     vec_scale_to_length(direction, direction, g_snivelak_shot_speed * scale);
-    SpawnEA7Moby(moby, direction, origin, 0, (float)((u8 *)state)[0x34]);
+    SpawnEA7Moby(moby, direction, origin, 0, (float)state->info.damage);
 }

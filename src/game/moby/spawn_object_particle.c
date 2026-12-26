@@ -1,13 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/thrown_burst.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpawnObjectParticleVars {
-    /* 0x00 */ u8 pad_00[0x4C];
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ s32 unk_50;
-} SpawnObjectParticleVars;
 
 /* One of the 300 0x50-byte particles at D_0022C9A0 (see func_00329328). */
 typedef struct {
@@ -40,7 +34,7 @@ void SpawnObjectParticle(Moby *self, float size, float *pos)
 {
     float offset[4];
     Particle290 *base = g_object_particles;
-    SpawnObjectParticleVars *state = self->pvars;
+    ThrownBurstVars *state = self->pvars;
     Particle290 *p;
     Particle290 *record;
     int i, grey;

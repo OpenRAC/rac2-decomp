@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/collectible_spot.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -26,7 +27,7 @@ extern void DeleteMoby(void *);
 void collectible_spot_update_pal(Moby *moby) {
     float position[4];
     float rotation[4];
-    int *vars = moby->pvars;
+    CollectibleSpotVars *vars = moby->pvars;
     int count, slot;
     VoicePoolRow *record;
     u8 *counter;
@@ -54,17 +55,17 @@ void collectible_spot_update_pal(Moby *moby) {
     }
     if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
         if (g_current_map_index == 11) {
-            record = VOICE_ROW(vars[8]);
+            record = VOICE_ROW(vars->slot);
             if ((int)record->voice.moby != (int)g_hero.moby || record->voice.state == VOICE_FREE)
-                vars[8] = snd_start_in_slot(27, 6, (int)g_hero.moby);
+                vars->slot = snd_start_in_slot(27, 6, (int)g_hero.moby);
         }
     } else {
-        slot = vars[8];
+        slot = vars->slot;
         if (slot != -1) {
             record = VOICE_ROW(slot);
             if ((int)record->voice.moby == (int)g_hero.moby && record->voice.state) snd_stop_voice(slot);
         }
-        vars[8] = -1;
+        vars->slot = -1;
     }
     if (!flag_is_third_pending_set(moby)) {
         u16 id = (u16)moby->uid;
@@ -79,7 +80,7 @@ void collectible_spot_update_pal(Moby *moby) {
     }
 cleanup:
     for (count = 0; count < 8; count++) {
-        if (vars[count] != -1) DeleteMoby(g_moby_l11_table + vars[count] * 0x100);
+        if (((int *)vars)[count] != -1) DeleteMoby(g_moby_l11_table + ((int *)vars)[count] * 0x100);
     }
     {
         int counter_id = (u16)moby->uid;
@@ -92,12 +93,12 @@ cleanup:
         }
     }
     {
-        int final_slot = vars[8];
+        int final_slot = vars->slot;
         if (final_slot != -1) {
             record = VOICE_ROW(final_slot);
             if ((int)record->voice.moby == (int)g_hero.moby && record->voice.state) snd_stop_voice(final_slot);
         }
-        vars[8] = -1;
+        vars->slot = -1;
         DeleteMoby(moby);
     }
 }

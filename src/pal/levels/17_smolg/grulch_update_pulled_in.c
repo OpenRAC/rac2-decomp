@@ -1,15 +1,6 @@
 #include "common.h"
+#include "pvars/grulch.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GrulchUpdatePulledInVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x2FC];
-    /* 0x330 */ f32 unk_330;
-    /* 0x334 */ u8 pad_334[0xC];
-    /* 0x340 */ f32 unk_340;
-} GrulchUpdatePulledInVars;
 
 /* func_PAL_L17_003E90E8, the PAL copy of func_L17_003E48E0: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; scale D_L17_001B0CE4. */
 extern void FastVecSub(char *, char *, char *);
@@ -35,7 +26,7 @@ extern float IntToFloat(int);
 /* Grulch while it is being pulled toward the target hero (PAL: 50 Hz values): moves it in, shrinks it, and returns 1 when the pull is over. */
 int grulch_update_pulled_in_pal(Moby *object) {
     float delta[4];
-    GrulchUpdatePulledInVars *data = object->pvars;
+    GrulchVars *data = object->pvars;
     float heading, length, step, ratio, angle, minimum, scale, decay;
     u8 *target;
     int result;
@@ -72,7 +63,7 @@ int grulch_update_pulled_in_pal(Moby *object) {
         ratio = object->scale / data->unk_340;
         if (ratio > 1.0f)
             ratio = 1.0f;
-        scale = g_grulch_pull_min_scale + (data->unk_30 - g_grulch_pull_min_scale) * ratio;
+        scale = g_grulch_pull_min_scale + (data->info.aim_height - g_grulch_pull_min_scale) * ratio;
         {
             u8 *hero = g_grulch_target_hero;
             data->unk_330 = scale;

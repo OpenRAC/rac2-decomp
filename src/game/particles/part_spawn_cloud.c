@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "structs/particles/cloud.h"
@@ -9,7 +10,7 @@ extern u8 *g_part_tex_burst;
 
 /* Creates a cloud with a velocity, a colour and a size that changes. A carry other than 0 lets it move along with what
    the hero stands on (assumed). */
-Particle *part_spawn_cloud(void *position, f32 *velocity, int life, int alpha, int rgb, int spin_speed, float size,
+Particle *part_spawn_cloud(Moby *position, f32 *velocity, int life, int alpha, int rgb, int spin_speed, float size,
                            float size_step, float velocity_scale, float up_speed, float carry)
 {
     Particle *particle = part_alloc(PARTICLE_CLOUD);
@@ -17,7 +18,7 @@ Particle *part_spawn_cloud(void *position, f32 *velocity, int life, int alpha, i
     if (particle) {
         DriftingCloud *cloud;
 
-        *(VecQuad *)particle->position = *(VecQuad *)position;
+        *(VecQuad *)particle->position = *(VecQuad *)position->bsphere;
         cloud = (DriftingCloud *)particle->data;
         particle->color = (alpha << 24) | rgb;
         particle->position[3] = carry;

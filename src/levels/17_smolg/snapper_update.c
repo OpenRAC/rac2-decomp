@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/snapper.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -89,7 +90,7 @@ extern float g_snapper_hit_radius __attribute__((sda));
    level. */
 void snapper_update(Moby *self) {
     HitInfo hit_info;
-    u8 *pvars = ((u8 *)self->pvars);
+    SnapperVars *pvars = ((u8 *)self->pvars);
     float target_distance, target_heading, anim_frame, anim_speed, attack_anim_frame, chase_scale, bite_anim_frame, retreat_heading, height, idle_anim_frame;
     Vec4 target_point, probe_point, probe_end;
     float path_cost;
@@ -101,9 +102,9 @@ void snapper_update(Moby *self) {
     Moby *moby_pool;
 
     snapper_init_state_check_hits();
-    target_distance = vec_distance_xy(self->position, pvars + 0x240);
-    target_heading = fast_arc_tan(*(float *)(pvars + 0x240) - self->position[0], *(float *)(pvars + 0x244) - self->position[1]);
-    platform_index = *(int *)(pvars + 0x6B8);
+    target_distance = vec_distance_xy(self->position, pvars->aim.position);
+    target_heading = fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]);
+    platform_index = pvars->platform_index;
     if (platform_index != -1) {
         if (((Moby *)g_moby_l17_pool[0])[platform_index].oclass != 0x929 /* moby class 2345 */) {
             STUB_printf(g_str_snapper_debug_a);
@@ -113,19 +114,19 @@ void snapper_update(Moby *self) {
     }
     switch (self->behavior) {
     case 5:
-        moby_transform_point_and_rotation_by_parent(self, g_moby_l17_pool[0] + (*(int *)(pvars + 0x6B8) << 8), self->position, self->rot, self->position, self->rot);
-        leader_index = *(int *)(pvars + 0x6DC);
+        moby_transform_point_and_rotation_by_parent(self, g_moby_l17_pool[0] + (pvars->platform_index << 8), self->position, self->rot, self->position, self->rot);
+        leader_index = pvars->leader_index;
         if (leader_index == -1 || (leader = g_moby_l17_pool[0] + (leader_index << 8)) == self || leader == 0 || leader[0x20] == 0xFE || leader[0x20] == 0xFD) {
-            platform_index_now = *(int *)(pvars + 0x6B8);
+            platform_index_now = pvars->platform_index;
             if (platform_index_now != -1) {
-                if (*(s16 *)(pvars + 0x69E) == 1 && ride_platform_can_start(g_moby_l17_pool[0] + (platform_index_now << 8))) {
-                    ride_platform_start(g_moby_l17_pool[0] + (*(int *)(pvars + 0x6B8) << 8));
-                    if (((Moby *)g_moby_l17_pool[0])[*(int *)(pvars + 0x6B8)].oclass == 0x929 /* moby class 2345 */) {
+                if (pvars->unk_69E == 1 && ride_platform_can_start(g_moby_l17_pool[0] + (platform_index_now << 8))) {
+                    ride_platform_start(g_moby_l17_pool[0] + (pvars->platform_index << 8));
+                    if (((Moby *)g_moby_l17_pool[0])[pvars->platform_index].oclass == 0x929 /* moby class 2345 */) {
                         if (self->state != 6) moby_set_state(self, 6, -1);
                         moby_pool = (Moby *)g_moby_l17_pool[0];
                         self->flags = self->flags & 0xFFBE;
                         self->collision = *(int *)(((u8 *)(void *)self->pclass) + 0x10);
-                        self->rot[2] = moby_pool[*(int *)(pvars + 0x6B8)].rot[2];
+                        self->rot[2] = moby_pool[pvars->platform_index].rot[2];
                     } else if (self->state != 6) {
                         moby_set_state(self, 6, -1);
                     }
@@ -137,29 +138,29 @@ void snapper_update(Moby *self) {
         break;
     case 0:
     case0:
-        if (*(s16 *)(pvars + 0x69E) == 1) {
-            if (*(int *)(pvars + 0x730) == 0 || g_group_l17_member_table[self->group] == 0 || ClaimNearestObjectSlot(self) != 0) {
+        if (pvars->unk_69E == 1) {
+            if (pvars->unk_730 == 0 || g_group_l17_member_table[self->group] == 0 || ClaimNearestObjectSlot(self) != 0) {
                 moby_set_state(self, 0xF, 2);
             } else {
                 moby_set_state(self, 7, 6);
                 if (self->next_seq != 1) anim_start_blended(self, 1, 0, g_snapper_anim_blend_frames);
             }
             moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00027777778f, g_snapper_speed_a * 0.016666668f, 0.10471977f, 0.10471977f);
-            *(s16 *)(pvars + 0x69C) = 0xC8;
-            *(int *)(pvars + 0x148) = *(int *)(pvars + 0x148) | 0x10;
+            pvars->unk_69C = 0xC8;
+            pvars->move.flags = pvars->move.flags | 0x10;
         }
         break;
     case 2:
-        if (*(s16 *)(pvars + 0x69E) == 1) *(s16 *)(pvars + 0x69C) = 0xC8;
-        if (FastDecTimer((short *)(pvars + 0x69C)) != 0) {
+        if (pvars->unk_69E == 1) pvars->unk_69C = 0xC8;
+        if (FastDecTimer((short *)&pvars->unk_69C) != 0) {
             moby_set_state(self, 5, 4);
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
             if (self->next_seq != 3) anim_start_blended(self, 3, 0, 0x14);
-            *(s16 *)(pvars + 0x69C) = 0xDC;
+            pvars->unk_69C = 0xDC;
         }
         break;
     case 4:
-        if (*(s16 *)(pvars + 0x69E) == 1) goto alert;
+        if (pvars->unk_69E == 1) goto alert;
         goto b62;
     case 6:
         if (ClaimNearestObjectSlot(self) != 0) {
@@ -167,12 +168,12 @@ void snapper_update(Moby *self) {
 alert:
                 moby_set_state(self, 0xB, 2);
                 moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00027777778f, g_snapper_speed_a * 0.016666668f, 0.10471977f, 0.10471977f);
-                *(s16 *)(pvars + 0x69C) = 0xC8;
-                *(int *)(pvars + 0x148) = *(int *)(pvars + 0x148) | 0x10;
+                pvars->unk_69C = 0xC8;
+                pvars->move.flags = pvars->move.flags | 0x10;
             }
         } else {
             anim_frame = moby_get_anim_value(self);
-            if (*(s16 *)(pvars + 0x69E) == 1) *(s16 *)(pvars + 0x69C) = 0xC8;
+            if (pvars->unk_69E == 1) pvars->unk_69C = 0xC8;
             if ((self->anim_flags & 2) && self->seq == 3 && self->next_seq != 0xE) anim_start_blended(self, 0xE, 0, g_snapper_anim_blend_frames);
             if (anim_frame >= 20.0f && self->seq == 0xE && self->next_seq != 3) anim_start_blended(self, 3, 0, g_snapper_anim_blend_frames);
             if (self->anim_flags & 2) {
@@ -183,11 +184,11 @@ alert:
             } else {
 b60:
                 if (self->seq == 1) {
-                    StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(*(float *)(pvars + 0x240) - self->position[0], *(float *)(pvars + 0x244) - self->position[1]), 0.10471977f);
+                    StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]), 0.10471977f);
                 }
             }
 b62:
-            if (FastDecTimer((short *)(pvars + 0x69C)) != 0) {
+            if (FastDecTimer((short *)&pvars->unk_69C) != 0) {
                 if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
                 if (self->next_seq != 2) anim_start_blended(self, 2, 0, 0x14);
                 moby_set_state(self, 3, 0);
@@ -201,38 +202,38 @@ b62:
             moby_set_controller_speed_limits(self, (float)(g_snapper_turn_rate_a * 8) * 0.00027777778f, g_snapper_speed_a * 0.13333334f, 0.10471977f, 0.10471977f);
         }
         if (self->position[2] < g_snapper_min_value) goto b262;
-        if (*(float *)(pvars + 0xE8) > 0.016666668f) {
-            *(float *)(pvars + 0xE8) = 0.016666668f;
+        if (pvars->reaction.velocity[2] > 0.016666668f) {
+            pvars->reaction.velocity[2] = 0.016666668f;
             STUB_printf(g_str_snapper_debug_b);
         }
-        hit_flags = moby_dispatch_action_by_kind(self, pvars + 0x60);
+        hit_flags = moby_dispatch_action_by_kind(self, &pvars->reaction.fade.timer);
         if (hit_flags & 1) {
             part_queue_moby_for_glow(self, 0, 0);
             SetDeathBits(self, 0, 3);
         }
         attack_anim_frame = moby_get_anim_value(self);
         if (attack_anim_frame >= 13.0f && attack_anim_frame <= 14.0f && self->seq == self->next_seq
-            && FastDiffRots(fast_arc_tan(*(float *)(pvars + 0x240) - self->position[0], *(float *)(pvars + 0x244) - self->position[1]), self->rot[2]) < 1.9198624f
-            && fast_vec_dist(self->position, pvars + 0x240) < g_snapper_chase_distance) {
+            && FastDiffRots(fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]), self->rot[2]) < 1.9198624f
+            && fast_vec_dist(self->position, pvars->aim.position) < g_snapper_chase_distance) {
             if (self->seq == 4) {
                 if (grulch_is_target_reachable(self) != 0) {
                     hit_info.source = self;
                     hit_info.flags = 0x10001;
-                    hit_info.damage = *(float *)(pvars + 0x700);
-                    hit_info.push.f[0] = FastCos(fast_arc_tan(*(float *)(pvars + 0x240) - self->position[0], *(float *)(pvars + 0x244) - self->position[1]));
-                    hit_info.push.f[1] = FastSin(fast_arc_tan(*(float *)(pvars + 0x240) - self->position[0], *(float *)(pvars + 0x244) - self->position[1]));
+                    hit_info.damage = pvars->unk_700;
+                    hit_info.push.f[0] = FastCos(fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]));
+                    hit_info.push.f[1] = FastSin(fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]));
                     hit_info.push.f[2] = 1.0f;
                     hit_info.push.f[3] = HIT_PUSH_MARK;
                     hit_info.strength = hit_info.has_push = 1;
                     hit_info.kind = 0;
                     hit_info.source_class = (u16)self->oclass;
                     damage_type = self->seq == 4 ? g_snapper_damage_type_bite : g_snapper_damage_type_move;
-                    coll_test_hit_at_bone(g_snapper_hit_radius, *(float *)(pvars + 0x700), 1.0f, self, damage_type, 0x10001, 0, 1, 0);
+                    coll_test_hit_at_bone(g_snapper_hit_radius, pvars->unk_700, 1.0f, self, damage_type, 0x10001, 0, 1, 0);
                 }
             }
         }
         if ((self->seq == 4 || self->next_seq == 4) && !(attack_anim_frame > 13.0f)) {
-            moby_l01_turn_toward_target(self, pvars + 0x240);
+            moby_l01_turn_toward_target(self, pvars->aim.position);
         }
         if ((hit_flags & 2) && g_snapper_attack_hit_progress <= attack_anim_frame) moby_set_state(self, 0xD, 2);
         if (self->seq == 0xD && g_snapper_attack_end_progress <= attack_anim_frame) {
@@ -267,16 +268,16 @@ b62:
             do {
                 point_index = grulch_pick_random_path_point(self);
                 qcopy(&target_point, self->position);
-                qcopy(&probe_point, &((Vec4 *)g_path_l17_table[*(int *)(pvars + 0x684)])[point_index + 1]);
+                qcopy(&probe_point, &((Vec4 *)g_path_l17_table[pvars->path])[point_index + 1]);
                 target_point.f[2] = target_point.f[2] + 1.0f;
                 probe_point.f[2] = target_point.f[2];
                 if (CollLine(&target_point, &probe_point, 0, self, 0) != 0) {
                     if (!(vec_distance_xy(self->position, &g_aim_origin_vec) < 2.0f)) {
-                        qcopy(pvars + 0x710, &g_aim_origin_vec);
+                        qcopy(pvars->unk_710, &g_aim_origin_vec);
                         break;
                     }
                 } else {
-                    qcopy(pvars + 0x710, &probe_point);
+                    qcopy(pvars->unk_710, &probe_point);
                     break;
                 }
                 attempts++;
@@ -288,16 +289,16 @@ b62:
                 break;
             }
         }
-        move_flags = moby_l01_turn_toward_target(self, pvars + 0x710);
-        StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(*(float *)(pvars + 0x710) - self->position[0], *(float *)(pvars + 0x714) - self->position[1]), 0.043633237f);
-        if (!(move_flags & 0x80) && *(int *)(pvars + 0x190) < 0xB && !(move_flags & 0x10F)) {
+        move_flags = moby_l01_turn_toward_target(self, pvars->unk_710);
+        StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(pvars->unk_710[0] - self->position[0], pvars->unk_710[1] - self->position[1]), 0.043633237f);
+        if (!(move_flags & 0x80) && pvars->move.blocked_frames < 0xB && !(move_flags & 0x10F)) {
         } else {
             moby_set_state(self, 3, -1);
         }
         break;
     case 6:
         if (flag_set_first_pending(self) != 0) {
-            if (((Moby *)g_moby_l17_pool[0])[*(int *)(pvars + 0x6B8)].oclass != 0x929 /* moby class 2345 */) {
+            if (((Moby *)g_moby_l17_pool[0])[pvars->platform_index].oclass != 0x929 /* moby class 2345 */) {
                 if (self->next_seq != 1) anim_start_blended(self, 1, 0, g_snapper_anim_blend_frames);
                 moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00027777778f, g_snapper_speed_a * 0.016666668f, 0.10471977f, 0.10471977f);
             } else {
@@ -306,7 +307,7 @@ b62:
                 moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * 0.00027777778f, g_snapper_speed_a * 0.016666668f, 0.10471977f, 0.10471977f);
             }
             self->position[2] = coll_probe_ground_height_below(self->position, 0, 3.0f);
-            qcopy(pvars + 0x6C0, self->position);
+            qcopy(pvars->unk_6C0, self->position);
         }
         if (self->anim_flags & 2) {
             if (self->seq == 1) {
@@ -330,8 +331,8 @@ s6_159:
             FastVecAdd(&probe_point, self->position, (&target_point));
             self->position[2] = coll_probe_ground_height_below(self->position, 0, 0.5f);
             moby_l01_turn_toward_target(self, &probe_point);
-            if (!(vec_distance_xy(self->position, pvars + 0x6C0) > 4.9f)) {
-            } else if (*(int *)(pvars + 0x730) == 0 || g_group_l17_member_table[self->group] == 0 || (self->anim_speed = 1.0f, ClaimNearestObjectSlot(self) != 0)) {
+            if (!(vec_distance_xy(self->position, pvars->unk_6C0) > 4.9f)) {
+            } else if (pvars->unk_730 == 0 || g_group_l17_member_table[self->group] == 0 || (self->anim_speed = 1.0f, ClaimNearestObjectSlot(self) != 0)) {
                 moby_set_state(self, 0xB, 2);
             } else {
                 moby_set_state(self, 7, 6);
@@ -353,38 +354,38 @@ s6_159:
             if (target_distance < g_snapper_attack_distance) {
                 qcopy((&target_point), &g_tether_origin_pos);
                 if (vec_distance_xy((&target_point), self->position) < g_snapper_arrive_distance) {
-                    if (*(int *)(pvars + 0x738) < g_snapper_timer_limit) {
-                        (&target_point)->f[2] = *(float *)(pvars + 0x248);
-                        FastVecSub((&target_point), pvars + 0x240, (&target_point));
+                    if (pvars->unk_738 < g_snapper_timer_limit) {
+                        (&target_point)->f[2] = pvars->aim.position[2];
+                        FastVecSub((&target_point), pvars->aim.position, (&target_point));
                         vec_scale_to_length((&target_point), (&target_point), 2.0f * g_snapper_arrive_distance);
                         FastVecAdd((&target_point), &g_tether_origin_pos, (&target_point));
                         probe_point.q = *(VecQuad *)self->position;
-                        path_clamp_move_to_area(&probe_point, (&target_point), (&target_point), *(int *)(pvars + 0x684), 3.0f);
+                        path_clamp_move_to_area(&probe_point, (&target_point), (&target_point), pvars->path, 3.0f);
                         fallback_distance = vec_distance_xy(self->position, (&target_point));
                         if (g_snapper_arrive_distance + 0.3f < fallback_distance) {
                             moby_l01_turn_toward_target(self, (&target_point));
-                            *(int *)(pvars + 0x738) = *(int *)(pvars + 0x738) + 1;
+                            pvars->unk_738 = pvars->unk_738 + 1;
                             break;
                         }
                     } else {
                         goto s11_184;
                     }
                 }
-                if (*(int *)(pvars + 0x738) >= g_snapper_timer_limit) {
+                if (pvars->unk_738 >= g_snapper_timer_limit) {
 s11_184:
                     STUB_printf(g_str_snapper_debug_c);
                 }
-                *(int *)(pvars + 0x738) = 0;
+                pvars->unk_738 = 0;
                 moby_set_state(self, 0xC, -1);
                 self->anim_speed = 1.0f;
                 if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
                 if (self->next_seq != math_random_int_below(2) + 4) anim_start_blended(self, math_random_int_below(2) + 4, 2, 0x14);
             } else {
-                ComputeRegionRouteHeading(self->position, pvars + 0x240, &path_cost, pvars + 0x280, *(int *)(pvars + 0x750), pvars + 0x758, pvars + 0x754, 0.0f, 0.5f);
-                moby_step_controller(self, pvars + 0x240, path_cost);
+                ComputeRegionRouteHeading(self->position, pvars->aim.position, &path_cost, (u8 *)pvars + 0x280, pvars->unk_750, (u8 *)pvars + 0x758, (u8 *)pvars + 0x754, 0.0f, 0.5f);
+                moby_step_controller(self, pvars->aim.position, path_cost);
                 StepAngleTowardTarget(&self->rot[2], 0, target_heading, 0.05817765f);
-                if (*(int *)(pvars + 0x190) >= 0x3D) {
-                    *(int *)(pvars + 0x704) = g_snapper_int_param_a;
+                if (pvars->move.blocked_frames >= 0x3D) {
+                    pvars->unk_704 = g_snapper_int_param_a;
                     moby_set_state(self, 4, -1);
                     self->anim_speed = 1.0f;
                     if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
@@ -395,33 +396,33 @@ s11_184:
         break;
     case 15:
         if (flag_set_first_pending(self) != 0 && self->next_seq != 1) anim_start_blended(self, 1, 0, 0x14);
-        StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(*(float *)(pvars + 0x240) - self->position[0], *(float *)(pvars + 0x244) - self->position[1]), 0.10471977f);
+        StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]), 0.10471977f);
         if (self->anim_flags & 2) moby_set_state(self, 0xB, -1);
         break;
     case 12:
         StepAngleTowardTarget(&self->rot[2], 0, target_heading, 0.05817765f);
         bite_anim_frame = moby_get_anim_value(self);
         if (bite_anim_frame >= 13.0f && bite_anim_frame <= 14.0f && self->seq == self->next_seq
-            && FastDiffRots(fast_arc_tan(*(float *)(pvars + 0x240) - self->position[0], *(float *)(pvars + 0x244) - self->position[1]), self->rot[2]) < 1.9198624f
-            && fast_vec_dist(self->position, pvars + 0x240) < g_snapper_chase_distance
+            && FastDiffRots(fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]), self->rot[2]) < 1.9198624f
+            && fast_vec_dist(self->position, pvars->aim.position) < g_snapper_chase_distance
             && grulch_is_target_reachable(self) != 0) {
             hit_info.source = self;
             hit_info.flags = 0x10001;
-            hit_info.damage = *(float *)(pvars + 0x700);
-            hit_info.push.f[0] = FastCos(fast_arc_tan(*(float *)(pvars + 0x240) - self->position[0], *(float *)(pvars + 0x244) - self->position[1]));
-            hit_info.push.f[1] = FastSin(fast_arc_tan(*(float *)(pvars + 0x240) - self->position[0], *(float *)(pvars + 0x244) - self->position[1]));
+            hit_info.damage = pvars->unk_700;
+            hit_info.push.f[0] = FastCos(fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]));
+            hit_info.push.f[1] = FastSin(fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]));
             hit_info.push.f[2] = 1.0f;
             hit_info.push.f[3] = HIT_PUSH_MARK;
             hit_info.strength = hit_info.has_push = 1;
             hit_info.kind = 0;
             hit_info.source_class = (u16)self->oclass;
             damage_type = self->seq == 4 ? g_snapper_damage_type_bite : g_snapper_damage_type_move;
-            coll_test_hit_at_bone(g_snapper_hit_radius, *(float *)(pvars + 0x700), 1.0f, self, damage_type, 0x10001, 0, 1, 0);
+            coll_test_hit_at_bone(g_snapper_hit_radius, pvars->unk_700, 1.0f, self, damage_type, 0x10001, 0, 1, 0);
         }
         if ((u32)(self->seq - 4) < 2U && g_snapper_bite_end_progress <= bite_anim_frame) moby_set_state(self, 0xD, -1);
         break;
     case 4:
-        if (fast_dec_word_timer(pvars + 0x704) != 0) {
+        if (fast_dec_word_timer(&pvars->unk_704) != 0) {
             moby_set_state(self, 0xC, -1);
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
             if (self->next_seq != math_random_int_below(2) + 4) anim_start_blended(self, math_random_int_below(2) + 4, 0, 0x14);
@@ -436,28 +437,28 @@ s11_184:
             (&target_point)->f[2] = 0.0f;
             FastVecAdd((&target_point), (&target_point), self->position);
             probe_point.q = *(VecQuad *)self->position;
-            path_clamp_move_to_area(&probe_point, (&target_point), (&target_point), *(int *)(pvars + 0x684), 3.0f);
+            path_clamp_move_to_area(&probe_point, (&target_point), (&target_point), pvars->path, 3.0f);
             if (fast_vec_dist(self->position, (&target_point)) < g_snapper_turn_radius * 0.5f) {
-                coll_find_clear_side_point(self->position, pvars + 0x240, (&target_point), *(int *)(pvars + 0x684), g_snapper_side_point_dist, 1.0f);
+                coll_find_clear_side_point(self->position, pvars->aim.position, (&target_point), pvars->path, g_snapper_side_point_dist, 1.0f);
             }
             qcopy(&probe_point, self->position);
             probe_point.f[2] += 0.5f;
             qcopy(&probe_end, (&target_point));
             probe_end.f[2] += 0.5f;
             if (CollLine(&probe_point, &probe_end, 2, 0, 0) != 0) qcopy((&target_point), &g_aim_origin_vec);
-            qcopy(pvars + 0x710, (&target_point));
+            qcopy(pvars->unk_710, (&target_point));
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
             if (self->next_seq != 0xA) anim_start_blended(self, 0xA, 0, g_snapper_anim_blend_frames);
             moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_b * 0.00027777778f, g_snapper_speed_b * 0.016666668f, 0.10471977f, 0.10471977f);
-            *(int *)(pvars + 0x708) = g_snapper_int_param_b;
+            pvars->unk_708 = g_snapper_int_param_b;
             grulch_release_slot(self);
             self->anim_speed = g_snapper_chase_scale;
         }
         near_ground = 0;
-        retreat_move_flags = moby_l01_turn_toward_target(self, pvars + 0x710);
+        retreat_move_flags = moby_l01_turn_toward_target(self, pvars->unk_710);
         moby_transform_joint_to_world(self, 3, (&target_point));
         if (coll_probe_ground_height_below((&target_point), 0, 0.5f) < 10.0f) near_ground = 1;
-        if (!(retreat_move_flags & 0x80) && *(int *)(pvars + 0x190) < 0xA && !(retreat_move_flags & 0xF) && near_ground != 1) {
+        if (!(retreat_move_flags & 0x80) && pvars->move.blocked_frames < 0xA && !(retreat_move_flags & 0xF) && near_ground != 1) {
         } else {
             self->anim_speed = 1.0f;
             if (target_distance < g_snapper_attack_distance + g_snapper_attack_margin) {
@@ -470,7 +471,7 @@ s11_184:
                 if (self->next_seq != 3) anim_start_blended(self, 3, 0, 0x14);
             }
         }
-        if (fast_dec_word_timer(pvars + 0x708) != 0 && target_distance < g_snapper_attack_distance) {
+        if (fast_dec_word_timer(&pvars->unk_708) != 0 && target_distance < g_snapper_attack_distance) {
             moby_set_state(self, 0xC, -1);
             self->anim_speed = 1.0f;
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);

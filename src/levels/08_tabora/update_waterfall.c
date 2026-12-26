@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/waterfall.h"
 
 #define FIELD(base, T, offset) (((struct { u8 pad[offset]; T value; } *)(base))->value)
 
@@ -88,68 +89,68 @@ void UpdateWaterfall(char * moby) {
 
     if (!FIELD(moby, u8, 0x20)) {
         if (FIELD(moby, s16, 0xAA) == MOBY_CLASS_WATERFALL_FROZEN_3) {
-            FIELD(vars, s16, 4) = g_waterfall_vars_short;
-            FIELD(vars, u8, 0x1E) = g_waterfall_vars_byte;
-            FIELD(vars, float, 8) = IntToFloat(FIELD(vars, u8, 0x1C));
-            FIELD(vars, void *, 0x10) = waterfall_spawn_piece(moby, MOBY_CLASS_WATERFALL_FROZEN_2, g_waterfall_frozen2_piece_param, FIELD(vars, u8, 0x1C), FIELD(vars, int, 0), g_waterfall_frozen2_piece_flag, FIELD(vars, u8, 0x1D));
-            FIELD(vars, void *, 0x14) = waterfall_spawn_piece(moby, MOBY_CLASS_WATERFALL_FROZEN, g_waterfall_frozen_piece_param, FIELD(vars, u8, 0x1C), FIELD(vars, int, 0), g_waterfall_frozen_piece_flag, FIELD(vars, u8, 0x1D));
-            FIELD(vars, void *, 0x18) = waterfall_spawn_piece(moby, MOBY_CLASS_WATERFALL, g_waterfall_piece_param, FIELD(vars, u8, 0x1C), FIELD(vars, int, 0), g_waterfall_piece_flag, FIELD(vars, u8, 0x1D));
+            ((WaterfallVars *)vars)->unk_04 = g_waterfall_vars_short;
+            ((WaterfallVars *)vars)->unk_1E = g_waterfall_vars_byte;
+            ((WaterfallVars *)vars)->unk_08 = IntToFloat(((WaterfallVars *)vars)->is_open);
+            ((WaterfallVars *)vars)->child_10 = waterfall_spawn_piece(moby, MOBY_CLASS_WATERFALL_FROZEN_2, g_waterfall_frozen2_piece_param, ((WaterfallVars *)vars)->is_open, ((WaterfallVars *)vars)->moby_index, g_waterfall_frozen2_piece_flag, ((WaterfallVars *)vars)->rotates);
+            ((WaterfallVars *)vars)->child_14 = waterfall_spawn_piece(moby, MOBY_CLASS_WATERFALL_FROZEN, g_waterfall_frozen_piece_param, ((WaterfallVars *)vars)->is_open, ((WaterfallVars *)vars)->moby_index, g_waterfall_frozen_piece_flag, ((WaterfallVars *)vars)->rotates);
+            ((WaterfallVars *)vars)->child_18 = waterfall_spawn_piece(moby, MOBY_CLASS_WATERFALL, g_waterfall_piece_param, ((WaterfallVars *)vars)->is_open, ((WaterfallVars *)vars)->moby_index, g_waterfall_piece_flag, ((WaterfallVars *)vars)->rotates);
         }
-        FIELD(vars, float, 0xC) = moby_get_height(FIELD(vars, int, 0));
+        ((WaterfallVars *)vars)->unk_0C = moby_get_height(((WaterfallVars *)vars)->moby_index);
         FIELD(moby, float, 0x18) += g_waterfall_height_offset;
         FIELD(moby, u16, 0x34) |= 0x2008;
-        FIELD(vars, s8, 0x1F) = -1;
+        ((WaterfallVars *)vars)->sound_slot = -1;
         FIELD(moby, u8, 0x20) = 1;
     }
-    FIELD(moby, float, 0x18) += ((FIELD(vars, float, 0xC) + 0.2f + g_waterfall_height_offset * (1.0f - FIELD(vars, float, 8))) - FIELD(moby, float, 0x18)) * 0.1f;
-    if (moby_is_linked_switched_on(FIELD(vars, int, 0))) {
-        if (!FIELD(vars, u8, 0x1C)) {
-            FIELD(vars, float, 8) += g_waterfall_level_step;
-            if (FIELD(vars, float, 8) > 1) {
-                FIELD(vars, float, 8) = 1;
-                FIELD(vars, u8, 0x1C) = 1;
+    FIELD(moby, float, 0x18) += ((((WaterfallVars *)vars)->unk_0C + 0.2f + g_waterfall_height_offset * (1.0f - ((WaterfallVars *)vars)->unk_08)) - FIELD(moby, float, 0x18)) * 0.1f;
+    if (moby_is_linked_switched_on(((WaterfallVars *)vars)->moby_index)) {
+        if (!((WaterfallVars *)vars)->is_open) {
+            ((WaterfallVars *)vars)->unk_08 += g_waterfall_level_step;
+            if (((WaterfallVars *)vars)->unk_08 > 1) {
+                ((WaterfallVars *)vars)->unk_08 = 1;
+                ((WaterfallVars *)vars)->is_open = 1;
             }
         }
-    } else if (FIELD(vars, u8, 0x1C)) {
-        FIELD(vars, float, 8) -= g_waterfall_level_step;
-        if (FIELD(vars, float, 8) < 0) {
-            FIELD(vars, float, 8) = 0;
-            FIELD(vars, u8, 0x1C) = 0;
+    } else if (((WaterfallVars *)vars)->is_open) {
+        ((WaterfallVars *)vars)->unk_08 -= g_waterfall_level_step;
+        if (((WaterfallVars *)vars)->unk_08 < 0) {
+            ((WaterfallVars *)vars)->unk_08 = 0;
+            ((WaterfallVars *)vars)->is_open = 0;
         }
     }
-    FIELD(moby, u8, 0x23) = FIELD(vars, u8, 0x1E) + FloatToInt(IntToFloat(255 - FIELD(vars, u8, 0x1E)) * FIELD(vars, float, 8));
-    if (FIELD(vars, float, 8) < 1) {
-        if (FIELD(vars, u8, 0x1D)) {
-            rotationDelta = -FloatToInt(IntToFloat(FIELD(vars, s16, 4)) * (1.0f - FIELD(vars, float, 8)));
-            FIELD(vars, s16, 6) += rotationDelta;
-            if (FIELD(vars, s16, 6) > 4096) {
-                FIELD(vars, s16, 6) -= 4096;
+    FIELD(moby, u8, 0x23) = ((WaterfallVars *)vars)->unk_1E + FloatToInt(IntToFloat(255 - ((WaterfallVars *)vars)->unk_1E) * ((WaterfallVars *)vars)->unk_08);
+    if (((WaterfallVars *)vars)->unk_08 < 1) {
+        if (((WaterfallVars *)vars)->rotates) {
+            rotationDelta = -FloatToInt(IntToFloat(((WaterfallVars *)vars)->unk_04) * (1.0f - ((WaterfallVars *)vars)->unk_08));
+            ((WaterfallVars *)vars)->unk_06 += rotationDelta;
+            if (((WaterfallVars *)vars)->unk_06 > 4096) {
+                ((WaterfallVars *)vars)->unk_06 -= 4096;
                 rotationDelta -= 4096;
-            } else if (FIELD(vars, s16, 6) < 0) {
-                FIELD(vars, s16, 6) += 4096;
+            } else if (((WaterfallVars *)vars)->unk_06 < 0) {
+                ((WaterfallVars *)vars)->unk_06 += 4096;
                 rotationDelta += 4096;
             }
             offset_moby_class_point_pairs(FIELD(moby, void *, 0x24), 0, rotationDelta);
         }
-        if (!math_random_int_below(g_waterfall_spawn_chance_base + FloatToInt(g_waterfall_spawn_chance_scale * FIELD(vars, float, 8)) - 1)) {
+        if (!math_random_int_below(g_waterfall_spawn_chance_base + FloatToInt(g_waterfall_spawn_chance_scale * ((WaterfallVars *)vars)->unk_08) - 1)) {
             vec_scale_to_length(acceleration, moby + 0xC0, math_random_float_range(-g_waterfall_accel_range_a, g_waterfall_accel_range_a));
             FastVecAdd(velocity, moby + 0x10, acceleration);
             vec_scale_to_length(acceleration, moby + 0xD0, math_random_float_range(-g_waterfall_accel_range_b, g_waterfall_accel_range_b));
             FastVecAdd(velocity, velocity, acceleration);
-            velocity[2] = FIELD(vars, float, 0xC) + g_waterfall_velocity_z_offset;
+            velocity[2] = ((WaterfallVars *)vars)->unk_0C + g_waterfall_velocity_z_offset;
             size_min = math_random_float_range(g_waterfall_size_min_low, g_waterfall_size_min_high);
             size_max = math_random_float_range(g_waterfall_size_max_low, g_waterfall_size_max_high);
             water_stop_effect(velocity[0], velocity[1], size_min, size_max);
             part_spawn_ripple(velocity, 0, -1, math_random_float_range(g_waterfall_drift_time_low, g_waterfall_drift_time_high), g_waterfall_drift_param);
         }
     }
-    if (!FIELD(vars, u8, 0x1C)) {
+    if (!((WaterfallVars *)vars)->is_open) {
         if (FIELD(moby, s16, 0xAA) == MOBY_CLASS_WATERFALL_FROZEN_3) {
-            sound_slot = FIELD(vars, s8, 0x1F);
+            sound_slot = ((WaterfallVars *)vars)->sound_slot;
             sound_slot_entry = g_sound_state + sound_slot * 0x70;
             if (FIELD(sound_slot_entry, void *, 0x88) != moby || !FIELD(sound_slot_entry, u8, 0x74))
                 sound_slot = PlayMobySound(0, 4, moby);
-            FIELD(vars, s8, 0x1F) = sound_slot;
+            ((WaterfallVars *)vars)->sound_slot = sound_slot;
             if (!math_random_int_below(g_waterfall_spawn_chance - 1)) {
                 velocity[3] = math_random_float_range(g_waterfall_velocity_w_low, g_waterfall_velocity_w_high);
                 acceleration[3] = math_random_float_range(g_waterfall_accel_w_low, g_waterfall_accel_w_high);
@@ -194,13 +195,13 @@ void UpdateWaterfall(char * moby) {
         FIELD(moby, int, 0x98) = 0;
     } else {
         int playing_slot;
-        if (FIELD(moby, s16, 0xAA) == MOBY_CLASS_WATERFALL_FROZEN_3 && FIELD(vars, s8, 0x1F) != -1) {
-            playing_slot = FIELD(vars, s8, 0x1F);
+        if (FIELD(moby, s16, 0xAA) == MOBY_CLASS_WATERFALL_FROZEN_3 && ((WaterfallVars *)vars)->sound_slot != -1) {
+            playing_slot = ((WaterfallVars *)vars)->sound_slot;
             sound_slot_entry = g_sound_state + playing_slot * 0x70;
             if (FIELD(sound_slot_entry, void *, 0x88) == moby && FIELD(sound_slot_entry, u8, 0x74))
                 snd_stop_voice(playing_slot);
             playing_slot = -1;
-            FIELD(vars, s8, 0x1F) = playing_slot;
+            ((WaterfallVars *)vars)->sound_slot = playing_slot;
         }
         FIELD(moby, int, 0x98) = FIELD(FIELD(moby, char *, 0x24), int, 0x10);
     }

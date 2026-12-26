@@ -9,7 +9,7 @@ extern s8 g_menu_choice_number_source[];
 extern s8 g_menu_choice_counter[];
 
 /* Starts a choice slide: remembers the current choice, copies its value into the menu and advances the counter. (USA v2.00) */
-s32 menu_choice_slide_init_us2(s32 menu) {
+s32 moves_page_text_update_us2(s32 menu) {
     s32 choice;
     s32 offset;
 

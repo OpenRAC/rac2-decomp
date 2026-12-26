@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/looping_effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct {
@@ -42,24 +43,24 @@ extern D_0018C750_t g_progress_statistics;
 /* Sets up a looping effect and keeps it swaying (PAL). */
 void looping_effect_update_pal(char *moby_arg) {
     Moby *moby = moby_arg;
-    char *vars = moby->pvars;
+    LoopingEffectVars *vars = moby->pvars;
     Quad params;
 
     switch (moby->state) {
     case 0:
         qzero_nc(&params);
-        if (*(int *)(vars + 0x120) != 0)
-            params.b = (float)*(int *)(vars + 0x120) * 1.7f;
-        moby_init_controller_params_pal(moby, vars + 0x60, (char *)&params, 0, 0, 0, 0, 0, 0, 0, 0);
-        if (*(int *)(vars + 0x120) != 0) {
-            *(int *)(vars + 0xD0) = 0;
-            *(int *)(vars + 0x100) = 0;
-            *(int *)(vars + 0xD4) = 0;
+        if (vars->unk_120 != 0)
+            params.b = (float)vars->unk_120 * 1.7f;
+        moby_init_controller_params_pal(moby, (char *)vars + 0x60, (char *)&params, 0, 0, 0, 0, 0, 0, 0, 0);
+        if (vars->unk_120 != 0) {
+            vars->unk_0D0 = 0;
+            vars->unk_100 = 0;
+            vars->unk_0D4 = 0;
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        moby_update_sway_pal(moby, vars + 0x60, 0);
+        moby_update_sway_pal(moby, (char *)vars + 0x60, 0);
         break;
     }
 }

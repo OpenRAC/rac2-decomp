@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
 #include "structs/pad.h"
 
 /*
@@ -40,59 +42,43 @@ void DoGifPaging(void);
 
 extern void SetupGifPaging(long arg0);
 
-extern void resident_onoff_menu_draw(void);
+extern void resident_widescreen_screen_draw(void);
 
 /* External functions declared with exact aliases from task.externals */
 extern void SetupGifPaging(long param_1);
 
 /* Implementation matching decompiled output */
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
-long menu_page_draw_8(void)
+long widescreen_page_draw(void)
 {
   SetupGifPaging(0);
-  resident_onoff_menu_draw();
+  resident_widescreen_screen_draw();
   DoGifPaging();
   return 0;
 }
 
 extern PadState g_pad_state;
-extern char g_pause_menu_state[];
-extern int g_resident_data_base __attribute__((sda));
+extern MenuSystem g_menu_system;
+extern UiState *g_ui __attribute__((sda));
 extern int resident_list_page_update(int);
 extern int list_page_get_selected_record(int);
 extern void menu_start_action(int);
 
 /* Handles button input for a menu page and, if the preview button is pressed, sends the selected entry as a menu message. */
-int menu_page_update_with_preview(void)
+int old_options_page_update(void)
 {
     int result = 0;
     int *state = (int *)&g_pad_state;
     int flags = state[0x1C4 / 4];
-    if (flags & 0x10) {
-        char *root = g_pause_menu_state;
-        int value = *(int *)(*(char **)(root + 0x14) + 0xE0);
-        int status;
-        if (value != 0) {
-            *(int *)(root + 0x18) = value;
-        } else {
-            switch (*(int *)(root + 0x134)) {
-            case 0:
-                status = -1;
-                goto finish;
-            default:
-                break;
-            }
-        }
-        status = 0;
-finish:
-        return status;
+    if (flags & PAD_TRIANGLE) {
+        return menu_go_back();
     }
     if (flags & 0x900)
         result = 1;
     else {
         resident_list_page_update(flags);
-        if ((state[0x1C4 / 4] & 0x40) && g_resident_data_base) {
-            char *entry = (char *)list_page_get_selected_record(g_resident_data_base + 0x3EDB8);
+        if ((state[0x1C4 / 4] & 0x40) && g_ui) {
+            char *entry = (char *)list_page_get_selected_record(&g_ui->list_page);
             struct { short unused; unsigned short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
             request.value = *(int *)(entry + 12);

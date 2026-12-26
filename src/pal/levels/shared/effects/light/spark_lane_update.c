@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/spark_lane.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkLaneVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-} SparkLaneVars;
 
 /* func_PAL_L22_003CD550, the PAL copy of func_L22_003C9880: the same C, where the rate
  * becomes 1/50, the phase step 0.0003490659f, the 1080 window 900, and every read of the
@@ -70,7 +65,7 @@ void spark_lane_update_pal(Moby *obj)
         SubtitleHistory *history;
 
         if (fast_vec_dist(g_hero.motion.pos, obj->position) < 3.0f)
-            g_hero_action_float_param[0] = *(float *)vars;
+            g_hero_action_float_param[0] = vars->unk_00;
         player = &g_hero;
         if (player->state.current == HERO_STATE_BOUNCE_JUMP && player->state_timer == state)
             PlayMobySound(0, 0, (char *)obj);

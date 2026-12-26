@@ -3,26 +3,10 @@
  * -frac2-hazard-labels retains the visibility join on its required hazard nop.
  */
 #include "common.h"
+#include "pvars/maktar_nebula_energy_gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarNebulaEnergyGateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 group_id;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 pad_18[0x4];
-    /* 0x1C */ f32 visible;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-} MaktarNebulaEnergyGateVars;
 
 extern u8 *g_moby_l02_pool;
 extern u8 *g_matrix_l02_record_table;

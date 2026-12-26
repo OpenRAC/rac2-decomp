@@ -1,16 +1,8 @@
 #include "names.h"
 /* func_PAL_L05_0042CC68, the PAL copy of func_L05_00427238: the same C, where rename func_L05_004276E8 becomes func_PAL_L05_0042D118; rename func_L05_00424990 becomes func_PAL_L05_0042A240; lit 10 becomes 8. */
 #include "common.h"
+#include "pvars/projectile4482.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateProjectileVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ s32 unk_2C;
-} UpdateProjectileVars;
 
 extern void FastVecAdd(void *a, void *b, void *c);
 
@@ -41,7 +33,7 @@ extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 typedef struct { char pad[0x18]; char *hit; int count; int point[4]; } Collision;
 
 /* End of a shot's flight: the optional burst, then the object is removed. */
-static __inline__ void ShotEndFlight(char *object, UpdateProjectileVars *state)
+static __inline__ void ShotEndFlight(char *object, Projectile4482Vars *state)
 {
     if (state->unk_2C) {
         if (state->unk_24)
@@ -60,7 +52,7 @@ static __inline__ void ShotEndFlight(char *object, UpdateProjectileVars *state)
 void UpdateProjectile_pal(Moby *object)
 {
     float old[4], pos[4], step[4], random[4];
-    UpdateProjectileVars *state = object->pvars;
+    Projectile4482Vars *state = object->pvars;
     int hit;
     int i;
     char *particle;
@@ -75,7 +67,7 @@ void UpdateProjectile_pal(Moby *object)
     object->scale += 0.07f;
     if (object->scale > *(float *)(((u8 *)object->pclass) + 0x24))
         object->scale = object->pclass->scale;
-    if (fast_dec_word_timer((char *)state + 0x18)) {
+    if (fast_dec_word_timer(&state->unk_18)) {
         DeleteMoby(object);
         return;
     }
@@ -87,14 +79,14 @@ void UpdateProjectile_pal(Moby *object)
         DeleteMoby(object);
         return;
     }
-    if (fast_dec_word_timer((char *)state + 0x28)) {
+    if (fast_dec_word_timer(&state->unk_28)) {
         hit = 0;
         radius = state->unk_24 ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
-        if (coll_test_point(object->position, 16, state->unk_20, radius)) {
+        if (coll_test_point(object->position, 16, (void *)state->target, radius)) {
             hit = 1;
             qcopy(object->position, g_projectile_pos_scratch);
         }
-        if (hit || CollLine(old, object->position, 16, state->unk_20, 0)) {
+        if (hit || CollLine(old, object->position, 16, (void *)state->target, 0)) {
             collision = (Collision *)g_collision_l05_result;
             if (collision->hit) {
                 snd_play_from_class_bank(7, 0, object, 0xFBF);
@@ -112,11 +104,11 @@ void UpdateProjectile_pal(Moby *object)
         radius = 1.0f;
         if (state->unk_24)
             radius = 1.5f;
-        if (coll_test_point(object->position, 16, state->unk_20, radius)) {
+        if (coll_test_point(object->position, 16, (void *)state->target, radius)) {
             hit = 1;
             qcopy(object->position, g_projectile_pos_scratch);
         }
-        if (hit || CollLine(old, object->position, 16, state->unk_20, 0)) {
+        if (hit || CollLine(old, object->position, 16, (void *)state->target, 0)) {
             snd_play_from_class_bank(7, 0, object, 0xFBF);
             qcopy(object->position, &((Collision *)g_collision_l05_result)->point);
             projectile_l05_impact_spawn_pal(object, state, object->position);

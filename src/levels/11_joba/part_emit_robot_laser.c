@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaPartEmitVars {
-    /* 0x00 */ u8 pad_00[0x1D0];
-    /* 0x1D0 */ s32 unk_1D0;
-} JobaPartEmitVars;
 
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 extern float math_random_float_range(float, float);
@@ -36,7 +31,7 @@ extern void *part_spawn_hero_relative(void *, void *, s32, float, s32, s32, s32)
 void part_emit_robot_laser(Moby *object)
 {
     float position[4], velocity[4];
-    JobaPartEmitVars *state = object->pvars;
+    JobaArenaVars *state = object->pvars;
     float *p = (float *)((char *)state + 0xB0);
     int i, j;
     float angle, radius, scale;

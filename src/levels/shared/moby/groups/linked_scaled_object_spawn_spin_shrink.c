@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spin_shrink.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -10,8 +11,8 @@ extern int g_linked_object_spawn_counter;
 char *linked_scaled_object_spawn_spin_shrink(char *owner, VecQuad *pos, int staggered, f32 scale) {
     Moby *created = CreateMoby(0xE3B /* moby class 3643 */);
     if (created != 0) {
-        u8 *ctl = created->pvars;
-        *(short *)(ctl + 0x2A) = staggered;
+        SpinShrinkVars *ctl = created->pvars;
+        ctl->staggered = staggered;
         if ((short)staggered != 0) {
             int counter = g_linked_object_spawn_counter;
             g_linked_object_spawn_counter = counter + 1;
@@ -23,7 +24,7 @@ char *linked_scaled_object_spawn_spin_shrink(char *owner, VecQuad *pos, int stag
         created->in_view = 1;
         created->state = 0;
         created->scale = *(f32 *)((u32)((u8 *)created->pclass) + 0x24) * scale;
-        *(u32 *)(ctl + 0x20) = (u32)owner;
+        ctl->owner = (u32)owner;
         qcopy(created->position, pos);
         set_identity_rotation_rows(created->rot_rows);
     }

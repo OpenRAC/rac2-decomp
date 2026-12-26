@@ -1,17 +1,6 @@
 #include "common.h"
+#include "pvars/maktar_path_follower.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarPathInitVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x14];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0xC];
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
-} MaktarPathInitVars;
 
 extern char *g_route_polygons[];
 extern void vec_clear_128(void *);
@@ -30,8 +19,8 @@ extern int FloatToInt(float);
    the point index is the loop shape retail has. */
 /* Works out the middle and size of a path of points, plus two timing counts, when the actor is set up. */
 void path_init_bounds(Moby *actor) {
-    MaktarPathInitVars *state = actor->pvars;
-    char *entry = g_route_polygons[*(int *)state];
+    MaktarPathFollowerVars *state = actor->pvars;
+    char *entry = g_route_polygons[state->unk_000];
     float pointSum[4];
     int i;
     int j;
@@ -50,15 +39,15 @@ void path_init_bounds(Moby *actor) {
             i++;
         } while (i < *(int *)entry - 1);
     }
-    FastVecScale(state->unk_20, pointSum, 1.0f / (float)(*(int *)entry - 1));
-    state->unk_20[3] = 0.0f;
+    FastVecScale(state->unk_020, pointSum, 1.0f / (float)(*(int *)entry - 1));
+    state->unk_020[3] = 0.0f;
     for (j = 0; j < *(int *)entry; j++) {
-        float distance = fast_vec_dist(entry + j * 16 + 0x10, state->unk_20);
+        float distance = fast_vec_dist(entry + j * 16 + 0x10, state->unk_020);
 
-        if (state->unk_20[3] < distance)
-            state->unk_20[3] = distance;
+        if (state->unk_020[3] < distance)
+            state->unk_020[3] = distance;
     }
-    state->unk_20[3] += state->unk_04;
-    state->unk_3C = FloatToInt(state->unk_08 / *(float *)(entry + 0x1C));
-    state->unk_40 = FloatToInt(state->unk_04 / *(float *)(entry + 0x1C));
+    state->unk_020[3] += state->unk_004;
+    state->unk_03C = FloatToInt(state->unk_008 / *(float *)(entry + 0x1C));
+    state->unk_040 = FloatToInt(state->unk_004 / *(float *)(entry + 0x1C));
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/effect_spawner2724.h"
 #include "structs/moby.h"
 
 extern void moby_set_state(char *, int, int);
@@ -26,13 +27,13 @@ extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, fl
    the effects and moves to state 3, which sets the half-word at +0x7C. */
 void effect_l02_spawner_update_pal(Moby *moby) {
     int state = moby->state;
-    int *vars = moby->pvars;
+    EffectSpawner2724Vars *vars = moby->pvars;
 
     switch (state) {
     case 0:
         moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
-        if (*vars != 0)
+        if (vars->unk_00 != 0)
             g_hovering_object_count--;
         break;
     case 1:
@@ -41,7 +42,7 @@ void effect_l02_spawner_update_pal(Moby *moby) {
                 g_effect_spawner_last_frame = g_frame_l02_counter;
                 gfx_add_draw_callback_first(DrawRotatingObjectGroupEffects, moby);
             }
-            if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0) {
+            if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
                 g_hovering_object_count--;
                 moby_set_state(moby, 2, -1);
             }

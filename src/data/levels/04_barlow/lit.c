@@ -119,7 +119,7 @@ s32 g_popup_row_spacing DATA_SECTION(D_L04_001ADF18) = {
 #include "data_inc/D_L04_001ADF18.inc"
 };
 
-s32 g_screen_adjust_prompt_data DATA_SECTION(D_L04_001AE040) = {
+s32 D_L04_001AE040 DATA_SECTION(D_L04_001AE040) = {
 #include "data_inc/D_L04_001AE040.inc"
 };
 

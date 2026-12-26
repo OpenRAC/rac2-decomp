@@ -1,38 +1,25 @@
 #ifndef PVARS_FLYING_ENEMY_H
 #define PVARS_FLYING_ENEMY_H
 
-#include "common.h"
+#include "structs/moby_blocks.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
+/*
+ * Class 3805.
+ * Its update: flying_l22_enemy_update.
+ */
 typedef struct FlyingEnemyVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x12];
-    /* 0x38 */ void *unk_38;
-    /* 0x3C */ u8 pad_3C[0x14];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 pad_64[0x1C];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0xC4];
-    /* 0x150 */ u8 unk_150;
-    /* 0x151 */ u8 pad_151[0x1F];
-    /* 0x170 */ f32 unk_170;
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ s16 unk_178;
-    /* 0x17A */ u8 pad_17A[0x2];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ u8 pad_180[0x8];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ u8 pad_18C[0xCC];
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ TargetInfo info;
+    /* 0x050 */ MoveController move;
+    /* 0x140 */ HitReaction reaction;
+    /* 0x1F0 */ AimTarget aim;
+    /* 0x210 */ u8 pad_210[0x1];
+    /* 0x211 */ u8 unk_211;
+    /* 0x212 */ u8 pad_212[0x46];
     /* 0x258 */ s32 unk_258;
-    /* 0x25C */ u8 pad_25C[0x24];
+    /* 0x25C */ u8 pad_25C[0x10];
+    /* 0x26C */ f32 unk_26C;
+    /* 0x270 */ u8 pad_270[0x10];
     /* 0x280 */ s32 unk_280;
     /* 0x284 */ s32 unk_284;
     /* 0x288 */ s32 unk_288;
@@ -41,6 +28,9 @@ typedef struct FlyingEnemyVars {
     /* 0x2A0 */ f32 target[4];
     /* 0x2B0 */ void *unk_2B0;
     /* 0x2B4 */ f32 unk_2B4;
+    /* 0x2B8 */ u8 pad_2B8[0x8];
 } FlyingEnemyVars;
+
+typedef char FlyingEnemyVarsSizeCheck[(sizeof(FlyingEnemyVars) == 0x2C0) ? 1 : -1];
 
 #endif /* PVARS_FLYING_ENEMY_H */

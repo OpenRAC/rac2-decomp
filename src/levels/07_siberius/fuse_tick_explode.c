@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/fuse.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FuseVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-} FuseVars;
 
 extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *);
@@ -23,8 +18,8 @@ void fuse_tick_explode(Moby *moby)
     float zero = 0.0f;
     float step = moby_update_aim_target_strength(moby, moby_get_hit(moby, 0x10000, 0));
     u16 flags;
-    ApproachValue(&vars->unk_20, zero, step);
-    if (vars->unk_20 <= zero) {
+    ApproachValue(&vars->info.health, zero, step);
+    if (vars->info.health <= zero) {
         SetDeathBits(moby, 0, 3);
         PlayMobySound(1, 0, (char *)moby);
         moby_set_state(moby, 1, -1);

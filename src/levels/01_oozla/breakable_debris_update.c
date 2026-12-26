@@ -1,13 +1,7 @@
 #include "common.h"
+#include "pvars/breakable_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BreakableDebrisVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 distance;
-    /* 0x54 */ f32 unk_54;
-} BreakableDebrisVars;
 
 /* Debris burst of an Oozla moby: kept in its own -G8 -g unit. */
 

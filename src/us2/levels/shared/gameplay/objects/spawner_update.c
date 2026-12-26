@@ -2,26 +2,10 @@
 /* func_US2_L08_003F7AB0, the USA v2.00 copy of func_L08_003F6610: the same C, where the frame test becomes a threshold call
    (ref_US2_L08_003F7AB0_00: func_US2_L08_003326F0 in level 8, func_US2_002AF9C8 in level 17). */
 #include "common.h"
+#include "pvars/spawner3098.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpawnerVars {
-    /* 0x00 */ u8 pad_00[0xC0];
-    /* 0xC0 */ f32 unk_C0[4];
-    /* 0xD0 */ u8 pad_D0[0x30];
-    /* 0x100 */ void *unk_100;
-    /* 0x104 */ s32 unk_104;
-    /* 0x108 */ u8 pad_108[0x18];
-    /* 0x120 */ f32 radius;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ s32 unk_128;
-    /* 0x12C */ u16 unk_12C;
-    /* 0x12E */ u16 timer;
-    /* 0x130 */ u8 pad_130[0x1];
-    /* 0x131 */ u8 unk_131;
-} SpawnerVars;
 
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
@@ -61,7 +45,7 @@ void spawner_l08_update_us2(Moby *moby)
 {
     void *found;
     struct { VecQuad target, direction, velocity, step; } frame;
-    SpawnerVars *vars=moby->pvars;
+    Spawner3098Vars *vars=moby->pvars;
     int index;
 
     void *target_ptr,*path_pos;
@@ -80,7 +64,7 @@ void spawner_l08_update_us2(Moby *moby)
             }
             moby->state=1;
         }
-        ((u8 *)vars)[0x29]=1;
+        vars->info.unk_09=1;
         break;
     case 1:
         if(!FastDecTimer(&vars->timer)) break;
@@ -88,15 +72,15 @@ void spawner_l08_update_us2(Moby *moby)
             target_ptr=0;target_count=0;path_pos=0;path_count=0;
             if(vars->unk_124!=-1) {target_ptr=&vars->unk_124;target_count=1;}
             if(vars->unk_128!=-1) {u8 *obj=g_path_list_table[vars->unk_128];path_count=*(int *)((u8 *)obj + 0);path_pos=obj+0x10;}
-            FindHeroOrMobyTarget(moby,vars->unk_C0,target_ptr,target_count,path_pos,path_count,vars->radius);
+            FindHeroOrMobyTarget(moby,vars->unk_0C0,target_ptr,target_count,path_pos,path_count,vars->radius);
         } else {
-            u8 *obj=vars->unk_100;
-            if(obj && obj[0x20]!=0xfe && obj[0x20]!=0xfd) qcopy(vars->unk_C0,obj+0x10);
-            else {*(int *)&vars->unk_100=0;vars->unk_104=2;}
+            Moby *obj=(void *)vars->target;
+            if(obj && obj->state!=0xfe && obj->state!=0xfd) qcopy(vars->unk_0C0,obj->position);
+            else {*(int *)&vars->target=0;vars->unk_104=2;}
         }
         if(vars->unk_104==2) break;
         index=list_count_entries(moby,vars);
-        if(((u8 *)vars)[0x130]>vars->unk_131 && index!=-1) {
+        if(vars->unk_130>vars->unk_131 && index!=-1) {
             moby->state=2;
             if(moby->next_seq!=1) anim_start_blended(moby,1,0,10);
         }
@@ -111,7 +95,7 @@ void spawner_l08_update_us2(Moby *moby)
         }
         if(!ref_US2_L08_003F7AB0_00(moby,12.0f)) break;
         chosen=0;
-        if(((u8 *)vars)[0x132]) {
+        if(vars->unk_132) {
             int i;
             float best, distance;
             best=100000.0f;
@@ -123,7 +107,7 @@ void spawner_l08_update_us2(Moby *moby)
                 }
             }
             if(!chosen) {
-                FastVecSub(&frame.target,vars->unk_C0,moby->position);
+                FastVecSub(&frame.target,vars->unk_0C0,moby->position);
                 FastVecScale(&frame.target,&frame.target,0.5f);
                 if(vars->radius>3.0f) clamp_vector_length(&frame.target,&frame.target,3.0f);
                 if(FastVecLength(&frame.target)<3.0f) vec_scale_to_length(&frame.target,&frame.target,3.0f);

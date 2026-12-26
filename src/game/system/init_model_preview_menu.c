@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/menu.h"
+
 /* func_002D4948 (1,220 bytes, 28 places): builds the options menu from the settings word
  * D_001A7AF0, then finds the matching preset. Own unit: -O2 -G8 -ffunction-sections
  * -frac2-loop-exit-dup-first-pass -frac2-sched-defer-const-after-death (config/cflags.txt;
@@ -6,19 +8,8 @@
  * counter; jump peels its exit test only after loop, as retail. Owner standard of
  * 12 November 2026 for the switches.
  */
-typedef struct {
-    char reserved00[0x14];
-    char *source;
-    int value;
-    char reserved1c[0x118];
-    int fallback;
-    char reserved138[0x94];
-    char *items;
-    int count;
-    int timer;
-} CallbackState;
 
-extern CallbackState g_pause_menu_state;
+extern MenuSystem g_menu_system;
 
 /* A 256-byte menu line. */
 typedef struct {
@@ -77,7 +68,7 @@ extern void func_002A0F48(MenuLine *);
 /* Sets up the model preview of the pause menu: one moby per part, its class picked by the bit
    fields of the equipment word, then looks up the preset in g_preview_choices that matches the
    word. Returns 0. */
-int InitModelPreviewMenu(void)
+int ship_page_enter(void)
 {
     int kind3 = 3;
     int kind4 = 4;
@@ -93,65 +84,65 @@ int InitModelPreviewMenu(void)
     int part_count;
     int i;
 
-    g_pause_menu_state.items = menu_stream_chunk_claim_free(1);
-    part = (MenuLine *)g_pause_menu_state.items;
+    g_menu_system.preview_parts = menu_stream_chunk_claim_free(1);
+    part = (MenuLine *)g_menu_system.preview_parts;
     moby_init_instance(part, 0xD54);
     part->kind = 9;
-    part = (MenuLine *)(g_pause_menu_state.items + 0x100);
+    part = (MenuLine *)(g_menu_system.preview_parts + 0x100);
     moby_init_instance(part, g_robot_part_ids_b[part_b]);
     part->kind = 8;
-    part = (MenuLine *)(g_pause_menu_state.items + 0x200);
+    part = (MenuLine *)(g_menu_system.preview_parts + 0x200);
     moby_init_instance(part, g_robot_part_ids_b[part_b]);
     part->kind = 8;
     part->style |= 0x8000;
-    part = (MenuLine *)(g_pause_menu_state.items + 0x300);
+    part = (MenuLine *)(g_menu_system.preview_parts + 0x300);
     moby_init_instance(part, g_robot_part_ids_c[part_c]);
     part->kind = 0;
-    part = (MenuLine *)(g_pause_menu_state.items + 0x400);
+    part = (MenuLine *)(g_menu_system.preview_parts + 0x400);
     moby_init_instance(part, g_robot_part_ids_d[part_d]);
     part->kind = 1;
-    part = (MenuLine *)(g_pause_menu_state.items + 0x500);
+    part = (MenuLine *)(g_menu_system.preview_parts + 0x500);
     moby_init_instance(part, g_robot_part_ids_d[part_d]);
     part->kind = 1;
     part->style |= 0x8000;
     part_count = 6;
     if (g_robot_part_ids_e[part_e] != 0) {
-        part = (MenuLine *)(g_pause_menu_state.items + 0x600);
+        part = (MenuLine *)(g_menu_system.preview_parts + 0x600);
         part_count = 7;
         moby_init_instance(part, g_robot_part_ids_e[part_e]);
         part->kind = 2;
     }
-    part = (MenuLine *)(g_pause_menu_state.items + part_count++ * 0x100);
+    part = (MenuLine *)(g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(part, g_robot_part_ids_f[part_f]);
     part->kind = kind3;
-    part = (MenuLine *)(g_pause_menu_state.items + part_count++ * 0x100);
+    part = (MenuLine *)(g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(part, g_robot_part_ids_f[part_f]);
     part->kind = kind3;
     part->style |= 0x8000;
-    part = (MenuLine *)(g_pause_menu_state.items + part_count++ * 0x100);
+    part = (MenuLine *)(g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(part, g_robot_part_ids_g[part_g]);
     part->kind = kind4;
-    part = (MenuLine *)(g_pause_menu_state.items + part_count++ * 0x100);
+    part = (MenuLine *)(g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(part, g_robot_part_ids_g[part_g]);
     part->kind = kind4;
     part->style |= 0x8000;
     if ((g_equipment_bits >> 12) & 1) {
-        part = (MenuLine *)(g_pause_menu_state.items + part_count++ * 0x100);
+        part = (MenuLine *)(g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(part, 0x10E2);
         part->kind = 5;
     }
     if ((g_equipment_bits >> 13) & 1) {
-        part = (MenuLine *)(g_pause_menu_state.items + part_count++ * 0x100);
+        part = (MenuLine *)(g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(part, 0x10E4);
         part->kind = 6;
     }
     if (part_h != 0) {
-        part = (MenuLine *)(g_pause_menu_state.items + part_count++ * 0x100);
+        part = (MenuLine *)(g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(part, g_robot_part_ids_h[part_h]);
         part->kind = 7;
     }
     for (i = 0; i < part_count; i++) {
-        part = (MenuLine *)(g_pause_menu_state.items + i * 0x100);
+        part = (MenuLine *)(g_menu_system.preview_parts + i * 0x100);
         part->width = 0x1FF;
         gfx_pack_render_command_fields(part, 0x202020, 14, 14, 0);
         part->width = 0xFF;
@@ -168,8 +159,8 @@ int InitModelPreviewMenu(void)
         part->colour[2] = -2.782353f;
         func_002A0F48(part);
     }
-    g_pause_menu_state.count = part_count;
-    g_pause_menu_state.timer = 300;
+    g_menu_system.preview_part_count = part_count;
+    g_menu_system.preview_timer = 300;
     for (g_preview_selection = 0; g_preview_selection < 21; g_preview_selection++) {
         if ((g_equipment_bits & g_preview_choices[g_preview_selection].mask) == g_preview_choices[g_preview_selection].value) {
             break;

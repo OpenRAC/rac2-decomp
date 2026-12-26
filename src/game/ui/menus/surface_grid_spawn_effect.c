@@ -1,22 +1,7 @@
 #include "common.h"
+#include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SurfaceGrid3Vars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x40];
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ u8 pad_50[0x24];
-    /* 0x74 */ s32 start_alpha;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ s32 end_alpha;
-    /* 0x80 */ s32 life;
-    /* 0x84 */ s32 unk_84;
-    /* 0x88 */ f32 end_size;
-    /* 0x8C */ s32 timer;
-} SurfaceGrid3Vars;
 
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 
@@ -32,16 +17,16 @@ extern char ref_00304128_00[];
 /* Spawns an effect at a random surface point each time the timer runs out. */
 void surface_grid_spawn_effect(Moby *obj)
 {
-    SurfaceGrid3Vars *state = obj->pvars;
+    RiseFallMobyVars *state = obj->pvars;
     Vec4 position;
     Vec4 parameters;
     float distance;
 
     if (!(state->unk_4C & 8)) {
-        if (fast_dec_word_timer((u8 *)state + 0x8C) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             surface_grid_random_point(obj, &position);
             qcopy(&parameters, ref_00304128_00);
-            parameters.f[2] = state->unk_08;
+            parameters.f[2] = *(f32 *)&state->unk_08;
             distance = coll_get_distance_if_in_field(&position, 4.0f);
             if (1.0f < distance)
                 part_spawn_size_changing(&position, &parameters, state->life, 0x00808080,

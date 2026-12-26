@@ -1,25 +1,8 @@
 #include "common.h"
+#include "pvars/barlow_hint_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HintNpcVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ s32 timer_11C;
-    /* 0x120 */ s32 unk_120;
-} HintNpcVars;
 
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 g_request_l04_queue[];
@@ -66,7 +49,7 @@ extern int request_begin_slot(int, int, int, int, unsigned char *);
 /* Runs a talking character: waits for the hero to come close, plays the dialogue, then shows a message and sets a game flag, while the head follows the hero. */
 void barlow_hint_npc_update(Moby *object) {
     Vec4 target, origin, delta;
-    HintNpcVars *data = object->pvars;
+    BarlowHintNpcVars *data = object->pvars;
     Moby *linked;
     int message;
     f32 rate;
@@ -173,11 +156,11 @@ void barlow_hint_npc_update(Moby *object) {
         else if (pitch < -0.174532949924469f)
             pitch = -0.174532949924469f;
         data->pitch = pitch;
-        data->unk_68 = yaw * 0.6f;
-        data->unk_E8 = yaw * 0.4f;
+        data->unk_068 = yaw * 0.6f;
+        data->unk_0E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
-        data->unk_70 = 2.75f;
+        data->unk_070 = 2.75f;
     moby_update_eased_node(object, data, 0, rate, blend);
     moby_update_eased_node(object, (u8 *)data + 0x80, 1, rate, blend);
 }

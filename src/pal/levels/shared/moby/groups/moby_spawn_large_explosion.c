@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/part_l16_spawn_explosion_burst.h"
 #include "structs/moby.h"
 extern char g_camera_l05_position[];
 extern void gravity_get_up_direction(void *, void *, int);
@@ -21,7 +22,7 @@ char *moby_spawn_large_explosion_pal(void *pos, int shake, int c20, int c24, int
 {
     float toward[4], up[4], sphere[4], camera_dir[4];
     Moby *moby = CreateMoby(0x116A);
-    char *state;
+    PartL16SpawnExplosionBurstVars *state;
 
     if (moby) {
         state = moby->pvars;
@@ -38,25 +39,25 @@ char *moby_spawn_large_explosion_pal(void *pos, int shake, int c20, int c24, int
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
         FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
-        *(short *)state = 50;
-        *(short *)(state + 2) = 50;
-        *(float *)(state + 8) = scale + scale;
-        *(float *)(state + 0xC) = scale * 4.0f;
-        *(int *)(state + 0x20) = c20;
-        *(int *)(state + 0x24) = c24;
-        *(int *)(state + 0x28) = c28;
-        *(int *)(state + 0x2C) = c2c;
-        *(int *)(state + 0x30) = c30;
-        *(int *)(state + 0x34) = c34;
-        *(int *)(state + 0x1C) = mode;
-        *(int *)(state + 0x38) = c38;
-        *(float *)(state + 0x14) = scale;
-        *(int *)(state + 0x18) = 0;
+        state->unk_00 = 50;
+        state->unk_02 = 50;
+        state->unk_08 = scale + scale;
+        state->unk_0C = scale * 4.0f;
+        state->unk_20 = c20;
+        state->unk_24 = c24;
+        state->unk_28 = c28;
+        state->c2c = c2c;
+        state->unk_30 = c30;
+        state->unk_34 = c34;
+        state->mode = mode;
+        state->unk_38 = c38;
+        state->unk_14 = scale;
+        state->unk_18 = 0;
         qcopy(sphere, moby->position);
         sphere[3] = scale * 3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
-            *(short *)(state + 4) = 8;
-            *(float *)(state + 0x10) = 0.125f;
+            state->unk_04 = 8;
+            state->unk_10 = 0.125f;
             if (fast_vec_dist(pos, g_camera_l05_position) < 48.0f && shake) {
                 char *mgr = g_camera_l05_position - 0x140;
 
@@ -64,17 +65,17 @@ char *moby_spawn_large_explosion_pal(void *pos, int shake, int c20, int c24, int
                 *(int *)(mgr + 0x168) = 33;
                 *(float *)(mgr + 0x160) = 0.075f;
             }
-            if (*(int *)(state + 0x18)) {
+            if (state->unk_18) {
                 FastVecSub(camera_dir, moby->position, (float *)g_camera_l05_position);
                 vec_scale_to_length(camera_dir, camera_dir, 1.0f);
                 if (1.5707964f - FastArcSin(FastVecDot(camera_dir, g_camera_l05_position + 0x230)) < 0.45378566f)
-                    *(int *)(state + 0x18) = 1;
+                    state->unk_18 = 1;
                 else
-                    *(int *)(state + 0x18) = 0;
+                    state->unk_18 = 0;
             }
         } else {
-            *(short *)(state + 4) = 0;
-            *(int *)(state + 0x18) = 0;
+            state->unk_04 = 0;
+            state->unk_18 = 0;
         }
         part_spawn_large_explosion_pal(moby, up);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/joba_beam_shot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -18,7 +19,7 @@ extern float g_spark_duration __attribute__((sda));
 /* Same body as func_L02_004216F0, minus the final call; this level's own data. */
 u8 *joba_spark_create_pal(u8 *position, int owner, u8 *direction, float strength) {
     Moby *spark = CreateMoby(0xE2D);
-    u8 *vars;
+    JobaBeamShotVars *vars;
     int frame_count;
     float frame_time;
 
@@ -27,20 +28,20 @@ u8 *joba_spark_create_pal(u8 *position, int owner, u8 *direction, float strength
         spark->update_dist = 0xFF;
         frame_time = g_spark_frame_time_scale * 0.020000001f;
         vars = spark->pvars;
-        *(float *)(vars + 0x64) = strength;
-        vec_scale_to_length(vars + 0x40, direction, frame_time);
+        vars->speed = strength;
+        vec_scale_to_length(vars->unk_40, direction, frame_time);
         *(VecQuad *)spark->position = *(VecQuad *)position;
-        *(VecQuad *)spark->rot_rows = *(VecQuad *)(vars + 0x40);
+        *(VecQuad *)spark->rot_rows = *(VecQuad *)vars->unk_40;
         FastVecCross(spark->rot_rows[1], spark->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(spark->rot_rows[1], spark->rot_rows[1], -1.0f);
         FastVecCross(spark->rot_rows[2], spark->rot_rows[1], spark->rot_rows);
         frame_time = g_spark_frame_time_scale * 0.020000001f;
         frame_count = (((int)(FloatToInt(g_spark_duration / frame_time)) * 5 + 2) / 6);
-        *(int *)(vars + 0x58) = frame_count;
-        *(float *)(vars + 0x5C) = 1.0f / IntToFloat(frame_count);
-        *(int *)(vars + 0x50) = owner;
+        vars->timer = frame_count;
+        vars->unk_5C = 1.0f / IntToFloat(frame_count);
+        *(int *)&vars->owner = owner;
         spark->state = 0;
-        *(float *)(vars + 0x60) = g_spark_create_speed;
+        vars->unk_60 = g_spark_create_speed;
         moby_rebuild_frame_from_transform(spark);
     }
     return spark;

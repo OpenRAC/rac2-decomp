@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_pal.h"
 #include "structs/pad.h"
 
 extern PadState g_pad_state;
@@ -8,16 +9,16 @@ extern float fast_arc_tan(float, float);
 #define RANGES (*(float (**)[2])(object + 0x144))
 
 /* Picks the selected direction from the stick angle (or the d-pad when the stick is idle), with a short delay between changes, and returns it. (PAL) */
-int UpdateDirectionSelection_pal(char *object)
+int direction_list_update_pal(char *object)
 {
     float x, y, magnitude, angle;
     char *pad;
     int old_selection, i;
     unsigned int buttons;
 
-    if (--*(int *)(object + 0x154) < 0)
-        *(int *)(object + 0x154) = 0;
-    if (*(int *)(object + 0x154) == 0) {
+    if (--((UiDirectionList *)object)->wait < 0)
+        ((UiDirectionList *)object)->wait = 0;
+    if (((UiDirectionList *)object)->wait == 0) {
         pad = (char *)&g_pad_state;
         x = *(float *)(pad + 0x148);
         y = *(float *)(pad + 0x14C);
@@ -28,29 +29,29 @@ int UpdateDirectionSelection_pal(char *object)
         }
         angle = fast_arc_tan(x, y);
         i = 0;
-        if (*(int *)(object + 0x150) == 0)
-            *(int *)(object + 0x14C) = -1;
-        old_selection = *(int *)(object + 0x14C);
+        if (((UiDirectionList *)object)->is_chosen == 0)
+            ((UiDirectionList *)object)->selected = -1;
+        old_selection = ((UiDirectionList *)object)->selected;
         if (magnitude > g_list_menu_input_threshold) {
             while (RANGES[i][0] != 0.0f || RANGES[i][1] != 0.0f) {
                 if ((RANGES[i][0] < 0.0f) != (RANGES[i][1] >= 0.0f)) {
                     if (RANGES[i][0] <= angle && angle < RANGES[i][1]) {
-                        *(int *)(object + 0x14C) = i;
-                        *(int *)(object + 0x150) = 1;
+                        ((UiDirectionList *)object)->selected = i;
+                        ((UiDirectionList *)object)->is_chosen = 1;
                         break;
                     }
                 } else if (RANGES[i][1] < 0.0f) {
                     if ((RANGES[i][0] <= angle && angle <= 3.15916f) ||
                         (-3.15916f <= angle && angle < RANGES[i][1])) {
-                        *(int *)(object + 0x14C) = i;
-                        *(int *)(object + 0x150) = 1;
+                        ((UiDirectionList *)object)->selected = i;
+                        ((UiDirectionList *)object)->is_chosen = 1;
                         break;
                     }
                 } else {
                     if ((RANGES[i][0] <= angle && angle < 0.0f) ||
                         (0.0f <= angle && angle < RANGES[i][1])) {
-                        *(int *)(object + 0x14C) = i;
-                        *(int *)(object + 0x150) = 1;
+                        ((UiDirectionList *)object)->selected = i;
+                        ((UiDirectionList *)object)->is_chosen = 1;
                         break;
                     }
                 }
@@ -59,21 +60,21 @@ int UpdateDirectionSelection_pal(char *object)
         } else {
             buttons = *(unsigned int *)(pad + 0x1C0);
             if (buttons & 0x1000) {
-                *(int *)(object + 0x14C) = 3;
-                *(int *)(object + 0x150) = 1;
+                ((UiDirectionList *)object)->selected = 3;
+                ((UiDirectionList *)object)->is_chosen = 1;
             } else if (buttons & 0x4000) {
-                *(int *)(object + 0x14C) = 1;
-                *(int *)(object + 0x150) = 1;
+                ((UiDirectionList *)object)->selected = 1;
+                ((UiDirectionList *)object)->is_chosen = 1;
             } else if (buttons & 0x8000) {
-                *(int *)(object + 0x14C) = 2;
-                *(int *)(object + 0x150) = 1;
+                ((UiDirectionList *)object)->selected = 2;
+                ((UiDirectionList *)object)->is_chosen = 1;
             } else if (buttons & 0x2000) {
-                *(int *)(object + 0x14C) = 0;
-                *(int *)(object + 0x150) = 1;
+                ((UiDirectionList *)object)->selected = 0;
+                ((UiDirectionList *)object)->is_chosen = 1;
             }
         }
-        if (old_selection != *(int *)(object + 0x14C))
-            *(int *)(object + 0x154) = 8;
+        if (old_selection != ((UiDirectionList *)object)->selected)
+            ((UiDirectionList *)object)->wait = 8;
     }
-    return *(int *)(object + 0x14C);
+    return ((UiDirectionList *)object)->selected;
 }

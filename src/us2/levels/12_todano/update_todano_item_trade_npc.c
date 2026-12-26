@@ -85,7 +85,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
     float pitch, turn;
     float rate;
     int active;
-    u8 *partner;
+    Moby *partner;
     moby_reset_matching_effects(self);
     switch (self->state) {
     case 0:
@@ -93,7 +93,7 @@ void UpdateTodanoItemTradeNpc_us2(Moby *self) {
             partner = CreateMoby(0x127B);
             vars->partner = partner;
             if (partner) {
-                *(u16 *)(partner+0x32) = (u16)self->draw_dist;
+                partner->draw_dist = (u16)self->draw_dist;
                 vars->partner[0x30] = self->update_dist;
                 *(u64 *)(vars->partner+0x38) = self->light;
                 *(u32 *)(vars->partner+0x78) = self->glow_color;

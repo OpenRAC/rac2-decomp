@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/spawner1885.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -315,26 +316,26 @@ extern void SetDeathBits(char *a0, int a1, int a2);
 extern void gfx_update_color_fade(char *a0, char *a1);
 
 /* runs a moby's timer down and picks the dying or the revived path from what is left */
-void spawner_update_damage_timer(char *moby, char *vars)
+void spawner_update_damage_timer(char *moby, Spawner1885Vars *vars)
 {
     float damage_step = moby_update_aim_target_strength(moby, moby_get_hit(moby, 0xC30000, 0));
 
     if (damage_step > 0.0f) {
-        float time_left = *(float *)(vars + 0x20) - damage_step;
+        float time_left = vars->time_left - damage_step;
 
-        *(float *)(vars + 0x20) = time_left;
+        vars->time_left = time_left;
         if (time_left > 0.0f) {
-            *(unsigned char *)(vars + 0x57) = 0x5A;
-            gfx_start_color_fade(moby, vars + 0x50);
+            vars->unk_057 = 0x5A;
+            gfx_start_color_fade(moby, (char *)vars + 0x50);
         } else {
             SetDeathBits(moby, 0, 3);
             *(unsigned char *)(moby + 0x20) = 2;
-            *(unsigned char *)(vars + 0x57) = 0x78;
-            gfx_start_color_fade(moby, vars + 0x50);
+            vars->unk_057 = 0x78;
+            gfx_start_color_fade(moby, (char *)vars + 0x50);
         }
     }
     *(unsigned char *)(moby + 0xA8) = 0xFF;
-    gfx_update_color_fade(moby, vars + 0x50);
+    gfx_update_color_fade(moby, (char *)vars + 0x50);
 }
 
 extern int moby_count_group_not_in_state(int a0, int a1);

@@ -26,7 +26,7 @@ extern void text_draw_window_medium(TextBox *, int, signed char *, int);
 extern void DrawMenuCheckBox(int, int, int);
 
 /* Draws a checklist menu: a title, then one row of text per active entry with a check box, scrolling to keep the selected row in view. */
-int DrawMenuCheckList_pal(Menu *menu)
+int mission_list_draw_pal(Menu *menu)
 {
     TextBox draw, initial;
     int mask;

@@ -1,19 +1,6 @@
 #include "common.h"
+#include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateTimedPathPuzzleVars {
-    /* 0x00 */ u8 pad_00[0x52];
-    /* 0x52 */ u16 unk_52;
-    /* 0x54 */ u8 pad_54[0x4];
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ u16 unk_5C;
-    /* 0x5E */ u16 unk_5E;
-    /* 0x60 */ u8 pad_60[0x6];
-    /* 0x66 */ u16 unk_66;
-    /* 0x68 */ u8 pad_68[0x14];
-    /* 0x7C */ s32 sound;
-} UpdateTimedPathPuzzleVars;
 
 extern int g_hero_l03_mode, g_current_map_index, g_frame_counter;
 extern int g_pad_held_flags __attribute__((nosda));
@@ -56,7 +43,7 @@ typedef struct {
 
 /* Updates the Infiltrator Ball (moby class 2856): runs the timed path puzzle through its states. */
 void UpdateTimedPathPuzzle(Moby *moby) {
-    UpdateTimedPathPuzzleVars *vars = moby->pvars;
+    TimedPathPuzzleVars *vars = moby->pvars;
     PathRecord *path = (PathRecord *)vars;
     int i, sound_handle;
     float ratio;
@@ -104,7 +91,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
         if (!path->f56)
             break;
         if (path->pending != -1) {
-            vars->unk_52 = vars->unk_66;
+            vars->selected = vars->unk_66;
             path->pending = -1;
         } else {
             path_puzzle_choose_next_node(moby);
@@ -140,7 +127,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
     case 4:
         if (path->f56) {
             if (path->last != path->current) {
-                vars->unk_52 = vars->unk_5C;
+                vars->selected = *(u16 *)&vars->unk_5C;
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {

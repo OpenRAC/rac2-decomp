@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/space_shot.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
 extern float g_hit_damage_b __attribute__((sda));
@@ -15,7 +16,7 @@ extern char *SpawnSpinningSparkParticle(void *, int, float, float, float, void *
 extern int math_random_int_below(int);
 /* Applies damage to the thing a shot hit and makes a small spray of sparks when the target is
    a special one. */
-void space_shot_apply_hit(Moby *moby, char *shot_pvars, float *spark_position)
+void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_position)
 {
     HitInfo impact __attribute__((aligned(16)));
     float center[4] __attribute__((aligned(16)));
@@ -24,7 +25,7 @@ void space_shot_apply_hit(Moby *moby, char *shot_pvars, float *spark_position)
     char *collision;
     impact.flags = 0x810000;
     impact.source = moby;
-    if (*(int *)(shot_pvars + 0x24))
+    if (shot_pvars->unk_24)
         impact.damage = g_hit_damage_b;
     else
         impact.damage = g_hit_damage_a;

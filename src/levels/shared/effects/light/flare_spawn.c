@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/megarocket_cannon.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
@@ -221,7 +222,7 @@ void flare_update(Moby *object)
 /* Turns the object's charge level into a grade from 1 (low) to 4 (full). */
 int weapon_get_charge_grade(Moby *object)
 {
-    int value = *(short *)((int)object->pvars + 0x1A);
+    int value = ((MegarocketCannonVars *)object->pvars)->unk_1A;
     int upper = 0x3C;
     int lower = 0x1E;
     int result = 1;

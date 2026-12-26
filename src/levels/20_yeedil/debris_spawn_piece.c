@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/yeedil_debris.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -27,7 +28,7 @@ extern float g_debris_speed_min __attribute__((sda));
 /* Creates a small piece of debris (moby class 4698) at the given place with a random size and spin. Returns the new object. */
 char *debris_l20_spawn_piece(char *owner, char *position, char *rotation, char *velocity) {
     Moby *obj = (char *)CreateMoby(0x125A /* moby class 4698 */);
-    char *state;
+    YeedilDebrisVars *state;
     float f;
 
     if (obj != 0) {
@@ -39,11 +40,11 @@ char *debris_l20_spawn_piece(char *owner, char *position, char *rotation, char *
         qcopy(obj->rot, rotation);
         qcopy(state, velocity);
         func_002A0F48(obj);
-        vec_random_direction((float *)(state + 0x10), g_debris_l20_angle_min * 0.000290888245f,
+        vec_random_direction((float *)state->unk_10, g_debris_l20_angle_min * 0.000290888245f,
                       g_debris_l20_angle_max * 0.000290888245f);
         f = math_random_float_range(g_debris_speed_min, g_debris_speed_max);
-        *(float *)(state + 0x20) = f * 0.00027777778f;
-        *(int *)(state + 0x24) = math_random_int_range(g_debris_l20_life_min, g_debris_l20_life_max);
+        *(float *)((char *)state + 0x20) = f * 0.00027777778f;
+        state->timer = math_random_int_range(g_debris_l20_life_min, g_debris_l20_life_max);
     }
     return obj;
 }

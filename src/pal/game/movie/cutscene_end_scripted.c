@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 typedef struct {
@@ -14,8 +15,7 @@ typedef struct { char pad0[0x24]; int pending; char pad28[0x40]; int busy; char 
 extern SceneContextEnd g_scene_music_state;
 typedef struct { char pad[0xB0]; float fade; } SceneFade;
 extern SceneFade g_view_params;
-typedef struct { char pad[0xFC]; Moby *object; } SceneOwnerEnd;
-extern SceneOwnerEnd g_pause_menu_state;
+extern MenuSystem g_menu_system;
 typedef struct { int unk0; Moby *moby; void *data; } SceneTalkEnd;
 extern SceneTalkEnd g_dialogue_talk_state MACRO_ADDR;
 extern int g_cutscene_active_flag __attribute__((section(".sdata")));
@@ -65,6 +65,6 @@ void cutscene_end_scripted_pal(void)
     { Hero *owner = &g_hero;
     if (owner->items[2].moby) { DeleteMoby(owner->items[2].moby); owner->items[2].moby = 0; } }
     if (g_dialogue_talk_state.moby) g_dialogue_talk_state.moby->flags &= ~1;
-    obj = g_pause_menu_state.object;
-    if (obj) { obj->flags &= ~1; g_pause_menu_state.object = 0; }
+    obj = g_menu_system.scene_moby;
+    if (obj) { obj->flags &= ~1; g_menu_system.scene_moby = 0; }
 }

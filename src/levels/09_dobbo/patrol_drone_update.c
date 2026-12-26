@@ -1,62 +1,8 @@
 #include "common.h"
+#include "pvars/patrol_drone.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PatrolDroneVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0xA];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x121];
-    /* 0x150 */ void *unk_150;
-    /* 0x154 */ s32 unk_154;
-    /* 0x158 */ u8 pad_158[0x128];
-    /* 0x280 */ f32 unk_280;
-    /* 0x284 */ u8 pad_284[0x54];
-    /* 0x2D8 */ f32 unk_2D8;
-    /* 0x2DC */ u8 pad_2DC[0x1C];
-    /* 0x2F8 */ f32 unk_2F8;
-    /* 0x2FC */ u8 pad_2FC[0x18];
-    /* 0x314 */ s32 unk_314;
-    /* 0x318 */ u8 pad_318[0x18];
-    /* 0x330 */ f32 unk_330[4];
-    /* 0x340 */ u8 pad_340[0x30];
-    /* 0x370 */ f32 unk_370[4];
-    /* 0x380 */ u8 pad_380[0x10];
-    /* 0x390 */ f32 point[4];
-    /* 0x3A0 */ f32 unk_3A0;
-    /* 0x3A4 */ f32 unk_3A4;
-    /* 0x3A8 */ u8 pad_3A8[0x4];
-    /* 0x3AC */ void *target;
-    /* 0x3B0 */ u8 pad_3B0[0x40];
-    /* 0x3F0 */ s32 sound;
-    /* 0x3F4 */ u8 pad_3F4[0xC];
-    /* 0x400 */ f32 unk_400;
-    /* 0x404 */ f32 unk_404;
-    /* 0x408 */ f32 unk_408;
-    /* 0x40C */ u8 pad_40C[0x4];
-    /* 0x410 */ s16 timer;
-    /* 0x412 */ s16 unk_412;
-    /* 0x414 */ f32 unk_414;
-    /* 0x418 */ f32 unk_418;
-    /* 0x41C */ f32 unk_41C;
-    /* 0x420 */ s16 unk_420;
-    /* 0x422 */ s16 unk_422;
-    /* 0x424 */ u8 pad_424[0x7];
-    /* 0x42B */ u8 unk_42B;
-    /* 0x42C */ s32 unk_42C;
-    /* 0x430 */ u8 pad_430[0x4];
-    /* 0x434 */ f32 unk_434;
-    /* 0x438 */ u8 pad_438[0x8];
-    /* 0x440 */ u8 unk_440;
-    /* 0x441 */ u8 unk_441;
-    /* 0x442 */ u8 pad_442[0x2];
-    /* 0x444 */ s32 unk_444;
-    /* 0x448 */ u8 pad_448[0x4];
-    /* 0x44C */ s32 unk_44C;
-} PatrolDroneVars;
 
 /* The gate suppresses updates between its two height bands. */
 typedef struct {
@@ -128,7 +74,6 @@ extern int math_random_int_below(int);
 extern void *part_spawn_trailing_spark(void *, void *, int, int, int, int, float);
 extern char *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
-
 /* State 1 patrols and picks a target (hero or classes 0xCB, 0x76C, 0xEB0), state 2 falls or lands,
  * state 3 chases, state 4 starts breaking up, state 6 is falling debris that vanishes out of
  * bounds and explodes on timeout or contact. */
@@ -146,7 +91,7 @@ void patrol_drone_update(Moby *obj)
         }
     }
     if (obj->state == 0) patrol_drone_init(obj);
-    if (data->unk_2E == 2) {
+    if (data->info.morph == 2) {
         data->unk_42C = 0;
         SetDeathBits(obj, 0, 3);
         DeleteMoby(obj);
@@ -243,7 +188,7 @@ void patrol_drone_update(Moby *obj)
             break;
         }
         case 2:
-            if (data->unk_20 <= 0.0f) {
+            if (data->info.health <= 0.0f) {
                 int live;
 
                 if (obj->next_seq) anim_start_blended(obj, 0, 0, 10);
@@ -265,14 +210,14 @@ void patrol_drone_update(Moby *obj)
         case 3: {
             Moby *target;
             obj->glow_color = 0xFF00FFFF;
-            target = data->target;
+            target = (void *)data->target;
             if (target && target->oclass == data->unk_44C &&
                 target->state != MOBY_FREE && target->state != MOBY_DELETED) {
                 float phase, angle1, angle2, step1, step2;
                 data->unk_420 = 1;
                 data->unk_422 = 1;
                 aim_update_at_target(obj, 1);
-                qcopy(a, ((char *)data->target) + 0x10);
+                qcopy(a, ((char *)(void *)data->target) + 0x10);
                 a[2] += 0.5f;
                 qcopy(b, a);
                 b[2] -= 4.0f;
@@ -296,13 +241,13 @@ void patrol_drone_update(Moby *obj)
                     } else data->unk_441 = 0;
                 }
             } else {
-                char *replacement = data->unk_150;
+                Moby *replacement = (void *)data->aim.moby;
                 data->target = replacement;
-                if (replacement && *(u8 *)((u8 *)replacement + 0x20) != 0xFE && *(u8 *)((u8 *)replacement + 0x20) != 0xFD)
-                    data->unk_44C = *(short *)((u8 *)replacement + 0xAA);
+                if (replacement && replacement->state != 0xFE && replacement->state != 0xFD)
+                    data->unk_44C = replacement->oclass;
             }
             find_nearest_path_point(g_path_l09_table[data->unk_314], data->point, a,
-                             (char *)data + 0x324, (char *)data + 0x3EC, 1, 20.0f, 5.0f, 0.0f);
+                             &data->save, &data->keep, 1, 20.0f, 5.0f, 0.0f);
             path_move_moby_smooth(obj);
             qcopy(a, obj->position);
             a[3] = 4.0f;
@@ -316,7 +261,7 @@ void patrol_drone_update(Moby *obj)
                 data->unk_42C |= 8;
                 sub_object_update_turn_ramps(obj);
             }
-            if (data->unk_154 != 1) {
+            if (data->aim.found != 1) {
                 if (data->unk_412 == 0) {
                     int live;
 
@@ -336,8 +281,8 @@ void patrol_drone_update(Moby *obj)
                     }
                 }
             }
-            if (data->unk_154 == 1) {
-                if (data->target) data->target = data->unk_150;
+            if (data->aim.found == 1) {
+                if ((void *)data->target) data->target = (void *)data->aim.moby;
                 data->unk_42B = 1;
             }
             break;
@@ -345,7 +290,7 @@ void patrol_drone_update(Moby *obj)
         case 4: {
             int live;
 
-            data->timer = 180;
+            data->timer_410 = 180;
             group_flag_peers(obj);
             live = data->sound;
             if (live != -1) {
@@ -392,7 +337,7 @@ void patrol_drone_update(Moby *obj)
                 DeleteMoby(obj);
                 return;
             }
-            if (FastDecTimer((char *)data + 0x410) || coll_test_point(obj->position, 0, obj, 0.5f)) {
+            if (FastDecTimer(&data->timer_410) || coll_test_point(obj->position, 0, obj, 0.5f)) {
                 SpawnExplosionEffects(obj, &data->unk_400, obj->position, 2.0f, 1.0f, 5, 2, 4,
                              2.0f, 1.0f, 9.0f, 1.0f, 1, 15.0f, 1, 5, -1, 0, 0x810001);
                 SetDeathBits(obj, 0, 3);

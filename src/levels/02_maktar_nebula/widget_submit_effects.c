@@ -1,7 +1,9 @@
 #include "common.h"
+#include "pvars/effect_spawner2724.h"
+#include "pvars/slot.h"
+#include "pvars/trigger2647.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/slot_machine.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct WidgetVars {
@@ -194,7 +196,7 @@ extern int math_random_int_range(int, int);
    is built with -frac2-gcse-unsplit-edges (config/cflags.txt), so the two high halves gcse hoists
    sit above that copy as in retail. */
 void slot_machine_roll_result(Moby *moby) {
-    SlotMachineVars *vars = moby->pvars;
+    SlotVars *vars = moby->pvars;
     int roll;
     int i;
     int mode;
@@ -240,7 +242,7 @@ extern void moby_set_state(char *, int, int);
 
 /* Per-frame update for moby class 2647. It sets itself up once, then keeps checking the hero for a special trigger. */
 void trigger_l02_update(Moby *moby) {
-    char *vars = moby->pvars;
+    Trigger2647Vars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -251,7 +253,7 @@ void trigger_l02_update(Moby *moby) {
         break;
     case 1:
         hero_trigger_spawn_effect();
-        if (IsPointInCuboid(&g_hero.motion, *(int *)vars))
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index))
             g_hero.unk_21A = 5;
         break;
     }
@@ -298,13 +300,13 @@ extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, fl
    the effects and moves to state 3, which sets the half-word at +0x7C. */
 void effect_l02_spawner_update(Moby *moby) {
     int stateByte = moby->state;
-    int *vars = moby->pvars;
+    EffectSpawner2724Vars *vars = moby->pvars;
 
     switch (stateByte) {
     case 0:
         moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
-        if (*vars != 0)
+        if (vars->unk_00 != 0)
             g_hovering_object_count--;
         break;
     case 1:
@@ -313,7 +315,7 @@ void effect_l02_spawner_update(Moby *moby) {
                 g_effect_spawner_last_frame = g_frame_l02_counter;
                 gfx_add_draw_callback_first(DrawRotatingObjectGroupEffects, moby);
             }
-            if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0) {
+            if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
                 g_hovering_object_count--;
                 moby_set_state(moby, 2, -1);
             }

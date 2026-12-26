@@ -1,6 +1,7 @@
 /* func_PAL_L11_0043D438, the PAL copy of func_L11_00437EA8: the same C with gravity -1/720 per
    frame squared becomes -1/500. */
 #include "common.h"
+#include "pvars/sliding_part.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
 typedef struct RotorPath {
@@ -69,9 +70,9 @@ extern int g_moby_l11_table __attribute__((sda));
 extern void FastVecSub(void *, const void *, const void *);
 extern void FastVecAdd(void *, void *, void *);
 
-static inline void stop_owned_sound(char *state, char *p)
+static inline void stop_owned_sound(SlidingPartVars *state, char *p)
 {
-    int slot = *(int *)(state + 0x14);
+    int slot = state->sound;
 
     if (slot != -1) {
         VoicePoolRow *e = VOICE_ROW(slot);
@@ -79,7 +80,7 @@ static inline void stop_owned_sound(char *state, char *p)
         if ((char *)e->voice.moby == p && e->voice.state)
             func_3739C0(slot);
     }
-    *(int *)(state + 0x14) = -1;
+    state->sound = -1;
 }
 
 extern void vec_clear_128(void *);
@@ -122,4 +123,3 @@ void IntegrateVerletChain_pal(void *object)
 
 #define STORED_RECORD(index) \
     ((RotorObject *)(((index) << 8) + D_L11_001B359C))
-#define LISTED_STORE(obj, i) STORED_RECORD((obj)->state->records[i])

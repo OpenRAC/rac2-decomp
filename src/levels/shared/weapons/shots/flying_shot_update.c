@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/sheep_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -22,7 +23,7 @@ extern void DeleteMoby(char *arg);
 /* Per-frame update of a flying shot: it moves along its velocity until a timer ends, then removes itself. */
 void flying_l00_shot_update(Moby *arg)
 {
-    int *o = arg->pvars;
+    SheepShotVars *o = arg->pvars;
     unsigned char state = arg->state;
     VecQuad tmp;
     char *p;
@@ -35,13 +36,13 @@ void flying_l00_shot_update(Moby *arg)
         *(VecQuad *)&tmp = *(VecQuad *)p;
         FastVecAdd(p, o, p);
         vec_transform_or_copy(p, p);
-        part_steer_effect_direction(o[7], o, 0);
+        part_steer_effect_direction(o->unk_1C, o, 0);
         sheep_shot_resolve_hit(arg, &tmp);
         if (fast_dec_word_timer((char *)o + 16) != 0)
             arg->state = 2;
         break;
     case 2:
-        table_clear_entry_flag(o[7]);
+        table_clear_entry_flag(o->unk_1C);
         DeleteMoby(arg);
         return;
     default:
@@ -56,20 +57,20 @@ extern void DeleteMoby(char *arg);
 extern VecQuad g_hero_l00_position;
 
 /* Removes the object if it leaves the map; if it hits something it snaps to a saved spot, plays a sound and enters its end state. */
-void shot_handle_impact(char *arg, void *a1)
+void shot_handle_impact(Moby *arg, void *a1)
 {
     char *p;
 
-    if (*(float *)(arg + 16) < 2.0f || *(float *)(arg + 16) > 1021.0f ||
-        *(float *)(arg + 20) < 2.0f || *(float *)(arg + 20) > 1021.0f ||
-        *(float *)(arg + 24) < 2.0f || *(float *)(arg + 24) > 1021.0f) {
+    if (arg->position[0] < 2.0f || arg->position[0] > 1021.0f ||
+        arg->position[1] < 2.0f || arg->position[1] > 1021.0f ||
+        arg->position[2] < 2.0f || arg->position[2] > 1021.0f) {
         DeleteMoby(arg);
         return;
     }
-    p = arg + 16;
+    p = ((char *)arg->position);
     if (CollLine(a1, p, 0, arg, 0) != 0) {
         *(VecQuad *)p = g_hero_l00_position;
-        arg[32] = 2;
+        arg->state = 2;
         snd_play_from_class_bank(5, 0, arg, 3705);
     }
 }

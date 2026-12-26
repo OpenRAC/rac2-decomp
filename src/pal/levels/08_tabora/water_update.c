@@ -1,18 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/water.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WaterVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ f32 unk_28;
-} WaterVars;
 
 typedef struct {
     int kind;
@@ -53,12 +44,12 @@ void water_update_pal(Moby *object)
 {
     L08SpawnBlock block;
     Hero *level = &g_hero;
-    char *player = level->ship_moby;
+    Moby *player = level->ship_moby;
     WaterVars *state;
     int count;
 
-    if (player != 0 && *(short *)(player + 0xAA) == 0x45 &&
-        *(unsigned char *)(player + 0x20) != 0xFE && *(unsigned char *)(player + 0x20) != 0xFD &&
+    if (player != 0 && player->oclass == 0x45 &&
+        player->state != 0xFE && player->state != 0xFD &&
         level->state.current == HERO_STATE_RIDE)
         return;
     state = object->pvars;

@@ -1,30 +1,8 @@
 #include "names.h"
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "common.h"
+#include "pvars/group_switch.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdatePathMobySpacingVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 deceleration;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ u8 pad_20[0x10];
-    /* 0x30 */ void *path;
-    /* 0x34 */ void *unk_34;
-    /* 0x38 */ f32 next_speed;
-    /* 0x3C */ u8 pad_3C[0x4];
-    /* 0x40 */ s32 loop;
-    /* 0x44 */ u8 pad_44[0x8];
-    /* 0x4C */ f32 phase;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ u8 pad_54[0x8];
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-} UpdatePathMobySpacingVars;
 
 extern void path_sample_position(char *, int, float *, float *, int, float);
 extern float FastAddRotations(float, float);
@@ -110,7 +88,7 @@ void InitializePathMobyGroup(int group)
 /* Advance a moving object's path and keep its spacing from the next object. */
 void UpdatePathMobySpacing(Moby *moby)
 {
-    UpdatePathMobySpacingVars *state = moby->pvars;
+    GroupSwitchVars *state = moby->pvars;
     char *next;
     float phase, pathPosition;
     int length;

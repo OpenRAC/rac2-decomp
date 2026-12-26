@@ -1,9 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/swamp_monster.h"
 extern void DeleteMoby(void *a0);
 extern u32 g_hit_l01_result[];
 extern u32 g_pHeroMoby[];
@@ -45,7 +45,7 @@ extern void hud_start_overlay(s32, s32, f32);
    copy of the 0.2 limit holds one ulp more than 0.2f. */
 void swamp_monster_apply_damage_pal(Moby *moby)
 {
-    SwampMonsterVars *vars = moby->pvars;
+    SwampMonsterEyeVars *vars = moby->pvars;
     u8 *owned_effect;
     u8 *target_effect;
     Moby *entity;
@@ -56,10 +56,10 @@ void swamp_monster_apply_damage_pal(Moby *moby)
     s32 effect_value;
     u16 cls;
 
-    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < vars->unk_20) {
+    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < vars->info.health) {
         owned_effect = moby_get_hit(moby, 0x10000, 0);
         target_effect = owned_effect;
-        if (vars->unk_26 >= 1)
+        if (vars->info.hit_timer >= 1)
             target_effect = 0;
         strength = moby_update_aim_target_strength_pal(moby, target_effect);
         if (target_effect != 0 && 0.0f < strength) {
@@ -77,24 +77,24 @@ void swamp_monster_apply_damage_pal(Moby *moby)
                     if (record != 0) {
                         *(u16 *)(record + 6) = effect_value;
                         *(f32 *)record = *(f32 *)record - strength;
-                        record[0x17] = ((u8 *)vars)[0x37];
-                        *(s32 *)(record + 0x18) = vars->unk_38;
-                        *(u16 *)(record + 0x1C) = vars->unk_3C;
+                        record[0x17] = vars->info.hit_kind;
+                        *(s32 *)(record + 0x18) = (s32)vars->info.attacker;
+                        *(u16 *)(record + 0x1C) = *(u16 *)&vars->info.attack_time;
                     }
                     entity->hit_slot = MOBY_NO_HIT;
                 }
             } else {
-                vars->unk_20 = vars->unk_20 - strength;
+                vars->info.health = vars->info.health - strength;
             }
         }
         moby->hit_slot = MOBY_NO_HIT;
-        if (vars->unk_20 < 0.0f) {
+        if (vars->info.health < 0.0f) {
             if (vars->unk_CC != -1)
                 DeleteMoby(D_L01_001B255C_sda[0] + (vars->unk_CC << 8));
             vars->unk_CC = -1;
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 10);
-            vars->unk_20 = 0.0f;
+            vars->info.health = 0.0f;
             moby_set_state(moby, 0, 6);
             moby->flags = moby->flags & ~MOBY_IS_TARGET;
         } else {
@@ -119,7 +119,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
     }
     swamp_monster_sync_linked_parts_health(moby);
     if (moby->behavior >= 5 && moby->behavior <= 6)
-        hud_start_overlay(1, 0, vars->unk_20 / IntToFloat(vars->unk_24));
+        hud_start_overlay(1, 0, vars->info.health / IntToFloat(vars->info.max_health));
 }
 
 

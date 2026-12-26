@@ -1,20 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/tethered_body.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TetheredBodyVars {
-    /* 0x00 */ u8 pad_00[0x84];
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ u8 pad_8C[0x50];
-    /* 0xDC */ s32 unk_DC;
-    /* 0xE0 */ s32 extent;
-    /* 0xE4 */ f32 unk_E4;
-} TetheredBodyVars;
 
 extern float g_tethered_body_param_a __attribute__((sda));
 extern float g_tethered_body_param_b __attribute__((sda));
@@ -40,7 +30,7 @@ extern s32 g_timer_bar_half_gap __attribute__((sda)), g_timer_bar_y __attribute_
 extern s32 g_timer_bar_width __attribute__((sda)), g_timer_bar_height __attribute__((sda));
 extern s32 g_timer_text_y __attribute__((sda)), g_timer_bar_y_offset __attribute__((sda));
 extern char g_str_l18_timer_format[];
-extern void *table_find_by_id(u8 *, s32);
+extern void *image_table_find(u8 *, s32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, float, float, float, float, float);
 extern float IntToFloat(s32);
 extern s32 FastTweenColor(s32, s32, float);
@@ -66,10 +56,10 @@ s32 hud_l20_draw_timer_bar_pal(void)
     }
     result = 0;
     if (g_hud_l18_resource_base[0]) {
-        handle = table_find_by_id(g_hud_l18_resource_base[0] + 0x8710, 0xDB);
+        handle = image_table_find(g_hud_l18_resource_base[0] + 0x8710, 0xDB);
         gfx_draw_scaled_object_two_axes((char *)handle, 0x60442D00, (float)(g_screen_width[0] / 2),
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
-        handle = table_find_by_id(g_hud_l18_resource_base[0] + 0x8710, 0xDC);
+        handle = image_table_find(g_hud_l18_resource_base[0] + 0x8710, 0xDC);
         gfx_draw_scaled_object_two_axes((char *)handle, 0x55F0C070, (float)(g_screen_width[0] / 2),
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
         state = hero->moby->pvars;

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/electrolyzer.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -28,7 +29,7 @@ void electrolyzer_update(Moby *object)
     float matrix[12] __attribute__((aligned(16)));
     Vec4 movement,turn,cross,forward;
     float rotation[12] __attribute__((aligned(16)));
-    float *state=object->pvars;
+    ElectrolyzerVars *state=object->pvars;
     float step,pitch,distance,projection;
     switch(object->state) {
     case 0:
@@ -47,21 +48,21 @@ void electrolyzer_update(Moby *object)
         euler_rotation_basis(matrix,angles.f);
         if((unsigned int)g_pad_state.held&PAD_TRIANGLE)ApproachValue(state,-0.6666667f,0.0019444445f);
         else if((unsigned int)g_pad_state.held&PAD_CROSS)ApproachValue(state,0.6666667f,0.0019444445f);
-        vec_scale_to_length(&movement,matrix,state[0]);
+        vec_scale_to_length(&movement,matrix,state->unk_00);
         FastVecAdd(&position,&position,&movement);
         step=g_electrolyzer_turn_step*0.0000048481375f;
         if(g_hero.stick_magnitude>0.1f)step*=g_hero.stick_magnitude;
-        ApproachValue(state+1,-g_hero.stick_x*0.052359886f,step);
-        ApproachValue(state+2,-g_hero.stick_y*0.052359886f,step);
+        ApproachValue(&state->unk_04,-g_hero.stick_x*0.052359886f,step);
+        ApproachValue(&state->pitch,-g_hero.stick_y*0.052359886f,step);
         gravity_get_up_direction(&position,&forward,1);
         FastVecCross(&cross,matrix,&forward);
-        pitch=state[2];
+        pitch=state->pitch;
         if(g_hero_locked_flag) {
             distance=fast_vec_dist(&position,&g_camera_offset_vector);
             projection=math_fabs(FastVecDot(&forward,&movement));
-            pitch=state[2]+fast_arc_tan(distance,state[0]-projection);
+            pitch=state->pitch+fast_arc_tan(distance,state->unk_00-projection);
         }
-        vec_set_direction_with_complement(&turn,&forward,state[1]*0.5f);
+        vec_set_direction_with_complement(&turn,&forward,state->unk_04*0.5f);
         vec_set_direction_with_complement(&cross,&cross,pitch*0.5f);
         quaternion_to_rotation_basis(&turn,rotation);
         multiply_matrix3x3(matrix,rotation,matrix);

@@ -1,14 +1,6 @@
 #include "common.h"
+#include "pvars/simple_platform.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusPlatformVars {
-    /* 0x00 */ u8 pad_00[0x88];
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ u8 pad_8C[0x50];
-    /* 0xDC */ s32 unk_DC;
-    /* 0xE0 */ s32 unk_E0;
-} SiberiusPlatformVars;
 
 extern void func_3109C8(u8 *, int, int);
 
@@ -30,7 +22,7 @@ extern void func_317618(void *, void *, void *, void *);
 void platform_update(Moby *moby)
 {
     float pos[4], old[4], delta[4];
-    SiberiusPlatformVars *vars = moby->pvars;
+    SimplePlatformVars *vars = moby->pvars;
     float phase;
     qcopy(pos, moby->position);
     qcopy(old, moby->rot);
@@ -38,12 +30,12 @@ void platform_update(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->flags |= MOBY_IS_TARGET;
-        vars->unk_88 = 9.0f;
-        vars->unk_DC |= 1;
+        vars->unk_088 = 9.0f;
+        vars->unk_0DC |= 1;
         func_3109C8(moby, 1, -1);
         break;
     case 1:
-        func_31B828(moby, g_platform_motion_param, (u8 *)vars + 0x50, g_platform_height_tolerance, g_platform_motion_param_b, vars->unk_E0);
+        func_31B828(moby, g_platform_motion_param, (u8 *)vars + 0x50, g_platform_height_tolerance, g_platform_motion_param_b, vars->extent);
         lift_keep_height(moby);
         break;
     }

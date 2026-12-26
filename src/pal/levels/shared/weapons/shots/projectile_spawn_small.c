@@ -1,13 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/meteor_gun.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ProjectileSpawnVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ void *unk_08;
-} ProjectileSpawnVars;
 
 extern char *ref_L00_003DBF50_00(int);
 extern float ref_L00_003DBF50_01(void);
@@ -52,10 +47,10 @@ char *projectile_spawn_small_pal(Moby *parent, int arg, char *pos, char *dir)
         object->glow_color = 0x7f4080ff;
         *(int *)(state + 0x70) = arg;
         {
-            ProjectileSpawnVars *parentState = parent->pvars;
+            MeteorGunVars *parentState = parent->pvars;
 
             if (!g_projectile_buffers_ready) {
-                char *p = parentState->unk_08;
+                char *p = parentState->buffer;
 
                 g_projectile_effect_buffer_a = p;
                 p = ref_L00_003DBF50_07(p + 0x100);

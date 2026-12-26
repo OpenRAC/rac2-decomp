@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/weapon_row.h"
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void SetupGifPaging(int);
@@ -15,8 +16,7 @@ extern int subtract_integer_with_clamp(int);
 extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 extern void hud_draw_sprite_subpixel_no_color(int, int, int, int, int, int);
 
-typedef struct { char pad[0x14]; char *owner; char pad18[0x40-0x18]; int slots[65]; int override144; int override148; } GridContext;
-extern GridContext g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern u8 g_item_slot_to_record[];
 typedef struct { unsigned char pad[4]; unsigned char purchased; unsigned char pad05[7]; int slot; unsigned char pad10[0x3C-0x10]; unsigned short icon; unsigned char pad3E[224-0x3E]; } GridItem;
 extern WeaponRow g_weapon_table[];
@@ -28,7 +28,7 @@ int DrawMenuItemGrid(char *object)
 {
     int probe[4];
     short *record = *(short **)(object + 0x48);
-    int active = *(char **)(g_pause_menu_state.owner + 0xE8) == object;
+    int active = g_menu_system.current->focus == object;
     int xStart, xStep, yStart, yStep;
     int width, height, areaWidth, areaHeight, gap;
     int index, column, x, state, bottom, right;
@@ -78,15 +78,15 @@ int DrawMenuItemGrid(char *object)
                 if ((unsigned short)record[2] == 0) {
                     entry = (GridItem *)&g_weapon_table[g_item_slot_to_record[record[3]]].is_weapon;
                     state = 0;
-                    if (g_pause_menu_state.slots[entry->slot] == record[3])
+                    if (g_menu_system.equipped[entry->slot] == record[3])
                         state = ((*(int *)(object + 0x30) ^ 1) & 1) << 2;
                     if (state == 0) {
                         int owned = 3;
                         if (!entry->purchased) owned = 0;
                         state = owned;
                     }
-                    if (g_pause_menu_state.override144 && (*(int *)(object + 0x30) & 8)) state = 2;
-                    if (g_pause_menu_state.override148 && (*(int *)(object + 0x30) & 4)) state = 2;
+                    if (g_menu_system.head_is_locked && (*(int *)(object + 0x30) & 8)) state = 2;
+                    if (g_menu_system.clank_is_away && (*(int *)(object + 0x30) & 4)) state = 2;
                     if (help_find_record_marker_by_class((unsigned short)record[0]))
                         menu_row_icon_draw(object, record, column, row, x >> 4, (y >> 4) + 36);
                 }

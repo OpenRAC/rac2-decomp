@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spark_lane.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct { float value[4], phase[4], rate[4]; } SparkTimers;
@@ -33,7 +34,7 @@ extern void *part_spawn_hero_relative(void *, void *, s32, float, u8, u8, s32);
 void spark_emit_random_pal(Moby *obj)
 {
     Vec4 aim, spark;
-    SparkTimers *timers = (SparkTimers *)(obj->pvars + 0x10);
+    SparkTimers *timers = (SparkTimers *)((u8 *)((SparkLaneVars *)obj->pvars) + 0x10);
     int i = 0;
     s32 count = 3;
     float step, life;

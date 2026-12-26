@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/weapon_row.h"
+#include "structs/ui_pal.h"
 typedef struct { short v[5]; } SelectionEntry;
-typedef struct { char pad[0x4fc]; int column, row, selected, state; } SelectionOwner;
-typedef struct { char pad[0x44]; int selected; } EquipmentState;
 
 extern int snd_play_from_global_bank(int, int, int);
 extern unsigned char g_item_owned_flags[] __attribute__((section(".sdata")));
@@ -10,11 +10,11 @@ extern u8 g_item_slot_to_record[];
 extern WeaponRow g_weapon_table[];
 extern int g_selected_item_material __attribute__((sda));
 extern SelectionEntry g_item_grid_second_mode_rows[];
-extern EquipmentState g_pause_menu_state;
+extern MenuSystem g_menu_system;
 
 
 /* Handles pad input on the three-column selection menu: moves the cursor, plays a sound and toggles the chosen item. (PAL) */
-void HandleColumnSelectionInput_pal(SelectionOwner *menu, int buttons)
+void gadget_screen_move_column_pal(UiGadgetScreen *menu, int buttons)
 {
     int id, column;
 
@@ -25,14 +25,14 @@ void HandleColumnSelectionInput_pal(SelectionOwner *menu, int buttons)
         column = menu->column;
         next_column = column - 1;
         menu->row = 0;
-        menu->state = 3;
+        menu->group = 3;
         if (next_column < 0)
             next_column = 0;
         menu->column = next_column;
     } else if (buttons & 0x4000) {
         snd_play_from_global_bank(3, 0, 0);
         menu->row = 0;
-        menu->state = 0;
+        menu->group = 0;
     } else if (buttons & 0x8000) {
         snd_play_from_global_bank(3, 0, 0);
         column = menu->column;
@@ -52,10 +52,10 @@ void HandleColumnSelectionInput_pal(SelectionOwner *menu, int buttons)
         if (id != 0 && g_item_owned_flags[id] != 0) {
             snd_play_from_global_bank(4, 0, 0);
             g_selected_item_material = g_weapon_table[g_item_slot_to_record[menu->selected]].unk_06;
-            if (g_pause_menu_state.selected == id)
-                g_pause_menu_state.selected = 0;
+            if (g_menu_system.equipped[1] == id)
+                g_menu_system.equipped[1] = 0;
             else
-                g_pause_menu_state.selected = id;
+                g_menu_system.equipped[1] = id;
         } else {
             snd_play_from_global_bank(5, 0, 0);
         }

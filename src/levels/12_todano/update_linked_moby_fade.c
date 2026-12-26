@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/linked3840.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateLinkedMobyFadeVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ s32 sound;
-} UpdateLinkedMobyFadeVars;
 
 extern s32 flag_is_third_pending_set(void);
 extern void snd_stop_voice(s32);
@@ -52,7 +43,7 @@ extern s32 g_frame_l12_counter MACRO_ADDR;
 /* Shows a looping effect until the object it is linked to has been used up, then fades itself
    out and removes itself. */
 void UpdateLinkedMobyFade(Moby *object) {
-    UpdateLinkedMobyFadeVars *state = object->pvars;
+    Linked3840Vars *state = object->pvars;
     s32 delta;
     u16 index;
     s32 bits;
@@ -106,7 +97,7 @@ dispatch:
         if ((u8 *)effect->voice.moby != object || !effect->voice.state)
             state->sound = PlayMobySound(0, 4, object);
         {
-            s32 id = *(s32 *)state;
+            s32 id = state->unk_00;
             u8 *linked;
 
             if (id != -1) {

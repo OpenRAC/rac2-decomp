@@ -1,15 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/cloud_sparkle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CloudSparkleFieldUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-} CloudSparkleFieldUpdateVars;
 
 typedef union { struct { float x,y,z,w; } v; VecQuad q; } CloudVec;
 extern int g_cloud_sparkle_list_count[] MACRO_ADDR;
@@ -49,7 +43,7 @@ void cloud_sparkle_field_update_pal(Moby *object) {
         struct { CloudVec temp, visible, direction, position, offset; } update;
     } scratch;
     CloudVec points[18], temp;
-    CloudSparkleFieldUpdateVars *st = object->pvars;
+    CloudSparkleVars *st = object->pvars;
     int n, k = 0;
     unsigned short *entry = 0;
     char *prim = 0, *transform = 0;
@@ -58,7 +52,7 @@ void cloud_sparkle_field_update_pal(Moby *object) {
     switch ((unsigned char)(s8)object->state) {
     case 0: {
         int i = 0;
-        int index = *(int *)st;
+        int index = st->unk_00;
         if (index >= g_cloud_sparkle_list_count[0] || !g_cloud_sparkle_lists[index] || index == -1) {
             DeleteMoby(object);
             return;
@@ -101,9 +95,9 @@ void cloud_sparkle_field_update_pal(Moby *object) {
         points[15].v.x=30; points[15].v.y=15; points[15].v.z=2.5f;
         points[16].v.x=60; points[16].v.y=-15; points[16].v.z=8;
         points[17].v.x=60; points[17].v.y=-30; points[17].v.z=10;
-        entry=g_cloud_sparkle_lists[*(int *)st];
+        entry=g_cloud_sparkle_lists[st->unk_00];
         while(entry) {
-            if ((short)entry[-1]<0 && entry!=g_cloud_sparkle_lists[*(int *)st]) break;
+            if ((short)entry[-1]<0 && entry!=g_cloud_sparkle_lists[st->unk_00]) break;
             transform=g_cloud_sparkle_transforms+(*entry&0x7fff)*64;
             if(!transform) break;
             prim=g_cloud_sparkle_prims+(*entry&0x7fff)*32;

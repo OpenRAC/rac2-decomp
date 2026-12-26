@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/tube.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern void get_moby_color(void *, int *, int *, int *);
@@ -57,7 +58,7 @@ void tube_start_update_us2(Moby *moby)
 {
     float pos[4], rot[4];
     int red,green,blue;
-    char *vars = moby->pvars;
+    TubeVars *vars = moby->pvars;
     int i, countdown, color, life, random, tint, tint_b, tint_g;
     float one;
     int packed_green, packed_blue;
@@ -70,8 +71,8 @@ void tube_start_update_us2(Moby *moby)
         get_moby_color(moby,&red,&green,&blue);
         packed_green = (green << 8) | 0x80000000;
         packed_blue = (blue << 16) | packed_green;
-        *(int *)(vars + 0x20) = packed_blue | red;
-        if (*(int *)(vars + 8) && !g_tube_start_flags[0]) {
+        vars->unk_20 = packed_blue | red;
+        if (vars->unk_08 && !g_tube_start_flags[0]) {
             moby->collision=0;
             moby->flags=(moby->flags|0x41)&0xEFFF;
             moby_set_state(moby,5,-1);
@@ -114,43 +115,43 @@ void tube_start_update_us2(Moby *moby)
         }
         break;
     case 3:
-        if (flag_set_first_pending(moby)) { *(int *)(vars + 0x1C)=0; moby->update_dist=255; }
+        if (flag_set_first_pending(moby)) { *(int *)&vars->unk_1C=0; moby->update_dist=255; }
         (moby->state_time)++;
         g_hero.item_select_blocked=1;
-        ApproachValue(vars+0x1C,1.57079649f,0.104719773f);
+        ApproachValue(&vars->unk_1C,1.57079649f,0.104719773f);
         g_hero.scale_sequence_step=1;
-        *(float *)((char *)&g_hero + 0x2020)=*(float *)((char *)&g_hero + 0x2024)=1.0f-FastSin(*(float *)(vars + 0x1C));
-        *(float *)((char *)&g_hero + 0x2028)=2.0f-FastCos(*(float *)(vars + 0x1C));
+        *(float *)((char *)&g_hero + 0x2020)=*(float *)((char *)&g_hero + 0x2024)=1.0f-FastSin(vars->unk_1C);
+        *(float *)((char *)&g_hero + 0x2028)=2.0f-FastCos(vars->unk_1C);
         if (moby->state_time==0x30) {
-            qcopy(pos,g_linked_effect_records+*(int *)(vars + 0)*128+0x30);
+            qcopy(pos,g_linked_effect_records+vars->unk_00*128+0x30);
             pos[2]=coll_probe_ground_height_below(pos,0,0.5f);
-            qcopy(rot,g_linked_effect_records+*(int *)(vars + 0)*128+0x70);
+            qcopy(rot,g_linked_effect_records+vars->unk_00*128+0x70);
             hero_reset_position_and_direction(pos,rot,0,1);
-            if (*(int *)(vars + 0x10)!=-1) cam_reset_entry(*(int *)(vars + 0x10));
+            if (vars->unk_10!=-1) cam_reset_entry(vars->unk_10);
             moby_set_state(moby,4,-1);
         }
         break;
     case 4:
-        if (flag_set_first_pending(moby) && *(int *)(vars + 0xC)) g_tube_start_flags[0]=1;
-        ApproachValue(vars+0x1C,0.0f,0.104719773f);
+        if (flag_set_first_pending(moby) && vars->unk_0C) g_tube_start_flags[0]=1;
+        ApproachValue(&vars->unk_1C,0.0f,0.104719773f);
         g_hero.scale_sequence_step=1;
-        *(float *)((char *)&g_hero + 0x2020)=*(float *)((char *)&g_hero + 0x2024)=1.0f-FastSin(*(float *)(vars + 0x1C));
-        *(float *)((char *)&g_hero + 0x2028)=2.0f-FastCos(*(float *)(vars + 0x1C));
+        *(float *)((char *)&g_hero + 0x2020)=*(float *)((char *)&g_hero + 0x2024)=1.0f-FastSin(vars->unk_1C);
+        *(float *)((char *)&g_hero + 0x2028)=2.0f-FastCos(vars->unk_1C);
         g_hero.item_select_blocked=1;
-        if (*(float *)(vars + 0x1C)<=0.0f) {
+        if (vars->unk_1C<=0.0f) {
             moby->update_dist=*(unsigned char *)&moby->draw_dist;
             g_hero.item_select_blocked=0;
             moby_set_state(moby,1,-1);
         }
         break;
     case 5:
-        if ((!*(int *)(vars + 8) && !flag_is_third_pending_set(moby)) || (*(int *)(vars + 8) && g_tube_start_flags[0])) {
+        if ((!vars->unk_08 && !flag_is_third_pending_set(moby)) || (vars->unk_08 && g_tube_start_flags[0])) {
             moby_set_state(moby,6,-1);
             moby->flags|=0x100;
-            basis_row=((char *)moby->rot_rows); scale_cursor=vars+0x34;
+            basis_row=((char *)moby->rot_rows); scale_cursor=((char *)&vars->unk_34);
             for (countdown=2;countdown>=0;countdown--) {
                 *(float *)(scale_cursor + 0)=0.02f;
-                *(int *)(vars + 0x18)=0;
+                vars->unk_18=0;
                 vec_scale_to_length(basis_row,basis_row,*(float *)(scale_cursor + 0)); basis_row+=0x10; scale_cursor+=4;
             }
             moby->flags=(moby->flags&0xFFBE)|0x1000;
@@ -161,9 +162,9 @@ void tube_start_update_us2(Moby *moby)
         step=g_tube_start_step*0.000277777785f;
         rate=g_tube_start_rate*0.0166666675f;
         if (flag_set_first_pending(moby)) PlayMobySound(1,0,moby);
-        scale_cursor=vars+0x34;
+        scale_cursor=((char *)&vars->unk_34);
         one=1.0f;
-        i=0; basis_row=((char *)moby->rot_rows); velocity_ptr=vars+0x24; scale_ptr=scale_cursor;
+        i=0; basis_row=((char *)moby->rot_rows); velocity_ptr=(char *)vars+0x24; scale_ptr=scale_cursor;
         for (;i<3;i++,basis_row+=16,velocity_ptr+=4,scale_ptr+=4,scale_cursor+=4) {
             if (*(float *)(scale_cursor + 0)<one && (!i || *(float *)(scale_cursor + (-4))>g_tube_start_scale_threshold)) {
                 math_step_value_toward_target(scale_ptr,velocity_ptr,1.0f,step,step,rate);
@@ -171,16 +172,16 @@ void tube_start_update_us2(Moby *moby)
                 vec_scale_to_length(basis_row,basis_row,*(float *)(scale_cursor + 0));
             }
         }
-        if (*(float *)(vars + 0x34)>=1.0f && *(float *)(vars + 0x38)>=1.0f && *(float *)(vars + 0x3C)>=1.0f) moby_set_state(moby,1,-1);
-        tint=FastTweenColor(g_tube_start_tint_color,*(int *)(vars + 0x20),*(float *)(vars + 0x3C));
+        if (vars->unk_34>=1.0f && vars->unk_38>=1.0f && vars->unk_3C>=1.0f) moby_set_state(moby,1,-1);
+        tint=FastTweenColor(g_tube_start_tint_color,vars->unk_20,vars->unk_3C);
         tint_b=(tint>>16)&255;
         tint_g=(tint>>8)&255;
         set_moby_color(moby,tint&255,tint_g,tint_b);
         break;
     }
     if (moby->state<5) {
-        *(float *)(vars + 0x30)=FastAddRotations(*(float *)(vars + 0x30),g_tube_start_spin_rate*0.000290888245f);
-        if (*(float *)(vars + 0x18)<1.0f) ApproachValue(vars+0x18,1.0f,0.0333333351f);
+        vars->unk_30=FastAddRotations(vars->unk_30,g_tube_start_spin_rate*0.000290888245f);
+        if (*(float *)&vars->unk_18<1.0f) ApproachValue(&vars->unk_18,1.0f,0.0333333351f);
         if (math_random_int_below(2)) {
             angle=math_random_angle();
             pos[0]=FastCos(angle)*0.85f;

@@ -37,7 +37,7 @@ typedef struct { char pad[0x29C]; int flags[5]; int selected; } Map;
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } State;
 extern MusicStreamState g_music_state;
 extern Map g_map_overlay_state;
-extern State g_pause_menu_state;
+extern State g_menu_system;
 extern void load_request_disc_read_break(void);
 
 typedef struct { char pad[0x34]; int f34; int f38; int f3C; } Base;
@@ -163,7 +163,7 @@ extern unsigned long long load_texture_file(int);
    in the panel, as a black shadow and then in colour one pixel up and left, and return 2
    (1 when the panel's 0x100 flag is clear). Other modes draw the chosen texture and return 16,
    or 1 when flag 4 is set and the chosen row's entry is not available. */
-int menu_panel_draw_us2(MenuPanel *menu)
+int menu_picture_draw_us2(MenuPanel *menu)
 {
     unsigned long long texture;
     unsigned char *text;
@@ -174,10 +174,10 @@ int menu_panel_draw_us2(MenuPanel *menu)
     if (menu->mode < 2) {
         if (!(menu->flags & 0x100)) return 1;
         if (g_memcard_state.card[0].type == CARD_TYPE_PS2
-            && !(g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && (*(Menu *)&g_pause_menu_state).age > 10)) {
+            && !(g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0 && ((Menu *)&g_menu_system)->age > 10)) {
             SetupGifPaging(0);
             message = 0x2c96;
-            if ((*(Menu *)&g_pause_menu_state).message_override) message = (*(Menu *)&g_pause_menu_state).message;
+            if (((Menu *)&g_menu_system)->message_override) message = ((Menu *)&g_menu_system)->message;
             text = GetLocalizedString(message);
             {
                 TextWindow window = {1, menu->height + 1, 1, menu->width + 1,
@@ -200,7 +200,7 @@ int menu_panel_draw_us2(MenuPanel *menu)
     }
     if (menu->flags & 4) {
         unsigned int selection = (menu->mode < 4) ^ 1;
-        row = &(*(Menu *)&g_pause_menu_state).owner->rows->rows[menu->choice[selection]];
+        row = &((Menu *)&g_menu_system)->owner->rows->rows[menu->choice[selection]];
         if (row->type == 0) {
             short id = row->id;
             if (!g_item_owned_flags[id]) return 1;
@@ -239,7 +239,7 @@ extern char *g_active_menu_object;
 
 extern char *g_active_menu_object;
 
-undefined8 menu_convert_object_handle(int param_1);
+undefined8 save_question_leave(int param_1);
 
 typedef struct { char reserved00[0x14]; char *object; int value; char reserved1C[0xC8]; int clear; } SceneState;
 extern SceneState g_lock_update_pause_menu_state;

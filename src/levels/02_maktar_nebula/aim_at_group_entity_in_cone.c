@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/armed_enemy.h"
 #include "structs/moby.h"
 
 /* func_L02_003D26B0, split out of L02_003D26B0.c: its unit needs -frac2-keep-block-order. The
@@ -25,8 +26,8 @@ extern int moby_l01_turn_toward_target(char *, float *);
 extern float vec_distance_xy(char *, void *);
 
 /* Looks for a group member in front of the enemy and turns the enemy toward it. Returns 1 if one was found. */
-int AimAtGroupEntityInConeL02(char *self) {
-    char *state = ((Moby *)self)->pvars;
+int AimAtGroupEntityInConeL02(Moby *self) {
+    ArmedEnemyVars *state = self->pvars;
     float aim_point[4];
     u16 *id_ptr;
     char *entity;
@@ -34,15 +35,11 @@ int AimAtGroupEntityInConeL02(char *self) {
     float turn_angle;
     char *up_axis;
 
-#define GROUP (*(int *)(state + 0x2EC))
-#define ANGLE()                                                                       \
-    func_00283248(*(float *)(entity + 0x10) - *(float *)(self + 0x10),                    \
-                  *(float *)(entity + 0x14) - *(float *)(self + 0x14))
-    if (GROUP == -1)
+    if ((*(int *)((u8 *)state + 0x2EC)) == -1)
         return 0;
-    for (id_ptr = g_entity_group_lists[GROUP];
-         (GROUP & 0xFF) != 0xFF && GROUP <= g_group_max_index && id_ptr != 0 &&
-         ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_entity_group_lists[GROUP]);
+    for (id_ptr = g_entity_group_lists[(*(int *)((u8 *)state + 0x2EC))];
+         ((*(int *)((u8 *)state + 0x2EC)) & 0xFF) != 0xFF && (*(int *)((u8 *)state + 0x2EC)) <= g_group_max_index && id_ptr != 0 &&
+         ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_entity_group_lists[(*(int *)((u8 *)state + 0x2EC))]);
          id_ptr++) {
         entity = (char *)D_L02_001B359C_1[0] + ((*id_ptr & 0x7FFF) << 8);
         if (entity == 0)
@@ -51,24 +48,22 @@ int AimAtGroupEntityInConeL02(char *self) {
             continue;
         if (!(vec_distance_xy(((Moby *)self)->position, entity + 0x10) < g_enemy_aim_range))
             continue;
-        if (!(FastDiffRots(((Moby *)self)->rot[2], ANGLE()) < g_enemy_l02_aim_cone_degrees * 0.017453294f))
+        if (!(FastDiffRots(self->rot[2], fast_arc_tan(*(float *)(entity + 0x10) - self->position[0], *(float *)(entity + 0x14) - self->position[1])) < g_enemy_l02_aim_cone_degrees * 0.017453294f))
             continue;
         if (id_ptr == 0)
             return 0;
 
-        FastVecSub(aim_point, (float *)((Moby *)self)->position, (float *)(entity + 0x10));
-        up_axis = ((char *)((Moby *)self)->rot_rows[2]);
+        FastVecSub(aim_point, (float *)self->position, (float *)(entity + 0x10));
+        up_axis = ((char *)self->rot_rows[2]);
         turn_angle = g_enemy_turn_angle_degrees * 0.017453294f;
         math_apply_axis_rotation_to_quat(aim_point, aim_point, up_axis,
-                      0.0f <= fast_subtract_rotations(((Moby *)self)->rot[2], ANGLE()) ? -turn_angle : turn_angle);
+                      0.0f <= fast_subtract_rotations(self->rot[2], fast_arc_tan(*(float *)(entity + 0x10) - self->position[0], *(float *)(entity + 0x14) - self->position[1])) ? -turn_angle : turn_angle);
         FastVecAdd(aim_point, aim_point, entity + 0x10);
-        saved_step = *(float *)(state + 0x134);
-        *(float *)(state + 0x134) = 0.0001f;
+        saved_step = state->move.arrive_distance;
+        state->move.arrive_distance = 0.0001f;
         moby_l01_turn_toward_target(self, aim_point);
-        *(float *)(state + 0x134) = saved_step;
+        state->move.arrive_distance = saved_step;
         return 1;
     }
-#undef ANGLE
-#undef GROUP
     return 0;
 }

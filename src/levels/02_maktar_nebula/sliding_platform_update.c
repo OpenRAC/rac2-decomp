@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/sliding_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlidingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ void *child;
-    /* 0x20 */ s16 timer_20;
-    /* 0x22 */ s16 timer_22;
-} SlidingPlatformVars;
 
 extern float g_sliding_platform_local_offset[4] __attribute__((sda));
 extern void moby_set_state(char *, int, int);
@@ -41,9 +31,9 @@ void sliding_l02_platform_update(Moby *moby) {
     qcopy(start_pos, moby->position);
     switch (moby->state) {
     case 0:
-        vars->unk_10 = 0;
-        vars->unk_14 = 0;
-        vars->unk_18 = 0;
+        *(s32 *)&vars->actor_10 = 0;
+        *(s32 *)&vars->actor_14 = 0;
+        *(s32 *)&vars->actor_18 = 0;
         moby_set_state(moby, 2, -1);
         if (moby->next_seq != 0) anim_start_blended(moby, 0, 0, 0);
         moby->anim_speed = 0.0f;
@@ -51,21 +41,21 @@ void sliding_l02_platform_update(Moby *moby) {
         FastVecAdd(moby->position, moby->position, move_delta);
         qcopy(vars, moby->position);
         vars->child = CreateMoby(0x1172 /* moby class 4466 */);
-        if (vars->child == 0) return;
-        *(unsigned short *)(((char *)vars->child) + 0x34) |= 0x41;
-        *(unsigned char *)(((char *)vars->child) + 0x30) = moby->update_dist;
-        *(short *)(((char *)vars->child) + 0x32) = 0;
+        if ((void *)vars->child == 0) return;
+        *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 0x41;
+        *(unsigned char *)(((char *)(void *)vars->child) + 0x30) = moby->update_dist;
+        *(short *)(((char *)(void *)vars->child) + 0x32) = 0;
         moby_transform_joint_to_world(moby, 0, (char *)joint_pos);
         matrix_mul_vec3(rotated_offset, g_sliding_platform_local_offset, moby->rot_rows);
         FastVecAdd(joint_pos, rotated_offset, joint_pos);
         {
-            char *child = vars->child;
+            char *child = (void *)vars->child;
             qcopy(child + 0x10, joint_pos);
             func_002A0F48(child);
         }
         {
             VecQuad *row = (VecQuad *)moby->rot_rows;
-            VecQuad *out = (VecQuad *)(((char *)vars->child) + 0xC0);
+            VecQuad *out = (VecQuad *)(((char *)(void *)vars->child) + 0xC0);
             int count = 0;
             do {
                 qcopy(out, row);
@@ -74,9 +64,9 @@ void sliding_l02_platform_update(Moby *moby) {
                 out++;
             } while (count < 3);
         }
-        mat_normalize_columns(((char *)vars->child) + 0xC0);
-        func_002A10E8(vars->child);
-        *(unsigned short *)(((char *)vars->child) + 0x34) |= 6;
+        mat_normalize_columns(((char *)(void *)vars->child) + 0xC0);
+        func_002A10E8((void *)vars->child);
+        *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 6;
         break;
     case 1:
         if (flag_set_first_pending(moby)) vars->timer_22 = 19;
@@ -130,17 +120,17 @@ void sliding_l02_platform_update(Moby *moby) {
         }
         break;
     }
-    if (vars->child && moby->anim_speed != 0.0f) {
+    if ((void *)vars->child && moby->anim_speed != 0.0f) {
         moby_transform_joint_to_world(moby, 0, (char *)move_delta);
         matrix_mul_vec3(joint_pos, g_sliding_platform_local_offset, moby->rot_rows);
         FastVecAdd(move_delta, joint_pos, move_delta);
         {
-            char *child = vars->child;
+            char *child = (void *)vars->child;
             qcopy(child + 0x10, move_delta);
             func_002A0F48(child);
         }
         {
-        char *childMatrix = vars->child;
+        char *childMatrix = (void *)vars->child;
         source_row = (VecQuad *)moby->rot_rows;
         dest_row = (VecQuad *)(childMatrix + 0xC0);
         for (i = 0; i < 3; i++) {
@@ -150,7 +140,7 @@ void sliding_l02_platform_update(Moby *moby) {
         }
         mat_normalize_columns(childMatrix + 0xC0);
         }
-        func_002A10E8(vars->child);
-        *(unsigned short *)(((char *)vars->child) + 0x34) |= 6;
+        func_002A10E8((void *)vars->child);
+        *(unsigned short *)(((char *)(void *)vars->child) + 0x34) |= 6;
     }
 }

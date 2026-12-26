@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern int math_random_int_below(int);
@@ -13,13 +14,13 @@ extern unsigned char *SpawnSpinningSparkParticle(void *,float,float,float,float,
    divisor, counter and base colour are set before the loop in retail's order. */
 /* Destroys a shot: kills its trail particles, optionally throws sparks, and puffs out three spinning smoke sparks. */
 void moby_destroy_effects_with_burst_pal(Moby *moby,int sparks) {
-    unsigned char *vars;
+    HomingShot2748Vars *vars;
     unsigned char **slot;
     int i=16, j, color, sign, divisor, base_color;
     union { VecQuad q; float f[4]; } work;
     unsigned char *spark,*spark_data;
     vars=moby->pvars;
-    slot=(unsigned char **)(vars+0x1C);
+    slot=(unsigned char **)&vars->target;
     for(;i>=0;i--,slot++) {
         if(*slot)part_kill(*slot);
         *slot=0;

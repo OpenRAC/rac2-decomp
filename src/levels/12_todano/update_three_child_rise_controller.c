@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/three_child_rise.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateThreeChildRiseControllerVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ s32 timer;
-} UpdateThreeChildRiseControllerVars;
 
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 g_moby_nibble_table[];
@@ -35,7 +28,7 @@ extern void part_spawn_masked_debris(void *, s32, void *, u8, f32, f32, f32, f32
 /* Waits for three linked mobys to be ready, lifts them, then blows up and leaves a burst of effects. */
 void UpdateThreeChildRiseController(Moby *self)
 {
-    UpdateThreeChildRiseControllerVars *vars = self->pvars;
+    ThreeChildRiseVars *vars = self->pvars;
     s32 ready;
     f32 temp[4] __attribute__((aligned(16)));
 

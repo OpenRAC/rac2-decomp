@@ -44,46 +44,33 @@ typedef struct {
     int f70;
 } TrailWork;
 
-typedef struct {
-    char pad00[0x10];
-    VecQuad position;
-    unsigned char state;
-    char pad21[0xB];
-    float scale;
-    unsigned char alpha;
-    char pad31;
-    unsigned short drawMask;
-    unsigned short flags;
-    char pad36[0x32];
-    TrailWork *work;
-} TrailMoby;
 
 /* Creates a Megaturret shot for the given owner at the given position moving the given way, and turns it to face its direction. Returns null if it cannot be set up. */
 char *megaturret_spawn_shot_pal(void *owner, Vec4 *position, Vec4 *velocity)
 {
     Vec4 direction, forward, quaternion, axis;
     Vec4 rotation[3];
-    char *object = CreateMoby(MOBY_CLASS_MEGATURRET);
+    Moby *object = CreateMoby(MOBY_CLASS_MEGATURRET);
     TrailWork *work;
     float angle;
     if (object) {
         int initialState = 255;
-        ((TrailMoby *)object)->flags |= 0x100;
-        work = ((TrailMoby *)object)->work;
-        ((TrailMoby *)object)->drawMask = initialState;
-        ((TrailMoby *)object)->state = 0;
-        ((TrailMoby *)object)->alpha = initialState;
-        qcopy(&((TrailMoby *)object)->position, position);
+        object->flags |= 0x100;
+        work = object->pvars;
+        object->draw_dist = initialState;
+        object->state = 0;
+        object->update_dist = initialState;
+        qcopy((VecQuad *)object->position, position);
         qcopy(&work->velocity, velocity);
-        euler_rotation_basis(object + 0xC0, g_hero.moby->rot);
-        moby_get_facing_direction(object + 0x10, &direction);
-        vec_scale_to_length(&forward, object + 0xE0, 1);
+        euler_rotation_basis(object->rot_rows, g_hero.moby->rot);
+        moby_get_facing_direction(object->position, &direction);
+        vec_scale_to_length(&forward, object->rot_rows[2], 1);
         FastVecCross(&axis, &forward, &direction);
         angle = FastVecDot(&forward, &direction) * 0.5f;
         FastVecScale(&quaternion, &axis, FastSin(angle));
         quaternion.f[3] = FastCos(angle);
         quaternion_to_rotation_basis(&quaternion, rotation);
-        multiply_matrix3x3(object + 0xC0, rotation, object + 0xC0);
+        multiply_matrix3x3(object->rot_rows, rotation, object->rot_rows);
         work->f64 = 0;
         work->f50 = 0;
         work->f44 = 0;

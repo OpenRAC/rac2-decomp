@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L00_003B0230, the PAL copy of func_L00_003ACA60: emits randomized particles along the motion from the previous position. */
 #include "common.h"
+#include "pvars/homing_shot2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -30,7 +31,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous)
  int n,type,time,flags,color;
  char *particle;
  *(VecQuad *)start=*(VecQuad *)previous;
- scale=*(float *)((u8 *)moby->pvars + 0x18);
+ scale=((HomingShot2Vars *)moby->pvars)->trail_length;
  n=FloatToInt(scale*10.0f);
  point=position;
  qcopy(point,start);

@@ -44,7 +44,7 @@ static __inline__ int hud_coord(float value, float scale, float half, int active
 extern int FastTweenColor(int,int,float);
 extern float FastSin(float),FastCos(float);
 extern void UpdateViewContext(void);
-extern void *table_find_by_id(char *,int);
+extern void *image_table_find(char *,int);
 /* Typed interleaving (docs/build/compiler-notes.md, "Source methods shared with RAC1"): the same two
    integer and five float arguments, in the same order within each register bank. */
 extern void gfx_draw_scaled_object_two_axes(int,float,int,float,float,float,float);
@@ -93,17 +93,17 @@ void hud_draw_race_banner_pal(Moby *moby)
     for(;i<2;i++) {
         if(i==0) {j=10;right=31;sign=1.0f;} else {j=498;right=478;sign=-1.0f;}
         fx=(float)j;
-        icon=table_find_by_id((char *)g_popup_resource_table+off,58);
+        icon=image_table_find((char *)g_popup_resource_table+off,58);
         top=hud_coord(120.0f,g_race_hud_layout_scale,0.5f,one);
         gfx_draw_scaled_object_two_axes(icon,(float)j,0x60442d00,(float)top,sign,1.0f,0.0f);
-        sprite=table_find_by_id((char *)g_popup_resource_table+off,59);
+        sprite=image_table_find((char *)g_popup_resource_table+off,59);
         top=hud_coord(120.0f,g_race_hud_layout_scale,0.5f,one);
         gfx_draw_scaled_object_two_axes(sprite,(float)j,0x55f0c070,(float)top,sign,1.0f,0.0f);
-        sprite=table_find_by_id((char *)g_popup_resource_table+off,60);
+        sprite=image_table_find((char *)g_popup_resource_table+off,60);
         gfx_draw_scaled_object_two_axes(sprite,fx,0x55f0c070,(float)hud_coord(120.0f,g_race_hud_layout_scale,0.5f,one),sign,1.0f,0.0f);
         fy=(float)right;
         for(j=0;j<5;j++) {
-            gfx_draw_scaled_object_two_axes(table_find_by_id((char *)g_popup_resource_table+0x8710,61),fy,colors[j],(float)(g_is_pal_video?y.v[j]:x.v[j]),0.8f,0.8f,0.0f);
+            gfx_draw_scaled_object_two_axes(image_table_find((char *)g_popup_resource_table+0x8710,61),fy,colors[j],(float)(g_is_pal_video?y.v[j]:x.v[j]),0.8f,0.8f,0.0f);
         }
         VU1_addGSregister(71,0x5360b);
     }

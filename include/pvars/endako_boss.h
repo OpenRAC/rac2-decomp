@@ -1,34 +1,32 @@
 #ifndef PVARS_ENDAKO_BOSS_H
 #define PVARS_ENDAKO_BOSS_H
 
-#include "common.h"
+#include "structs/moby_blocks.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
+/*
+ * Class 3210.
+ * Its update: endako_boss_update.
+ */
 typedef struct EndakoBossVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 ratio;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2A];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ u8 pad_60[0x20];
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ u8 pad_84[0x4];
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0x8];
-    /* 0x94 */ s32 cuboid_index;
-    /* 0x98 */ u8 pad_98[0xC];
-    /* 0xA4 */ s32 unk_A4;
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ s32 unk_AC;
-    /* 0xB0 */ s32 request_key_B0;
-    /* 0xB4 */ s32 request_key_B4;
-    /* 0xB8 */ s32 request;
-    /* 0xBC */ u8 pad_BC[0x15];
-    /* 0xD1 */ u8 unk_D1;
-    /* 0xD2 */ u8 pad_D2[0x86];
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ TargetInfo info;
+    /* 0x050 */ AimTarget aim;
+    /* 0x070 */ u8 pad_070[0x18];
+    /* 0x088 */ s32 unk_088;
+    /* 0x08C */ u8 pad_08C[0x8];
+    /* 0x094 */ s32 cuboid_index;
+    /* 0x098 */ u8 pad_098[0xC];
+    /* 0x0A4 */ s32 unk_0A4;
+    /* 0x0A8 */ s32 unk_0A8;
+    /* 0x0AC */ s32 unk_0AC;
+    /* 0x0B0 */ s32 request_key_B0;
+    /* 0x0B4 */ s32 request_key_B4;
+    /* 0x0B8 */ s32 request;
+    /* 0x0BC */ u8 pad_0BC[0x10];
+    /* 0x0CC */ f32 unk_0CC;
+    /* 0x0D0 */ u8 pad_0D0[0x1];
+    /* 0x0D1 */ u8 unk_0D1;
+    /* 0x0D2 */ u8 pad_0D2[0x86];
     /* 0x158 */ f32 unk_158;
     /* 0x15C */ u8 pad_15C[0x1C];
     /* 0x178 */ f32 unk_178;
@@ -46,7 +44,7 @@ typedef struct EndakoBossVars {
     /* 0x2BC */ u8 pad_2BC[0x4];
     /* 0x2C0 */ f32 unk_2C0;
     /* 0x2C4 */ void *unk_2C4;
-    /* 0x2C8 */ s32 unk_2C8;
+    /* 0x2C8 */ void *camera_override;
     /* 0x2CC */ void *path;
     /* 0x2D0 */ f32 blend;
     /* 0x2D4 */ s32 unk_2D4;
@@ -62,7 +60,11 @@ typedef struct EndakoBossVars {
     /* 0x2FC */ f32 unk_2FC;
     /* 0x300 */ f32 unk_300;
     /* 0x304 */ f32 unk_304;
-    /* 0x308 */ u8 pad_308[0x18];
+    /* 0x308 */ u8 unk_308;
+    /* 0x309 */ u8 unk_309;
+    /* 0x30A */ u8 unk_30A;
+    /* 0x30B */ u8 unk_30B;
+    /* 0x30C */ u8 pad_30C[0x14];
     /* 0x320 */ s32 unk_320;
     /* 0x324 */ u8 pad_324[0xC];
     /* 0x330 */ s32 side;
@@ -79,6 +81,15 @@ typedef struct EndakoBossVars {
     /* 0x408 */ s32 unk_408;
     /* 0x40C */ s32 slot_index;
     /* 0x410 */ u16 unk_410;
+    /* 0x412 */ u8 pad_412[0x1];
+    /* 0x413 */ u8 unk_413;
+    /* 0x414 */ u8 pad_414[0x6];
+    /* 0x41A */ u8 unk_41A;
+    /* 0x41B */ u8 pad_41B[0x2];
+    /* 0x41D */ u8 unk_41D;
+    /* 0x41E */ u8 pad_41E[0x2];
 } EndakoBossVars;
+
+typedef char EndakoBossVarsSizeCheck[(sizeof(EndakoBossVars) == 0x420) ? 1 : -1];
 
 #endif /* PVARS_ENDAKO_BOSS_H */

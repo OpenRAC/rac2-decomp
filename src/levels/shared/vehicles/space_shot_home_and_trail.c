@@ -1,17 +1,7 @@
 #include "common.h"
+#include "pvars/space_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpaceShotVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *target;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 timer;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ s32 unk_24;
-} SpaceShotVars;
 
 extern float g_turn_rate __attribute__((sda));
 extern float g_turn_l05_limit __attribute__((sda));
@@ -48,19 +38,19 @@ void space_shot_home_and_trail(Moby *obj)
     int collision, i;
     float length;
     qcopy(&old, obj->position);
-    if (data->target && *(int *)(moby_get_motion_data(data->target)+0x110)==1) {
+    if ((void *)data->target && *(int *)(moby_get_motion_data((void *)data->target)+0x110)==1) {
         if (data->timer<FloatToInt(1.0f / data->unk_1C)-4) {
             length=FastVecLength(data);
-            FastVecSub(data,((char *)data->target)+0x10,obj->position);
+            FastVecSub(data,((char *)(void *)data->target)+0x10,obj->position);
             vec_scale_to_length(data,data,length);
         } else {
             float turn = g_turn_rate;
             if (data->unk_24) {
-                FastVecSub(&temp, ((char *)data->target) + 0x10, obj->position);
+                FastVecSub(&temp, ((char *)(void *)data->target) + 0x10, obj->position);
                 length = FastVecLength(data);
                 vec_scale_to_length(data, &temp, length);
             } else {
-                moby_build_timer_vectors_from_matrix(obj->position, data, data->target,
+                moby_build_timer_vectors_from_matrix(obj->position, data, (void *)data->target,
                                    (char *)data + 0x14, turn, g_turn_l05_limit, 0.0f);
             }
         }

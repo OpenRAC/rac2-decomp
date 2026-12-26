@@ -1,7 +1,7 @@
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/joba_boss.h"
 
 typedef struct { char pad[0x2A0]; short counters[17]; } JobaCounters46020;
 extern float g_boss_action_hero_threshold __attribute__((sda));
@@ -11,8 +11,8 @@ extern int arena_queue_voice_line(char *, int);
 /* Selects an available action from the class-specific counter table, then dispatches it. */
 void joba_boss_pick_action_by_target(Moby *moby) {
     int action;
-    JobaBossVars *state = moby->pvars;
-    Moby *target = state->unk_180;
+    JobaArenaVars *state = moby->pvars;
+    Moby *target = (void *)state->target;
 
     if (target != 0) {
         action = -1;
@@ -32,7 +32,7 @@ void joba_boss_pick_action_by_target(Moby *moby) {
                 }
                 if (state->unk_2C0 == 0) {
                     if (*(float *)(targetState + 0x20) <= 0.0f) {
-                        if (state->unk_140 == 0) {
+                        if (state->active == 0) {
                             action = 0x10;
                         }
                     }

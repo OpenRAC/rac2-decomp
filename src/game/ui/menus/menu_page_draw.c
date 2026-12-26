@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/menu.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -16,7 +16,7 @@ extern void SetupGifPaging(long);
 
 extern void DoGifPaging(void);
 
-extern void resident_two_toggle_b_draw(void);
+extern void resident_controls_screen_draw(void);
 
 void SetupGifPaging(long);
 
@@ -46,10 +46,10 @@ extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
-int menu_page_draw(void)
+int controls_page_draw(void)
 {
     SetupGifPaging(0);
-    resident_two_toggle_b_draw();
+    resident_controls_screen_draw();
     DoGifPaging();
     return 0;
 }
@@ -57,7 +57,7 @@ int menu_page_draw(void)
 extern unsigned int g_menu_input_flags;
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern char g_pause_menu_state[];
+extern MenuSystem g_menu_system;
 typedef struct {
     char pad[0x1d4];
     unsigned short count;
@@ -66,32 +66,19 @@ typedef struct {
     unsigned int levels;
 } Statistics;
 extern Statistics g_progress_statistics;
-extern int resident_update_four_option_menu_input(int);
+extern int resident_update_camera_screen_input(int);
 
 /* Handles button input for a menu page: counts the visit in the statistics and either accepts, cancels or passes the button to the page. */
-int menu_page_update_count_stats(void)
+int camera_page_update(void)
 {
     int result = 0;
     unsigned int flags = g_menu_input_flags;
     if (flags & 0x10) {
         Statistics *stats = &g_progress_statistics;
-        char *root;
-        int value, status;
         if (stats->count < 0xffff) stats->count++;
         if (g_frame_counter > stats->maximum) stats->maximum = g_frame_counter;
         stats->levels = (stats->levels | (1u << g_current_map_index)) | 0x80000000u;
-        root = g_pause_menu_state;
-        value = *(int *)(*(char **)(root + 0x14) + 0xe0);
-        if (value != 0) *(int *)(root + 0x18) = value;
-        else {
-            switch (*(int *)(root + 0x134)) {
-            case 0: status = -1; goto finish;
-            default: break;
-            }
-        }
-        status = 0;
-finish:
-        return status;
+        return menu_go_back();
     }
     if (flags & 0x900) {
         Statistics *stats = &g_progress_statistics;
@@ -99,6 +86,6 @@ finish:
         if (g_frame_counter > stats->maximum) stats->maximum = g_frame_counter;
         stats->levels = (stats->levels | (1u << g_current_map_index)) | 0x80000000u;
         result = 1;
-    } else resident_update_four_option_menu_input(flags);
+    } else resident_update_camera_screen_input(flags);
     return result;
 }

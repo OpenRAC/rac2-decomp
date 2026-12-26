@@ -52,7 +52,7 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
     VecQuad push;
     Entry *entry;
     Moby *moby;
-    u8 *other_moby;
+    Moby *other_moby;
     s32 flag;
     s32 bits;
 
@@ -120,7 +120,7 @@ s32 hero_l22_apply_hazard_contact(s32 apply_push) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other_moby = g_hero.damage_source_moby;
-        if (other_moby != 0 && (*(s16 *)(other_moby + 0xAA) == 0x4EB /* moby class 1259 */ || *(s16 *)(other_moby + 0xAA) == 0x558 /* moby class 1368 */)) {
+        if (other_moby != 0 && (other_moby->oclass == 0x4EB /* moby class 1259 */ || other_moby->oclass == 0x558 /* moby class 1368 */)) {
             hero_l22_set_move_state(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }

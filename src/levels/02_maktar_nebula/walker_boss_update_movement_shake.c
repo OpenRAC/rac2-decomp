@@ -1,6 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
-#include "pvars/walker_boss.h"
+#include "pvars/brawler_legs.h"
 #include "structs/camera_view.h"
 
 /* func_L02_003D9728: state handler of a Maktar walker: ten-state switch, footstep and
@@ -31,12 +31,12 @@ void walker_boss_update_movement_shake(Moby *moby) {
     float jointBefore[4];
     float jointAfter[4];
     float moveDelta[4];
-    WalkerBossVars *vars = moby->pvars;
+    BrawlerLegsVars *vars = moby->pvars;
     float *targetPos = vars->unk_230;
     float distance = vec_distance_xy(moby->position, targetPos);
     float heading = fast_arc_tan(targetPos[0] - moby->position[0], targetPos[1] - moby->position[1]);
     float animFrame = moby_get_anim_value(moby);
-    char *legsMoby = (char *)((*(int *)(moby->pvars + 0x244) << 8) + g_moby_l02_pool);
+    char *legsMoby = (char *)((((BrawlerLegsVars *)moby->pvars)->unk_244 << 8) + g_moby_l02_pool);
     int savedValue = *(int *)(legsMoby + 0x98);
     unsigned int walkMode;
     float pursuitSpeed;
@@ -88,9 +88,9 @@ void walker_boss_update_movement_shake(Moby *moby) {
         if (animFrame < 23.0f)
             break;
     case 4:
-    moby_start_effect_from_entry(moby, fast_arc_tan(vars->unk_F0[0], vars->unk_F0[1]));
-    vars->unk_F0[2] -= vars->unk_7C;
-    FastVecAdd(moby->position, moby->position, vars->unk_F0);
+    moby_start_effect_from_entry(moby, fast_arc_tan(vars->move.velocity[0], vars->move.velocity[1]));
+    vars->move.velocity[2] -= vars->move.gravity;
+    FastVecAdd(moby->position, moby->position, vars->move.velocity);
     break;
     case 5:
     if (animFrame > 3.0f && animFrame < 5.0f) {
@@ -108,13 +108,13 @@ void walker_boss_update_movement_shake(Moby *moby) {
     break;
     case 7:
     if ((unsigned int)(moby->state - 10) >= 2) {
-        moby->rot[2] += ((vars->unk_20 / (float)vars->unk_24) * -90.0f + 160.0f) * 0.00029088825f;
+        moby->rot[2] += ((vars->info.health / (float)vars->info.max_health) * -90.0f + 160.0f) * 0.00029088825f;
         moby->rot[2] = FastNormalizeAngle(moby->rot[2]);
         euler_rotation_basis(moby->rot_rows, moby->rot);
         turret_spawn_beam_hits(moby);
         if (distance > 12.0f && moby->state != 10) {
             if (coll_point_inside_record_volume(moby->position, arena_get_state_word(moby->parent))) {
-                pursuitSpeed = ((vars->unk_20 / (float)vars->unk_24) * -2.2f + 3.0f) * 0.016666668f;
+                pursuitSpeed = ((vars->info.health / (float)vars->info.max_health) * -2.2f + 3.0f) * 0.016666668f;
                 ApproachValue(moby->position, targetPos[0], pursuitSpeed);
                 ApproachValue(&moby->position[1], targetPos[1], pursuitSpeed);
             } else {
@@ -135,5 +135,5 @@ void walker_boss_update_movement_shake(Moby *moby) {
     }
     if (moby->position[2] < arena_get_camera_point(((void *)moby->parent))[2])
         moby->position[2] = arena_get_camera_point(((void *)moby->parent))[2];
-    *(int *)((*(int *)(moby->pvars + 0x244) << 8) + g_moby_l02_pool + 0x98) = savedValue;
+    *(int *)((((BrawlerLegsVars *)moby->pvars)->unk_244 << 8) + g_moby_l02_pool + 0x98) = savedValue;
 }

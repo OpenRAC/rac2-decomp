@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/fragment_burst.h"
 #include "structs/moby.h"
 extern void moby_set_state(char *, int, int);
 extern void DeleteMoby(char *);
@@ -13,7 +14,7 @@ extern void part_spawn_scaled_bolts_pal(char *, int, float);
 /* Waits until hit, then bursts into fragments and removes itself. */
 void fragment_burst_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    FragmentBurstVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -22,7 +23,7 @@ void fragment_burst_update_pal(Moby *moby)
         break;
     case 1:
         if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
-            if (*(int *)vars == 0) {
+            if (vars->unk_00 == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
         }

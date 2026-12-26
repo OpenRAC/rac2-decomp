@@ -1,47 +1,49 @@
 #ifndef PVARS_SWAMP_MONSTER_H
 #define PVARS_SWAMP_MONSTER_H
 
-#include "common.h"
+#include "structs/moby_blocks.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
+/*
+ * Class 2644 (MOBY_CLASS_SWAMP_MONSTER_II).
+ * Its update: swamp_monster_update.
+ */
 typedef struct SwampMonsterVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ s16 unk_26;
-    /* 0x28 */ u8 pad_28[0x10];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u16 unk_3C;
-    /* 0x3E */ u8 pad_3E[0x22];
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ f32 unk_80[4];
-    /* 0x90 */ u8 pad_90[0x8];
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ u8 pad_9C[0x4];
-    /* 0xA0 */ s32 unk_A0;
-    /* 0xA4 */ u8 pad_A4[0x4];
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ u8 pad_AC[0x4];
-    /* 0xB0 */ s32 group;
-    /* 0xB4 */ u8 pad_B4[0x8];
-    /* 0xBC */ s32 unk_BC;
-    /* 0xC0 */ u8 pad_C0[0xC];
-    /* 0xCC */ s32 unk_CC;
-    /* 0xD0 */ s32 request_key_D0;
-    /* 0xD4 */ s32 request_key_D4;
-    /* 0xD8 */ s32 request_D8;
-    /* 0xDC */ s32 request_DC;
-    /* 0xE0 */ u8 pad_E0[0x40];
-    /* 0x120 */ void *unk_120;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ u8 pad_128[0x178];
+    /* 0x000 */ MobyBlocks blocks;
+    /* 0x020 */ TargetInfo info;
+    /* 0x050 */ u8 pad_050[0x10];
+    /* 0x060 */ HitReaction reaction;
+    /* 0x110 */ AimTarget aim;
+    /* 0x130 */ MoveController move;
+    /* 0x220 */ u8 pad_220[0x80];
     /* 0x2A0 */ f32 target[4];
     /* 0x2B0 */ u8 pad_2B0[0x1C];
     /* 0x2CC */ s32 unk_2CC;
-    /* 0x2D0 */ u8 pad_2D0[0x18];
+    /* 0x2D0 */ u8 pad_2D0[0xA];
+    /* 0x2DA */ s16 unk_2DA;
+    /* 0x2DC */ s16 unk_2DC;
+    /* 0x2DE */ s16 unk_2DE;
+    /* 0x2E0 */ s8 unk_2E0;
+    /* 0x2E1 */ u8 attack_stage;
+    /* 0x2E2 */ s8 anim_index;
+    /* 0x2E3 */ u8 unk_2E3;
+    /* 0x2E4 */ void *unk_2E4;
     /* 0x2E8 */ f32 unk_2E8;
     /* 0x2EC */ f32 unk_2EC;
+    /* 0x2F0 */ u8 pad_2F0[0x4];
+    /* 0x2F4 */ u8 unk_2F4;
+    /* 0x2F5 */ u8 pad_2F5[0x3];
+    /* 0x2F8 */ s32 held_link_id;
+    /* 0x2FC */ u8 pad_2FC[0x4];
+    /* 0x300 */ void *unk_300;
+    /* 0x304 */ s32 unk_304;
+    /* 0x308 */ s32 linked_moby_id;
+    /* 0x30C */ u8 pad_30C[0x4];
+    /* 0x310 */ s32 request_key_310;
+    /* 0x314 */ s32 request_key_314;
+    /* 0x318 */ s32 request_318;
+    /* 0x31C */ s32 request_31C;
 } SwampMonsterVars;
+
+typedef char SwampMonsterVarsSizeCheck[(sizeof(SwampMonsterVars) == 0x320) ? 1 : -1];
 
 #endif /* PVARS_SWAMP_MONSTER_H */

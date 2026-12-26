@@ -1,23 +1,23 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
 /* func_US2_003377B0, the v2.00 relative of func_003369A8: the same C, with the fields 0x48-0x54 added. */
 
-extern void object_alloc_float4_arrays(void *);
+extern void widget_init(void *);
 extern unsigned char g_font_glyphs_small[];
 
 /* Sets a text widget's fields to their defaults (v2.00 copy, with the extra fields 0x48-0x54). */
-void hud_init_widget_defaults_us2(char *widget)
+void label_init_us2(UiLabel *widget)
 {
-    object_alloc_float4_arrays(widget);
-    *(char **)(widget + 0x34) = (char *)g_font_glyphs_small;
-    *(long long *)(widget + 0x38) = 1;
-    *(int *)(widget + 0x40) = 0;
-    **(float **)(widget + 4) = 1.0f;
-    (*(float **)(widget + 4))[1] = 1.0f;
-    *(int *)(widget + 0x44) = 1;
-    *(int *)(widget + 0x48) = 0;
-    *(int *)(widget + 0x4C) = 0x200;
-    *(float *)(widget + 0x50) = 0.7f;
-    *(int *)(widget + 0x54) = 1;
+    widget_init(widget);
+    widget->font = (char *)g_font_glyphs_small;
+    widget->style = 1;
+    *(int *)&widget->text = 0;
+    *widget->base.scale = 1.0f;
+    (widget->base.scale)[1] = 1.0f;
+    widget->alignment = 1;
+    widget->fits = 0;
+    widget->max_width = 0x200;
+    widget->full_scale = 0.7f;
+    *(int *)((char *)widget + 0x54) = 1;
 }

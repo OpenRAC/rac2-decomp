@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/triggered_burst.h"
 #include "structs/moby.h"
 extern char *D_L20_001B2F9C_1 __attribute__((sda));
 
@@ -33,7 +34,7 @@ extern void DeleteMoby(char *);
 /* Updates moby class 4890: waits for its trigger, puts out a burst of effects and a sound, then removes itself after a short timer. */
 void triggered_l20_burst_update(char *moby_arg) {
     Moby *moby = moby_arg;
-    char *vars;
+    TriggeredBurstVars *vars;
     f32 effect_pos[4];
     f32 zero;
     f32 size;
@@ -49,14 +50,14 @@ void triggered_l20_burst_update(char *moby_arg) {
         value = moby_get_hit(moby, 0x04010000, 0);
         if (value == 0) {
             value = 0xFF;
-        } else if (*(int *)vars != 0) {
+        } else if (vars->unk_00 != 0) {
             value = 0xFF;
         } else {
             func_0032F5B0(moby, 2, -1);
             break;
         }
         moby->hit_slot = value;
-        value = *(int *)(vars + 4);
+        value = vars->unk_04;
         if (value <= 0) {
             break;
         }
@@ -94,9 +95,9 @@ void triggered_l20_burst_update(char *moby_arg) {
             moby->flags |= MOBY_HIDDEN;
             moby->collision = 0;
             moby->in_view = 0;
-            *(u32 *)(vars + 8) = 0x78;
+            vars->unk_08 = 0x78;
         }
-        if (fast_dec_word_timer(vars + 8) != 0) {
+        if (fast_dec_word_timer(&vars->unk_08) != 0) {
             DeleteMoby(moby);
         }
         break;

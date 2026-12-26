@@ -2,13 +2,8 @@
 /* func_PAL_L01_003DE970, the PAL copy of func_L01_003DA3F0: the same C at 50 Hz, with the frame
  * constants rescaled and the particle lifetimes passed through the 5/6 scale. */
 #include "common.h"
+#include "pvars/falling_object2852.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaPartSpawn3Vars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ f32 blast;
-} OozlaPartSpawn3Vars;
 
 extern int g_explosion_outer_count __attribute__((sda));
 extern int g_explosion_inner_count __attribute__((sda));
@@ -46,7 +41,7 @@ void part_l01_spawn_explosion_particles_pal(Moby *moby, void *direction)
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float acc[4] __attribute__((aligned(16)));
-    OozlaPartSpawn3Vars *vars = moby->pvars;
+    FallingObject2852Vars *vars = moby->pvars;
     int i, j, color_a, color_b, life;
     float angle, speed, rise, spread, scale, lifetime, maximum;
     u8 *position;

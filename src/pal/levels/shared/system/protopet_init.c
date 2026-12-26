@@ -57,16 +57,16 @@ void protopet_init_pal(Moby *object)
     }
     settings->kind = 3;
     settings->blend = 0.5f;
-    ((u8 *)state)[0x2E] = 1;
-    state->unk_134 = 1.4f;
-    state->unk_104 = 0.2f;
-    state->reach = 0.4f;
-    state->unk_12C = 0.008f;
-    state->unk_108 = 2.0f;
-    state->unk_10C = 5.0f;
-    state->unk_110 = 1.5707964897155762f;
+    state->info.morph = 1;
+    state->move.arrive_distance = 1.4f;
+    state->move.clearance = 0.2f;
+    state->move.radius = 0.4f;
+    state->move.gravity = 0.008f;
+    state->move.max_step_up = 2.0f;
+    state->move.max_step_down = 5.0f;
+    state->move.max_slope = 1.5707964897155762f;
     moby_set_controller_speed_limits(object, 0.0064000003f, 0.16000001f, 0.005026549f, 0.25132746f);
-    if (state->configuration != -1) state->unk_13C = state->configuration;
+    if (state->configuration != -1) state->move.area_path = state->configuration;
     state->unk_268 = object->scale;
     if (state->unk_280 != -1) state->unk_258 = g_moby_l18_table + (state->unk_280 << 8);
     object->collision = object->pclass->collision;
@@ -105,23 +105,23 @@ void protopet_check_hit_target_pal(Moby *object)
         return;
     }
     saved = object->prev_state;
-    if (moby_apply_damage_to_object_pal(object, (u8 *)state + 0x50, 0)) {
+    if (moby_apply_damage_to_object_pal(object, &state->reaction.fade.timer, 0)) {
         if (object->prev_state == 17 || object->prev_state == 8 || object->prev_state == 9 || object->prev_state == 16 || object->prev_state == 10 || object->prev_state == 7) object->prev_state = saved;
         if (object->prev_state != 14) group_update_members(object);
     }
     object->hit_slot = MOBY_NO_HIT;
     if (object->position[2] < 90.0f || (state->unk_2A0 != -1.0f && object->position[2] < state->unk_2A0)) protopet_end_action(object, 0);
-    if (((u8 *)state)[0x2E] == 2) {
+    if (state->info.morph == 2) {
         protopet_end_action(object, 1);
         return;
     }
-    contact = state->contact;
+    contact = (void *)state->move.ground_moby;
     if (contact && *(s16 *)(contact + 0xAA) == 0xF59 /* moby class 3929 */) {
         SetDeathBits_pal(object, 0, 1);
         goto stop;
     }
     mode = object->state;
-    if (state->unk_180 > 300 && mode != 2) goto stop;
+    if (state->move.blocked_frames > 300 && mode != 2) goto stop;
     if ((u8)mode >= 6 && state->configuration != -1 && !point_in_path_xy_by_id((s32)object->position, state->configuration, 0)) {
 stop:
         protopet_end_action(object, 0);

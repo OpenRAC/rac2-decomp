@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -44,7 +45,7 @@ extern float coll_probe_ground_height_below(void *, int, float);
 
 /* Picks the farthest of up to three points from the hero and gives its position and ground height. */
 void muckdweller_find_farthest_anchor(Moby *moby, u8 *out) {
-    s32 *index_ptr = (s32 *)((u32)moby->pvars + 0x3C4);
+    s32 *index_ptr = (s32 *)((u8 *)((MuckdwellerVars *)moby->pvars) + 0x3C4);
     VecQuad point;
     int count = 3;
     f32 distance;
@@ -225,103 +226,103 @@ extern u8 *g_path_l01_table[] NOT_SDA;
 extern u8 g_muckdweller_init_data[] SDATA(D_L01_001B0900);
 
 /* Sets up the Muckdweller when it appears: its speeds, timers and path points, and its first animation. */
-void muckdweller_init(u8 *obj) {
-    u8 *vars = *(u8 **)(obj + 0x68);
+void muckdweller_init(Moby *obj) {
+    MuckdwellerVars *vars = obj->pvars;
     s32 idx;
 
-    *(void **)(vars + 0x18) = vars + 0x1C0;
-    vars[0x48] = FloatToInt(10.0f);
-    vars[0x4A] = FloatToInt(9.6f);
-    *(s32 *)(vars + 0x158) = 5;
-    *(u8 *)(vars + 0x127) = 11;
-    *(f32 *)(vars + 0x12C) = 0.20000001788139343f;
-    *(f32 *)(vars + 0x130) = 0.10000000894069672f;
-    *(f32 *)(vars + 0x134) = 0.006111111491918564f;
-    *(f32 *)(vars + 0x138) = 0.010277777910232544f;
-    *(f32 *)(vars + 0x13C) = 0.011111111380159855f;
-    *(f32 *)(vars + 0x14C) = 0.4f;
-    *(u8 *)(vars + 0x120) = 0;
-    *(u8 *)(vars + 0x121) = 10;
-    *(u8 *)(vars + 0x122) = 10;
-    *(u8 *)(vars + 0x126) = 10;
-    *(f32 *)(vars + 0x140) = 0.5f;
-    *(f32 *)(vars + 0x144) = 0.5f;
-    *(u8 *)(vars + 0x17C) = 6;
-    *(u8 *)(vars + 0x17D) = 10;
-    *(u8 *)(vars + 0x17E) = 6;
-    *(u8 *)(vars + 0x17F) = 10;
-    *(s16 *)(vars + 0x148) = 0;
-    *(u8 *)(vars + 0x28) = 0;
-    *(u8 *)(vars + 0x182) = 6;
-    *(u8 *)(vars + 0x183) = 10;
-    *(u8 *)(vars + 0x29) = 1;
-    *(f32 *)(vars + 0x30) = 0.5f;
-    *(VecQuad *)(vars + 0x3A0) = *(VecQuad *)(obj + 0x10);
-    *(s16 *)(vars + 0x3D8) = 0;
-    if (*(s32 *)(vars + 0x3C0) != -1) {
-        path_l01_compute_segment_lengths(g_path_l01_table[*(s32 *)(vars + 0x3C0)]);
+    vars->blocks.move = ((u8 *)&vars->move.radius);
+    vars->info.look_range = FloatToInt(10.0f);
+    vars->info.look_height = FloatToInt(9.6f);
+    vars->reaction.behavior = 5;
+    vars->reaction.tumble_anim = 11;
+    vars->reaction.speed = 0.20000001788139343f;
+    vars->reaction.rise_speed = 0.10000000894069672f;
+    vars->reaction.gravity = 0.006111111491918564f;
+    vars->reaction.fall_gravity = 0.010277777910232544f;
+    vars->reaction.drag = 0.011111111380159855f;
+    vars->reaction.bounce = 0.4f;
+    vars->reaction.state = 0;
+    vars->reaction.small_anim = 10;
+    vars->reaction.big_anim = 10;
+    vars->reaction.death_anim = 10;
+    vars->reaction.radius = 0.5f;
+    vars->reaction.height = 0.5f;
+    vars->reaction.small_top_time = 6;
+    vars->reaction.small_land_time = 10;
+    vars->reaction.big_top_time = 6;
+    vars->reaction.big_land_time = 10;
+    vars->reaction.flags = 0;
+    vars->info.weight = 0;
+    vars->reaction.death_top_time = 6;
+    vars->reaction.death_land_time = 10;
+    vars->info.unk_09 = 1;
+    vars->info.aim_height = 0.5f;
+    *(VecQuad *)vars->unk_3A0 = *(VecQuad *)obj->position;
+    vars->timer_3D8 = 0;
+    if (vars->unk_3C0 != -1) {
+        path_l01_compute_segment_lengths(g_path_l01_table[vars->unk_3C0]);
     }
-    idx = *(s32 *)(vars + 0x3BC);
+    idx = vars->unk_3BC;
     if (idx != -1) {
         path_l01_compute_segment_lengths(g_path_l01_table[idx]);
     }
-    qcopy(vars + 0x2B0, obj + 0x10);
-    *(f32 *)(vars + 0x2C0) = 0.3f;
-    *(f32 *)(vars + 0x2CC) = 5.0f;
-    *(f32 *)(vars + 0x1C8) = 0.2f;
-    *(f32 *)(vars + 0x1C4) = 0.1f;
-    *(f32 *)(vars + 0x2D0) = 5.0f;
-    *(f32 *)(vars + 0x1C0) = 0.3f;
-    *(f32 *)(vars + 0x1CC) = 0.2f;
-    *(f32 *)(vars + 0x1D0) = 0.8726646900177002f;
-    *(f32 *)(vars + 0x1F0) = 0.523598849773407f;
-    *(f32 *)(vars + 0x1EC) = 0.0055555556900799274f;
-    *(s32 *)(vars + 0x1FC) = *(s32 *)(vars + 0x3BC);
-    *(f32 *)(vars + 0x29C) = math_random_signed_float_range(25.0f, 35.0f) * 0.01745329424738884f;
-    *(s16 *)(vars + 0x2A2) = 120;
-    *(s16 *)(vars + 0x2A4) = 180;
+    qcopy(vars->target_2B0, obj->position);
+    vars->unk_2C0 = 0.3f;
+    vars->unk_2CC = 5.0f;
+    vars->move.max_step_up = 0.2f;
+    vars->move.clearance = 0.1f;
+    vars->unk_2D0 = 5.0f;
+    vars->move.radius = 0.3f;
+    vars->move.max_step_down = 0.2f;
+    vars->move.max_slope = 0.8726646900177002f;
+    vars->move.walk_angle = 0.523598849773407f;
+    vars->move.gravity = 0.0055555556900799274f;
+    vars->move.area_path = vars->unk_3BC;
+    vars->move.weave_angle = math_random_signed_float_range(25.0f, 35.0f) * 0.01745329424738884f;
+    vars->move.weave_min_frames = 120;
+    vars->move.weave_max_frames = 180;
     moby_set_controller_speed_limits(obj, 0.002222222276031971f, 0.06666667014360428f, 0.0021331803873181343f, 0.19198624789714813f);
-    *(f32 *)(vars + 0xF0) = *(f32 *)(obj + 0x2C);
-    *(f32 *)(vars + 0xE0) = *(f32 *)(vars + 0x30);
-    *(void **)(vars + 0xC0) = g_muckdweller_init_data;
-    *(s32 *)(obj + 0xF4) = 0;
-    *(s32 *)(obj + 0xF0) = 0;
-    qzero_nc(vars + 0x210);
-    *(f32 *)(vars + 0x218) = 1.0f;
-    if (obj[0x21] != 255) {
-        **(s32 **)(vars + 0x3FC) = 0;
-        **(s32 **)(vars + 0x400) = -1;
+    vars->unk_0F0 = obj->scale;
+    vars->unk_0E0 = vars->info.aim_height;
+    vars->unk_0C0 = g_muckdweller_init_data;
+    *(s32 *)&obj->rot[1] = 0;
+    *(s32 *)obj->rot = 0;
+    qzero_nc(vars->move.ground_normal);
+    vars->move.ground_normal[2] = 1.0f;
+    if (obj->group != 255) {
+        *(s32 *)vars->unk_3FC = 0;
+        *(s32 *)vars->unk_400 = -1;
     }
-    if (!vars[0x3D0]) {
-        if (vars[0x3D1]) {
-            if (*(s32 *)(vars + 0x414) != -1) *(s32 *)(vars + 0x3F8) = *(s32 *)(vars + 0x414);
-            else if ((idx = *(s32 *)(vars + 0x418)) != -1) *(s32 *)(vars + 0x3F8) = idx;
-            else *(s32 *)(vars + 0x3F8) = *(s32 *)(vars + 0x41C);
-            if (vars[0x3D2]) {
+    if (!vars->unk_3D0) {
+        if (vars->unk_3D1) {
+            if (vars->unk_414 != -1) vars->unk_3F8 = vars->unk_414;
+            else if ((idx = vars->unk_418) != -1) vars->unk_3F8 = idx;
+            else vars->unk_3F8 = vars->unk_41C;
+            if (vars->unk_3D2) {
                 moby_set_state(obj, 0, 1);
             } else {
                 moby_set_state(obj, 1, 3);
             }
         } else {
-            if (*(s32 *)(vars + 0x418) != -1) *(s32 *)(vars + 0x3F8) = *(s32 *)(vars + 0x418);
-            else if ((idx = *(s32 *)(vars + 0x414)) != -1) *(s32 *)(vars + 0x3F8) = idx;
-            else *(s32 *)(vars + 0x3F8) = *(s32 *)(vars + 0x41C);
+            if (vars->unk_418 != -1) vars->unk_3F8 = vars->unk_418;
+            else if ((idx = vars->unk_414) != -1) vars->unk_3F8 = idx;
+            else vars->unk_3F8 = vars->unk_41C;
             moby_set_state(obj, 1, 3);
         }
-        if (*(s32 *)(vars + 0x408) != -1) {
-            if (obj[0x43] != 7) anim_start_blended(obj, 7, 0, math_random_int_range(2, 10));
-        } else if (obj[0x43] != 0) {
+        if (vars->unk_408 != -1) {
+            if (obj->next_seq != 7) anim_start_blended(obj, 7, 0, math_random_int_range(2, 10));
+        } else if (obj->next_seq != 0) {
             anim_start_blended(obj, 0, 0, math_random_int_range(2, 10));
         }
     } else {
-        if (*(s32 *)(vars + 0x414) != -1) *(s32 *)(vars + 0x3F8) = *(s32 *)(vars + 0x414);
-        else if ((idx = *(s32 *)(vars + 0x418)) != -1) *(s32 *)(vars + 0x3F8) = idx;
-        else *(s32 *)(vars + 0x3F8) = *(s32 *)(vars + 0x41C);
-        *(s32 *)(obj + 0x98) = 0;
-        obj[0x31] = 0;
-        *(u16 *)(obj + 0x34) |= 1;
-        *(f32 *)(obj + 0x18) -= 2.0f;
+        if (vars->unk_414 != -1) vars->unk_3F8 = vars->unk_414;
+        else if ((idx = vars->unk_418) != -1) vars->unk_3F8 = idx;
+        else vars->unk_3F8 = vars->unk_41C;
+        obj->collision = 0;
+        obj->in_view = 0;
+        obj->flags |= 1;
+        obj->position[2] -= 2.0f;
         moby_set_state(obj, 0, 1);
-        if (obj[0x43] != 0) anim_start_blended(obj, 0, 0, math_random_int_range(2, 10));
+        if (obj->next_seq != 0) anim_start_blended(obj, 0, 0, math_random_int_range(2, 10));
     }
 }

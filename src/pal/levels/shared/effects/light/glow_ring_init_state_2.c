@@ -1,25 +1,12 @@
 #include "common.h"
+#include "pvars/space_pickup_home_and_reward_b.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GlowL05RingInitState2Vars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ u8 pad_20[0x10];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-} GlowL05RingInitState2Vars;
 
 extern int math_random_int_below(int);
 
 /* func_PAL_L05_004224E8, the PAL copy of func_L05_0041D728: the same C, where the alpha steps take PAL's 50 Hz scale. */
 void glow_l05_ring_init_state_2_pal(Moby *actor) {
-    GlowL05RingInitState2Vars *state = actor->pvars;
+    SpacePickupHomeAndRewardBVars *state = actor->pvars;
     float *rand_cursor;
     int *fade_table;
     int i;
@@ -42,5 +29,4 @@ void glow_l05_ring_init_state_2_pal(Moby *actor) {
     state->unk_38 = 3.5f;
     state->unk_3C = 2.8f;
 }
-
 

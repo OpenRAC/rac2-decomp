@@ -32,7 +32,7 @@ extern int PlayMobySound(int, int, char *), CollLine(void *, void *, int, void *
 extern void gravity_get_up_direction(char *, char *, int), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern int part_alloc_effect_slot(void *, int, float, float, float);
 /* Creates the active tether actor and its attachments, inheriting the hero's support frame. */
-char *visibomb_create_missile(char *owner, char *position, float yaw, float pitch) {
+char *visibomb_create_missile(Moby *owner, char *position, float yaw, float pitch) {
     Moby *actor = CreateMoby(MOBY_CLASS_VISIBOMB_MISSILE);
     TetherState *state;
     float start[4] __attribute__((aligned(16)));
@@ -87,7 +87,7 @@ char *visibomb_create_missile(char *owner, char *position, float yaw, float pitc
         }
         hero_copy_field_to_moby((u8 *)actor);
         state->field2c = PlayMobySound(0, 4, actor);
-        *(VecQuad *)(start) = *(VecQuad *)(owner + 0x10);
+        *(VecQuad *)(start) = *(VecQuad *)owner->position;
         start[2] = ((float *)position)[2];
         if (CollLine(start, position, 0, g_hero.moby, 0)) {
             actor->unk_BC = 1;

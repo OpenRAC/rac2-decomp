@@ -5,14 +5,14 @@ extern void SetupGifPaging(long);
 extern void DoGifPaging(void);
 extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
-extern void resident_menu_draw_frame(void);
+extern void resident_help_log_screen_draw(void);
 void SetupGifPaging(long);
 void DoGifPaging(void);
 
 /* Draws a menu screen between the GIF paging calls. */
-int menu_draw_screen_via_helper_b_pal(void) {
+int help_log_page_draw_pal(void) {
     SetupGifPaging(0);
-    resident_menu_draw_frame();
+    resident_help_log_screen_draw();
     DoGifPaging();
     return 0;
 }

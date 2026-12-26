@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hanging_object.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
 
@@ -234,7 +235,7 @@ void hrugis_update_sway_speed(u8 *moby) {
 /* Update of a hanging object carried by the boss. It copies the position of its parent and
    aims its joints at the target when the boss is active. */
 void hanging_object_update(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    HangingObjectVars *vars = *(u8 **)(moby + 0x68);
     u32 state = moby[0x20];
     s32 joint_a, joint_b, joint_c;
     u8 *hero_info;
@@ -244,14 +245,14 @@ void hanging_object_update(u8 *moby) {
         moby[0x20] = 1;
         /* fall through */
     case 1:
-        func_0032CBD0(*(u8 **)(vars + 0x10), &joint_a, &joint_b, &joint_c);
+        func_0032CBD0((u8 *)vars->parent, &joint_a, &joint_b, &joint_c);
         func_0032CBA0(moby, joint_a, joint_b, joint_c);
         break;
     default:
         return;
     }
     UpdateAttachedObjectTransform(moby);
-    hero_info = (u8 *)func_0037BA88(*(u8 **)(vars + 0x10));
+    hero_info = (u8 *)func_0037BA88((u8 *)vars->parent);
     if (*(s32 *)(hero_info + 0x120) != 0)
         hanging_object_aim_joints(moby);
 }
@@ -330,29 +331,29 @@ Moby *SpawnAttachedObject(Moby *parent, s32 side)
    follows it. */
 void UpdateAttachedObjectTransform(u8 *moby)
 {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    HangingObjectVars *vars = *(u8 **)(moby + 0x68);
     u8 *follower;
-    s32 mode = *(s32 *)(vars + 0x14);
+    s32 mode = vars->mode;
     f32 axis[4];
     f32 matrix[12];
 
     if (mode != 0) {
         if (mode == 1) {
-            u8 *parent = *(u8 **)(vars + 0x10);
+            u8 *parent = (u8 *)vars->parent;
             qcopy(moby + 0xC0, parent + 0xC0);
             qcopy(moby + 0xD0, parent + 0xD0);
             qcopy(moby + 0xE0, parent + 0xE0);
             qcopy(moby + 0x10, parent + 0x10);
         }
     } else {
-        u8 *parent = *(u8 **)(vars + 0x10);
+        u8 *parent = (u8 *)vars->parent;
         func_00308BB8(axis, parent + 0xC0, func_00309138(1.5707963705062866f));
         axis[3] = func_00309120(1.5707963705062866f);
         func_003098F8(axis, matrix);
-        func_003096D8(moby + 0xC0, matrix, *(u8 **)(vars + 0x10) + 0xC0);
-        qcopy(moby + 0x10, *(u8 **)(vars + 0x10) + 0x10);
+        func_003096D8(moby + 0xC0, matrix, (u8 *)vars->parent + 0xC0);
+        qcopy(moby + 0x10, (u8 *)vars->parent + 0x10);
     }
-    follower = *(u8 **)(vars + 0x18);
+    follower = vars->follower;
     if (follower != 0) {
         qcopy(follower + 0xC0, moby + 0xC0);
         qcopy(follower + 0xD0, moby + 0xD0);
@@ -365,7 +366,7 @@ void UpdateAttachedObjectTransform(u8 *moby)
 /* Turns the two joints of a hanging object so they point at the target, or at the hero when
    the target is too far away. */
 void hanging_object_aim_joints(u8 *moby) {
-    u8 *state = *(u8 **)(moby + 0x68);
+    HangingObjectVars *state = *(u8 **)(moby + 0x68);
     f32 x_axis[4] __attribute__((aligned(16)));
     f32 y_axis[4] __attribute__((aligned(16)));
     f32 z_axis[4] __attribute__((aligned(16)));
@@ -381,13 +382,13 @@ void hanging_object_aim_joints(u8 *moby) {
     *(VecQuad *)x_axis = 0; *(VecQuad *)y_axis = 0; *(VecQuad *)z_axis = 0;
     *(VecQuad *)quat_a = 0; *(VecQuad *)quat_b = 0;
     x_axis[0]=1.0f; y_axis[2]=1.0f; z_axis[1]=1.0f; quat_a[2]=1.0f; quat_b[1]=1.0f;
-    hero_info = (u8 *)moby_get_motion_data(*(u8 **)(state + 0x10));
-    if (*(s32 *)(state + 0x14)) {
-        manip_a = *(u8 **)(*(u8 **)(state + 0x10) + 0x68) + 0x2F0;
-        manip_b = *(u8 **)(*(u8 **)(state + 0x10) + 0x68) + 0x330;
+    hero_info = (u8 *)moby_get_motion_data((u8 *)state->parent);
+    if (state->mode) {
+        manip_a = *(u8 **)((u8 *)state->parent + 0x68) + 0x2F0;
+        manip_b = *(u8 **)((u8 *)state->parent + 0x68) + 0x330;
     } else {
-        manip_a = *(u8 **)(*(u8 **)(state + 0x10) + 0x68) + 0x370;
-        manip_b = *(u8 **)(*(u8 **)(state + 0x10) + 0x68) + 0x3B0;
+        manip_a = *(u8 **)((u8 *)state->parent + 0x68) + 0x370;
+        manip_b = *(u8 **)((u8 *)state->parent + 0x68) + 0x3B0;
     }
     matrix_mul_vec3(x_axis,x_axis,moby+0xC0);
     matrix_mul_vec3(y_axis,y_axis,moby+0xC0);

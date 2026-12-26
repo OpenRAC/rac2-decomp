@@ -1,14 +1,9 @@
 #include "names.h"
 /* func_PAL_L18_0042D088, the PAL copy of func_L18_00428428: the same C, where rename-macro func_002ABBB8 becomes func_PAL_002AC718; rename func_002C27F0 becomes func_0026FEB8; rename func_0032C5E0 becomes func_0029FCC0; rename func_00336F00 becomes func_002A8C28; rename func_0033A400 becomes func_PAL_002AC718; rename func_002FB998 becomes func_00277F48; rename func_00308BD8 becomes func_00282F20; rename func_00308AD0 becomes func_00282E80. */
 #include "common.h"
+#include "pvars/receiver_bot.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ShooterFireVars {
-    /* 0x00 */ u8 pad_00[0x228];
-    /* 0x228 */ f32 unk_228;
-} ShooterFireVars;
 
 /* Built with -frac2-keep-block-order (config/cflags.txt): the shared `return 0`
    block stays behind the projectile arm, as in retail. */
@@ -38,7 +33,7 @@ extern char *receiver_bot_spawn_streak_projectile(void *, void *, void *, int, i
    launches a projectile along the facing, aimed at the target's height unless the
    byte at 0xBC is set (PAL: 50 Hz shot rates). */
 u8 *shooter_fire_shot_pal(Moby *moby, int side) {
-    ShooterFireVars *vars = moby->pvars;
+    ReceiverBotVars *vars = moby->pvars;
     float range = g_shot_range_default;
     float speed = g_shot_speed_default;
     int mask;
@@ -55,10 +50,10 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
     mask = 1;
     if (!moby->unk_BC)
         mask = 0x10000;
-    if (coll_sweep_from_object(moby, pos, mask, 1, 3, 0, 0.35f, (float)((unsigned char *)vars)[0x34], g_shot_hit_height)) {
+    if (coll_sweep_from_object(moby, pos, mask, 1, 3, 0, 0.35f, (float)vars->info.damage, g_shot_hit_height)) {
         hit.source = moby;
         hit.flags = 0x810001;
-        hit.damage = (float)((unsigned char *)vars)[0x34];
+        hit.damage = (float)vars->info.damage;
         hit.has_push = 1;
         qzero_nc(hit.push.f);
         hit.push.f[2] = g_shot_hit_height;
@@ -72,10 +67,10 @@ u8 *shooter_fire_shot_pal(Moby *moby, int side) {
         speed *= 0.020000001f;
         vec_scale_to_length(hit.push.f, moby->rot_rows, speed);
         if (!moby->unk_BC) {
-            float t = vec_distance_xy(pos, (unsigned char *)vars + 0x220) / speed;
-            hit.push.f[2] = (vars->unk_228 - pos[2]) / t;
+            float t = vec_distance_xy(pos, vars->aim.position) / speed;
+            hit.push.f[2] = (vars->aim.position[2] - pos[2]) / t;
         }
-        return receiver_bot_spawn_streak_projectile(pos, moby, hit.push.f, 1, 3, (float)((unsigned char *)vars)[0x34], range, g_shot_hit_height);
+        return receiver_bot_spawn_streak_projectile(pos, moby, hit.push.f, 1, 3, (float)vars->info.damage, range, g_shot_hit_height);
     }
     return 0;
 }

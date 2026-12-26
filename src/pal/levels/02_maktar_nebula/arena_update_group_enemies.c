@@ -1,26 +1,7 @@
 #include "common.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ArenaUpdateGroupEnemiesVars {
-    /* 0x00 */ u8 pad_00[0x7C];
-    /* 0x7C */ s32 unk_7C;
-    /* 0x80 */ s32 unk_80;
-} ArenaUpdateGroupEnemiesVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ArenaCancelChallengeMenuVars {
-    /* 0x00 */ u8 pad_00[0x74];
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ u8 pad_7C[0x44];
-    /* 0xC0 */ void *unk_C0;
-    /* 0xC4 */ u8 pad_C4[0x160];
-    /* 0x224 */ s32 request_key;
-    /* 0x228 */ u8 pad_228[0x4];
-    /* 0x22C */ s32 request;
-} ArenaCancelChallengeMenuVars;
 
 extern s32 func_002F3220(char *, float);
 extern s32 func_003D77F8(char *);
@@ -59,7 +40,7 @@ extern u8 g_game_flag_table[];
    against the two bounds is handed to the handler of its type.  Afterwards the follow-up is
    called unless the resident record passes the screen. */
 void arena_update_group_enemies_pal(Moby *moby) {
-    ArenaUpdateGroupEnemiesVars *state = moby->pvars;
+    MaktarNebulaArenaVars *state = moby->pvars;
     u16 *entry_ptr;
     Moby *member;
     u8 state_byte;
@@ -77,8 +58,8 @@ void arena_update_group_enemies_pal(Moby *moby) {
             continue;
         if (member->flags & MOBY_NO_UPDATE)
             continue;
-        if (coll_point_inside_record_volume(member->position, state->unk_80) == 0 &&
-            coll_point_inside_record_volume(member->position, state->unk_7C) != 0)
+        if (coll_point_inside_record_volume(member->position, state->unk_080) == 0 &&
+            coll_point_inside_record_volume(member->position, state->unk_07C) != 0)
             continue;
         switch (member->oclass) {
         case 0x9CA:
@@ -98,10 +79,9 @@ void arena_update_group_enemies_pal(Moby *moby) {
             break;
         }
     }
-    if (coll_point_inside_record_volume(&g_hero.motion, state->unk_7C) == 0)
+    if (coll_point_inside_record_volume(&g_hero.motion, state->unk_07C) == 0)
         hero_record_play_counters();
 }
-
 
 extern void moby_set_state(char *, s32, s32);
 extern char *g_matrix_l02_record_table __attribute__((sda));
@@ -122,24 +102,24 @@ extern int g_arena_challenge_index __attribute__((sda));
    is -1.59 or 2.16, with the matching 128-byte record, to func_L00_002B9D60; ends by setting
    D_L02_001AA1B0 to -1. */
 void arena_cancel_challenge_menu_pal(Moby *moby) {
-    ArenaCancelChallengeMenuVars *vars = moby->pvars;
+    MaktarNebulaArenaVars *vars = moby->pvars;
     float facing[4];
 
     arena_start_announcer_message(moby, math_random_int_below(2) + 0x25);
     moby_set_state(moby, 1, -1);
-    if (vars->unk_C0 != 0) {
-        cam_end_override(vars->unk_C0);
-        *(s32 *)&vars->unk_C0 = 0;
+    if (vars->unk_0C0 != 0) {
+        cam_end_override(vars->unk_0C0);
+        *(s32 *)&vars->unk_0C0 = 0;
     }
     if (g_arena_l02_active_flag != 0)
         load_scene_chunk(0, vars->request_key);
     vec_clear_128(facing);
     if (g_game_flag_table[arena_get_challenge_save_index(0)] != 0) {
         facing[2] = -1.59f;
-        hero_reset_position_and_direction(g_hero_position_records + vars->unk_74 * 128 + 0x30, facing, 0, 1);
+        hero_reset_position_and_direction(g_hero_position_records + vars->unk_074 * 128 + 0x30, facing, 0, 1);
     } else {
         facing[2] = 2.16f;
-        hero_reset_position_and_direction(g_matrix_l02_record_table + vars->unk_78 * 128 + 0x30, facing, 0, 1);
+        hero_reset_position_and_direction(g_matrix_l02_record_table + vars->unk_078 * 128 + 0x30, facing, 0, 1);
     }
     level_capture_checkpoint_state(&g_hero.motion, ((char *)&g_hero + 0x80) + 0x10);
     arena_reset_group_enemies(moby);

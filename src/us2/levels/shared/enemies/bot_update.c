@@ -77,7 +77,9 @@ void bot_update_us2(Moby *moby)
 {
     Vec4 point, other, delta;
     BotVars *vars = moby->pvars;
-    u8 *target, *parent, *member, *pos, *mtx, *rot;
+    u8 *target;
+    Moby *parent;
+    u8 *member, *pos, *mtx, *rot;
     u32 dispatch;
     int type, code, i, entered;
     float heading, turn, distance, floor, height;
@@ -250,7 +252,7 @@ void bot_update_us2(Moby *moby)
             if (parent) {
                 if (vars->move.ground_moby && vars->move.ground_moby->oclass == 0x97A) heading = (moby->rot[2]);
                 else {
-                    heading = fast_arc_tan(*(float *)(parent + 0x10) - (moby->position[0]), *(float *)(parent + 0x14) - (moby->position[1]));
+                    heading = fast_arc_tan(parent->position[0] - (moby->position[0]), parent->position[1] - (moby->position[1]));
                     turn = fast_subtract_rotations(heading, (moby->rot[2]));
                     heading = FastAddRotations(turn < 0.0f ? -1.5707963705062866f : 1.5707963705062866f, (moby->rot[2]));
                 }

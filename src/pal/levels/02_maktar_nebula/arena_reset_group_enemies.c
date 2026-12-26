@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ArenaResetGroupEnemiesVars {
-    /* 0x00 */ u8 pad_00[0x40];
-    /* 0x40 */ u32 unk_40;
-} ArenaResetGroupEnemiesVars;
 
 extern char *g_moby_l02_pool __attribute__((sda));
 extern u32 g_entity_group_lists[];
@@ -31,8 +26,8 @@ extern s16 moby_get_vars_counter(char *);
 /* Walks the 16-bit stream the object's table entry points at and calls the handler of the
    entity type each word names; a negative word ends the stream. */
 void arena_reset_group_enemies_pal(Moby *moby) {
-    ArenaResetGroupEnemiesVars *state = moby->pvars;
-    u32 index = state->unk_40;
+    MaktarNebulaArenaVars *state = moby->pvars;
+    u32 index = (u32)state->unk_040;
     u32 entry;
     short *entry_ptr;
     char *member;

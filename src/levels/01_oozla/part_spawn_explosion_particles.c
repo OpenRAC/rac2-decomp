@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/falling_object2852.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaPartSpawn3Vars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ f32 blast;
-} OozlaPartSpawn3Vars;
 
 extern int g_explosion_outer_count __attribute__((sda));
 extern int g_explosion_inner_count __attribute__((sda));
@@ -44,7 +39,7 @@ void part_l01_spawn_explosion_particles(Moby *moby, void *base_velocity)
     float pos[4] __attribute__((aligned(16)));
     float vel[4] __attribute__((aligned(16)));
     float acc[4] __attribute__((aligned(16)));
-    OozlaPartSpawn3Vars *vars = moby->pvars;
+    FallingObject2852Vars *vars = moby->pvars;
     int i, j, start_color, end_color, particle_life;
     float angle, speed, rise, spread, scale, lifetime, maximum, upperScale;
     u8 *position;

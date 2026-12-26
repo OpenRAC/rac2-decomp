@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateBouncingMobyVars {
-    /* 0x00 */ u8 pad_00[0x7C];
-    /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ u8 pad_80[0x60];
-    /* 0xE0 */ f32 unk_E0;
-    /* 0xE4 */ u8 pad_E4[0x14];
-    /* 0xF8 */ f32 unk_F8;
-    /* 0xFC */ u8 pad_FC[0x134];
-    /* 0x230 */ s32 path_index;
-} UpdateBouncingMobyVars;
 
 typedef struct {
     unsigned char pad0[0x30];
@@ -24,7 +13,6 @@ typedef struct {
 extern float g_yeedil_grab_turn_scale __attribute__((sda));
 
 extern float g_yeedil_jump_velocity_scale __attribute__((sda));
-
 
 extern Rec_42550 *g_linked_moby_table;
 
@@ -45,7 +33,7 @@ extern int PlayMobySound(int, int, char *);
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. */
 int UpdateBouncingMoby(Moby *moby) {
     Moby *self = moby;
-    UpdateBouncingMobyVars *vars = moby->pvars;
+    YeedilBossVars *vars = moby->pvars;
     Hero *hero;
     char *hero_pos;
     float value;
@@ -55,13 +43,13 @@ int UpdateBouncingMoby(Moby *moby) {
     ApproachValue(&self->anim_speed, 1.0f, 0.033333335f);
 
     if (self->prev_state == 2) {
-        StepAngleTowardTarget((char *)vars + 0x1804, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00014544412f);
+        StepAngleTowardTarget(&vars->unk_1804, 1, 0.0f, g_yeedil_grab_turn_scale * 0.00014544412f);
     }
-    value = vars->unk_F8;
+    value = vars->move.velocity[2];
     hero = &g_hero;
     self->position[2] += value;
 
-    vars->unk_F8 -= vars->unk_7C;
+    vars->move.velocity[2] -= vars->move.gravity;
 
     if (hero->state.current == HERO_STATE_SURFACE_HURT) {
         float value;
@@ -87,14 +75,14 @@ int UpdateBouncingMoby(Moby *moby) {
             hero->motion.pos[1] - self->position[1]));
     }
 
-    if (self->position[2] <= vars->unk_E0) {
+    if (self->position[2] <= vars->move.ground_height) {
         float velocity;
-        self->position[2] = vars->unk_E0;
+        self->position[2] = vars->move.ground_height;
         PlayMobySound(0, 0, self);
-        velocity = vars->unk_F8 * -g_yeedil_jump_velocity_scale;
-        vars->unk_F8 = velocity;
+        velocity = vars->move.velocity[2] * -g_yeedil_jump_velocity_scale;
+        vars->move.velocity[2] = velocity;
         if (velocity < 0.016666668f) {
-            vars->unk_F8 = 0;
+            vars->move.velocity[2] = 0;
             return 1;
         }
     }

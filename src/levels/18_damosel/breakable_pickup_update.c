@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/breakable_pickup.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BreakablePickupVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} BreakablePickupVars;
 
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -33,7 +28,7 @@ void breakable_pickup_update(Moby *moby) {
     case 0: moby_set_state(moby,1,-1); break;
     case 1:
         hit=moby_get_hit(moby,0x4010000,0);
-        if(hit && !*(int *)vars) {
+        if(hit && !vars->unk_00) {
             *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;

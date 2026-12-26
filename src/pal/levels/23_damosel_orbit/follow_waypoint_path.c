@@ -1,26 +1,8 @@
 /* func_PAL_L23_0041D738, the PAL copy of func_L23_004186D0: the same C. */
 #include "common.h"
+#include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FollowWaypointPathVars {
-    /* 0x00 */ u8 pad_00[0x390];
-    /* 0x390 */ s16 mode;
-    /* 0x392 */ u8 pad_392[0x2];
-    /* 0x394 */ s16 unk_394;
-    /* 0x396 */ s16 unk_396;
-    /* 0x398 */ u8 pad_398[0x8];
-    /* 0x3A0 */ f32 unk_3A0[4];
-    /* 0x3B0 */ u8 pad_3B0[0x50];
-    /* 0x400 */ void *unk_400;
-    /* 0x404 */ u8 pad_404[0x2];
-    /* 0x406 */ s16 unk_406;
-    /* 0x408 */ u8 pad_408[0x180];
-    /* 0x588 */ f32 height_offset;
-    /* 0x58C */ u8 pad_58C[0x3C];
-    /* 0x5C8 */ f32 unk_5C8;
-} FollowWaypointPathVars;
 
 /* func_PAL_L23_0041D738 is a unit of its own: it stores the $gp datum D_L23_001B1410 (-G8 by the
    file name) and calls func_L23_0041BFF0, which L23_00416388-g8.c defines.
@@ -44,12 +26,11 @@ extern int moby_copy_vector_to_child(char *, VecQuad *);
 extern void mothership_restore_part_flags(char *);
 typedef struct { int id[16]; } PathSlots;
 typedef struct { char pad[0x230]; int slot[16]; } SlotState;
-#define DIR (*(short *)((u8 *)state + 0x392))
 
 /* Advance the selected path segment and send its displacement to the object. */
 void FollowWaypointPath_pal(Moby *object, float height) {
     struct { VecQuad target, raised, secondary, point; float before, after; } local;
-    FollowWaypointPathVars *state = object->pvars;
+    MothershipVars *state = object->pvars;
     char *point;
     int *list;
     int index, next;
@@ -79,29 +60,29 @@ void FollowWaypointPath_pal(Moby *object, float height) {
             distance = fast_vec_dist((char *)list + (index * 16 + 16), (char *)&local.raised);
             if (state->unk_396 == 0) {
                 if (fast_vec_dist((char *)list + 32, (char *)&local.raised) < distance) {
-                    DIR = 1;
+                    (state->unk_392) = 1;
                     coll_project_point_on_segment(state->unk_3A0, (float *)&local.point,
                         (float *)((char *)list + (state->unk_396 * 16 + 32)), object->position);
                 } else {
                     *(VecQuad *)state->unk_3A0 = local.point;
-                    DIR = -1;
+                    (state->unk_392) = -1;
                 }
             } else if (state->unk_396 == *list - 1) {
                 if (fast_vec_dist((char *)list + (*list * 16 - 16), (char *)&local.raised) < distance) {
-                    DIR = -1;
+                    (state->unk_392) = -1;
                     coll_project_point_on_segment(state->unk_3A0, (float *)&local.point,
                         (float *)((char *)list + (state->unk_396 * 16)), object->position);
                 } else {
                     *(VecQuad *)state->unk_3A0 = local.point;
-                    DIR = 1;
+                    (state->unk_392) = 1;
                 }
             } else {
                 local.before = fast_vec_dist((char *)list + (state->unk_396 * 16), (char *)&local.raised);
                 local.after = fast_vec_dist((char *)list + (state->unk_396 * 16 + 32), (char *)&local.raised);
-                if (local.before < local.after) DIR = -1;
-                else DIR = 1;
+                if (local.before < local.after) (state->unk_392) = -1;
+                else (state->unk_392) = 1;
                 coll_project_point_on_segment(state->unk_3A0, (float *)&local.point,
-                    (float *)((char *)list + (DIR * 16 + 16)), object->position);
+                    (float *)((char *)list + ((state->unk_392) * 16 + 16)), object->position);
             }
             mothership_project_point_onto_surface(state->unk_3A0, height);
             break;
@@ -111,7 +92,7 @@ void FollowWaypointPath_pal(Moby *object, float height) {
             break;
         case 3:
             if (fast_vec_dist(object->position, state->unk_3A0) < 2.0f) {
-                next = state->unk_396 + DIR;
+                next = state->unk_396 + (state->unk_392);
                 if (next < 0) {
                     PathSlots *slots = (PathSlots *)((char *)state + 0x230);
                     int slot = slots->id[state->unk_394];

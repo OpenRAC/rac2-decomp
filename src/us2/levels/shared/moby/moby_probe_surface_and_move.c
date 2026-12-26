@@ -1,20 +1,12 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyProbeUs2Vars {
-    /* 0x00 */ u8 pad_00[0x58];
-    /* 0x58 */ f32 radius;
-    /* 0x5C */ u8 pad_5C[0x4];
-    /* 0x60 */ s32 unk_60;
-} MobyProbeUs2Vars;
 
 /* func_US2_L00_004027F8, the level copy of func_US2_00330F90: the same C. Like
    that copy of func_00330150 it has no 24-byte copy of D_001B09B0, and it reads
    two small-data constants $gp-relative, so it needs -G8. */
-
 
 extern float g_ridden_vehicle_probe_lift __attribute__((sda));
 extern float g_ridden_vehicle_probe_radius __attribute__((sda));
@@ -54,7 +46,7 @@ void moby_probe_surface_and_move_us2(Moby *object)
 {
     float base[4], sum[4], axis[4], first[4], rotated[4], temporary[4], inverse[4];
     float endpoint[4], opposite[4], normal[4], correction[4];
-    MobyProbeUs2Vars *state = object->pvars;
+    SpiderBotVars *state = object->pvars;
     int negative, hits, i, hit, last, type, surface;
     float angle, sine, cosine;
     float speed, threshold, radius, zero, lift, drop;

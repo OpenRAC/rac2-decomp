@@ -1,15 +1,9 @@
 #include "common.h"
+#include "pvars/collectible_marker.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/muckdweller.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CollectibleMarkerVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-} CollectibleMarkerVars;
 
 typedef struct { u8 data[256]; } AttachObject;
 extern AttachObject *g_moby_l01_table __attribute__((sda));
@@ -33,7 +27,6 @@ extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32
 extern s32 func_001163B0(void);
 extern s32 FloatToInt(f32);
 extern u8 *part_spawn_trail(void *, void *, void *, u32, u32, s32, s32, s32, s32);
-
 
 extern void muckdweller_mark_nearby_objects(u8 *, void *, void *);
 extern void moby_follow_attached(void *, void *);
@@ -86,8 +79,8 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     f32 angle, yaw, distance, height;
     u8 *particle;
 
-    distance = vec_distance_xy(obj->position, ((u8 *)state->target_2F0) + 0x10);
-    height = *(f32 *)(((u8 *)state->target_2F0) + 0x18) - obj->position[2];
+    distance = vec_distance_xy(obj->position, ((u8 *)(void *)state->aim.moby) + 0x10);
+    height = *(f32 *)(((u8 *)(void *)state->aim.moby) + 0x18) - obj->position[2];
     angle = fast_subtract_rotations(fast_arc_tan(distance, height), obj->rot[1]);
     if (angle > 0.3490659f) angle = 0.3490659f;
     else if (angle < -0.3490659f) angle = -0.3490659f;
@@ -100,8 +93,8 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
     vec_scale_to_length(tmp, obj->rot_rows[2], 0.3f);
     FastVecAdd(pos, pos, tmp);
 
-    if (*(s16 *)(((u8 *)state->target_2F0) + 0xAA) == 0xB1A) {
-        coll_sweep_from_object(obj, pos, 1.0f, 0x4000001, (f32)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
+    if (*(s16 *)(((u8 *)(void *)state->aim.moby) + 0xAA) == 0xB1A) {
+        coll_sweep_from_object(obj, pos, 1.0f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
         return;
     }
 
@@ -116,8 +109,8 @@ void muckdweller_fire_spit_shot(Moby *obj, s32 skip) {
         }
         vec_build_spherical_offset(end, state->distance, yaw, angle);
         FastVecAdd(end, end, pos);
-        coll_cast_object_line(obj, pos, end, (f32)((u8 *)state)[0x34], 0x4000001, 1.0f, 0, 1, 0);
-        coll_sweep_from_object(obj, end, 0.3f, 0x4000001, (f32)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
+        coll_cast_object_line(obj, pos, end, (f32)state->info.damage, 0x4000001, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(obj, end, 0.3f, 0x4000001, (f32)state->info.damage, 1.0f, 0, 1, 0);
     }
     if (skip) return;
 
@@ -230,17 +223,16 @@ void muckdweller_clear_marked_objects(void **records, s32 *count_ptr) {
     }
 }
 
-
 /* Slides the object towards the thing it is attached to, or snaps it back to a fallback spot. */
 void moby_follow_attached(void *moby_arg, void *fallback) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     f32 matrix[16] __attribute__((aligned(16)));
     Moby *obj = moby_arg;
-    u8 *state = obj->pvars;
+    MuckdwellerVars *state = obj->pvars;
     Moby *target;
     u8 *path;
-    s32 index = *(s32 *)(state+0x410);
+    s32 index = state->unk_410;
     if (index != -1) {
         target = (u8 *)&g_moby_l01_table[index];
         if (!target) return;
@@ -269,24 +261,19 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
         FastVecAdd(obj->position,obj->position,delta);
         if (obj->position[2]<pos[2]) obj->position[2]=pos[2]+0.001f;
     } else {
-        s32 pathIndex=*(s32 *)(state+0x1FC);
+        s32 pathIndex=state->move.area_path;
         if(pathIndex!=-1) {
             path=g_path_l01_table[pathIndex];
             if(path && !point_in_path_xy(obj->position,path+0x10,*(s32 *)path)) qcopy(obj->position,fallback);
         }
         {
-            Moby *other = *(u8 **)(state + 0x248);
+            Moby *other = (u8 *)state->move.ground_moby;
             if (other && (other->oclass == 0xA56 ||
                           other->oclass == 0xA53))
-                *(s32 *)(state + 0x410) = (AttachObject *)other - g_moby_l01_table;
+                state->unk_410 = (AttachObject *)other - g_moby_l01_table;
         }
     }
 }
-
-
-
-
-
 
 /* func_L01_003DD3A0 is in L01_003DD3A0.c. */
 
@@ -459,7 +446,7 @@ void collectible_marker_update(Moby *obj) {
 activate:
                 obj->state = 1;
                 obj->unk_BC = 1;
-                if (*(s32 *)state != -1) g_moby_l01_table[*(s32 *)state].data[0xBC] = 1;
+                if (state->unk_00 != -1) g_moby_l01_table[state->unk_00].data[0xBC] = 1;
             }
         }
         shade = FloatToInt((FastSin(state->unk_04) * 4.0f - 3.0f) * 128.0f);
@@ -503,8 +490,6 @@ void moby_wake_on_first_update(Moby *moby) {
 /* func_L01_00412F18 is defined in L01_00412F18-g8.c. */
 
 /* func_L01_00416440 is in L01_00416440-g8.c. */
-
-
 
 /* func_L01_00416C08 is in L01_003DA740-rings-g8.c. */
 

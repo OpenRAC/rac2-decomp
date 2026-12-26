@@ -42,7 +42,7 @@ int hero_handle_contact_hit_us2(long apply)
     Vec4 direction;
     ContactEntry *entry;
     Moby *object;
-    u8 *contact;
+    Moby *contact;
     int special;
     if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_HURT) return 0;
     if (g_hero.state.current == HERO_STATE_RIDE) return 0;
@@ -74,7 +74,7 @@ int hero_handle_contact_hit_us2(long apply)
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         contact = g_hero.damage_source_moby;
-        if (contact && (*(short *)(contact+0xaa) == 0x4eb || *(short *)(contact+0xaa) == 0x558)) {
+        if (contact && (contact->oclass == 0x4eb || contact->oclass == 0x558)) {
             hero_l11_set_move_state_us2(HERO_STATE_ELECTRIC_DEATH, 1); return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) && !(entry->flags & 8)) {

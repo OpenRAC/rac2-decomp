@@ -5,6 +5,7 @@
 
 
 #include "common.h"
+#include "pvars/minirocket_tube.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -94,14 +95,14 @@ extern void *projectile_spawn_targeted(int a, void *b, int c, char *d, float e, 
 void weapon_spawn_muzzle_effect_pal(Moby *moby)
 {
     int buf[4];
-    int vars;
-    int effect;
+    MinirocketTubeVars *vars;
+    Moby *effect;
 
     vars = (int)moby->pvars;
     func_0029FCC0_1(moby, 0, buf);
-    effect = projectile_spawn_targeted(moby, buf, *(int *)(vars + 16), g_default_vector, *(float *)(vars + 24), 2.0f, 5.0f, 0.6f);
+    effect = projectile_spawn_targeted(moby, buf, vars->target, g_default_vector, vars->unk_18, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
-        *(int *)(effect + 184) = moby;
+        *(int *)&effect->parent = moby;
     }
 }
 

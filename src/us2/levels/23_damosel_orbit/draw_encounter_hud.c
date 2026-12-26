@@ -75,7 +75,7 @@ extern int g_hud_icon_d_height __attribute__((sda));
 extern int g_hud_icon_d_offset_x __attribute__((sda));
 extern int g_hud_draw_counter __attribute__((sda));
 
-extern void *table_find_by_id(unsigned char *, int);
+extern void *image_table_find(unsigned char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern int GetIconFrame(int, int);
 extern void hud_draw_sprite_gradient(int, int, int, int, int, int *);
@@ -155,19 +155,19 @@ int L23_DrawEncounterHud_us2(void) {
     int label, hint;
 
     {
-        int sprite = table_find_by_id((unsigned char *)g_hud_l23_sprite_base + 0x8710, 195);
+        int sprite = image_table_find((unsigned char *)g_hud_l23_sprite_base + 0x8710, 195);
         float sy = g_hud_label_y_scale * g_hud_scale_y + 0.5f;
         sy = (float)Y3(sy);
         gfx_draw_scaled_object_two_axes((char *)sprite, 0x60442D00, g_hud_label_x_position, sy, 1.0f, 1.0f, 0.0f);
     }
     {
-        int sprite = table_find_by_id((unsigned char *)g_hud_l23_sprite_base + 0x8710, 196);
+        int sprite = image_table_find((unsigned char *)g_hud_l23_sprite_base + 0x8710, 196);
         float sy = g_hud_label_y_scale * g_hud_scale_y + 0.5f;
         sy = (float)Y3(sy);
         gfx_draw_scaled_object_two_axes((char *)sprite, 0x60241700, g_hud_label_x_position, sy, 1.0f, 1.0f, 0.0f);
     }
     {
-        int sprite = table_find_by_id((unsigned char *)g_hud_l23_sprite_base + 0x8710, 197);
+        int sprite = image_table_find((unsigned char *)g_hud_l23_sprite_base + 0x8710, 197);
         float sy = g_hud_label_y_scale * g_hud_scale_y + 0.5f;
         sy = (float)Y3(sy);
         unit = 1.0f;

@@ -1,19 +1,8 @@
 #include "common.h"
+#include "pvars/joba_beam_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaBeamShotVars {
-    /* 0x00 */ u8 pad_00[0x40];
-    /* 0x40 */ f32 unk_40[4];
-    /* 0x50 */ void *unk_50;
-    /* 0x54 */ u8 pad_54[0x4];
-    /* 0x58 */ s32 timer;
-    /* 0x5C */ u8 pad_5C[0x4];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-} JobaBeamShotVars;
 
 typedef struct { Vec4 previous,normal,start; HitInfo impact; } BeamQuery;
 typedef struct { u8 reserved[0x18]; u8 *other; u32 reserved1c; Vec4 position; } HitView;
@@ -53,7 +42,7 @@ void beam_shot_update(Moby *object)
         FastVecAdd(object->position,object->position,state->unk_40);
         query.impact.source=object;
         query.impact.flags=0x10001;
-        query.impact.damage=state->unk_64;
+        query.impact.damage=state->speed;
         query.impact.has_push=1;
         qcopy(&query.impact.push,state->unk_40);
         vec_scale_to_length(&query.impact.push,&query.impact.push,1.0f);
@@ -63,14 +52,14 @@ void beam_shot_update(Moby *object)
         query.impact.source_class=(u16)object->oclass;
         if(CollLine(&query.start,object->position,0,object,0)) {
             int same=0;
-            if(g_collision_l11_result.other && state->unk_50)
-                if(*(s16 *)(g_collision_l11_result.other+0xAA)==*(s16 *)(((u8 *)state->unk_50)+0xAA)) same=1;
+            if(g_collision_l11_result.other && (void *)state->owner)
+                if(*(s16 *)(g_collision_l11_result.other+0xAA)==*(s16 *)(((u8 *)(void *)state->owner)+0xAA)) same=1;
             if(!same) {
             if(!g_collision_l11_result.other) part_spray_smoke_and_sparks(&g_collision_l11_result.position,1,0);
             else if(*(int *)(g_collision_l11_result.other+0x98)) part_spray_smoke_and_sparks(&g_collision_l11_result.position,1,1);
-            part_init_effect_record((char *)&impact,(int)object,0x810001,state->unk_64);
+            part_init_effect_record((char *)&impact,(int)object,0x810001,state->speed);
             impact.kind=2;impact.strength=1;
-            impact.source_class=*(u16 *)(((u8 *)state->unk_50)+0xAA);
+            impact.source_class=*(u16 *)(((u8 *)(void *)state->owner)+0xAA);
             coll_process_hit(&g_collision_l11_result.position,16,object,&impact,0.2f);
             DeleteMoby(object);
             return;

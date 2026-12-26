@@ -44,5 +44,5 @@ void boss_fire_beam_attack(Moby *moby)
     if (CollLine(beam_points, &beam_points[1], 2, moby, 0) != 0) {
         beam_points[1] = g_hit_position;
     }
-    beam_spawn(moby, (s32)vars->target, beam_points, &beam_points[1], (f32)vars->unk_34);
+    beam_spawn(moby, (s32)(void *)vars->target, beam_points, &beam_points[1], (f32)vars->info.damage);
 }

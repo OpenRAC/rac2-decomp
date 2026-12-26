@@ -43,25 +43,25 @@ int yeedil_boss_update_grab(Moby *obj) {
         moby_start_effect_from_entry(obj, angle);
     }
     g_hero.moby->collision = 0;
-    basis = (char *)state + 0xF0;
+    basis = ((char *)state->move.velocity);
     moby_move_to_target_temp_limits(obj, g_effect_color_table, 0x10, obj->rot[2], -1.0f, -1.0f);
     hero = g_hero.moby;
     hero->collision = *(int *)((char *)hero->pclass + 0x10);
     vec_transform_by_object_or_given(obj, basis, basis, 0);
-    state->unk_F4 = 0;
+    *(s32 *)&state->move.velocity[1] = 0;
     matrix_mul_vec3(basis, basis, obj->rot_rows);
-    rate = (state->rate + state->rate) / state->unk_78;
+    rate = (state->move.speed + state->move.speed) / state->move.max_speed;
     if (rate < 0.5f) {
         rate = 0.5f;
     }
     state->unk_1804 =
         FastAddRotations(state->unk_1804, g_yeedil_grab_turn_scale * (rate * 0.000290888245f));
     FastVecAdd(&pos, obj->rot_rows, obj->position);
-    coll_sweep_from_object(obj, &pos, 0x10008, 3.0f, (float)state->unk_34, 2.0f, 0, 1, 0);
+    coll_sweep_from_object(obj, &pos, 0x10008, 3.0f, (float)state->info.damage, 2.0f, 0, 1, 0);
     qcopy(&pos, obj->position);
     pos.f[2] += 5.0f;
     coll_sweep_from_object(obj, &pos, 0x10000, 5.5f, 50.0f, 2.0f, 0, 1, 0);
-    other = state->unk_D4;
+    other = (void *)state->move.wall_moby;
     if (other) {
         if (other->oclass == MOBY_CLASS_MINITURRET) {
             moby_raise_state_to_eight(other);
@@ -77,5 +77,5 @@ int yeedil_boss_update_grab(Moby *obj) {
             g_hero.collision_off_frames = 5;
         }
     }
-    return path_push_point_away(state->unk_210, obj->position, obj->position, state->radius);
+    return path_push_point_away(state->unk_210, obj->position, obj->position, state->move.radius);
 }

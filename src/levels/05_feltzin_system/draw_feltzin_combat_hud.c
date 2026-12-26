@@ -72,7 +72,7 @@ extern s32 sprintf(char *, char *, ...);
 extern void text_draw_medium(s32, s32, u64, char *, s32);
 extern s32 fast_dec_word_timer(s32 *);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
-extern void *table_find_by_id(void *, s32);
+extern void *image_table_find(void *, s32);
 extern f32 IntToFloat(s32);
 extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern s32 table_find_last_used_entry(s32);
@@ -184,12 +184,12 @@ s32 DrawFeltzinCombatHud(void) {
     }
 
     if (g_feltzin_mission_data) {
-        g_feltzin_hud_sprite_a = table_find_by_id(g_feltzin_mission_data + 0x8710, 128);
-        g_feltzin_hud_sprite_b = table_find_by_id(g_feltzin_mission_data + 0x8710, 129);
-        g_feltzin_hud_sprite_c = table_find_by_id(g_feltzin_mission_data + 0x8710, 130);
-        g_feltzin_hud_sprite_d = table_find_by_id(g_feltzin_mission_data + 0x8710, 131);
-        g_feltzin_hud_sprite_e = table_find_by_id(g_feltzin_mission_data + 0x8710, 132);
-        g_feltzin_hud_sprite_f = table_find_by_id(g_feltzin_mission_data + 0x8710, 133);
+        g_feltzin_hud_sprite_a = image_table_find(g_feltzin_mission_data + 0x8710, 128);
+        g_feltzin_hud_sprite_b = image_table_find(g_feltzin_mission_data + 0x8710, 129);
+        g_feltzin_hud_sprite_c = image_table_find(g_feltzin_mission_data + 0x8710, 130);
+        g_feltzin_hud_sprite_d = image_table_find(g_feltzin_mission_data + 0x8710, 131);
+        g_feltzin_hud_sprite_e = image_table_find(g_feltzin_mission_data + 0x8710, 132);
+        g_feltzin_hud_sprite_f = image_table_find(g_feltzin_mission_data + 0x8710, 133);
         x = IntToFloat(g_screen_width) * 0.5f;
         y = screen_coord(g_label_mode, 200.0f, 4.0f);
         gfx_draw_scaled_object(g_feltzin_hud_sprite_a, x, y, 0x60442d00, 1.0f, 0.0f);
@@ -285,9 +285,9 @@ s32 DrawFeltzinCombatHud(void) {
     }
 
     module_l00_call_handler_2();
-    sprite0 = table_find_by_id(g_feltzin_mission_data + 0x8710, 186);
-    data = table_find_by_id(g_feltzin_mission_data + 0x8710, 187);
-    sprite2 = table_find_by_id(g_feltzin_mission_data + 0x8710, 188);
+    sprite0 = image_table_find(g_feltzin_mission_data + 0x8710, 186);
+    data = image_table_find(g_feltzin_mission_data + 0x8710, 187);
+    sprite2 = image_table_find(g_feltzin_mission_data + 0x8710, 188);
     gfx_draw_scaled_object(sprite0, g_hud_marker_x + 4.0f, label_y(sprite0, g_hud_marker_y + 4.0f, g_screen_l05_scale, 0.5f, 1), 0x60442d00, 0.8f, 0.0f);
     gfx_draw_scaled_object(data, g_hud_marker_x + 4.0f, label_y(data, g_hud_marker_y + 4.0f, g_screen_l05_scale, 0.5f, 1), 0x60241700, 0.8f, 0.0f);
     gfx_draw_scaled_object(sprite2, g_hud_marker_x + 4.0f, label_y(sprite2, g_hud_marker_y + 4.0f, g_screen_l05_scale, 0.5f, 1), 0x55f0c070, 0.8f, 0.0f);

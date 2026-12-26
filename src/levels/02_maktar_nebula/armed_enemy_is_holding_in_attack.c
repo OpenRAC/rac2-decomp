@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/path_follower_ai.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,20 +19,11 @@ typedef struct DebrisVars {
     /* 0x1C */ s32 unk_1C;
 } DebrisVars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarEnemyFollowVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 margin;
-    /* 0x54 */ u8 pad_54[0x362];
-    /* 0x3B6 */ s16 unk_3B6;
-} MaktarEnemyFollowVars;
-
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
 extern void gravity_get_up_direction(void *, void *, int);
 extern void part_spawn_random_bubble(void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
-
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern u8 g_item_slot_to_record[];
@@ -85,8 +77,6 @@ extern void value_set_and_smooth(char *, char *, float, int, int);
 
 extern int coll_sweep_from_object(char *, void *, int, float, float, float, int, int, int);
 
-
-
 extern void func_31E6A0(char *, int, int);
 
 extern void func_31E3C0(char *, int, int, int);
@@ -139,7 +129,6 @@ extern void func_316180(char *, int *, int *, int *);
 
 extern float moby_get_anim_value(char *);
 
-
 extern f32 coll_project_point_on_segment(void *, void *, void *, void *);
 
 extern void FastVecSub(void *, void *, void *);
@@ -160,7 +149,7 @@ extern int PlayMobySound(int, int, char *);
 /* Tells whether the enemy is holding its extra object and is in one of its attack states. */
 int armed_enemy_is_holding_in_attack(Moby *self, void *candidate) {
     int result = 0;
-    if (*(int *)(self->pvars + 0x2E4) != 0) {
+    if ((int)((ArmedEnemyVars *)self->pvars)->child != 0) {
         unsigned char state_byte = self->state;
         if (state_byte == 0x13 || state_byte == 4 || self->behavior == 4 ||
             state_byte == 0x10 || state_byte == 0x11 || state_byte == 0x12)
@@ -172,9 +161,9 @@ int armed_enemy_is_holding_in_attack(Moby *self, void *candidate) {
 /* Walks the enemy along its path toward a point and turns it to face the way it is going. Returns the path result. */
 int enemy_follow_path_toward_point(Moby *self, int target_point) {
     float turn_angle;
-    MaktarEnemyFollowVars *state = self->pvars;
+    PathFollowerAiVars *state = self->pvars;
     int result = ComputeRegionRouteHeading(self->position, target_point, &turn_angle, (char *)state + 0x290, state->unk_3B6,
-                              (char *)state + 0x3B8, (char *)state + 0x3BC, 0.0f, state->margin);
+                              (char *)state + 0x3B8, (char *)state + 0x3BC, 0.0f, state->move.radius);
     moby_step_controller(self, target_point, turn_angle);
     return result;
 }
@@ -182,7 +171,7 @@ int enemy_follow_path_toward_point(Moby *self, int target_point) {
 /* Sends the enemy back to its idle pose, with or without its held object. */
 void armed_enemy_return_to_idle(Moby *self) {
     ArmedEnemyVars *state = self->pvars;
-    if ((int)state->child != 0) {
+    if ((int)(void *)state->child != 0) {
         moby_set_state(self, 4, 2);
         if (self->next_seq != 0)
             anim_start_blended(self, 0, 0, 0xA);
@@ -199,14 +188,13 @@ void armed_enemy_finish_frame(Moby *self) {
     FastDecTimer((short *)&state->timer);
     if (self->state_time < 0xFFFF)
         (self->state_time)++;
-    if ((int)state->child != 0) {
-        moby_copy_joint_transform_to_object(self, state->child, 2, 0);
-        *(unsigned short *)(((char *)state->child) + 0x34) &= 0xFFFD;
+    if ((int)(void *)state->child != 0) {
+        moby_copy_joint_transform_to_object(self, (void *)state->child, 2, 0);
+        *(unsigned short *)(((char *)(void *)state->child) + 0x34) &= 0xFFFD;
     }
     value_set_and_smooth(self, (char *)state + 0x210, 3.5f, 4, 1);
     coll_sweep_from_object(self, self->position, 0x4000000, 1.5f, 1.0f, 1.0f, 0, 1, 0);
 }
-
 
 extern void func_002A0F48(char *);
 
@@ -214,15 +202,15 @@ extern void func_002A0F48(char *);
 void armed_enemy_spawn_held_object(Moby *self) {
     ArmedEnemyVars *state = self->pvars;
     state->child = CreateMoby(0x9D8 /* moby class 2520 */);
-    if (state->child != 0) {
-        *(unsigned char *)(((char *)state->child) + 0x30) = self->update_dist;
-        *(unsigned short *)(((char *)state->child) + 0x32) = (u16)self->draw_dist;
-        *(unsigned char *)(((char *)state->child) + 0x31) = 1;
-        *(unsigned long long *)(((char *)state->child) + 0x38) =
+    if ((void *)state->child != 0) {
+        *(unsigned char *)(((char *)(void *)state->child) + 0x30) = self->update_dist;
+        *(unsigned short *)(((char *)(void *)state->child) + 0x32) = (u16)self->draw_dist;
+        *(unsigned char *)(((char *)(void *)state->child) + 0x31) = 1;
+        *(unsigned long long *)(((char *)(void *)state->child) + 0x38) =
             *(unsigned long long *)&self->light;
-        func_002A0F48(state->child);
-        *(int *)(((char *)state->child) + 0x98) = 0;
-        *(int *)(*(char **)(((char *)state->child) + 0x68) + 0x3C) = 1;
+        func_002A0F48((void *)state->child);
+        *(int *)(((char *)(void *)state->child) + 0x98) = 0;
+        *(int *)(*(char **)(((char *)(void *)state->child) + 0x68) + 0x3C) = 1;
     }
 }
 
@@ -348,8 +336,6 @@ void level_update_moby_list_effects(void) {
 
 /* func_L02_0033C8B8 is matched in L02_0033C8B8-g.c (built with -g). */
 
-
-
 /* func_L02_00363D78 is defined in L02_00363D78.c. */
 
 /* Projects the sky effects to the screen and submits them for drawing. */
@@ -462,8 +448,6 @@ finish:
     }
 }
 
-
-
 /* Moves a flying piece of debris and breaks it up when it hits something or has bounced too often. */
 void debris_l02_update(Moby *moby) {
     struct {
@@ -543,14 +527,11 @@ finish:
     }
 }
 
-
-
 /* func_L02_003CA4A8 is defined in L02_003CA4A8-g8.c. */
 
 /* func_L02_003CAE68 is matched in L02_003CAE68.c (built with -frac2-qcopy). */
 
 /* func_L02_003CB090 is matched in L02_003CB090.c (built with -mno-split-addresses). */
-
 
 extern u16 *g_entity_group_lists[];
 
@@ -580,8 +561,6 @@ u8 *group_find_entity_in_state(int group) {
 /* Resets the actor's aim record and hands its descriptor to the object system. */
 /* func_L02_003CD668 is defined in L02_003CD668.c. */
 
-
-
 /* func_L02_003D0408 is defined in L02_003D0408-g8.c. */
 
 extern int FloatToInt(float);
@@ -605,7 +584,6 @@ extern void armed_enemy_find_partner(char *);
 extern char g_camera_l02_position;
 
 extern int math_random_int_below(int);
-
 
 extern float vec_distance_xy(char *, char *);
 extern float fast_arc_tan(float, float);
@@ -634,7 +612,7 @@ int armed_enemy_try_close_attack(Moby *object) {
                 moby_set_state(object, 0xC, 5);
                 if (object->next_seq != 7)
                     anim_start_blended(object, 7, 0, 0xA);
-            } else if ((int)state->child != 0) {
+            } else if ((int)(void *)state->child != 0) {
                 moby_set_state(object, 0x12, 6);
                 if (object->next_seq != 0xD)
                     anim_start_blended(object, 0xD, 8, 0xF);
@@ -675,13 +653,13 @@ void armed_enemy_update_attack_variant(Moby *object) {
         if (fraction > 1.0f)
             fraction = 1.0f;
         if (coll_sweep_from_object(object, closest, 0x10001, fraction * 0.35f + 0.15f,
-                          (float)state->unk_34, 1.0f, 0, 1, 0) &&
+                          (float)state->info.damage, 1.0f, 0, 1, 0) &&
             state->unk_2F8 == 0) {
             PlayMobySound(5, 0, object);
             state->unk_2F8 = 1;
         }
         coll_sweep_from_object(object, end, 0x10001, 0.5f,
-                      (float)state->unk_34, 1.0f, 0, 1, 0);
+                      (float)state->info.damage, 1.0f, 0, 1, 0);
     }
 }
 
@@ -706,13 +684,13 @@ void armed_enemy_release_held_object(Moby *self, VecQuad *pos) {
     float vec[4];
 
     *(VecQuad *)copy = *pos;
-    if (self->in_view != 0 && state->child != 0) {
+    if (self->in_view != 0 && (void *)state->child != 0) {
         func_31EA58((char *)vec, 0.10000000894069672f, 0.16666667163372040f);
         func_002F1F70(vec, vec, g_zero_l02_vector);
-        func_0032B468(self, 0x9D8, ((char *)state->child) + 0x10, ((char *)state->child) + 0xF0,
+        func_0032B468(self, 0x9D8, ((char *)(void *)state->child) + 0x10, ((char *)(void *)state->child) + 0xF0,
                     0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.0027777778450399637f);
     }
-    func_003144D8(state->child);
+    func_003144D8((void *)state->child);
     state->child = 0;
 }
 
@@ -721,32 +699,32 @@ void armed_enemy_setup(Moby *self, int delay) {
     ArmedEnemyVars *state = self->pvars;
 
     state->unk_2F6 = 0;
-    state->unk_20 = (float)state->unk_24;
+    state->info.health = (float)state->info.max_health;
     func_332710(0.0055555556900799274f, 0.10333333909511566f, 0.0034906589426100254f,
                 0.41887909173965454f);
     func_31E6A0(self, 3, 1);
     if (self->next_seq != 0)
         func_31E3C0(self, 0, 0, 0xA);
     self->collision = self->pclass->collision;
-    state->unk_6A = 0;
-    state->unk_2E = 1;
+    state->reaction.phase = 0;
+    state->info.morph = 1;
     self->unk_7F = 0;
     self->in_view = 1;
     self->flags = (self->flags | MOBY_IS_TARGET) & ~(MOBY_HIDDEN | MOBY_NO_UPDATE | MOBY_NO_BOUNDS | MOBY_NO_ANIM);
     armed_enemy_spawn_held_object(self);
     state->delay = delay;
-    state->unk_88 = 0;
-    if (state->unk_50 != 0) {
-        state->unk_50 = 0;
-        func_316150(self, state->unk_54, state->unk_55,
-                    state->unk_56);
-        state->unk_52 = 1;
+    state->reaction.flags = 0;
+    if (state->reaction.fade.timer != 0) {
+        state->reaction.fade.timer = 0;
+        func_316150(self, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
+                    state->reaction.fade.normal[2]);
+        state->reaction.fade.goes_back = 1;
     }
-    if (state->child != 0) {
+    if ((void *)state->child != 0) {
         int red, green, blue;
 
         func_316180(self, &red, &green, &blue);
-        func_316150(state->child, red, green, blue);
+        func_316150((void *)state->child, red, green, blue);
     }
 }
 
@@ -772,8 +750,8 @@ void armed_enemy_drop_held_and_reset(Moby *self, int flag1, int flag2) {
     ArmedEnemyVars *state = self->pvars;
     float vec[4];
 
-    if (state->child != 0) {
-        *(VecQuad *)vec = *(VecQuad *)(((char *)state->child) + 0x10);
+    if ((void *)state->child != 0) {
+        *(VecQuad *)vec = *(VecQuad *)(((char *)(void *)state->child) + 0x10);
         armed_enemy_release_held_object(self, (VecQuad *)vec);
     }
     if (state->unk_291 == 0) {

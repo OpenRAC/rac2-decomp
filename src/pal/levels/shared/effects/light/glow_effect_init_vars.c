@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/charge_boots_pickup.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -15,7 +16,7 @@ extern int func_002A77E0_3(int x);
    then the fade table at +0x20 scaled to 50 Hz, which turns its loop into a count-up one. */
 void glow_effect_init_vars_pal(Moby *self)
 {
-    float *vars = self->pvars;
+    ChargeBootsPickupVars *vars = self->pvars;
     float *cursor = vars;
     int *timers;
     int i;
@@ -27,21 +28,21 @@ void glow_effect_init_vars_pal(Moby *self)
         cursor++;
     }
 
-    vars[4] = -1.0000000000000000000000e+00f;
-    vars[5] = -2.2500000000000000000000e+00f;
-    vars[6] = 1.2500000000000000000000e+00f;
-    vars[7] = 2.5000000000000000000000e+00f;
+    vars->unk_10 = -1.0000000000000000000000e+00f;
+    vars->unk_14 = -2.2500000000000000000000e+00f;
+    vars->unk_18 = 1.2500000000000000000000e+00f;
+    vars->unk_1C = 2.5000000000000000000000e+00f;
 
-    timers = (int *)(vars + 8);
+    timers = (int *)((float *)vars + 8);
     for (j = 0; j < 4; j++)
     {
         timers[j] = ((s32)(j * 64 + 63) * 5 + 2) / 6;
     }
 
-    vars[12] = 2.5000000000000000000000e+00f;
-    vars[13] = 3.0000000000000000000000e+00f;
-    vars[15] = 2.5000000000000000000000e+00f;
-    vars[14] = 3.0000000000000000000000e+00f;
+    vars->unk_30 = 2.5000000000000000000000e+00f;
+    vars->unk_34 = 3.0000000000000000000000e+00f;
+    vars->unk_3C = 2.5000000000000000000000e+00f;
+    vars->unk_38 = 3.0000000000000000000000e+00f;
 }
 
 
@@ -60,14 +61,14 @@ extern void func_002E6EF8(void (*f)(char *), char *arg);
 /* two-state update on a record: state 0 marks a byte with 255 and either runs a shared two-call teardown when a global latch byte is set and a sub-object field is non-zero, or plays a mode/value pair plus a call; state 1 runs a setup call and two float queries against a stored table and, when both are below 2.0, plays three fixed calls and either tears down or writes 120 into a sub-object field */
 void charge_boots_pickup_update_pal(Moby *moby)
 {
-    int *vars = moby->pvars;
+    ChargeBootsPickupVars *vars = moby->pvars;
     unsigned char phase = moby->state;
 
     switch (phase) {
     case 0:
         moby->update_dist = 255;
-        if (g_action_flag != 0 && vars[17] != 0) {
-            DeleteMoby((char *)vars[17]);
+        if (g_action_flag != 0 && vars->unk_44 != 0) {
+            DeleteMoby((char *)vars->unk_44);
             DeleteMoby(moby);
             return;
         } else {
@@ -82,12 +83,12 @@ void charge_boots_pickup_update_pal(Moby *moby)
                 value_set_entry_by_index_pal(4658, -1);
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
-                if (vars[17] != 0) {
-                    DeleteMoby((char *)vars[17]);
+                if (vars->unk_44 != 0) {
+                    DeleteMoby((char *)vars->unk_44);
                     DeleteMoby(moby);
                     return;
                 }
-                vars[16] = 100;
+                vars->unk_40 = 100;
             }
         }
         break;

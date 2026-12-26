@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/triggered_anchor_mover.h"
 
 /* func_PAL_L17_003C7908, the PAL copy of func_L17_003C3AF0: the same C, where the period
    D * 60 becomes the 50 Hz (D * 300 + 2) / 6. */
@@ -30,11 +31,11 @@ void platform_place_on_path_by_timer_pal(char *moby, char *path, char *old_pos)
     s32 whole;
     char *path_ref = path;
     char *moby_ref = moby;
-    char *vars;
+    TriggeredAnchorMoverVars *vars;
     char *old_ref = old_pos;
 
     vars = *(char **)(moby_ref + 0x68);
-    angle = *(f32 *)(vars + 0xA8);
+    angle = vars->angle;
     angle = angle * 3.1415929f;
     angle = angle / ((g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f);
     value = FastCos(angle);
@@ -52,5 +53,5 @@ void platform_place_on_path_by_timer_pal(char *moby, char *path, char *old_pos)
         FastVecScale(step, step, fraction);
         FastVecAdd((f32 *)(moby_ref + 0x10), step, (f32 *)(path_ref + (index * 16 + 0x10)));
     }
-    *(f32 *)(vars + 0xC0) = *(f32 *)(moby_ref + 0x18) - *(f32 *)(old_ref + 8);
+    vars->unk_0C0 = *(f32 *)(moby_ref + 0x18) - *(f32 *)(old_ref + 8);
 }

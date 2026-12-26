@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
+
 /* Draws the two-line option row: each line is the shared "%s: %s" format over a label and the
  * variant text picked by one of two resident flags; the line matching the current selection
  * takes the bright color. */
@@ -15,7 +16,7 @@ extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 
 /* Draws the prompt bar and two on/off option lines, the upper for one toggle and the lower for
    the weapon wheel, with the selected line brighter. */
-void two_toggle_b_draw(char *object)
+void controls_screen_draw(UiToggleScreen *object)
 {
     char buffer[128];
     SolTextPair2 pair;
@@ -25,8 +26,8 @@ void two_toggle_b_draw(char *object)
     char *format;
     int color;
 
-    prompt_bar_draw(object + 8);
-    color = *(int *)(object + 0x2A8) == 0 ? (int)0x80D0D0D0 : 0x70808080;
+    prompt_bar_draw(&object->prompts);
+    color = object->selected == 0 ? (int)0x80D0D0D0 : 0x70808080;
     pair = g_toggle_menu_text_pair;
     format = g_str_toggle_menu_format;
     first = GetLocalizedString(0x2D9A);
@@ -34,7 +35,7 @@ void two_toggle_b_draw(char *object)
     sprintf(buffer, format, first, second);
     text_draw_centered_small(0x100, 0x96, color, buffer, -1);
 
-    color = *(int *)(object + 0x2A8) == 1 ? (int)0x80D0D0D0 : 0x70808080;
+    color = object->selected == 1 ? (int)0x80D0D0D0 : 0x70808080;
     label = GetLocalizedString(0x31E3);
     second = GetLocalizedString(pair.ids[g_weapon_wheel_enabled != 0]);
     sprintf(buffer, format, label, second);

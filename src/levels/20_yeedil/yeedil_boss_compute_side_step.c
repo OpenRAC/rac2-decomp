@@ -23,7 +23,7 @@ void yeedil_boss_compute_side_step(Moby *object, float *output)
     HeadingReference *reference;
     towardHero = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
         g_hero.motion.pos[1] - object->position[1]);
-    index = state->unk_230;
+    index = (u32)state->path_index;
     heading = fast_arc_tan(g_linked_moby_table[index].point[0] - object->position[0],
         g_linked_moby_table[index].point[1] - object->position[1]);
     if (0.0f < fast_subtract_rotations(towardHero, heading))
@@ -35,5 +35,5 @@ void yeedil_boss_compute_side_step(Moby *object, float *output)
     reference = g_linked_moby_table;
     *(int *)&output[2] = 0;
     output[1] = y;
-    FastVecAdd(output, output, reference[state->unk_230].point);
+    FastVecAdd(output, output, reference[(u32)state->path_index].point);
 }

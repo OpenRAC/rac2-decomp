@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -14,7 +15,7 @@ extern char *g_swamp_patrol_positions __attribute__((sda));
 /* Blend the configured cameras, or orbit the player when either endpoint is absent. */
 void gold_bolt_cam_update(Moby *object)
 {
-    int *state = object->pvars;
+    GoldBolt4688Vars *state = object->pvars;
     Vec4 position, rotation, first, second;
     float weight, heading, value;
     if (object->seq == 1)
@@ -22,7 +23,7 @@ void gold_bolt_cam_update(Moby *object)
     else
         value = 170.0f;
     weight = value * 0.0058823530562222003937f;
-    if (state[1] == -1 || state[2] == -1) {
+    if (state->owner_b == -1 || state->owner_c == -1) {
         heading = FastAddRotations(weight * 0.69813179969787597656f - 0.34906589984893798828f, g_hero.motion.rot[2]);
         position.f[0] = FastCos(heading) * 5.0f;
         position.f[1] = FastSin(heading) * 5.0f;
@@ -33,9 +34,9 @@ void gold_bolt_cam_update(Moby *object)
         rotation.f[2] = FastAddRotations(heading, 3.141590118408203125f);
         rotation.f[1] = weight * -0.17000000178813934326f;
     } else {
-        lerp_vector(&position, g_swamp_patrol_positions + state[1] * 0x80 + 0x30, g_swamp_patrol_positions + state[2] * 0x80 + 0x30, weight);
-        first.q = ((Vec4 *)(g_swamp_patrol_positions + state[1] * 0x80 + 0x70))->q;
-        second.q = ((Vec4 *)(g_swamp_patrol_positions + state[2] * 0x80 + 0x70))->q;
+        lerp_vector(&position, g_swamp_patrol_positions + state->owner_b * 0x80 + 0x30, g_swamp_patrol_positions + state->owner_c * 0x80 + 0x30, weight);
+        first.q = ((Vec4 *)(g_swamp_patrol_positions + state->owner_b * 0x80 + 0x70))->q;
+        second.q = ((Vec4 *)(g_swamp_patrol_positions + state->owner_c * 0x80 + 0x70))->q;
         rotation.f[2] = FastAddRotations(fast_subtract_rotations(second.f[2], first.f[2]) * weight, first.f[2]);
         rotation.f[1] = FastAddRotations(fast_subtract_rotations(second.f[1], first.f[1]) * weight, first.f[1]);
         rotation.f[0] = FastAddRotations(fast_subtract_rotations(second.f[0], first.f[0]) * weight, first.f[0]);

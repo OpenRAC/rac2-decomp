@@ -1,18 +1,6 @@
 #include "common.h"
+#include "pvars/link_watcher.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LinkWatcherVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u16 unk_14;
-    /* 0x16 */ u8 pad_16[0x2A];
-    /* 0x40 */ s32 timer;
-    /* 0x44 */ f32 unk_44;
-} LinkWatcherVars;
 
 extern int fast_dec_word_timer(int *);
 extern void DeleteMoby(void *);
@@ -79,7 +67,7 @@ void link_watcher_update(Moby *moby) {
         break;
     case 1:
         if(!count){
-            if(target && (signed char)((char *)vars)[0x16]!=-1) target->state=((char *)vars)[0x16];
+            if(target && (signed char)vars->unk_16!=-1) target->state=vars->unk_16;
             vars->timer=vars->unk_0C;
             moby->state=2;
         }
@@ -91,7 +79,7 @@ void link_watcher_update(Moby *moby) {
             float total=IntToFloat(vars->unk_0C);
             target->alpha=FloatToInt(vars->unk_44*remaining/total);
         }
-        if(!(vars->unk_08&4) && target && (signed char)((char *)vars)[0x17]!=-1 && (unsigned char)(s8)target->state==(signed char)((char *)vars)[0x17]) moby->state=3;
+        if(!(vars->unk_08&4) && target && (signed char)vars->unk_17!=-1 && (unsigned char)(s8)target->state==(signed char)vars->unk_17) moby->state=3;
         if(!(vars->unk_08&8) && fast_dec_word_timer((int *)&vars->timer)) moby->state=3;
         moby_hit_inside_rectangle(moby,vars);
         break;

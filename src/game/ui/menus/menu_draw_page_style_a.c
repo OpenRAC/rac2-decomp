@@ -1,5 +1,6 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
 
 /*
  * Disassembled at 0x002cd220
@@ -16,9 +17,9 @@ extern void SetupGifPaging(long);
 
 extern void DoGifPaging(void);
 
-unsigned long long menu_draw_page_style_a(void);
+unsigned long long gadgets_page_draw(void);
 
-extern void resident_menu_screen_large_draw_parts(void);
+extern void resident_gadget_screen_draw(void);
 
 void SetupGifPaging(long);
 
@@ -48,69 +49,52 @@ extern void SetupGifPaging(long arg0);
 extern void SetupGifPaging(long param_1);
 
 /* Draws one menu page: sets up the draw state, draws the page contents, and finishes. */
-unsigned long long menu_draw_page_style_a(void)
+unsigned long long gadgets_page_draw(void)
 {
   SetupGifPaging(0);
-  resident_menu_screen_large_draw_parts();
+  resident_gadget_screen_draw();
   DoGifPaging();
   return 0;
 }
 
 /* Does nothing and returns 0. */
-int menu_return_zero_callback_a(void) {
+int gadgets_page_enter(void) {
     return 0;
 }
 
 /* Does nothing and returns 0. */
-int menu_return_zero_callback_b(void) {
+int gadgets_page_leave(void) {
     return 0;
 }
 
-typedef struct {
-    char reserved00[0x14];
-    char *source;
-    int value;
-    char reserved1c[0x118];
-    int fallback;
-} CallbackState;
-extern CallbackState g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern int g_menu_input_flags;
 
 extern void weapon_menu_sync_slots(void);
-extern int resident_menu_update_eight_item_rows(int);
+extern int resident_quick_select_screen_update(int);
 
 /* Handles button input for a menu page: confirm picks the item (or fails if nothing is chosen), back closes the page. */
-int menu_handle_input_with_fallback(void) {
+int quick_select_page_update(void) {
     int result = 0;
     int flags = g_menu_input_flags;
     if (flags & 0x10) {
-        int value;
         weapon_menu_sync_slots();
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            result = -1;
-            goto done;
-        }
-        result = 0;
-done:
-        ;
+        result = menu_go_back();
     } else if (flags & 0x900) {
         weapon_menu_sync_slots();
         result = 1;
     } else {
-        resident_menu_update_eight_item_rows(flags);
+        resident_quick_select_screen_update(flags);
     }
     return result;
 }
 
-extern void resident_radial_menu_draw_alt(void);
+extern void resident_quick_select_screen_draw_alt(void);
 
 /* Draws one menu page in a second style: sets up the draw state, draws the page contents, and finishes. */
-int menu_draw_page_style_b(void) {
+int quick_select_page_draw(void) {
     SetupGifPaging(0);
-    resident_radial_menu_draw_alt();
+    resident_quick_select_screen_draw_alt();
     DoGifPaging();
     return 0;
 }
@@ -128,9 +112,9 @@ extern MenuHighlightState g_menu_highlight_state;
 extern char *g_menu_highlight_base;
 extern int g_menu_highlight_timer;
 extern short g_sequence_active_flag;
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern int menu_get_setting_value(void);
-extern int resident_grid_menu_update(int);
+extern int resident_item_screen_update(int);
 
 /* The same flag dispatch as func_002CD660 between two reads of func_00336EF0, then, when
    D_001A8CFC[0] is set, clears bit 2 of the word at D_0025E284 + 0x10 if the two reads agree,
@@ -138,7 +122,7 @@ extern int resident_grid_menu_update(int);
    otherwise. The unit is built with -frac2-gcse-unsplit-edges (config/cflags.txt): the high
    half of D_0025E2B8 is computed once before the compare, as in retail. */
 /* Handles button input for a menu page like the one above and also keeps the cursor highlight flag and cursor memory up to date. */
-int menu_handle_input_with_highlight(void) {
+int items_page_update(void) {
     int result = 0;
     int cursorBefore;
     int cursorAfter;
@@ -148,21 +132,14 @@ int menu_handle_input_with_highlight(void) {
     cursorBefore = menu_get_setting_value();
     flags = g_menu_input_flags;
     if (flags & 0x10) {
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            result = -1;
-            goto after_first;
-        }
-        result = 0;
+        result = menu_go_back();
     } else if (flags & 0x900) {
         result = 1;
     } else {
-        resident_grid_menu_update(flags);
+        resident_item_screen_update(flags);
     }
 after_first:
-    if (g_resident_data_base[0] == 0)
+    if (g_ui[0] == 0)
         return result;
     cursorAfter = menu_get_setting_value();
     if (cursorBefore == cursorAfter && g_sequence_active_flag == 0 &&
@@ -177,12 +154,12 @@ after_first:
     return result;
 }
 
-extern char *g_resident_data_base[] __attribute__((sda));
-extern int grid_menu_get_selected_text_id(void *);
+extern UiState *g_ui[] __attribute__((sda));
+extern int item_screen_get_selected_text(void *);
 
 /* Points the object at the menu panel data, if a panel exists. */
-int menu_set_object_panel_pointer(char *object) {
-    if (g_resident_data_base[0] != 0)
-        *(void **)(object + 0x34) = grid_menu_get_selected_text_id(g_resident_data_base[0] + 0x39F38);
+int items_page_text_update(char *object) {
+    if (g_ui[0] != 0)
+        *(void **)(object + 0x34) = item_screen_get_selected_text(&g_ui[0]->item_screen);
     return 0;
 }

@@ -1,13 +1,6 @@
 #include "common.h"
+#include "pvars/spark_shot.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkShotVars {
-    /* 0x00 */ u8 pad_00[0x12];
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-} SparkShotVars;
 
 extern void FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),make_hit_descriptor(void *,u8 *,int,void *,float),moby_set_state(u8 *,u8,int),part_l00_spawn_spark_burst_3(void *,int,int),vec_random_direction(float *,float,float),DeleteMoby(u8 *);
 extern int CollLine(void *,void *,int,int,void *),FastDecTimer(void *),math_random_int_below(int);

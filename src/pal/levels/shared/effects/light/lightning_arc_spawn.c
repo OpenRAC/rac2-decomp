@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/wave_line.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -20,7 +21,7 @@ extern void wave_line_reset_effect_pal(char *moby);
 char *lightning_arc_spawn_pal(char *owner)
 {
     Moby *moby = CreateMoby(0x1195);
-    char *vars;
+    WaveLineVars *vars;
     int arc_flags;
     int counter;
     float offset[4];
@@ -30,17 +31,17 @@ char *lightning_arc_spawn_pal(char *owner)
         moby->update_dist = 0xFF;
         vars = moby->pvars;
         arc_flags = g_lightning_arc_flags;
-        *(int *)(vars + 0x18) = -1;
-        *(unsigned short *)(vars + 0x1E) = ((s32)(arc_flags) * 5 + 2) / 6;
+        vars->unk_18 = -1;
+        vars->unk_1E = ((s32)(arc_flags) * 5 + 2) / 6;
         euler_rotation_basis(moby->rot_rows, g_hero.motion.rot);
         counter = g_lightning_arc_counter;
-        *(char **)(vars + 0) = g_lightning_arc_point_buffers + counter * 0xA0;
-        *(char **)(vars + 4) = g_lightning_arc_state_buffers + counter * 0x140;
+        vars->unk_00 = g_lightning_arc_point_buffers + counter * 0xA0;
+        vars->unk_04 = g_lightning_arc_state_buffers + counter * 0x140;
         if ((unsigned int)counter >= 4)
             g_lightning_arc_counter = 0;
         g_lightning_arc_counter = (g_lightning_arc_counter + 1) % 4;
-        *(int *)(vars + 0x24) = g_lightning_arc_value;
-        *(char **)(vars + 0x20) = owner;
+        vars->unk_24 = g_lightning_arc_value;
+        vars->child = owner;
         FastVecScale(offset, g_hero.moby->rot_rows[2], 0.75f);
         FastVecAdd(moby->position, ((char *)&g_hero + 0x90) - 0x10, offset);
         wave_line_reset_effect_pal(moby);

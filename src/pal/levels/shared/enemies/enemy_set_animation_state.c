@@ -39,6 +39,6 @@ void enemy_set_animation_state_pal(Moby *object, int state, int start_frame, int
     if ((data->ride_state || (data->path!=-1 && data->path==data->entry_path)) && state!=15) {
         if (object->next_seq!=14) anim_start_blended_pal(object,14,start_frame,blend_time);
     } else if (object->next_seq!=state) anim_start_blended_pal(object,state,start_frame,blend_time);
-    { char *partner=data->torso;
-    if (partner && *(unsigned char *)(partner + 0x43)!=state) anim_start_blended_pal(partner,state,start_frame,blend_time); }
+    { Moby *partner=data->torso;
+    if (partner && partner->next_seq!=state) anim_start_blended_pal(partner,state,start_frame,blend_time); }
 }

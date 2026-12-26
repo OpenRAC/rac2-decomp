@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/yeedil_bobbing_platform.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilBobbingPlatformVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s32 timer;
-    /* 0x80 */ f32 unk_80;
-} YeedilBobbingPlatformVars;
 
 /* func_PAL_L20_003A1B00, the PAL copy of func_L20_0039EBB8: the same C, where state 0 also scales
    the timer reload at state + 0x78 to 50 Hz when it records the start position. */
@@ -48,7 +39,7 @@ void bobbing_l20_platform_update_pal(Moby *object) {
     switch (object->state) {
     case 0:
         if (flag_set_first_pending(object)) {
-            *(VecQuad *)((unsigned char *)state + 0x60) = *(VecQuad *)object->position;
+            *(VecQuad *)state->unk_60 = *(VecQuad *)object->position;
             state->unk_78 = ((s32)state->unk_78 * 5 + 2) / 6;
         }
         moby_set_state(object, 1, -1);
@@ -56,7 +47,7 @@ void bobbing_l20_platform_update_pal(Moby *object) {
     case 1:
         if (flag_set_first_pending(object)) state->timer = state->unk_78;
         if (fast_dec_word_timer((int *)&state->timer)) moby_set_state(object, 1, -1);
-        *(VecQuad *)object->position = *(VecQuad *)((unsigned char *)state + 0x60);
+        *(VecQuad *)object->position = *(VecQuad *)state->unk_60;
         phase = (float)state->timer / (float)state->unk_78 + state->unk_80;
         high = state->unk_70;
         low = state->unk_74;

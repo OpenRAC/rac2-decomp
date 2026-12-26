@@ -1,13 +1,6 @@
 #include "common.h"
+#include "pvars/spider_bot.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyProbeVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ s32 unk_20;
-} MobyProbeVars;
 
 /* The two small constants this probe reads through $gp, and the world axis
    beside them, which is too large for $gp and is reached with a full address. */
@@ -41,7 +34,7 @@ void moby_probe_surface_and_move(Moby *self)
 {
     float origin[4], total[4], offset[4], rotated[4], quat[4], temp[4];
     float inverse[4], end[4], opposite[4], normal[4], hit[4];
-    MobyProbeVars *state = self->pvars;
+    SpiderBotVars *state = self->pvars;
     int negative, count;
     char *rowD, *rowE;
     float *inverse_ptr, *end_ptr;
@@ -92,7 +85,7 @@ void moby_probe_surface_and_move(Moby *self)
             if (*(char **)(result + 0x18) != 0
                 && *(short *)(*(char **)(*(char **)(result + 0x18) + 0x24) + 0x46) == 5) {
                 self->state = 9;
-                state->unk_20 = 10;
+                state->spider_bot_state = 10;
             }
         }
     }

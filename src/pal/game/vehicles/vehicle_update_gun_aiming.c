@@ -1,23 +1,9 @@
 #include "common.h"
+#include "pvars/timed_ground_actor.h"
 #include "structs/voice.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct VehicleVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 destination[4];
-    /* 0x40 */ f32 normal[4];
-    /* 0x50 */ u8 pad_50[0x1C];
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ s32 unk_70;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ f32 charge;
-} VehicleVars;
 
 /* func_PAL_00331118, the PAL copy of func_0032F598 (src/game/vehicles/vehicle_update_gun_aiming.c): the same C,
    where the impulse scale 0.25f becomes 0.3f, the spin step 0.36651918f becomes 0.43982303f and
@@ -48,7 +34,7 @@ void vehicle_update_gun_aiming_pal(Moby *obj)
     P598 params;
     Vec4 angles, matrix[3], work[8];
     int output;
-    VehicleVars *rec=obj->pvars;
+    TimedGroundActorVars *rec=obj->pvars;
     char *target,*effect,*other;
     float glow_left,glow_right,old_phase_a,old_phase_b;
     moby_transform_joint_to_world(obj,0,&pts[1]);

@@ -1,17 +1,6 @@
 #include "common.h"
+#include "pvars/linked_door.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LinkedDoorVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 pad_18[0x4];
-    /* 0x1C */ void *unk_1C;
-} LinkedDoorVars;
 
 extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_current_map_index[] __attribute__((sda));

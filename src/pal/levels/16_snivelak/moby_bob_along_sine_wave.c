@@ -1,14 +1,9 @@
 #include "names.h"
 /* func_PAL_L16_004164B8, the PAL copy of func_L16_00411368: the same C, where rename func_L16_00412F48 becomes func_PAL_L16_004180B0. */
 #include "common.h"
+#include "pvars/snivelak.h"
 #include "structs/music.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakMobyBobVars {
-    /* 0x00 */ u8 pad_00[0x264];
-    /* 0x264 */ f32 unk_264;
-} SnivelakMobyBobVars;
 
 extern void snd_play_unplayed_voice_line(u8 *, s32, s32);
 extern void RequestVoiceLine(u8 *, s32);
@@ -66,7 +61,7 @@ void group_wake_members(u8 *arg0);
 void moby_bob_along_sine_wave_pal(Moby *moby)
 {
     Moby *self;
-    SnivelakMobyBobVars *state;
+    SnivelakVars *state;
     float bob_height;
     float period = 1e+02f;
 
@@ -76,7 +71,7 @@ void moby_bob_along_sine_wave_pal(Moby *moby)
     if (self->state == 0xD || self->state == 0xF || self->state == 0xE || self->state == 0x11)
         bob_height = 25.0f;
     bob_height = bob_height + FastSin((float)(g_frame_l16_counter % FloatToInt(1e+02f)) / period * 6.2831855f - 3.1415927f);
-    math_step_value_toward_target(&self->position[2], (u8 *)state + 0x268, state->unk_264 + bob_height,
+    math_step_value_toward_target(&self->position[2], &state->unk_268, state->initial_height + bob_height,
                   0.012f, 0.004f, 0.20000002f);
     snivelak_emit_fire_burst_pal(self);
 }
@@ -100,7 +95,6 @@ void moby_bob_along_sine_wave_pal(Moby *moby)
 /* func_L16_00412560 is defined in L16_00412560-g32.c. */
 
 /* func_L16_00412AF0 is defined in L16_00403900-g8.c (this unit has no $gp access for it). */
-
 
 extern MusicStreamState g_music_state;
 /* Asks the engine to load voice line idx, from the first table below 20 and the second from 20 up,

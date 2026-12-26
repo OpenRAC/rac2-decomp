@@ -1,19 +1,7 @@
 #include "common.h"
+#include "pvars/fragment_shockwave.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FragmentShockwaveVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x14];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ f32 radius;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-} FragmentShockwaveVars;
 
 extern char g_aim_target_position[];
 extern f32 g_shockwave_growth_rate __attribute__((sda));
@@ -41,7 +29,7 @@ void fragment_shockwave_update(Moby *self) {
         char *position = self->position;
         qcopy(old,position);
         FastVecAdd(position, position, st);
-        st->unk_08 -= st->unk_24;
+        st->unk_00[2] -= st->speed;
         part_spawn_score_particle(self);
         if (CollLine(old, position, 0, (s32)self->parent, 0)) {
             qcopy(position ,g_aim_target_position);

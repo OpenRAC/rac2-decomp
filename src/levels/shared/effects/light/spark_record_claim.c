@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/spark_records.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkRecordVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ void *unk_08;
-} SparkRecordVars;
-
 
 extern float math_random_float_range(float low, float high);
 extern float math_random_signed_float_range(float low, float high);
@@ -23,7 +16,7 @@ extern char g_spark_l00_records[];
 void spark_record_claim(Moby *owner, char *vel, int life)
 {
     char *base = g_spark_l00_records;
-    SparkRecordVars *info = owner->pvars;
+    SparkRecordsVars *info = owner->pvars;
     char *origin = owner->position;
     char *slot;
     Vec4 pos, offset;

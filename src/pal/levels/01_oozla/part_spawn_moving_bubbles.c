@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/muckdweller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float coll_probe_ground_height_below(void *a0, int a1, float f12);
@@ -16,7 +17,7 @@ extern f32 g_water_l01_height[];
 /* Same body as func_L01_003B4480, with this function's own callees. */
 void part_spawn_moving_bubbles_pal(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    MuckdwellerVars *vars = moby->pvars;
     float pos[4];
     float size;
     int i;
@@ -26,7 +27,7 @@ void part_spawn_moving_bubbles_pal(Moby *moby)
         return;
     {
         u8 *position = moby->position;
-        u8 *velocity = vars + 0x190;
+        u8 *velocity = (u8 *)vars->reaction.velocity;
         i = 0;
         while (i >= 0) {
             *(VecQuad *)pos = *(VecQuad *)position;

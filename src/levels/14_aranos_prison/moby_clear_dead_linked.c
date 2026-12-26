@@ -24,6 +24,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/swinging_mover.h"
 #include "structs/moby.h"
 
 /* Forgets any of the four linked mobys that have died or run out of health. */
@@ -34,7 +35,7 @@ void moby_clear_dead_linked(Moby *moby) {
     s8 *linked_vars;
 
     remaining = 3;
-    slot = (s8 **)((moby->pvars) + 0xE0);
+    slot = (s8 **)((u8 *)((SwingingMoverVars *)moby->pvars) + 0xE0);
     do {
         linked = *slot;
         remaining -= 1;

@@ -1,22 +1,6 @@
 #include "common.h"
+#include "pvars/arachnoid.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaEnemy2Vars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x1C4];
-    /* 0x1E8 */ f32 unk_1E8;
-    /* 0x1EC */ u8 pad_1EC[0x64];
-    /* 0x250 */ f32 unk_250;
-    /* 0x254 */ u8 pad_254[0x1C];
-    /* 0x270 */ f32 roll;
-    /* 0x274 */ u8 pad_274[0x4];
-    /* 0x278 */ u32 unk_278;
-    /* 0x27C */ u8 pad_27C[0x1A];
-    /* 0x296 */ s16 unk_296;
-    /* 0x298 */ s16 unk_298;
-} JobaEnemy2Vars;
 
 extern void aim_get_target_heading_distances(void *, void *, f32 *, f32 *, f32 *);
 extern void moby_set_state(void *, s32, s32);
@@ -62,7 +46,7 @@ static __inline__ void SetAnimation(Moby *moby, s32 animation, s32 mode, s32 ble
     if (moby->next_seq != animation) anim_start_blended(moby, animation, mode, blend);
 }
 /* The two 16-bit counters at +0x278 and +0x27A, read as one value. */
-static __inline__ unsigned long CounterPair(JobaEnemy2Vars *state)
+static __inline__ unsigned long CounterPair(ArachnoidVars *state)
 {
     return state->unk_278;
 }
@@ -71,7 +55,7 @@ static __inline__ unsigned long CounterPair(JobaEnemy2Vars *state)
 /* Runs the enemy's main state machine: waiting, turning, attacking, taking a hit and
    dying, and switches its animations to match. */
 void joba_enemy_update_state_machine(Moby *self) {
-    JobaEnemy2Vars *pvars = self->pvars;
+    ArachnoidVars *pvars = self->pvars;
     u8 target_point[16] __attribute__((aligned(16)));
     u8 work_matrix[64] __attribute__((aligned(16)));
     u8 roll_matrix[48] __attribute__((aligned(16)));
@@ -89,7 +73,7 @@ void joba_enemy_update_state_machine(Moby *self) {
         break;
     case 3:
         if (flag_set_first_pending(self)) { SetAnimation(self,8,0,10); }
-        if (self->anim_flags & MOBY_ANIM_ENDED) moby_set_state(self,self->prev_state,*(s16 *)((u8 *)self->pvars + 0x294));
+        if (self->anim_flags & MOBY_ANIM_ENDED) moby_set_state(self,self->prev_state,((ArachnoidVars *)self->pvars)->sub_state);
         break;
     /* Turn around the arena center. Change height (state 5) when the hero is at about the same
        height as the moby, otherwise attack when in range. */
@@ -117,9 +101,9 @@ void joba_enemy_update_state_machine(Moby *self) {
     case 5:
         if (flag_set_first_pending(self)) {
             self->unk_BC=0; SetAnimation(self,9,0,10);
-            vec_clear_128((u8 *)pvars+0x1E0);
-            if (self->behavior == 2) pvars->unk_1E8=g_joba_move_distance / (f32)g_joba_move_frame_count;
-            else pvars->unk_1E8=-g_joba_move_distance / (f32)g_joba_move_frame_count;
+            vec_clear_128(pvars->unk_1E0);
+            if (self->behavior == 2) pvars->unk_1E0[2]=g_joba_move_distance / (f32)g_joba_move_frame_count;
+            else pvars->unk_1E0[2]=-g_joba_move_distance / (f32)g_joba_move_frame_count;
             pvars->roll=3.1415927410125732f / (f32)g_joba_move_frame_count;
             pvars->unk_298=0;
         } else if (self->unk_BC == 0) {
@@ -136,7 +120,7 @@ void joba_enemy_update_state_machine(Moby *self) {
                 else moby_set_state(self,4,2);
             }
         }
-        FastVecAdd(self->position,self->position,(u8 *)pvars+0x1E0);
+        FastVecAdd(self->position,self->position,pvars->unk_1E0);
         mat_build_direction_roll(work_matrix,self->rot_rows[2],pvars->roll);
         copy_matrix3x4(roll_matrix,work_matrix);
         multiply_matrix3x3(self->rot_rows,roll_matrix,self->rot_rows);
@@ -194,7 +178,7 @@ void joba_enemy_update_state_machine(Moby *self) {
             SetAnimation(self,7,0,3);
             if (*(u16 *)&pvars->unk_278<2 && *(u16 *)((u8 *)pvars + 0x27A)<2) { self->unk_BC=0; pvars->unk_296=0; joba_enemy_set_counters_one(self); }
             else self->unk_BC=3;
-            if (pvars->unk_20<=0) moby_set_state(self,9,-1);
+            if (pvars->info.health<=0) moby_set_state(self,9,-1);
         }
         anim_frame=moby_get_anim_value(self);
         if (self->unk_BC==0 && CounterPair(pvars)==0x10001 && self->seq==7 && anim_frame>32) {
@@ -209,15 +193,15 @@ void joba_enemy_update_state_machine(Moby *self) {
     case 9:
         if (flag_set_first_pending(self)) {
             arena_center=arena_get_center_point(*(s32 *)((u8 *)self + 0xB8));
-            FastVecSub((u8 *)pvars+0x1E0,arena_center,self->position);
-            pvars->unk_1E8=0;
-            vec_scale_to_length((u8 *)pvars+0x1E0,(u8 *)pvars+0x1E0,0.1666666716337204f);
+            FastVecSub(pvars->unk_1E0,arena_center,self->position);
+            pvars->unk_1E0[2]=0;
+            vec_scale_to_length(pvars->unk_1E0,pvars->unk_1E0,0.1666666716337204f);
             *(f32 *)((u8 *)self + 0x48)=g_joba_state_value_a;
             joba_enemy_clear_counters(self);
             *(u16 *)((u8 *)self + 0x34)&=0xEFFF;
         }
-        pvars->unk_1E8-=0.0027777778450399637f;
-        FastVecAdd(self->position,self->position,(u8 *)pvars+0x1E0);
+        pvars->unk_1E0[2]-=0.0027777778450399637f;
+        FastVecAdd(self->position,self->position,pvars->unk_1E0);
         arena_center=arena_get_center_point(*(s32 *)((u8 *)self + 0xB8));
         if (*(f32 *)((u8 *)self + 0x18)<arena_center[2]+5 || !math_random_int_below(0x1C2) || *(u16 *)((u8 *)self + 0x96)>=301) {
             moby_set_anim_type_three(self,0,-1);

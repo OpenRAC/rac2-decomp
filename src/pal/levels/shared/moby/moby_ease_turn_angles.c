@@ -1,15 +1,7 @@
 #include "common.h"
+#include "pvars/hover_tank.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyEaseTurnAnglesVars {
-    /* 0x00 */ u8 pad_00[0x338];
-    /* 0x338 */ f32 base_height;
-    /* 0x33C */ u8 pad_33C[0x4];
-    /* 0x340 */ f32 unk_340;
-    /* 0x344 */ f32 unk_344;
-} MobyEaseTurnAnglesVars;
 
 extern float FastAddRotations(float a, float b);
 extern void math_update_wrapped_angle_offset(char *a0, void *a1, void *a2, f32 f12, f32 f13, f32 f14);
@@ -17,13 +9,13 @@ extern void moby_scale_owner_words_by_angles(char *a0, void *a1, void *a2, f32 f
 
 /* Saves the moby position and eases its turn angles (PAL: 50 Hz rates). */
 void moby_ease_turn_angles_pal(Moby *object) {
-    MobyEaseTurnAnglesVars *frame = object->pvars;
+    HoverTankVars *frame = object->pvars;
     VecQuad *src = (VecQuad *)object->position;
-    VecQuad *dst = (VecQuad *)((char *)frame + 0x330);
+    VecQuad *dst = (VecQuad *)frame->unk_330;
 
     *dst = *src;
     math_update_wrapped_angle_offset(object, (char *)frame + 0x360, (char *)frame + 0x364, 0.2f, 0.010471977f,
-                  frame->base_height);
+                  frame->unk_330[2]);
     moby_scale_owner_words_by_angles(object, (char *)frame + 0x358, (char *)frame + 0x35C, 0.087266474962234497f,
                   0.008726647f, 0.010821043f);
     object->rot[0] = FastAddRotations(frame->unk_340, object->rot[0]);

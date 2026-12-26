@@ -1,9 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/ui_us2.h"
 extern void SetupGifPaging(int);
 extern void DoGifPaging(void);
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(int, int, float, float, float, float, float);
 extern char *GetLocalizedString(int);
 extern int text_draw_centered_small(int,int,u64,char *,int);
@@ -12,7 +13,7 @@ extern int func_001157AC(char *);
 extern int text_measure_width_medium(char *,int);
 extern void menu_draw_text_highlight_frame(int,int);
 extern void menu_draw_scroll_arrows_and_frame(void);
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern int g_screen_width;
 extern float g_menu_alpha_scale;
 extern int g_movie_list_cursor __attribute__((sda));
@@ -20,20 +21,20 @@ extern int g_movie_list_title_y __attribute__((sda));
 extern short g_movie_entries[][3];
 
 /* Draws the movie list with five rows around the cursor, unseen movies as locked text. */
-int movie_list_draw_us2(void) {
+int cinematics_page_draw_us2(void) {
     int i, y, index, color;
     int sprite;
     char *text;
     float depth;
     SetupGifPaging(0);
     depth = 0.0f;
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xD7);
+    sprite = image_table_find(g_ui->images, 0xD7);
     gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, depth);
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xD8);
+    sprite = image_table_find(g_ui->images, 0xD8);
     gfx_draw_scaled_object_two_axes(sprite, 0x60241700, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, depth);
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xD9);
+    sprite = image_table_find(g_ui->images, 0xD9);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, depth);
-    sprite = table_find_by_id(g_resident_data_base + 0x8710, 0xDD);
+    sprite = image_table_find(g_ui->images, 0xDD);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (float)(g_screen_width / 2), (float)g_movie_list_title_y, 1.0f, g_menu_alpha_scale, depth);
     text_draw_centered_small(0xB3, 0x1B, 0x80F0F0F0ULL, GetLocalizedString(0x2CA9), -1);
     text_draw_centered_small(0x161, 0x177, 0x80F0F0F0ULL, GetLocalizedString(0x2BE5), -1);

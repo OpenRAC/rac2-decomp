@@ -1,39 +1,13 @@
 #include "common.h"
+#include "pvars/tumbling_fighter.h"
+#include "pvars/joba_enemy3.h"
+#include "pvars/sliding_part.h"
+#include "pvars/thrown_projectile.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/chain_creature.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlidingPartVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ s32 sound;
-    /* 0x18 */ u8 pad_18[0x8];
-    /* 0x20 */ f32 unk_20[4];
-} SlidingPartVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaEnemyCountVars {
-    /* 0x00 */ u8 pad_00[0x100];
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ f32 unk_104;
-} JobaEnemyCountVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaEnemy3Vars {
-    /* 0x00 */ u8 pad_00[0x200];
-    /* 0x200 */ s32 unk_200;
-    /* 0x204 */ u8 pad_204[0x6C];
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ u8 pad_274[0x8];
-    /* 0x27C */ s32 unk_27C;
-    /* 0x280 */ s16 unk_280;
-    /* 0x282 */ s16 unk_282;
-} JobaEnemy3Vars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct JobaEnemyInitVars {
@@ -57,54 +31,6 @@ typedef struct JobaEnemyInitVars {
     /* 0x284 */ s16 mode;
     /* 0x286 */ s16 active;
 } JobaEnemyInitVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaEnemyResetVars {
-    /* 0x00 */ u8 pad_00[0x270];
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ u8 pad_274[0xE];
-    /* 0x282 */ s16 unk_282;
-} JobaEnemyResetVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaDroneSetupVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x8];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 pad_2F[0x19];
-    /* 0x48 */ u8 unk_48;
-    /* 0x49 */ u8 pad_49[0x1];
-    /* 0x4A */ u8 unk_4A;
-    /* 0x4B */ u8 pad_4B[0x35];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ f32 unk_8C;
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ u8 pad_94[0x18];
-    /* 0xAC */ f32 unk_AC;
-    /* 0xB0 */ f32 unk_B0;
-    /* 0xB4 */ f32 unk_B4;
-    /* 0xB8 */ u8 pad_B8[0xC8];
-    /* 0x180 */ u8 unk_180;
-    /* 0x181 */ u8 pad_181[0x1F];
-    /* 0x1A0 */ f32 unk_1A0;
-    /* 0x1A4 */ s32 unk_1A4;
-    /* 0x1A8 */ u8 pad_1A8[0x4];
-    /* 0x1AC */ f32 unk_1AC;
-    /* 0x1B0 */ u8 pad_1B0[0x8];
-    /* 0x1B8 */ s32 unk_1B8;
-    /* 0x1BC */ u8 pad_1BC[0x65];
-    /* 0x221 */ u8 unk_221;
-    /* 0x222 */ u8 pad_222[0x3F];
-    /* 0x261 */ u8 unk_261;
-    /* 0x262 */ u8 pad_262[0x76];
-    /* 0x2D8 */ s32 unk_2D8;
-    /* 0x2DC */ u8 pad_2DC[0xC];
-    /* 0x2E8 */ s32 unk_2E8;
-} JobaDroneSetupVars;
 
 extern void matrix_mul_vec3(float *, float *, float *);
 extern void func_338398(char *, char *, float, int, int);
@@ -189,15 +115,14 @@ extern void func_32C700();
 
 /* func_L11_00434580 is defined in L11_00432628-g8.c. */
 
-
 /* Spawns a class 0xD1B moby: its position is the first vector of its own state, which then
    takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
-char *SpawnStateVectorMoby(char *obj, void *first_vector, void *second_vector, float value)
+char *SpawnStateVectorMoby(Moby *obj, void *first_vector, void *second_vector, float value)
 {
     VecQuad vectors[2];
     VecQuad *saved = &vectors[1];
     Moby *moby;
-    char *vars;
+    ThrownProjectileVars *vars;
 
     vectors[0] = *(VecQuad *)first_vector;
     *saved = *(VecQuad *)second_vector;
@@ -208,18 +133,16 @@ char *SpawnStateVectorMoby(char *obj, void *first_vector, void *second_vector, f
         moby->in_view = 1;
         moby->state = 0;
         vars = moby->pvars;
-        *(unsigned long long *)&moby->light = *(unsigned long long *)(obj + 0x38);
+        *(unsigned long long *)&moby->light = obj->light;
         qcopy(moby->position, vars);
-        *(VecQuad *)vars = vectors[0];
-        qcopy(vars + 0x20, saved);
-        *(float *)(vars + 0x3C) = value;
-        *(int *)(vars + 0x38) = 0;
-        *(int *)(vars + 0x34) = 0;
+        *(VecQuad *)vars->unk_00 = vectors[0];
+        qcopy(vars->unk_20, saved);
+        vars->unk_3C = value;
+        *(int *)&vars->unk_38 = 0;
+        *(int *)&vars->unk_34 = 0;
     }
     return moby;
 }
-
-
 
 extern void joba_draw_beam_first_stage(char *p, void *q);
 
@@ -279,7 +202,6 @@ void part_l11_spawn_impact_burst(float *pos, int count) {
         if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
     }
 }
-
 
 extern float FastAddRotations(float, float);
 extern float FastCos(float);
@@ -380,13 +302,13 @@ void enemy_count_frames_draw_glow(Moby *obj)
 {
     float tmp[3];
     VecQuad tmp2[2];
-    JobaEnemyCountVars *state;
+    JobaEnemy3Vars *state;
     float second_value, first_value;
 
     tmp2[1] = 0;
     state = obj->pvars;
-    first_value = state->unk_100;
-    second_value = state->unk_104;
+    first_value = state->move.radius;
+    second_value = state->move.clearance;
     *(float *)((char *)&tmp2[1] + 8) = second_value + first_value;
     tmp2[0] = tmp2[1];
     matrix_mul_vec3((float *)tmp2, (float *)tmp2, obj->rot_rows);
@@ -396,7 +318,6 @@ void enemy_count_frames_draw_glow(Moby *obj)
     func_338398(obj, (char *)state + 0x290, 2.5f, 1, 1);
     func_32E480(obj, obj->position, 0x4000000, 1.0f, 1.0f, 1.0f, 0, 1, 0);
 }
-
 
 /* Re-arms the measured stage guard, then clears it. */
 extern int func_002B3BA8_6850(char *, int, float, float, int, int);
@@ -414,14 +335,14 @@ void enemy_update_target_lock(Moby *moby) {
     if (state->unk_282 == 1) {
         state->unk_280 =
             func_002B3BA8_6850(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
-        state->unk_270 = state->unk_200;
+        state->unk_270 = (s32)state->aim.moby;
     } else {
         if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == 0)
             goto done;
         state->unk_282 = 1;
         state->unk_280 =
             func_002B3BA8_6850(moby, state->unk_27C, 100.0f, 100.0f, 0, 0);
-        state->unk_270 = state->unk_200;
+        state->unk_270 = (s32)state->aim.moby;
     }
     return;
 
@@ -493,7 +414,7 @@ extern void moby_set_state(void *, int, int);
 /* Puts the enemy back to rest: drops its target, plays a small puff and sound if it was visible, and resets its flags. */
 void enemy_reset_to_idle(Moby *obj)
 {
-    JobaEnemyResetVars *state = obj->pvars;
+    JobaEnemy3Vars *state = obj->pvars;
 
     if (state->unk_282 == 1) {
         arena_add_waiting_fighter(obj->parent, 0xD37 /* moby class 3383 */);
@@ -516,7 +437,6 @@ void enemy_reset_to_idle(Moby *obj)
 
 /* func_L11_00436B78 is defined in L11_00436B78-flags.c. */
 
-
 /* func_L11_00436F80 is defined in L11_00436F80.c. */
 
 /* func_L11_004375B8 is defined in L11_004375B8.c. */
@@ -535,7 +455,7 @@ extern void chain_creature_update_linked(void *obj);
 /* Runs one frame of the chain creature body: moves the chain points and updates every body segment. */
 void chain_creature_update_body(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ChainCreatureVars *vars = moby->pvars;
     int i;
 
     func_802F8AD0((void *)g_moby_l11_script_data, moby);
@@ -553,7 +473,7 @@ void chain_creature_update_body(Moby *moby)
     if (moby->state_time <= 0xFFFE) {
         (moby->state_time)++;
     }
-    func_80338398(moby, vars + 0x80, 1, 1, 2.5f);
+    func_80338398(moby, (char *)vars + 0x80, 1, 1, 2.5f);
 }
 
 /* Walks the ten measured indices, clearing each record selected through 0x330. */
@@ -686,13 +606,9 @@ void chain_creature_turn_to_face(Moby *obj, char *direction, float rate1, float 
 /* Record `index` of the level's 256-byte record table. */
 #define ROTOR_RECORD(index) ((RotorObject *)(D_L11_001B359C + ((index) << 8)))
 /* The record the object's state lists at `i`, and the one it links to. */
-#define LISTED_RECORD(obj, i) ROTOR_RECORD((obj)->state->records[i])
-#define LINKED_RECORD(obj) ROTOR_RECORD((obj)->state->linked)
 /* The same records for stores, with the addition ordered as retail orders it there. */
 #define STORED_RECORD(index) \
     ((RotorObject *)(((index) << 8) + D_L11_001B359C))
-#define LISTED_STORE(obj, i) STORED_RECORD((obj)->state->records[i])
-#define LINKED_STORE(obj) STORED_RECORD((obj)->state->linked)
 
 /* Updates the positions and orthonormal bases of the ten enabled records. */
 void chain_creature_update_segments(void *object)
@@ -705,21 +621,21 @@ void chain_creature_update_segments(void *object)
         if (state->disabled[i])
             continue;
 
-        qcopy_nc(LISTED_STORE(obj, i)->pos, state->points[i + 1]);
-        FastVecSub(&LISTED_RECORD(obj, i)->basis[0], state->points[i], state->points[i + 1]);
-        LISTED_STORE(obj, i)->basis[0].w = 0;
-        vec_scale_to_length(&LISTED_RECORD(obj, i)->basis[0], &LISTED_RECORD(obj, i)->basis[0], 1.0f);
-        vec_clear_128(&LISTED_RECORD(obj, i)->basis[2]);
-        LISTED_STORE(obj, i)->basis[2].z = 1.0f;
-        FastVecCross(&LISTED_RECORD(obj, i)->basis[1], &LISTED_RECORD(obj, i)->basis[0],
-                      &LISTED_RECORD(obj, i)->basis[2]);
-        LISTED_STORE(obj, i)->basis[1].w = 0;
-        vec_scale_to_length(&LISTED_RECORD(obj, i)->basis[1], &LISTED_RECORD(obj, i)->basis[1], 1.0f);
-        FastVecCross(&LISTED_RECORD(obj, i)->basis[2], &LISTED_RECORD(obj, i)->basis[1],
-                      &LISTED_RECORD(obj, i)->basis[0]);
-        LISTED_STORE(obj, i)->basis[2].w = 0;
-        vec_scale_to_length(&LISTED_RECORD(obj, i)->basis[2], &LISTED_RECORD(obj, i)->basis[2], 1.0f);
-        LISTED_STORE(obj, i)->flags |= 0x100;
+        qcopy_nc(STORED_RECORD((obj)->state->records[i])->pos, state->points[i + 1]);
+        FastVecSub(&ROTOR_RECORD((obj)->state->records[i])->basis[0], state->points[i], state->points[i + 1]);
+        STORED_RECORD((obj)->state->records[i])->basis[0].w = 0;
+        vec_scale_to_length(&ROTOR_RECORD((obj)->state->records[i])->basis[0], &ROTOR_RECORD((obj)->state->records[i])->basis[0], 1.0f);
+        vec_clear_128(&ROTOR_RECORD((obj)->state->records[i])->basis[2]);
+        STORED_RECORD((obj)->state->records[i])->basis[2].z = 1.0f;
+        FastVecCross(&ROTOR_RECORD((obj)->state->records[i])->basis[1], &ROTOR_RECORD((obj)->state->records[i])->basis[0],
+                      &ROTOR_RECORD((obj)->state->records[i])->basis[2]);
+        STORED_RECORD((obj)->state->records[i])->basis[1].w = 0;
+        vec_scale_to_length(&ROTOR_RECORD((obj)->state->records[i])->basis[1], &ROTOR_RECORD((obj)->state->records[i])->basis[1], 1.0f);
+        FastVecCross(&ROTOR_RECORD((obj)->state->records[i])->basis[2], &ROTOR_RECORD((obj)->state->records[i])->basis[1],
+                      &ROTOR_RECORD((obj)->state->records[i])->basis[0]);
+        STORED_RECORD((obj)->state->records[i])->basis[2].w = 0;
+        vec_scale_to_length(&ROTOR_RECORD((obj)->state->records[i])->basis[2], &ROTOR_RECORD((obj)->state->records[i])->basis[2], 1.0f);
+        STORED_RECORD((obj)->state->records[i])->flags |= 0x100;
     }
 }
 
@@ -729,21 +645,21 @@ void chain_creature_update_linked(void *object)
     RotorObject *obj = object;
     RotorState *state = obj->state;
 
-    qcopy_nc(LINKED_STORE(obj)->pos, state->points[11]);
-    FastVecSub(&LINKED_RECORD(obj)->basis[0], state->points[10], state->points[11]);
-    LINKED_STORE(obj)->basis[0].w = 0;
-    vec_scale_to_length(&LINKED_RECORD(obj)->basis[0], &LINKED_RECORD(obj)->basis[0], 1.0f);
-    vec_clear_128(&LINKED_RECORD(obj)->basis[2]);
-    LINKED_STORE(obj)->basis[2].z = 1.0f;
-    FastVecCross(&LINKED_RECORD(obj)->basis[1], &LINKED_RECORD(obj)->basis[0],
-                  &LINKED_RECORD(obj)->basis[2]);
-    LINKED_STORE(obj)->basis[1].w = 0;
-    vec_scale_to_length(&LINKED_RECORD(obj)->basis[1], &LINKED_RECORD(obj)->basis[1], 1.0f);
-    FastVecCross(&LINKED_RECORD(obj)->basis[2], &LINKED_RECORD(obj)->basis[1],
-                  &LINKED_RECORD(obj)->basis[0]);
-    LINKED_STORE(obj)->basis[2].w = 0;
-    vec_scale_to_length(&LINKED_RECORD(obj)->basis[2], &LINKED_RECORD(obj)->basis[2], 1.0f);
-    LINKED_STORE(obj)->flags |= 0x100;
+    qcopy_nc(STORED_RECORD((obj)->state->linked)->pos, state->points[11]);
+    FastVecSub(&ROTOR_RECORD((obj)->state->linked)->basis[0], state->points[10], state->points[11]);
+    STORED_RECORD((obj)->state->linked)->basis[0].w = 0;
+    vec_scale_to_length(&ROTOR_RECORD((obj)->state->linked)->basis[0], &ROTOR_RECORD((obj)->state->linked)->basis[0], 1.0f);
+    vec_clear_128(&ROTOR_RECORD((obj)->state->linked)->basis[2]);
+    STORED_RECORD((obj)->state->linked)->basis[2].z = 1.0f;
+    FastVecCross(&ROTOR_RECORD((obj)->state->linked)->basis[1], &ROTOR_RECORD((obj)->state->linked)->basis[0],
+                  &ROTOR_RECORD((obj)->state->linked)->basis[2]);
+    STORED_RECORD((obj)->state->linked)->basis[1].w = 0;
+    vec_scale_to_length(&ROTOR_RECORD((obj)->state->linked)->basis[1], &ROTOR_RECORD((obj)->state->linked)->basis[1], 1.0f);
+    FastVecCross(&ROTOR_RECORD((obj)->state->linked)->basis[2], &ROTOR_RECORD((obj)->state->linked)->basis[1],
+                  &ROTOR_RECORD((obj)->state->linked)->basis[0]);
+    STORED_RECORD((obj)->state->linked)->basis[2].w = 0;
+    vec_scale_to_length(&ROTOR_RECORD((obj)->state->linked)->basis[2], &ROTOR_RECORD((obj)->state->linked)->basis[2], 1.0f);
+    STORED_RECORD((obj)->state->linked)->flags |= 0x100;
 }
 
 /* func_L11_00438880 lives in L11_00438880-g-g8.c. */
@@ -786,8 +702,8 @@ void chain_creature_fire_projectile(RotorObject *obj)
     if (!FastDecTimer(&state->projectileDelay))
         return;
 
-    moby_transform_joint_to_world(LISTED_RECORD(obj, state->projectileIndex), 0, pos);
-    moby_transform_joint_point(LISTED_RECORD(obj, state->projectileIndex), 0, matrix);
+    moby_transform_joint_to_world(ROTOR_RECORD((obj)->state->records[state->projectileIndex]), 0, pos);
+    moby_transform_joint_point(ROTOR_RECORD((obj)->state->records[state->projectileIndex]), 0, matrix);
     vec_scale_to_length(offset, matrix[2], -0.3f);
     FastVecAdd(pos, pos, offset);
 
@@ -800,7 +716,7 @@ void chain_creature_fire_projectile(RotorObject *obj)
 
     projectile = moby_find_active_in_group(state->projectileClass);
     if (projectile)
-        joba_shot_init(projectile, LISTED_RECORD(obj, state->projectileIndex), obj->fB8,
+        joba_shot_init(projectile, ROTOR_RECORD((obj)->state->records[state->projectileIndex]), obj->fB8,
                           state->f60, pos, velocity, 120, 0.00277777785f, state->f35);
     ++state->projectileIndex;
     state->projectileDelay = 15;
@@ -857,7 +773,7 @@ int chain_creature_follow_path(Moby *object)
     float target[4], direction[4], aim[4], old[4];
     float speed, duration;
 
-    if (!state->unk_324) {
+    if (!state->path) {
         if (state->sound != -1) {
             VoicePoolRow *entry = VOICE_ROW(state->sound);
             if ((char *)entry->voice.moby == object && entry->voice.state)
@@ -871,7 +787,7 @@ int chain_creature_follow_path(Moby *object)
         if ((char *)entry->voice.moby != object || !entry->voice.state)
             state->sound = PlayMobySound(0, 4, object);
     }
-    qcopy(target, (char *)state->unk_324 + state->unk_370 * 16 + 16);
+    qcopy(target, (char *)state->path + state->unk_370 * 16 + 16);
     speed = IntToFloat(state->unk_378);
     duration = IntToFloat(8);
     speed = math_lerp_float(15.0f, 20.0f, (speed - 2.0f) / duration);
@@ -879,7 +795,7 @@ int chain_creature_follow_path(Moby *object)
     FastVecSub(direction, target, object->position);
     vec_scale_to_length((char *)direction, (char *)direction, state->unk_32C);
     FastVecAdd(object->position, object->position, (char *)direction);
-    FastVecSub(old, state->unk_50, object->position);
+    FastVecSub(old, state->aim.position, object->position);
     vec_scale_to_length((char *)old, (char *)old, 1.0f);
     vec_scale_to_length((char *)direction, (char *)direction, 1.0f);
     if (FastVecDot(direction, old) > 0.707f) {
@@ -893,9 +809,9 @@ int chain_creature_follow_path(Moby *object)
     }
     if (fast_vec_dist(object->position, target) < 4.0f)
         (state->unk_370)++;
-    if (state->unk_370 < *(int *)state->unk_324 - 1)
+    if (state->unk_370 < *(int *)state->path - 1)
         return 0;
-    state->unk_324 = 0;
+    state->path = 0;
     if (state->sound != -1) {
         VoicePoolRow *entry = VOICE_ROW(state->sound);
         if ((char *)entry->voice.moby == object && entry->voice.state)
@@ -921,8 +837,6 @@ extern void func_3739C0(int a);
 
 extern RotorPath *g_path_l11_table[];
 
-#define REC_L11_359C(o, t) ((*(int *)(*(char **)((o) + 0x68) + 0x358) << 8) + (int)(t))
-
 /* Releases the object's measured slot and clears the six flags of its record. */
 void chain_creature_clear_sound_flags(Moby *obj)
 {
@@ -944,21 +858,20 @@ void chain_creature_clear_sound_flags(Moby *obj)
         state->sound = -1;
     }
     records = (char *)g_moby_l11_table;
-    *(unsigned short *)(REC_L11_359C((char *)obj, records) + 0x34) |= 0x2;
-    *(unsigned short *)(REC_L11_359C((char *)obj, records) + 0x34) |= 0x4;
-    *(unsigned short *)(REC_L11_359C((char *)obj, records) + 0x34) |= 0x40;
-    *(unsigned short *)(REC_L11_359C((char *)obj, records) + 0x34) &= 0xEFFF;
-    *(unsigned short *)(REC_L11_359C((char *)obj, records) + 0x34) |= 0x1;
-    *(unsigned char *)(REC_L11_359C((char *)obj, records) + 0x31) = 0;
-    *(int *)(REC_L11_359C((char *)obj, (char *)g_moby_l11_table) + 0x98) = 0;
+    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) |= 0x2;
+    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) |= 0x4;
+    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) |= 0x40;
+    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) &= 0xEFFF;
+    *(unsigned short *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x34) |= 0x1;
+    *(unsigned char *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)(records)) + 0x31) = 0;
+    *(int *)(((*(int *)(*(char **)(((char *)obj) + 0x68) + 0x358) << 8) + (int)((char *)g_moby_l11_table)) + 0x98) = 0;
 }
-
 
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */
 /* Returns the next movement state: 3 when the object has a parent holding it, otherwise 4. */
 int chain_creature_pick_move_state(Moby *moby)
 {
-        if (*(int *)(moby->pvars + 0x364))
+        if (((ChainCreatureVars *)moby->pvars)->unk_364)
         return 3;
     return 4;
 }
@@ -975,29 +888,29 @@ extern char g_camera_l11_position[];
 
 /* Sets up the flying drone on its first frame, then each frame handles hits and checks whether the hero is very close. */
 void drone_setup_and_hits(Moby *object) {
-    JobaDroneSetupVars *state = object->pvars;
+    TumblingFighterVars *state = object->pvars;
 
     if (object->state == 0) {
-        state->unk_48 = FloatToInt(15.0f);
-        state->unk_4A = FloatToInt(12.0f);
-        state->unk_1A0 = 1.0f;
-        state->unk_180 = 6;
-        state->unk_1B8 = 2;
-        state->unk_1AC = 0.15f;
-        state->unk_80 = 1.0f;
-        state->unk_84 = 0.4f;
-        state->unk_88 = 0.3f;
-        state->unk_8C = 0.3f;
-        state->unk_90 = 1.5707964897155762f;
-        state->unk_B0 = 0.523598849773407f;
-        state->unk_B4 = 2.0f;
-        state->unk_AC = 0.0027777778450399637f;
-        state->unk_1A4 = 0;
+        state->info.look_range = FloatToInt(15.0f);
+        state->info.look_height = FloatToInt(12.0f);
+        state->reaction.radius = 1.0f;
+        state->reaction.state = 6;
+        state->reaction.behavior = 2;
+        state->reaction.bounce = 0.15f;
+        state->move.radius = 1.0f;
+        state->move.clearance = 0.4f;
+        state->move.max_step_up = 0.3f;
+        state->move.max_step_down = 0.3f;
+        state->move.max_slope = 1.5707964897155762f;
+        state->move.walk_angle = 0.523598849773407f;
+        state->move.arrive_distance = 2.0f;
+        state->move.gravity = 0.0027777778450399637f;
+        *(s32 *)&state->reaction.height = 0;
         moby_set_controller_speed_limits(object, 0.2777777910232544f, 0.3333333432674408f,
                       0.0017453294713050127f, 0.05235988646745682f);
-        if (state->unk_24 == 0) {
-            state->unk_24 = 10;
-            state->unk_20 = 10;
+        if (state->info.max_health == 0) {
+            state->info.max_health = 10;
+            state->info.health = 10;
         }
         if (object->next_seq != 1)
             anim_start_blended(object, 1, 0, 0);
@@ -1005,9 +918,9 @@ void drone_setup_and_hits(Moby *object) {
         drone_kill_with_effects(object);
     }
     if (object->state >= 4)
-        moby_apply_damage_to_object(object, (char *)state + 0x170, 0);
+        moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0);
     if (object->state >= 3 &&
-        state->unk_2E == 2)
+        state->info.morph == 2)
         drone_kill_with_effects(object);
     state->unk_2D8 = weapon_select_aim_target(object, state->unk_2E8,
                                          0, 0, 255.0f, 255.0f);
@@ -1039,7 +952,6 @@ int drone_is_state_at_least_four(Moby *moby)
     return moby->state >= 4;
 }
 
-
 extern void vec_random_direction(float *out, float a, float b);
 extern float math_random_float_range(float a, float b);
 extern void part_spawn_masked_debris(char *self, int mask, float *arg2, unsigned char arg3,
@@ -1050,7 +962,7 @@ extern void moby_detach_manipulator(char *list, char *node);
 /* Spawns the object's jitter effect while its flag byte is set, then retires the state. */
 void drone_kill_with_effects(Moby *obj)
 {
-    JobaDroneSetupVars *state;
+    TumblingFighterVars *state;
     unsigned short flags;
     float v[3];
 

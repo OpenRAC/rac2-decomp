@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/timed_record.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DobboProjectileCheckVars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ f32 unk_1C;
-} DobboProjectileCheckVars;
 
 extern void vec_scale_to_length(void *, void *, float);
 extern void gravity_get_up_direction(void *, void *, int);
@@ -61,7 +56,6 @@ Moby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
     return moby;
 }
 
-
 extern s32 math_random_int_below(s32 a0);
 extern s32 snd_play_from_class_bank(s32 a0, s32 a1, char *a2, s32 a3);
 extern s32 PlayMobySound(s32 a0, s32 a1, char *a2);
@@ -81,7 +75,7 @@ extern void part_start_random_scale_effect_pal(void *, s32, s32);
 
 /* Checks a projectile's path for a hit, queues the impact on the target and explodes the projectile. (PAL) */
 void projectile_check_hit_explode_pal(Moby *moby, u8 *prev_pos) {
-    DobboProjectileCheckVars *vars = moby->pvars;
+    TimedRecordVars *vars = moby->pvars;
     u8 vec[16] __attribute__((aligned(16)));
     u8 ev[0x30] __attribute__((aligned(16)));
     u8 buf[16] __attribute__((aligned(16)));

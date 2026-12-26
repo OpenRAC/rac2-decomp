@@ -1,12 +1,6 @@
 #include "common.h"
+#include "pvars/hoverbike_bomb.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HoverbikeBombVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-} HoverbikeBombVars;
 
 /* func_L11_003DCEB0: a Joba moby's update. State 0 moves it along its velocity and, on a
    func_002761F8 hit, snaps to the hit point and switches to state 1; state 1 counts frames

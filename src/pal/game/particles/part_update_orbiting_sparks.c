@@ -1,13 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/thrown_burst.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartVars {
-    /* 0x00 */ u8 pad_00[0x48];
-    /* 0x48 */ s32 unk_48;
-} PartVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawObjectSpriteEffectsVars {
@@ -31,7 +26,7 @@ void part_update_orbiting_sparks_pal(Moby *owner)
     char *other = (char *)(address + 0x20);
     int remaining = 99;
     char *base = (char *)address;
-    PartVars *data = owner->pvars;
+    ThrownBurstVars *data = owner->pvars;
     do {
         if (*(char **)(position + 0x24) == owner) {
             matrix_mul_vec3(position, base, owner->rot_rows);
@@ -40,7 +35,7 @@ void part_update_orbiting_sparks_pal(Moby *owner)
             *(float *)(position + 0x20) += 0.75398237f;
             if (*(float *)(position + 0x20) >= 6.2831854820251465f) {
                 *(int *)(position + 0x24) = 0;
-                --data->unk_48;
+                --data->player;
             }
         }
         base += 0x40;
@@ -48,7 +43,6 @@ void part_update_orbiting_sparks_pal(Moby *owner)
         position += 0x40;
     } while (--remaining >= 0);
 }
-
 
 extern float IntToFloat(int);
 extern float math_ease_out_quad(float);

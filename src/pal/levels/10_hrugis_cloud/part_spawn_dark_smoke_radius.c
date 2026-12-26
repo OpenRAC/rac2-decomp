@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 /* func_PAL_L10_0041C7A0, the PAL copy of func_L10_00417A38: the same C, where rename-macro func_002BDCE8 becomes func_PAL_002BE9A8; scale (func_00335200(1, 10)); scale func_00335200(40, 70); rename func_003091E8 becomes func_00283248; rename func_003352B8 becomes func_002A78D8; rename func_00335258 becomes func_002A7878; rename func_00309B38 becomes func_00283B98; rename func_0033D090 becomes func_002AF000; rename func_00348DA0 becomes func_PAL_002BE9A8; rename func_00335200 becomes func_002A7820; rename func_00309C90 becomes func_00283CF0; rename func_00309C80 becomes func_00283CE0. */
@@ -22,15 +23,15 @@ extern int FloatToInt(float);
 extern float IntToFloat(int);
 
 /* Spawns one dark smoke particle around an object, thrown away from the camera (PAL copy of part_spawn_dark_smoke_radius, 50 Hz timings). */
-void part_spawn_dark_smoke_radius_pal(char *object, int joint, float radius) {
+void part_spawn_dark_smoke_radius_pal(Moby *object, int joint, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     unsigned char *particle;
     unsigned char *data;
 
-    *(VecQuad *)initial = *(VecQuad *)(object + 0x10);
-    heading = fast_arc_tan(g_effect_camera.position[0] - *(float *)(object + 0x10),
-                            g_effect_camera.position[1] - *(float *)(object + 0x14));
+    *(VecQuad *)initial = *(VecQuad *)object->position;
+    heading = fast_arc_tan(g_effect_camera.position[0] - object->position[0],
+                            g_effect_camera.position[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

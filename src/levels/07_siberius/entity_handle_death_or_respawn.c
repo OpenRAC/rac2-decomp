@@ -1,23 +1,9 @@
 #include "common.h"
+#include "pvars/siberius_group_entity.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntityHandleVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x62];
-    /* 0x88 */ s16 unk_88;
-    /* 0x8A */ u8 pad_8A[0x190];
-    /* 0x21A */ u16 lives_left;
-    /* 0x21C */ u8 pad_21C[0x44];
-    /* 0x260 */ s32 platform;
-    /* 0x264 */ s32 slot;
-} SiberiusEntityHandleVars;
-
 
 extern void SetDeathBits(void *, int, int);
 extern void snd_stop_voice(int);
@@ -36,7 +22,7 @@ extern float g_death_explosion_scale __attribute__((sda));
 /* Handles the entity's death: stops its sound, spawns an explosion and flying pickups, then
    respawns it with one life fewer or removes it. */
 void entity_handle_death_or_respawn(Moby *obj) {
-    SiberiusEntityHandleVars *vars = obj->pvars;
+    SiberiusGroupEntityVars *vars = obj->pvars;
     int slot;
     VoicePoolRow *rec;
     u8 *pos;
@@ -46,7 +32,7 @@ void entity_handle_death_or_respawn(Moby *obj) {
     f32 carry[4] __attribute__((aligned(16)));
     int lives_left;
 
-    if (((u8 *)vars)[0x2E] != 2) {
+    if (vars->info.morph != 2) {
         SetDeathBits(obj, 0, 1);
     }
     slot = vars->slot;
@@ -62,11 +48,11 @@ void entity_handle_death_or_respawn(Moby *obj) {
     burst_pos.q = 0;
     burst_pos.f[2] = 0.5f;
     FastVecAdd(&burst_pos, &burst_pos, pos);
-    SpawnExplosion(&burst_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, vars->platform);
+    SpawnExplosion(&burst_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, (s32)vars->platform);
     FastVecSub(impulse, pos, g_hero.motion.pos);
     impulse[2] = 0.0f;
     vec_set_length_xy(impulse, impulse, 0.06666667f);
-    platform = (u8 *)vars->platform;
+    platform = (u8 *)(s32)vars->platform;
     if (platform != 0) {
         moby_transform_point_by_attachment(obj, platform, pos, carry);
         FastVecAdd(impulse, impulse, carry);
@@ -75,12 +61,12 @@ void entity_handle_death_or_respawn(Moby *obj) {
     lives_left = vars->lives_left - 1;
     vars->lives_left = lives_left;
     if ((s16)lives_left != -1) {
-        vars->unk_88 = 0;
+        vars->reaction.flags = 0;
         obj->collision = 0;
         obj->flags = (obj->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
         moby_set_state(obj, 8, 4);
-        ((u8 *)vars)[0x2E] = 1;
-        vars->unk_20 = vars->unk_24;
+        vars->info.morph = 1;
+        vars->info.health = vars->info.max_health;
     } else {
         DeleteMoby(obj);
     }

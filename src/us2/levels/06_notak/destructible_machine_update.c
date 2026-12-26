@@ -1,19 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/destructible_machine.h"
 #include "structs/moby.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DestructibleMachineVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ u8 pad_70[0xC0];
-    /* 0x130 */ s32 timer;
-} DestructibleMachineVars;
 
 extern void part_spawn_radial_emitters(char *);
 extern void part_spawn_debris_pieces(char *);
@@ -61,10 +51,10 @@ void destructible_machine_update_us2(Moby *obj)
         break;
     case 1:
         if (moby_get_hit((char *)obj, 0x4010000, 0) &&
-            !moby_count_group_not_in_state(d->unk_64, -1) &&
-            !moby_count_group_not_in_state(d->unk_68, -1) &&
-            !moby_count_group_not_in_state(d->unk_6C, -1) &&
-            !moby_count_group_not_in_state(d->unk_60, -1))
+            !moby_count_group_not_in_state(d->unk_064, -1) &&
+            !moby_count_group_not_in_state(d->unk_068, -1) &&
+            !moby_count_group_not_in_state(d->unk_06C, -1) &&
+            !moby_count_group_not_in_state(d->unk_060, -1))
             moby_set_state((char *)obj, 3, -1);
         obj->hit_slot = MOBY_NO_HIT;
         break;

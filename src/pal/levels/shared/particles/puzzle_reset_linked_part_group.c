@@ -1,20 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/challenge_controller.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PuzzleResetLinkedPartGroupVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x104];
-    /* 0x110 */ s32 unk_110;
-    /* 0x114 */ s32 unk_114;
-    /* 0x118 */ s32 unk_118;
-    /* 0x11C */ s32 unk_11C;
-    /* 0x120 */ u8 pad_120[0x10];
-    /* 0x130 */ s32 unk_130;
-} PuzzleResetLinkedPartGroupVars;
 
 typedef struct L02ListSub {
     char pad0[4];
@@ -53,7 +41,7 @@ typedef struct L02SpinObj {
 /* Measured pointer-list starts are accessed without guessing their capacities. */
 void puzzle_reset_linked_part_group_pal(Moby *moby)
 {
-    PuzzleResetLinkedPartGroupVars *parent = moby->pvars;
+    ChallengeControllerVars *parent = moby->pvars;
     Moby **list;
     L02TurnObj **turn;
     L02SpinObj **spin;
@@ -86,7 +74,7 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
 
             sub->f14 = 0;
             (parent->unk_11C) = 0;
-            angle = (float)(parent->unk_08) * (0.020000001f);
+            angle = (float)(parent->unk_008) * (0.020000001f);
             sub->f0C = -1.0f;
             sub->f10 = angle;
             qcopy((char *)turn[j] + 0x10, (char *)sub->f18 + 0x10);

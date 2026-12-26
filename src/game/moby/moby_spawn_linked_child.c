@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -7,7 +8,7 @@
    starts at its position. */
 u8 *moby_spawn_linked_child(u8 *owner, int type) {
     Moby *object;
-    u8 *data;
+    NanotechBallVars *data;
     if ((signed char)owner[0x20] < 0)
         return 0;
     object = CreateMoby(0x326 /* moby class 806 */);
@@ -16,7 +17,7 @@ u8 *moby_spawn_linked_child(u8 *owner, int type) {
         object->update_dist = 0x40;
         object->state = 0;
         object->parent = owner;
-        data[0x57] = type;
+        data->uses_second_colors = type;
         object->collision = 0;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         *(VecQuad *)object->position = *(VecQuad *)(owner + 0x10);

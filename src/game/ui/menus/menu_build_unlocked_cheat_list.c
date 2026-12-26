@@ -26,7 +26,7 @@ extern unsigned char g_cheat_unlocked_flags[] __attribute__((sda));
 extern CheatEntry g_cheat_list[];
 
 /* Builds the list of cheats the player has unlocked from two small lookup tables, and ends the list with a blank entry. */
-int menu_build_unlocked_cheat_list(void)
+int menu_cheat_list_enter(void)
 {
     IdTable ids = g_cheat_id_table;
     StringTable strings = g_cheat_string_table;

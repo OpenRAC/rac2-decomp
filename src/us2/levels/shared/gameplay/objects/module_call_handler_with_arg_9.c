@@ -16,7 +16,7 @@ int module_l00_call_handler_with_arg_9_us2(int a0)
 }
 
 extern int D_L00_001A904C_2 __attribute__((sda));
-extern void radial_menu_destroy(int);
+extern void planet_screen_draw(int);
 
 /* Reads the object base from a shared global and, when it is non-zero, calls the handler at a
  * fixed byte offset in it. */
@@ -25,6 +25,6 @@ void module_l00_call_handler_10_us2(void)
     int value = D_L00_001A904C_2;
 
     if (value != 0)
-        radial_menu_destroy(value + 0x3BA58);
+        planet_screen_draw(value + 0x3BA58);
 }
 

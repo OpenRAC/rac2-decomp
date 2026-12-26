@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/large_spark_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -27,7 +28,7 @@ char *large_spark_trail_create(char *origin, char *direction, VecQuad *position,
     VecQuad local;
     Moby *object;
     char *position_ptr;
-    int *vars;
+    LargeSparkTrailVars *vars;
     char *velocity;
     int lifetime;
     float lifetime_float;
@@ -40,17 +41,17 @@ char *large_spark_trail_create(char *origin, char *direction, VecQuad *position,
         object->in_view = 1;
         object->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         object->state = 0;
-        velocity = (char *)vars + 0x20;
+        velocity = ((char *)vars->unk_20);
         position_ptr = object->position;
         vec_scale_to_length(velocity, direction, 0.33333334f);
         *(VecQuad *)position_ptr = *position;
         vec_scale_to_length(&local, velocity, -0.25f);
-        FastVecAdd((char *)vars + 0x50, origin, &local);
+        FastVecAdd(vars->unk_50, origin, &local);
         lifetime = (int)g_large_spark_trail_lifetime;
-        *(int *)((char *)vars + 0x38) = lifetime;
+        vars->lifetime = lifetime;
         lifetime_float = IntToFloat(lifetime);
-        *(int *)((char *)vars + 0x34) = owner;
-        *(float *)((char *)vars + 0x3C) = 1.0f / lifetime_float;
+        vars->owner = owner;
+        vars->unk_3C = 1.0f / lifetime_float;
         ref_L00_003FCA40_00(position_ptr);
         ref_L00_003FCA40_01(ref_L00_003FCA40_02, object);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/rotating_trigger_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -14,7 +15,7 @@ extern void DeleteMoby(void *);
 /* A trigger that waits to be hit, remembers if a certain object hit it, then bursts and removes itself. */
 void rotating_trigger_burst_update(Moby *obj)
 {
-    int *vars = obj->pvars;
+    RotatingTriggerBurstVars *vars = obj->pvars;
     int state_id = obj->state;
     float offset[4] __attribute__((aligned(16)));
     unsigned char *hit;
@@ -22,7 +23,7 @@ void rotating_trigger_burst_update(Moby *obj)
 
     switch (state_id) {
     case 0:
-        *vars = 0;
+        vars->state_id = 0;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
@@ -31,7 +32,7 @@ void rotating_trigger_burst_update(Moby *obj)
         if (hit != 0) {
             hit_moby = *(unsigned char **)(hit + 0x20);
             if (hit_moby != 0 && *(short *)(hit_moby + 0xAA) == 0x12C4 /* moby class 4804 */) {
-                *vars = state_id;
+                vars->state_id = state_id;
             }
             moby_set_state(obj, 2, -1);
         }
@@ -39,7 +40,7 @@ void rotating_trigger_burst_update(Moby *obj)
         break;
     case 2:
         *(VecQuad *)offset = 0;
-        if (*vars != 0) {
+        if (vars->state_id != 0) {
             offset[0] = -0.16666667f;
         } else {
             offset[0] = 0.16666667f;

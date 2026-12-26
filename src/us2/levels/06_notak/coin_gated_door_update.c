@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/coin_gated.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern char g_request_l06_queue[];
@@ -33,19 +34,19 @@ static __inline__ void joint_step(char *obj,char *joint,int index,float speed,fl
 void coin_gated_door_update_us2(Moby *obj)
 {
     float target[4], origin[4], delta[4];
-    char *s=obj->pvars;
+    CoinGatedVars *s=obj->pvars;
     float speed, yaw, pitch, angle;
     int active;
     switch(obj->state) {
     case 0:
         if(g_door_destroy_flag) goto destroy;
         moby_reset_vars_defaults(obj);
-        if(*(int *)(s + 0x124)) moby_set_state(obj,6,-1);
+        if(s->unk_124) moby_set_state(obj,6,-1);
         else if(g_object_state_flags_c&0x400) moby_set_state(obj,2,-1);
         else moby_set_state(obj,1,-1);
         break;
     case 1:
-        if(IsPointInCuboid(((char *)&g_hero.motion),*(int *)(s + 0x128))) {
+        if(IsPointInCuboid(((char *)&g_hero.motion),s->cuboid_index)) {
             level_apply_index_for_key(obj);
             req_push_queue(g_request_l06_queue,0x4a);
             req_launch_queued(g_request_l06_queue);
@@ -122,7 +123,7 @@ void coin_gated_door_update_us2(Moby *obj)
             }
             module_call_table_handler(180);
         }
-        if(*(int *)(s + 0x120)!=-1) *(unsigned char *)(g_moby_l06_table + ((*(int *)(s + 0x120)<<8)+0xbc))=1;
+        if(s->unk_120!=-1) *(unsigned char *)(g_moby_l06_table + ((s->unk_120<<8)+0xbc))=1;
         MemcardSave(0,-1);
         goto destroy;
     case 6:
@@ -132,8 +133,8 @@ void coin_gated_door_update_us2(Moby *obj)
         break;
     }
     if(obj->state) {
-        if(obj->next_seq==2 && FastDecTimer(s+0x11e)) {
-            *(unsigned short *)(s + 0x11e)=FloatToInt(math_random_float_range(1200,2400));
+        if(obj->next_seq==2 && FastDecTimer(&s->unk_11E)) {
+            s->unk_11E=FloatToInt(math_random_float_range(1200,2400));
             if(obj->next_seq!=3) anim_start_blended(obj,3,0,math_random_int_range(10,20));
         } else if(obj->anim_flags&2) {
             if(obj->next_seq!=2) anim_start_blended(obj,2,0,math_random_int_range(10,20));
@@ -145,17 +146,17 @@ void coin_gated_door_update_us2(Moby *obj)
     if(obj->next_seq==2) {
         active=1;
         if(vec_distance_xy(obj->position,((char *)&g_hero.motion))<8.0f && FastDiffRots(obj->rot[2],fast_arc_tan(g_hero.motion.body_center[0]-obj->position[0],g_hero.motion.body_center[1]-obj->position[1]))<1.5707964897155762f) {
-            if(FastVecLength(((char *)&g_hero.motion)+0x90)>0.01f) *(int *)(s + 0x114)=120;
-            else fast_dec_word_timer(s+0x114);
-        } else if(*(int *)(s + 0x114)) {*(int *)(s + 0x114)=0;qcopy(s+0x100,g_hero.motion.body_center);}
-        if(fast_dec_word_timer(s+0x118)) {
-            *(int *)(s + 0x118)=FloatToInt(math_random_float_range(180,300));
+            if(FastVecLength(((char *)&g_hero.motion)+0x90)>0.01f) s->unk_114=120;
+            else fast_dec_word_timer(&s->unk_114);
+        } else if(s->unk_114) {s->unk_114=0;qcopy(s->unk_100,g_hero.motion.body_center);}
+        if(fast_dec_word_timer(&s->unk_118)) {
+            s->unk_118=FloatToInt(math_random_float_range(180,300));
             angle=FastAddRotations(obj->rot[2],math_random_float_range(-90,90)*0.01745329424738884f);
-            vec_build_spherical_offset(s+0x100,6,angle,math_random_float_range(0,30)*0.01745329424738884f);
-            FastVecAdd(s+0x100,s+0x100,obj->position);
+            vec_build_spherical_offset(s->unk_100,6,angle,math_random_float_range(0,30)*0.01745329424738884f);
+            FastVecAdd(s->unk_100,s->unk_100,obj->position);
         }
-        if(*(int *)(s + 0x114)) {qcopy(target,g_hero.motion.body_center);speed=0.04f;}
-        else qcopy(target,s+0x100);
+        if(s->unk_114) {qcopy(target,g_hero.motion.body_center);speed=0.04f;}
+        else qcopy(target,s->unk_100);
     }
     if(active) {
         qcopy(origin,obj->position);origin[2]+=2;
@@ -166,8 +167,8 @@ void coin_gated_door_update_us2(Moby *obj)
         else if(yaw< -1.5707964897155762f) yaw= -1.5707964897155762f;
         if(pitch>0.523598849773407f) pitch=0.523598849773407f;
         else if(pitch< -0.523598849773407f) pitch= -0.523598849773407f;
-        *(float *)(s + 0x64)=pitch;*(float *)(s + 0x68)=yaw*0.6f;*(float *)(s + 0xe8)=yaw*0.4f;
+        s->pitch=pitch;s->unk_068=yaw*0.6f;s->unk_0E8=yaw*0.4f;
     }
-    if(g_unlocked_item_flags) *(float *)(s + 0x70)=2.75f;
-    joint_step(obj,s,0,speed,0.3f);joint_step(obj,s+0x80,1,speed,0.3f);
+    if(g_unlocked_item_flags) s->unk_070=2.75f;
+    joint_step(obj,s,0,speed,0.3f);joint_step(obj,(char *)s+0x80,1,speed,0.3f);
 }

@@ -1,13 +1,6 @@
 #include "common.h"
+#include "pvars/two_item_trader_npc.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateTwoItemTraderNpcVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0xC];
-    /* 0x80 */ s32 unk_80;
-} UpdateTwoItemTraderNpcVars;
 
 /* func_PAL_L19_00430C78, the PAL copy of func_L19_0042B058: the same C, where the text ids move to 0x132E-0x1334,
    the timers scale to 50 Hz, the two final speeds scale by 1.44, and the price is taken after the movie (states 3
@@ -52,7 +45,7 @@ extern u8 g_request_l19_queue[];
 /* Runs a trader's talk. It offers two purchases, plays a short movie after each, then buys the player's leftover items for bolts. (PAL: 50 Hz timings, price taken after the movie) */
 void UpdateTwoItemTraderNpc_pal(Moby *moby)
 {
-    UpdateTwoItemTraderNpcVars *vars = moby->pvars;
+    TwoItemTraderNpcVars *vars = moby->pvars;
     u8 *linked_moby;
     int remaining;
 

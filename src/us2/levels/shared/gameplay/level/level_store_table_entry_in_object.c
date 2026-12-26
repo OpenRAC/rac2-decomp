@@ -2,13 +2,13 @@
 #include "names.h"
 
 extern int D_L00_001A904C_3 __attribute__((sda));
-extern int grid_menu_get_selected_text_id(int x);
+extern int item_screen_get_selected_text(int x);
 
 /* When the global is set, derives a pointer from it plus a fixed offset, runs it through a callee and stores the result into a field of the argument. */
 int level_l00_store_table_entry_in_object_us2(int *obj)
 {
     if (D_L00_001A904C_3 != 0)
-        obj[13] = grid_menu_get_selected_text_id(D_L00_001A904C_3 + 0x3A000);
+        obj[13] = item_screen_get_selected_text(D_L00_001A904C_3 + 0x3A000);
     return 0;
 }
 

@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "structs/ui_us2.h"
+#include "pvars/spider_bot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern char g_gravity_direction[] __attribute__((section(".sdata")));
@@ -12,7 +14,7 @@ extern int g_surface_probe_skip;
 extern float g_thrown_object_speed __attribute__((sda)), g_vehicle_probe_lift __attribute__((sda)), g_vehicle_probe_radius __attribute__((sda));
 extern int g_hud_timer_a_state __attribute__((sda)), g_thrown_object_timer_init __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
-extern int g_resident_data_base[] MACRO_ADDR;
+extern UiState *g_ui[] MACRO_ADDR;
 extern int g_pad_held_flags[];
 extern char *g_turret_target_moby[] MACRO_ADDR;
 extern char *g_camera_state_ptr[];
@@ -56,7 +58,7 @@ extern int hud_draw_timer(void);
 void spider_bot_update_us2(Moby *spider_bot)
 {
     char old_position[16], ahead_point[16], behind_point[16];
-    char *vars = spider_bot->pvars;
+    SpiderBotVars *vars = spider_bot->pvars;
     Hero *player;
     int i, result;
     float (*randoms)[2];
@@ -90,7 +92,7 @@ void spider_bot_update_us2(Moby *spider_bot)
     switch ((unsigned char)(char)spider_bot->state) {
     case 0: {
         spider_bot->state = 1;
-        *(int *)(vars + 0x18) = 0;
+        *(int *)&vars->unk_18 = 0;
         spider_bot->scale = 0.00025f;
         g_hud_timer_a = 1800;
         spider_bot->collision = 0;
@@ -102,7 +104,7 @@ void spider_bot_update_us2(Moby *spider_bot)
             (*randoms)[1] = math_random_signed_float_range(720.0f, 2160.0f) * 0.0002908882452175021f;
             randoms++;
         } while (i >= 0);
-        if (g_resident_data_base[0]) level_store_value_pair_us2(0, hud_draw_timer);
+        if (g_ui[0]) level_store_value_pair_us2(0, hud_draw_timer);
     }
         /* fall through */
     case 1: {
@@ -112,7 +114,7 @@ void spider_bot_update_us2(Moby *spider_bot)
             ref_US2_L00_003DEAF8_00();
             spider_bot->state = 7;
             helper_set_active_flag();
-            *(int *)(vars + 0x20) = 0;
+            vars->spider_bot_state = 0;
             break;
         }
         spider_bot->scale += 0.01f;
@@ -146,7 +148,7 @@ void spider_bot_update_us2(Moby *spider_bot)
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
             ref_US2_L00_003DEAF8_00();
             spider_bot->state = 9;
-            *(int *)(vars + 0x20) = 0;
+            vars->spider_bot_state = 0;
         }
         break;
     }
@@ -158,16 +160,16 @@ void spider_bot_update_us2(Moby *spider_bot)
         snd_play_on_threshold_cross();
         if (fast_dec_word_timer((char *)&g_hud_timer_a)) {
             spider_bot->state = 9;
-            *(int *)(vars + 0x20) = 10;
+            vars->spider_bot_state = 10;
         }
         if (g_pad_held_flags[0] & 0x20) {
             spider_bot->state = 9;
-            *(int *)(vars + 0x20) = 10;
+            vars->spider_bot_state = 10;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
             ref_US2_L00_003DEAF8_00();
             spider_bot->state = 9;
-            *(int *)(vars + 0x20) = 0;
+            vars->spider_bot_state = 0;
         }
         break;
     }
@@ -203,14 +205,14 @@ void spider_bot_update_us2(Moby *spider_bot)
         if (result == 2) {
             if (weapon_get_group(collision.surface) || collision.surface == 12) {
                 spider_bot->state = 9;
-                *(int *)(vars + 0x20) = 10;
+                vars->spider_bot_state = 10;
             } else {
                 spider_bot->state = result;
                 vec_clear_128(vars);
             }
         } else if (FastVecLength(vars) > 0.4f) {
             spider_bot->state = 9;
-            *(int *)(vars + 0x20) = 10;
+            vars->spider_bot_state = 10;
         }
         break;
     }
@@ -221,7 +223,7 @@ void spider_bot_update_us2(Moby *spider_bot)
         /* fall through */
     case 5: {
         char direction[16];
-        if (fast_dec_word_timer(vars + 0x20)) {
+        if (fast_dec_word_timer(&vars->spider_bot_state)) {
             vec_scale_to_length(direction, spider_bot->rot_rows, 1.0f);
             part_spawn_blast_effect_moby(spider_bot, spider_bot->position, direction, spider_bot->position[2]);
             PlayMobySound(1, 0, spider_bot);
@@ -229,20 +231,20 @@ void spider_bot_update_us2(Moby *spider_bot)
             spider_bot->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode == 2) {
                 ref_US2_L00_003DEAF8_00();
-                *(int *)(vars + 0x20) = 0;
-            } else *(int *)(vars + 0x20) = g_thrown_object_timer_init;
-            *(int *)(vars + 0x24) = 0;
+                vars->spider_bot_state = 0;
+            } else vars->spider_bot_state = g_thrown_object_timer_init;
+            *(int *)&vars->unk_24 = 0;
         }
         break;
     }
     case 6: {
         DamageNearbyMobys(spider_bot);
-        *(float *)(vars + 0x24) += g_thrown_object_speed * (1.0f / 60.0f);
-        if (fast_dec_word_timer(vars + 0x20) && !*(int *)(vars + 0x28)) spider_bot->state = 8;
+        vars->unk_24 += g_thrown_object_speed * (1.0f / 60.0f);
+        if (fast_dec_word_timer(&vars->spider_bot_state) && !vars->unk_28) spider_bot->state = 8;
         break;
     }
     case 7: {
-        if (fast_dec_word_timer(vars + 0x20)) spider_bot->state = 8;
+        if (fast_dec_word_timer(&vars->spider_bot_state)) spider_bot->state = 8;
         break;
     }
     case 8: {

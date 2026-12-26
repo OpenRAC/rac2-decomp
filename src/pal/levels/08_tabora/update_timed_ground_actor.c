@@ -84,7 +84,7 @@ extern void part_queue_ground_shadow(void *, float);
 
 /* Advances launch, grounded movement, falling and teardown states of a timed actor. */
 /* Updates the Turret Spider Bot (moby class 3705): it is launched, moves along the ground, falls, and is removed when its time runs out (PAL version). */
-void update_timed_ground_actor_l08_pal(char *obj)
+void update_timed_ground_actor_l08_pal(Moby *obj)
 {
     /* The query and attachment transform use the same workspace in separate phases. */
     struct {
@@ -92,12 +92,12 @@ void update_timed_ground_actor_l08_pal(char *obj)
         UpdateWorkspace workspace;
         Vec4f rotation;
     } scratch;
-    char *vars = ((Moby *)obj)->pvars;
+    char *vars = obj->pvars;
     int i, hit, action;
     float (*particles)[2];
     Hero *hero;
 
-    if (STATE(obj) >= 2)
+    if (STATE(((char *)obj)) >= 2)
     moby_forward_position_call(obj, g_global_object_vector, 1);
     else
     moby_get_facing_direction(((Moby *)obj)->position, g_global_object_vector);
@@ -123,12 +123,12 @@ void update_timed_ground_actor_l08_pal(char *obj)
         g_global_object_state[0] = 0;
     }
     ForceClaimNotice(6, 0, 1);
-    switch (STATE(obj)) {
+    switch (STATE(((char *)obj))) {
     case 0:
-        STATE(obj) = 1;
+        STATE(((char *)obj)) = 1;
         *(int *)((u8 *)vars + 0x58) = 0;
-        ((Moby *)obj)->scale = 0.00025f;
-        ((Moby *)obj)->collision = 0;
+        obj->scale = 0.00025f;
+        obj->collision = 0;
         particles = g_ring_effect_angles;
         for (i = 97; i >= 0; i--) {
             (*particles)[0] = math_random_angle();
@@ -145,14 +145,14 @@ void update_timed_ground_actor_l08_pal(char *obj)
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_game_l00_mode == 2 || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             ref_L00_003FFBA0_00();
-            STATE(obj) = 7;
+            STATE(((char *)obj)) = 7;
             linked_object_activate_data();
             *(int *)((u8 *)vars + 0x60) = 0;
             break;
         }
-        ((Moby *)obj)->scale += 0.01f;
-        if (((Moby *)obj)->scale > 0.023f)
-            ((Moby *)obj)->scale = 0.023f;
+        obj->scale += 0.01f;
+        if (obj->scale > 0.023f)
+            obj->scale = 0.023f;
         qcopy(&scratch.previous, ((Moby *)obj)->position);
         FastVecAdd(((Moby *)obj)->position, ((Moby *)obj)->position, vars);
         part_steer_effect_direction(g_object_effect_slot[0], vars, 0);
@@ -168,17 +168,17 @@ void update_timed_ground_actor_l08_pal(char *obj)
             ForceClaimNotice(6, 0, 1);
             hero_l08_set_move_state_pal(HERO_STATE_VISIBOMB, 1);
             cam_switch_to_camera_27(((Moby *)obj)->position, ((Moby *)obj)->rot, obj);
-            STATE(obj) = 2;
+            STATE(((char *)obj)) = 2;
             anim_start_blended_pal(obj, 1, 0, 10);
-            *(int *)&((Moby *)obj)->anim_speed = 0;
+            *(int *)&obj->anim_speed = 0;
         }
         break;
     case 2:
-        STATE(obj) = 3;
+        STATE(((char *)obj)) = 3;
         PlayMobySound(2, 0, obj);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
             ref_L00_003FFBA0_00();
-            STATE(obj) = 9;
+            STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
         }
         break;
@@ -189,16 +189,16 @@ void update_timed_ground_actor_l08_pal(char *obj)
         nearby_typed_objects_notify_pal(obj);
         snd_play_on_threshold_crossing();
         if (fast_dec_word_timer(g_global_object_timer)) {
-            STATE(obj) = 9;
+            STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 8;
         }
         if (g_pad_held_flags & 32) {
-            STATE(obj) = 9;
+            STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 8;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
             ref_L00_003FFBA0_00();
-            STATE(obj) = 9;
+            STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 0;
         }
         break;
@@ -226,28 +226,28 @@ void update_timed_ground_actor_l08_pal(char *obj)
         qcopy(vars, &scratch.workspace.query.velocity);
         if (hit == 2) {
             if (weapon_get_group(scratch.workspace.query.surface) || scratch.workspace.query.surface == 12) {
-                STATE(obj) = 9;
+                STATE(((char *)obj)) = 9;
                 *(int *)((u8 *)vars + 0x60) = 8;
             } else {
-                STATE(obj) = 2;
+                STATE(((char *)obj)) = 2;
                 vec_clear_128(vars);
             }
         } else if (FastVecLength(vars) > 0.4f) {
-            STATE(obj) = 9;
+            STATE(((char *)obj)) = 9;
             *(int *)((u8 *)vars + 0x60) = 8;
         }
         break;
     case 9:
-        STATE(obj) = 5;
+        STATE(((char *)obj)) = 5;
         linked_object_activate_data();
         /* fall through */
     case 5:
         if (fast_dec_word_timer(vars + 0x60)) {
             PlayMobySound(1, 0, obj);
             vec_scale_to_length(&scratch.rotation, ((Moby *)obj)->rot_rows, 1.0f);
-            part_spawn_blast_effect_moby_pal(obj, ((Moby *)obj)->position, &scratch.rotation, ((Moby *)obj)->position[2]);
-            STATE(obj) = 6;
-            ((Moby *)obj)->flags |= 0x41;
+            part_spawn_blast_effect_moby_pal(obj, ((Moby *)obj)->position, &scratch.rotation, obj->position[2]);
+            STATE(((char *)obj)) = 6;
+            obj->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_game_l00_mode == 2) {
                 ref_L00_003FFBA0_00();
                 *(int *)((u8 *)vars + 0x60) = 0;
@@ -260,11 +260,11 @@ void update_timed_ground_actor_l08_pal(char *obj)
         QueueRadialMobyImpacts(obj);
         *(float *)((u8 *)vars + 0x64) += g_global_object_timer_rate * 0.020000001f;
         if (fast_dec_word_timer(vars + 0x60) && !*(int *)((u8 *)vars + 0x68))
-            STATE(obj) = 8;
+            STATE(((char *)obj)) = 8;
         break;
     case 7:
         if (fast_dec_word_timer(vars + 0x60))
-            STATE(obj) = 8;
+            STATE(((char *)obj)) = 8;
         break;
     case 8:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
@@ -280,7 +280,7 @@ void update_timed_ground_actor_l08_pal(char *obj)
         DeleteMoby(obj);
         return;
     }
-    if (STATE(obj) >= 2 && g_active_tether_object[0]) {
+    if (STATE(((char *)obj)) >= 2 && g_active_tether_object[0]) {
         copy_matrix_rotation(scratch.workspace.attachment.transform, ((Moby *)obj)->rot_rows);
         mat_get_euler_angles(scratch.workspace.attachment.transform, &scratch.workspace.attachment.angles);
         moby_transform_point_and_rotation_by_parent(obj, g_active_tether_object[0], ((Moby *)obj)->position,
@@ -288,7 +288,7 @@ void update_timed_ground_actor_l08_pal(char *obj)
                      &scratch.workspace.attachment.adjusted);
         euler_rotation_basis(((Moby *)obj)->rot_rows, &scratch.workspace.attachment.adjusted);
     }
-    if ((unsigned int)(STATE(obj) - 2) < 2)
+    if ((unsigned int)(STATE(((char *)obj)) - 2) < 2)
         vehicle_update_gun_aiming_pal(obj);
     gfx_register_final_draw_callback(part_draw_ring_effect_and_trail_pal, obj);
     part_queue_ground_shadow(obj, g_spider_bot_shadow_size);

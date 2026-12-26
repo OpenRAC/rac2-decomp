@@ -33,7 +33,8 @@ void cam_swingshot_update_pal(char *moby)
  char *cfg=&vars->distance;
  TargetCameraFollow *part=&vars->follow;
  char *angle=&vars->yaw;
- char *swing_moby,*best;
+ Moby *swing_moby;
+ char *best;
  Moby *candidate;
  char *turn;
  float height,dist,v,score,closest;
@@ -54,11 +55,11 @@ void cam_swingshot_update_pal(char *moby)
   } else {
    turn=angle+4; best=0; closest=1000.0f;
    swing_moby=g_hero.swing_target_moby;
-   list=g_turn_state_table[*(unsigned char *)(swing_moby+0x21)];
+   list=g_turn_state_table[swing_moby->group];
    if(list) do {
     candidate=g_moby_array_base+(*list&0x7FFF)*0x100;
     if(candidate!=swing_moby && (candidate->oclass==0x323 || candidate->oclass==0x2F6)) {
-     FastVecSub(diff,candidate->position,swing_moby+0x10);
+     FastVecSub(diff,candidate->position,swing_moby->position);
      vec_scale_to_length(unit,diff,1.0f);
      axis[0]=FastCos(g_hero.motion.rot[2]);
      axis[1]=FastSin(g_hero.motion.rot[2]);axis[2]=0.0f;
@@ -67,7 +68,7 @@ void cam_swingshot_update_pal(char *moby)
     }
    } while(*list++>=0);
    if(best) {
-    FastVecSub(diff,best+0x10,swing_moby+0x10);
+    FastVecSub(diff,best+0x10,swing_moby->position);
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,fast_arc_tan(*(float *)diff,*(float *)(diff+4)),turn,0.00125f,0.175f,0.0f);
    } else if(part->use_hero_moby_yaw==1)
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,part->hero_moby->rot[2],turn,0.00125f,0.175f,0.0f);

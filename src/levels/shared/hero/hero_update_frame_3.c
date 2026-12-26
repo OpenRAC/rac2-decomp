@@ -1,6 +1,6 @@
+#include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
 
 /* The hero state block, and the second block the frame counter lives in. Both are
@@ -122,16 +122,16 @@ extern void protopet_choose_anim_if_active(unsigned char *a0);
    func_L18_003F7A88. Retail's loop is not rotated (the test sits below the body); the second
    `q != 0` in the condition keeps the test from being copied in front of the loop. */
 /* Goes through every object in the same group as this one and updates each of them. */
-void group_update_members(unsigned char *object)
+void group_update_members(Moby *object)
 {
     unsigned short *idList;
     unsigned char *member;
 
-    if (object[0x21] == 0xFF)
+    if (object->group == 0xFF)
         return;
-    idList = (unsigned short *)g_condition_target_lists[object[0x21]];
-    while (object[0x21] != 0xFF && object[0x21] <= g_max_l18_group_index && idList != 0 &&
-           ((idList != 0 && (short)idList[-1] >= 0) || idList == (unsigned short *)g_condition_target_lists[object[0x21]])) {
+    idList = (unsigned short *)g_condition_target_lists[object->group];
+    while (object->group != 0xFF && object->group <= g_max_l18_group_index && idList != 0 &&
+           ((idList != 0 && (short)idList[-1] >= 0) || idList == (unsigned short *)g_condition_target_lists[object->group])) {
         member = (unsigned char *)(g_moby_l18_table + ((*idList & 0x7FFF) << 8));
         if (member == 0)
             break;

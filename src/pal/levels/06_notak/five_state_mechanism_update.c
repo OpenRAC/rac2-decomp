@@ -1,17 +1,9 @@
 #include "include_asm.h"
 
-
-
-
-
 #include "common.h"
+#include "pvars/five_mechanism.h"
+#include "pvars/notak_wandering_creature.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorSetVars {
-    /* 0x00 */ u8 pad_00[0x31C];
-    /* 0x31C */ f32 unk_31C;
-} NotakActorSetVars;
 
 extern void moby_set_byte_on_group(int, int);
 extern int fast_dec_word_timer(char *);
@@ -19,7 +11,6 @@ extern void anim_start_blended_pal(char *, int, int, int);
 extern void *D_L06_002E1F00[];
 
 /* func_L06_00420080 is defined in L06_00420080.c. */
-
 
 /* func_L06_00420548 is defined in L06_00420548-g.c. */
 
@@ -33,7 +24,7 @@ void five_state_mechanism_update_pal(char *obj)
 {
     static void *cases[5] = {&&c0, &&c1, &&c2, &&c3, &&c4};
     Moby *moby = obj;
-    char *state;
+    FiveMechanismVars *state;
     unsigned int state_index;
 
     state_index = moby->state;
@@ -43,7 +34,7 @@ void five_state_mechanism_update_pal(char *obj)
     goto done;
 c0:
     moby->state = 1;
-    *(int *)state = 0x4E2;
+    state->unk_00 = 0x4E2;
     goto done;
 c1:
     if (moby->unk_BC == 0)
@@ -78,14 +69,12 @@ c4:
     anim_start_blended_pal(moby, 0, 0, 0);
 tail:
     moby->collision = *(int *)((int)((u8 *)moby->pclass) + 0x10);
-    *(int *)state = 0x4E2;
+    state->unk_00 = 0x4E2;
     moby_set_byte_on_group(moby->group, 0);
     goto done;
 done:
     return;
 }
-
-
 
 extern int func_36C158();
 extern int func_36C1B0(float);
@@ -93,7 +82,7 @@ extern int func_36C1B0(float);
 /* Starts or stops the actor's glow effect. */
 int actor_set_glow_effect_pal(Moby *obj, int unused, int glow_mode)
 {
-    NotakActorSetVars *state = obj->pvars;
+    NotakWanderingCreatureVars *state = obj->pvars;
     int result;
 
     if (glow_mode == 0) {

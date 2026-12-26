@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/pulsing_platform_trigger.h"
 #include "structs/moby.h"
 
 extern s32 FloatToInt(f32 a0);
@@ -23,8 +24,8 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
     f32 offset[4];
     u8 *moby_table = g_moby_l11_table;
     Moby *self = moby_arg;
-    u8 *vars = self->pvars;
-    u8 *target = moby_table + *(s32 *)(vars+8)*256;
+    PulsingPlatformTriggerVars *vars = self->pvars;
+    u8 *target = moby_table + vars->unk_08*256;
     u8 *sound_slot;
     s16 *victims;
     s16 *group_list;
@@ -32,53 +33,53 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
     switch (self->state) {
     case 0:
         self->state = 1;
-        *(f32 *)(vars+0xC) = 3.1415927410125732f;
-        *(s32 *)(vars+0x10) = 0;
+        vars->unk_0C = 3.1415927410125732f;
+        vars->unk_10 = 0;
         g_pulsing_platform_trigger_counter = 0;
-        qcopy(vars+0x20,self->position);
-        *(s32 *)(vars+0x1C) = 0;
+        qcopy(vars->unk_20,self->position);
+        vars->unk_1C = 0;
         /* fall through */
     case 1:
-        if (*(s32 *)vars && *(u8 *)(target+0x20) == 2 &&
-            g_pulsing_platform_trigger_counter == FloatToInt(*(f32 *)(vars+4)*15.0f)) {
+        if (vars->unk_00 && *(u8 *)(target+0x20) == 2 &&
+            g_pulsing_platform_trigger_counter == FloatToInt(vars->unk_04*15.0f)) {
             self->state = 2;
-            *(f32 *)(vars+0xC) = 3.1415927410125732f;
-            *(s32 *)(vars+0x10) = 0;
+            vars->unk_0C = 3.1415927410125732f;
+            vars->unk_10 = 0;
         }
         break;
     case 2: {
         s32 handle;
-        *(f32 *)(vars+0x10) += 0.05235988646745682f;
-        *(f32 *)(vars+0xC) = FastAddRotations(*(f32 *)(vars+0xC),0.05235988646745682f);
-        handle = *(s32 *)(vars+0x30);
+        *(f32 *)&vars->unk_10 += 0.05235988646745682f;
+        vars->unk_0C = FastAddRotations(vars->unk_0C,0.05235988646745682f);
+        handle = vars->handle;
         sound_slot = g_sound_l11_slot_table + handle * 0x70;
         if (*(u8 **)(sound_slot+0x88) != self || !*(u8 *)(sound_slot+0x74))
-            *(s32 *)(vars+0x30) = PlayMobySound(0,4,self);
-        if (*(f32 *)(vars+0x10) >= 6.2831854820251465f) {
+            vars->handle = PlayMobySound(0,4,self);
+        if (*(f32 *)&vars->unk_10 >= 6.2831854820251465f) {
             if (*(u8 *)(target+0x20) != 2) {
                 self->state = 1;
-                if (*(s32 *)(vars+0x30) != -1) {
-                    u8 *sound = g_sound_l11_slot_table + *(s32 *)(vars+0x30)*0x70;
+                if (vars->handle != -1) {
+                    u8 *sound = g_sound_l11_slot_table + vars->handle*0x70;
                     if (*(u8 **)(sound+0x88) == self && *(u8 *)(sound+0x74))
-                        snd_stop_voice(*(s32 *)(vars+0x30));
+                        snd_stop_voice(vars->handle);
                 }
-                *(s32 *)(vars+0x30) = -1;
+                vars->handle = -1;
             }
-            *(s32 *)(vars+0x10) = 0;
-            *(f32 *)(vars+0xC) = 3.1415927410125732f;
-            qcopy(self->position,vars+0x20);
+            vars->unk_10 = 0;
+            vars->unk_0C = 3.1415927410125732f;
+            qcopy(self->position,vars->unk_20);
         } else {
-            vec_scale_to_length(offset,self->rot_rows[1],-(FastCos(*(f32 *)(vars+0xC))+1.0f)*2.2f);
-            FastVecAdd(self->position,offset,vars+0x20);
+            vec_scale_to_length(offset,self->rot_rows[1],-(FastCos(vars->unk_0C)+1.0f)*2.2f);
+            FastVecAdd(self->position,offset,vars->unk_20);
         }
         break;
     }
     }
-    if (*(f32 *)(vars+4) == 1337.0f) {
+    if (vars->unk_04 == 1337.0f) {
         if (*(u8 *)(target+0x20) == 2) {
-            if (*(s32 *)(vars+0x1C) == 0) {
-                *(s32 *)(vars+0x1C) = 1;
-                if (*(s32 *)(vars+0x14) == 255 || (group_list = g_group_id_lists[*(s32 *)(vars+0x14)]) == 0) {
+            if (vars->unk_1C == 0) {
+                vars->unk_1C = 1;
+                if (vars->unk_14 == 255 || (group_list = g_group_id_lists[vars->unk_14]) == 0) {
                     self->state = 4;
                     return;
                 }
@@ -92,7 +93,7 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
                         else if (kind == MOBY_CLASS_JOBIAN_SAUR_BEAST) victim->behavior = 1;
                     }
                 } while (*victims++ >= 0);
-                if (*(s32 *)(vars+0x18) == 255 || (group_list = g_group_id_lists[*(s32 *)(vars+0x18)]) == 0) {
+                if (vars->unk_18 == 255 || (group_list = g_group_id_lists[vars->unk_18]) == 0) {
                     self->state = 4;
                     return;
                 }

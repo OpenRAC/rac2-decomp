@@ -1,17 +1,9 @@
 #include "common.h"
+#include "pvars/trigger_hint.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TriggerHintVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 cuboid_index_04;
-    /* 0x08 */ s32 cuboid_index_08;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-} TriggerHintVars;
 
 extern f32 FastAddRotations(f32, f32);
 extern f32 g_hero_l13_height_limit __attribute__((sda));
@@ -32,30 +24,25 @@ void moby_spin_yaw_pal(Moby *moby) {
     moby->rot[1] = FastAddRotations(moby->rot[1], 0.020943955f);
 }
 
-
 /* Spins the moby around its yaw by 1.2 degrees each frame (alternate copy). */
 void moby_spin_yaw_alt_pal(Moby *moby) {
     moby->rot[1] = FastAddRotations(moby->rot[1], 0.020943955f);
 }
-
 
 /* Spins the moby around its yaw by 2 degrees each frame. */
 void moby_spin_yaw_fast_pal(Moby *moby) {
     moby->rot[1] = FastAddRotations(moby->rot[1], 0.03490659f);
 }
 
-
 /* Spins the moby around its yaw by 1.2 degrees each frame (slow copy). */
 void moby_spin_yaw_slow_pal(Moby *moby) {
     moby->rot[1] = FastAddRotations(moby->rot[1], 0.020943955f);
 }
 
-
 /* Spins the moby around its yaw by 1.2 degrees each frame (small copy). */
 void moby_spin_yaw_small_pal(Moby *moby) {
     moby->rot[1] = FastAddRotations(moby->rot[1], 0.020943955f);
 }
-
 
 extern u8 g_progress_statistics[];
 extern u32 g_frame_counter[] __attribute__((sda));
@@ -101,7 +88,7 @@ void trigger_hint_update_pal(Moby *self)
         }
         break;
     }
-    if (IsPointInCuboid(&g_hero.motion, *(s32 *)state) == 0)
+    if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_00) == 0)
         return;
     timers = g_progress_statistics;
     if (*(u16 *)(timers + 0x1BC) != 0 && !((((int)(g_frame_counter[0]) * 5 + 2) / 6) - *(u32 *)(timers + 0x1C0) > 0x57E40))

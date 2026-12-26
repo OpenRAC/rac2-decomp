@@ -1,8 +1,8 @@
+#include "common.h"
+#include "structs/ui_pal.h"
 #include "structs/hero.h"
-#include "include_asm.h"
-#include "names.h"
 
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern int g_mission_menu_depth __attribute__((sda));
 extern int g_mission_select_enabled __attribute__((sda));
 extern int g_notice_owner;
@@ -12,6 +12,6 @@ extern void circle_menu_draw_pal(void *);
    test, g_hero.move_lock_timer (the halfword counter other units set to 8) must be zero,
    and the callee becomes func_PAL_0033C600 at offset 0x3F860. */
 void module_l00_call_handler_2_pal(void) {
-    if (g_mission_menu_depth != 0 && g_hero.move_lock_timer == 0 && g_notice_owner == 0 && g_mission_select_enabled != 0 && g_resident_data_base != 0)
-        circle_menu_draw_pal(g_resident_data_base + 0x3F860);
+    if (g_mission_menu_depth != 0 && g_hero.move_lock_timer == 0 && g_notice_owner == 0 && g_mission_select_enabled != 0 && g_ui != 0)
+        circle_menu_draw_pal(&g_ui->circle_menu);
 }

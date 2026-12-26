@@ -3,6 +3,7 @@
    burst (ported from func_L06_00402440 / func_L20_00449178). func_0032C700 returns a
    pointer; declared void it swaps the two stack constants of the next call. */
 #include "common.h"
+#include "pvars/burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -24,7 +25,7 @@ extern float g_burst_piece_param_c __attribute__((sda));
 /* a moby's three states: idle, waiting for its model, and burst */
 void burst_update(Moby *obj)
 {
-    char *vars = obj->pvars;
+    BurstVars *vars = obj->pvars;
     float vec[4] __attribute__((aligned(16)));
 
     switch (obj->state) {
@@ -33,7 +34,7 @@ void burst_update(Moby *obj)
         break;
     case 1:
         if (moby_get_hit(obj, 0x4010000, 0) != 0) {
-            if (*(int *)vars == 0)
+            if (vars->unk_00 == 0)
                 moby_set_state(obj, 2, -1);
         }
         obj->hit_slot = MOBY_NO_HIT;

@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/snivelak_turret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakCamVars {
-    /* 0x00 */ u8 pad_00[0x90];
-    /* 0x90 */ f32 unk_90;
-} SnivelakCamVars;
 
 typedef struct { VecQuad angles, matrix[3], position, target; } CameraFollowWorkspace;
 extern float FastAddRotations(float,float);
@@ -23,11 +18,11 @@ extern float g_turret_cam_height_offset __attribute__((sda));
 void cam_update_turret_follow(Moby *object)
 {
     CameraFollowWorkspace local;
-    SnivelakCamVars *state=object->pvars;
+    SnivelakTurretVars *state=object->pvars;
     float height;
     *(VecQuad *)&local.angles=*(VecQuad *)object->rot;
     ((float *)&local.angles)[1]=FastAddRotations(((float *)&local.angles)[1],g_turret_cam_yaw_step);
-    ((float *)&local.angles)[1]=FastAddRotations(((float *)&local.angles)[1],state->unk_90);
+    ((float *)&local.angles)[1]=FastAddRotations(((float *)&local.angles)[1],state->unk_090);
     euler_rotation_basis(local.matrix,&local.angles);
     matrix_mul_vec3(&local.position,&g_turret_cam_position_offset,local.matrix);
     matrix_mul_vec3(&local.target,&g_turret_cam_target_offset,object->rot_rows);

@@ -1,51 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/endako_respawning_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateEndakoRespawningEnemyVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2A];
-    /* 0x50 */ f32 radius;
-    /* 0x54 */ u8 pad_54[0x34];
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ u8 pad_90[0x40];
-    /* 0xD0 */ s32 unk_D0;
-    /* 0xD4 */ u8 pad_D4[0xA4];
-    /* 0x178 */ s16 unk_178;
-    /* 0x17A */ u8 pad_17A[0x76];
-    /* 0x1F0 */ f32 unk_1F0;
-    /* 0x1F4 */ f32 unk_1F4;
-    /* 0x1F8 */ u8 pad_1F8[0xC];
-    /* 0x204 */ s32 unk_204;
-    /* 0x208 */ u8 pad_208[0x88];
-    /* 0x290 */ s32 path;
-    /* 0x294 */ u8 pad_294[0x8];
-    /* 0x29C */ s32 unk_29C;
-    /* 0x2A0 */ s32 unk_2A0;
-    /* 0x2A4 */ s32 unk_2A4;
-    /* 0x2A8 */ s32 cuboid_index;
-    /* 0x2AC */ s32 unk_2AC;
-    /* 0x2B0 */ f32 unk_2B0[4];
-    /* 0x2C0 */ f32 unk_2C0;
-    /* 0x2C4 */ f32 unk_2C4;
-    /* 0x2C8 */ s32 unk_2C8;
-    /* 0x2CC */ u8 pad_2CC[0x4];
-    /* 0x2D0 */ s16 unk_2D0;
-    /* 0x2D2 */ u8 pad_2D2[0x4];
-    /* 0x2D6 */ s16 unk_2D6;
-    /* 0x2D8 */ s32 timer_2D8;
-    /* 0x2DC */ u8 pad_2DC[0x4];
-    /* 0x2E0 */ f32 unk_2E0;
-    /* 0x2E4 */ s32 timer_2E4;
-} UpdateEndakoRespawningEnemyVars;
 
 extern float g_sweeper_bot_speed_fast SDATA(D_L03_001B1BA4) __attribute__((sda));
 extern float g_sweeper_bot_speed_slow SDATA(D_L03_001B1BA0) __attribute__((sda));
@@ -100,7 +60,7 @@ extern void sweeper_bot_update_warning_light(void *);
 
 /* Updates the actor's combat and movement states, including hiding and respawning. */
 void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
-    UpdateEndakoRespawningEnemyVars *vars=moby->pvars;
+    EndakoRespawningEnemyVars *vars=moby->pvars;
     Vec4 position,push_dir;
     float speed,scale,angle;
     int hit;
@@ -114,7 +74,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
             if(!hit) { moby->in_view=0; moby->flags|=1; return; }
             moby->in_view=1; moby->flags&=0xfffe;
         }
-        if(vars->unk_204!=1) {
+        if(vars->aim.found!=1) {
             if(vars->unk_2D6) {
                 moby_set_state(moby,3,1);
                 vars->unk_2D6=0;
@@ -124,21 +84,21 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
         }
         /* Fall through to the active-state transition. */
     case 1:
-        if(vars->unk_204==1) {
+        if(vars->aim.found==1) {
             moby_set_state(moby,5,2);
             if(moby->next_seq) anim_start_blended(moby,0,0,10);
         } else if(vec_distance_xy(moby->position,(&g_hero.motion))>24.0f && vars->unk_2D0==0) moby_set_state(moby,1,0);
         break;
     case 2:
         if(flag_set_second_pending(moby)) { float upper=D_L03_001B1B98_abs[1]; vars->unk_2E0=math_random_signed_float_range(g_sweeper_bot_turn_range,upper)*0.017453294f; }
-        if(vars->unk_204!=1) {
+        if(vars->aim.found!=1) {
             moby_set_state(moby,3,1);
             if(moby->next_seq) anim_start_blended(moby,0,0,10);
             vars->unk_2D0=math_random_int_range(580,600);
         }
         break;
     case 3:
-        hit=moby_dispatch_action_by_kind(moby,(u8 *)vars+0x140);
+        hit=moby_dispatch_action_by_kind(moby,&vars->reaction.fade.timer);
         if(hit&1) {
             matrix_mul_vec3(&position,g_sweeper_bot_local_offset,moby->rot_rows);
             FastVecAdd(&position,&position,moby->position);
@@ -159,7 +119,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
                 moby_set_state(moby,8,4); moby->collision=0; moby->flags=(moby->flags|0x41)&0xefff;
             } else {DeleteMoby(moby);return;}
         } else if(hit&2) {
-            if(vars->unk_204==1) moby_set_state(moby,6,2);
+            if(vars->aim.found==1) moby_set_state(moby,6,2);
             else {moby_set_state(moby,3,1); vars->unk_2D0=math_random_int_range(580,600);}
         }
         break;
@@ -177,15 +137,15 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
         }
         break;
     case 2:
-        if(flag_set_first_pending(moby)) vars->unk_88&=~0x10;
+        if(flag_set_first_pending(moby)) vars->move.flags&=~0x10;
         if((moby_l01_turn_toward_target(moby,&vars->unk_2C0)&0x80)||moby->state_time>300) moby_set_state(moby,1,-1);
         break;
     case 3:
         {
             float heading;
             if(g_hero.state.current==HERO_STATE_RIDE) {
-                u8 *target=g_hero.ship_moby;
-                heading=fast_arc_tan(*(float *)((u8 *)target + 0x10)-moby->position[0],*(float *)((u8 *)target + 0x14)-moby->position[1]);
+                Moby *target=g_hero.ship_moby;
+                heading=fast_arc_tan(target->position[0]-moby->position[0],target->position[1]-moby->position[1]);
             } else {
                 heading=fast_arc_tan(g_hero.motion.pos[0]-moby->position[0],g_hero.motion.pos[1]-moby->position[1]);
             }
@@ -195,7 +155,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
         break;
     case 4:
         if(flag_set_first_pending(moby)) {
-            vars->unk_88|=0x10;
+            vars->move.flags|=0x10;
             speed=math_random_float_range(2.0f,5.0f); angle=math_random_angle();
             vars->unk_2C0=FastCos(angle)*speed;
             vars->unk_2C4=FastSin(angle)*speed; vars->unk_2C8=0;
@@ -206,8 +166,8 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
         {
             float heading;
             if(g_hero.state.current==HERO_STATE_RIDE) {
-                u8 *target=g_hero.ship_moby;
-                heading=fast_arc_tan(*(float *)((u8 *)target + 0x10)-moby->position[0],*(float *)((u8 *)target + 0x14)-moby->position[1]);
+                Moby *target=g_hero.ship_moby;
+                heading=fast_arc_tan(target->position[0]-moby->position[0],target->position[1]-moby->position[1]);
             } else {
                 heading=fast_arc_tan(g_hero.motion.pos[0]-moby->position[0],g_hero.motion.pos[1]-moby->position[1]);
             }
@@ -217,10 +177,10 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
         break;
     case 5:
         if(flag_set_first_pending(moby)) PlayMobySound(5,0,moby);
-        if(fast_dec_word_timer((u8 *)vars+0x2e4) && vars->unk_D0>60) {vars->timer_2E4=60; vars->unk_2E0=-vars->unk_2E0;}
-        angle=fast_arc_tan(vars->unk_1F0-moby->position[0],vars->unk_1F4-moby->position[1]);
+        if(fast_dec_word_timer(&vars->timer_2E4) && vars->move.blocked_frames>60) {vars->timer_2E4=60; vars->unk_2E0=-vars->unk_2E0;}
+        angle=fast_arc_tan(vars->aim.position[0]-moby->position[0],vars->aim.position[1]-moby->position[1]);
         moby_start_effect_from_entry(moby,angle);
-        enemy_aim_toward_target(moby,&vars->unk_1F0,16,vars->unk_2E0,-1.0f,-1.0f);
+        enemy_aim_toward_target(moby,vars->aim.position,16,vars->unk_2E0,-1.0f,-1.0f);
         if(moby->state_time>60 && vec_distance_xy(moby->position,(&g_hero.motion))<scale*speed) {
             moby_set_state(moby,6,-1);
             if(moby->next_seq!=1) anim_start_blended(moby,1,0,10);
@@ -231,14 +191,14 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
             moby_set_state(moby,5,-1); if(moby->next_seq) anim_start_blended(moby,0,0,10);
         } else if(moby->state_time>10) {
             qcopy(&position,moby->position); position.f[2]+=0.25f;
-            coll_sweep_from_object(moby,&position,0x4000001,0,1,0,speed*1.25f,(float)((u8 *)vars)[0x34],1.0f);
+            coll_sweep_from_object(moby,&position,0x4000001,0,1,0,speed*1.25f,(float)vars->info.damage,1.0f);
         }
         {
-            float *target=&vars->unk_1F0;
-            angle=fast_arc_tan(vars->unk_1F0-moby->position[0],vars->unk_1F4-moby->position[1]); moby_start_effect_from_entry(moby,angle);
+            float *target=(f32 *)vars->aim.position;
+            angle=fast_arc_tan(vars->aim.position[0]-moby->position[0],vars->aim.position[1]-moby->position[1]); moby_start_effect_from_entry(moby,angle);
             {
                 float x=target[0];
-                angle=fast_arc_tan(x-moby->position[0],vars->unk_1F4-moby->position[1]);
+                angle=fast_arc_tan(x-moby->position[0],vars->aim.position[1]-moby->position[1]);
                 moby_move_to_target_temp_limits(moby,target,16,angle,-1.0f,-1.0f);
             }
         }
@@ -249,18 +209,18 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
             if(vars->unk_2A0!=-1) {
                 qcopy(&position,D_L03_001B2B0C_gp+vars->unk_2A0*128+0x30);
                 position.f[2]=coll_probe_ground_height_below(&position,0,0.5f); qcopy(&push_dir,&position);
-                push_dir.f[2]+=vars->radius+0.1f;
-                coll_test_point(&push_dir,0,moby,vars->radius);
+                push_dir.f[2]+=vars->move.radius+0.1f;
+                coll_test_point(&push_dir,0,moby,vars->move.radius);
                 if(!g_collision_hit_result || *(s16 *)((u8 *)g_collision_hit_result + 0xaa)!=0xff3) {
-                    moby_set_flag_bit(moby,0); vars->unk_8C=-1; sweeper_bot_reset_delays(moby);moby_set_state(moby,9,-1);
+                    moby_set_flag_bit(moby,0); vars->move.area_path=-1; sweeper_bot_reset_delays(moby);moby_set_state(moby,9,-1);
                     moby->flags=(moby->flags&0xffbe)|0x1000; moby->collision=moby->pclass->collision;
                     if(moby->next_seq)anim_start_blended(moby,0,0,0);
-                    vars->unk_178=0;
-                    coll_sweep_from_object(moby,&push_dir,0x10001,0,1,0,vars->radius,2.0f,1.0f);
+                    vars->reaction.flags=0;
+                    coll_sweep_from_object(moby,&push_dir,0x10001,0,1,0,vars->move.radius,2.0f,1.0f);
                     moby_fuse_linked_objects(moby,&position,g_linked_effect_records[0]+vars->unk_2A0*128+0x70,0,0);
                 } else {vars->timer_2D8=math_random_int_range(10,20);}
             } else if(vec_distance_xy((&g_hero.motion),vars->unk_2B0)>5.0f) {
-                moby_set_flag_bit(moby,0);sweeper_bot_reset_delays(moby); vars->unk_178=0;vars->unk_20=(float)vars->unk_24;
+                moby_set_flag_bit(moby,0);sweeper_bot_reset_delays(moby); vars->reaction.flags=0;vars->info.health=(float)vars->info.max_health;
                 moby_set_state(moby,9,-1);
                 moby->flags=(moby->flags&0xffbe)|0x1000;moby->collision=moby->pclass->collision;
                 if(moby->next_seq)anim_start_blended(moby,0,0,0);
@@ -274,7 +234,7 @@ void UpdateEndakoRespawningEnemy_us2(Moby *moby) {
         position.q=0;position.f[0]=6.0f;position.f[3]=1.0f;
         transform_vector(&position,&position,g_linked_effect_records[0]+vars->unk_2A0*128);
         moby_l01_turn_toward_target(moby,&position);
-        if(path_check_point_reached(moby)) {vars->unk_8C=vars->path;moby_set_state(moby,5,2);}
+        if(path_check_point_reached(moby)) {vars->move.area_path=vars->path;moby_set_state(moby,5,2);}
         break;
     }
     sweeper_bot_update_warning_light(moby);

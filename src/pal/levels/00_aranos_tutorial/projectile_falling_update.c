@@ -1,30 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/aranos_projectile_falling.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ProjectileL00FallingUpdateVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x8];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 timer;
-    /* 0x1C */ s32 unk_1C;
-} ProjectileL00FallingUpdateVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ProjectileL00BouncingUpdateVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 timer;
-    /* 0x1C */ s32 unk_1C;
-} ProjectileL00BouncingUpdateVars;
 
 typedef struct { char pad[0x18]; char *hit; int count; Vec4 point; char gap[0x10]; Vec4 normal; } Collision;
 extern u8 g_item_slot_to_record[];
@@ -65,7 +48,7 @@ void projectile_l00_falling_update_pal(Moby *moby) {
         HitInfo packet;
         Vec4 position, spread;
     } frame;
-    ProjectileL00FallingUpdateVars *vars = moby->pvars;
+    AranosProjectileFallingVars *vars = moby->pvars;
     char *position = moby->position;
     int i, lifetime;
     float angle, speed;
@@ -83,7 +66,7 @@ void projectile_l00_falling_update_pal(Moby *moby) {
     part_emit_sparkle_pal(moby);
     frame.packet.source = moby;
     frame.packet.flags = 0x830000;
-    if (vars->timer < 0xF2)
+    if (vars->timer_18 < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
@@ -131,7 +114,7 @@ void projectile_l00_falling_update_pal(Moby *moby) {
             hit = collision->hit;
             if (hit) {
                 Collision *reread;
-                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0) && vars->timer > 0xF1)
+                if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0) && vars->timer_18 > 0xF1)
                     goto finish;
                 reread = &g_collision_result;
                 model = reread->hit;
@@ -152,7 +135,7 @@ void projectile_l00_falling_update_pal(Moby *moby) {
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(&vars->timer)) {
+    } else if (fast_dec_word_timer(&vars->timer_18)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
@@ -162,7 +145,6 @@ finish:
         part_spawn_big_explosion_pal(moby, &frame.velocity, &frame.normal);
     }
 }
-
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
@@ -176,7 +158,7 @@ void projectile_l00_bouncing_update_pal(Moby *moby) {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
     } frame;
-    ProjectileL00BouncingUpdateVars *vars = moby->pvars;
+    AranosProjectileFallingVars *vars = moby->pvars;
     char *position = moby->position;
     char *hit;
     Collision *collision;
@@ -192,7 +174,7 @@ void projectile_l00_bouncing_update_pal(Moby *moby) {
     part_spawn_random_bubble_pal(moby);
     frame.packet.source = moby;
     frame.packet.flags = 0x830000;
-    if (vars->timer < 0xF2)
+    if (vars->timer_18 < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage = (&g_weapon_l00_table[g_bouncing_weapon_index])->damage;
@@ -210,7 +192,7 @@ void projectile_l00_bouncing_update_pal(Moby *moby) {
         if (hit) {
             Collision *reread;
             char *model;
-            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0) && vars->timer >= 0xF2)
+            if ((hit == g_hero.moby || *(short *)(hit + 0xAA) == 0xC0) && vars->timer_18 >= 0xF2)
                 goto finish;
             reread = &g_collision_result;
             model = reread->hit;
@@ -235,7 +217,7 @@ void projectile_l00_bouncing_update_pal(Moby *moby) {
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (fast_dec_word_timer(&vars->timer)) {
+    } else if (fast_dec_word_timer(&vars->timer_18)) {
         moby->unk_BC = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }

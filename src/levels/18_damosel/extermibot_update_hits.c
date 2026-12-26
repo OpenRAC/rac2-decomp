@@ -52,12 +52,12 @@ void extermibot_update_hits(Moby *object)
             *(s32 *)(hit + 0x2C) = 0;
     }
     savedAnim = object->prev_state;
-    if (moby_apply_damage_to_object(object, (u8 *)state + 0x50, 0)) {
+    if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0)) {
         if (object->prev_state == 0xD || object->prev_state == 9 || object->prev_state == 0xA || object->prev_state == 0xB ||
             object->prev_state == 0xC || object->prev_state == 5)
             object->prev_state = savedAnim;
-        health = state->health[0];
-        if (state->target_7C0 == 0) {
+        health = state->info.health;
+        if ((void *)state->target_7C0 == 0) {
             if (health <= 0.0f) {
                 SetDeathBits(object, 0, 3);
                 extermibot_destroy_piece_and_parts(object);
@@ -65,50 +65,50 @@ void extermibot_update_hits(Moby *object)
             }
         }
         if (health <= 0.0f && math_random_int_below(7) == 0) {
-            state->health[0] = 8.0f;
+            state->info.health = 8.0f;
             object->collision = object->pclass->collision;
             moby_set_state(object, 0xE, -1);
-            state->unk_88 = 0;
-            ((u8 *)state)[0x6A] = 0;
+            state->reaction.flags = 0;
+            state->reaction.phase = 0;
         } else {
             extermibot_set_anim_on_parts(object, object->next_seq, 0, 3);
         }
         extermibot_release_all_group_pieces(object);
     }
     object->hit_slot = MOBY_NO_HIT;
-    if (state->unk_188 != 0 && *(s16 *)(((u8 *)state->unk_188) + 0xAA) == 0xF59 /* moby class 3929 */) {
+    if ((void *)state->move.ground_moby != 0 && *(s16 *)(((u8 *)(void *)state->move.ground_moby) + 0xAA) == 0xF59 /* moby class 3929 */) {
         SetDeathBits(object, 0, 3);
         extermibot_destroy_piece_and_parts(object);
     }
-    if (state->target_7C0 != 0) {
-        part_spawn_damage_debris(state->target_7C0, *(u8 **)(((u8 *)state->target_7C0) + 0x68) + 0x20, state->health);
-        if (!(*(u16 *)(((u8 *)state->target_7C0) + 0x7C) & 2) && state->unk_7C4 == 0) {
-            u8 *newPart = CreateMoby(0xF0C /* moby class 3852 */);
-            state->unk_7C4 = newPart;
+    if ((void *)state->target_7C0 != 0) {
+        part_spawn_damage_debris((void *)state->target_7C0, *(u8 **)(((u8 *)(void *)state->target_7C0) + 0x68) + 0x20, &state->info.health);
+        if (!(*(u16 *)(((u8 *)(void *)state->target_7C0) + 0x7C) & 2) && (void *)state->child_7C4 == 0) {
+            Moby *newPart = CreateMoby(0xF0C /* moby class 3852 */);
+            state->child_7C4 = newPart;
             if (newPart != 0) {
-                newPart[0x30] = object->update_dist;
-                *(u16 *)(((u8 *)state->unk_7C4) + 0x32) = (u16)object->draw_dist;
-                *(long *)(((u8 *)state->unk_7C4) + 0x38) = object->light;
-                func_002A0F48(state->unk_7C4);
-                *(s32 *)(((u8 *)state->unk_7C4) + 0x98) = 0;
-                if ((((u8 *)state->unk_7C4))[0x43] != 0x14)
-                    anim_start_blended(state->unk_7C4, 0x14, 0, 3);
-                *(u16 *)(((u8 *)state->unk_7C4) + 0x34) |= 6;
-                *(u16 *)(((u8 *)state->unk_7C4) + 0x34) |= object->flags & MOBY_MIRRORED;
-                *(float *)(((u8 *)state->unk_7C4) + 0x2C) =
-                    *(float *)(*(u8 **)(((u8 *)state->unk_7C4) + 0x24) + 0x24) * state->unk_7E8;
+                newPart->update_dist = object->update_dist;
+                *(u16 *)(((u8 *)(void *)state->child_7C4) + 0x32) = (u16)object->draw_dist;
+                *(long *)(((u8 *)(void *)state->child_7C4) + 0x38) = object->light;
+                func_002A0F48((void *)state->child_7C4);
+                *(s32 *)(((u8 *)(void *)state->child_7C4) + 0x98) = 0;
+                if ((((u8 *)(void *)state->child_7C4))[0x43] != 0x14)
+                    anim_start_blended((void *)state->child_7C4, 0x14, 0, 3);
+                *(u16 *)(((u8 *)(void *)state->child_7C4) + 0x34) |= 6;
+                *(u16 *)(((u8 *)(void *)state->child_7C4) + 0x34) |= object->flags & MOBY_MIRRORED;
+                *(float *)(((u8 *)(void *)state->child_7C4) + 0x2C) =
+                    *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C4) + 0x24) + 0x24) * state->unk_7E8;
             } else {
                 extermibot_destroy_piece_and_parts(object);
             }
         }
-        if (state->target_7C0 != 0) {
+        if ((void *)state->target_7C0 != 0) {
             get_moby_color(object, &red, &green, &blue);
-            set_moby_color(state->target_7C0, red, green, blue);
+            set_moby_color((void *)state->target_7C0, red, green, blue);
         }
     }
-    if (state->unk_7C4 != 0) {
+    if ((void *)state->child_7C4 != 0) {
         get_moby_color(object, &red, &green, &blue);
-        set_moby_color(state->unk_7C4, red, green, blue);
+        set_moby_color((void *)state->child_7C4, red, green, blue);
     }
     if (state->unk_7F4 != -1) {
         state->unk_7F6 = 0;
@@ -128,9 +128,9 @@ void extermibot_update_hits(Moby *object)
     if (object->position[2] < 90.0f ||
         (state->unk_800 != -1.0f && object->position[2] < state->unk_800))
         extermibot_destroy_piece_and_parts(object);
-    if (((u8 *)state)[0x2E] == 2)
+    if (state->info.morph == 2)
         extermibot_destroy_piece_and_parts(object);
-    if (state->health[0] <= 0.0f) {
+    if (state->info.health <= 0.0f) {
         if (object->state != 0xD)
             extermibot_destroy_piece_and_parts(object);
     }
@@ -145,14 +145,14 @@ void extermibot_update_hits(Moby *object)
     if (state->unk_7E8 < 1.5f) {
         state->unk_7E8 = state->unk_7E8 + 0.01f;
         object->scale = object->pclass->scale * state->unk_7E8;
-        if (state->target_7C0 != 0)
-            *(float *)(((u8 *)state->target_7C0) + 0x2C) =
-                *(float *)(*(u8 **)(((u8 *)state->target_7C0) + 0x24) + 0x24) * state->unk_7E8;
-        if (state->unk_7C4 != 0)
-            *(float *)(((u8 *)state->unk_7C4) + 0x2C) =
-                *(float *)(*(u8 **)(((u8 *)state->unk_7C4) + 0x24) + 0x24) * state->unk_7E8;
-        if (state->unk_7C8 != 0)
-            *(float *)(((u8 *)state->unk_7C8) + 0x2C) =
-                *(float *)(*(u8 **)(((u8 *)state->unk_7C8) + 0x24) + 0x24) * state->unk_7E8;
+        if ((void *)state->target_7C0 != 0)
+            *(float *)(((u8 *)(void *)state->target_7C0) + 0x2C) =
+                *(float *)(*(u8 **)(((u8 *)(void *)state->target_7C0) + 0x24) + 0x24) * state->unk_7E8;
+        if ((void *)state->child_7C4 != 0)
+            *(float *)(((u8 *)(void *)state->child_7C4) + 0x2C) =
+                *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C4) + 0x24) + 0x24) * state->unk_7E8;
+        if ((void *)state->child_7C8 != 0)
+            *(float *)(((u8 *)(void *)state->child_7C8) + 0x2C) =
+                *(float *)(*(u8 **)(((u8 *)(void *)state->child_7C8) + 0x24) + 0x24) * state->unk_7E8;
     }
 }

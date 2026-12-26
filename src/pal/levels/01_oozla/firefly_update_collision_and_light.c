@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 extern void moby_update_floor_and_ceiling_heights(void *);
@@ -22,18 +23,18 @@ void firefly_update_collision_and_light_pal(Moby *moby)
     float effect_position[4] __attribute__((aligned(16)));
     float *moby_position;
     int contact, active;
-    weapon_select_aim_target(moby, *(int *)(state + 0x29c), 0, 0, *(float *)(state + 0x22c), 0.0f);
+    weapon_select_aim_target(moby, ((MutantFireflyVars *)state)->unk_29C, 0, 0, ((MutantFireflyVars *)state)->range, 0.0f);
     moby_update_floor_and_ceiling_heights(moby);
     moby->scale = *(float *)((u8 *)moby->pclass + 0x24) * 1.25f;
-    contact = moby_apply_damage_to_object_pal(moby, state + 0x50, 0);
+    contact = moby_apply_damage_to_object_pal(moby, &((MutantFireflyVars *)state)->reaction.fade.timer, 0);
     if (contact) {
-        if (*(float *)(state + 0x20) <= 0.0f) *(int *)(state + 0xcc) = -1;
+        if (((MutantFireflyVars *)state)->info.health <= 0.0f) ((MutantFireflyVars *)state)->reaction.area_path = -1;
         moby_release_attack_slot(moby);
         moby_trigger_linked_groups(moby);
-        effect = *(u8 **)(state + 0x290);
+        effect = ((MutantFireflyVars *)state)->unk_290;
         if (effect && effect + 0x20 && effect[0] == 0x57) {
             *(int *)(effect + 0x20) = 0;
-            *(u8 **)(state + 0x290) = 0;
+            ((MutantFireflyVars *)state)->unk_290 = 0;
         }
     }
     moby_position = (float *)moby->position;
@@ -42,41 +43,41 @@ void firefly_update_collision_and_light_pal(Moby *moby)
     sphere[3] = 4.0f;
     if ((active || fast_bsphere_check(sphere, (float)moby->draw_dist) != -1)
         && (unsigned int)(moby->state - 2) < 7) {
-        if (*(short *)(state + 0x202) == -1) {
+        if (((MutantFireflyVars *)state)->unk_202 == -1) {
             qcopy(effect_position, moby_position);
             effect_position[2] += 1.0f;
-            *(float *)(state + 0x204) = 0.012f;
-            *(short *)(state + 0x202) = part_l00_alloc_effect_slot_2(effect_position, 4.0f, 0.0f, 0.012f, 0.010799999f, 0.0036000002f);
+            ((MutantFireflyVars *)state)->unk_204 = 0.012f;
+            ((MutantFireflyVars *)state)->unk_202 = part_l00_alloc_effect_slot_2(effect_position, 4.0f, 0.0f, 0.012f, 0.010799999f, 0.0036000002f);
         } else {
-            *(float *)(state + 0x204) += 0.012f;
-            if (*(float *)(state + 0x204) > 1.0f) *(float *)(state + 0x204) = 1.0f;
-            entry = g_dynamic_light_table + *(short *)(state + 0x202) * 32;
-            *(float *)(entry + 0) = *(float *)(state + 0x204);
-            *(float *)(entry + 4) = *(float *)(state + 0x204) * 0.9f;
-            *(float *)(entry + 8) = *(float *)(state + 0x204) * 0.3f;
+            ((MutantFireflyVars *)state)->unk_204 += 0.012f;
+            if (((MutantFireflyVars *)state)->unk_204 > 1.0f) ((MutantFireflyVars *)state)->unk_204 = 1.0f;
+            entry = g_dynamic_light_table + ((MutantFireflyVars *)state)->unk_202 * 32;
+            *(float *)(entry + 0) = ((MutantFireflyVars *)state)->unk_204;
+            *(float *)(entry + 4) = ((MutantFireflyVars *)state)->unk_204 * 0.9f;
+            *(float *)(entry + 8) = ((MutantFireflyVars *)state)->unk_204 * 0.3f;
             *(float *)(entry + 0x10) = moby->position[0];
             *(float *)(entry + 0x14) = moby->position[1];
             *(float *)(entry + 0x18) = moby->position[2] + 1.0f;
         }
-        if (*(u8 **)(state + 0x290) == 0)
-            *(u8 **)(state + 0x290) = CreateAttachedType57Effect(210000.0f, moby, 0x40105070, -1);
+        if (((MutantFireflyVars *)state)->unk_290 == 0)
+            ((MutantFireflyVars *)state)->unk_290 = CreateAttachedType57Effect(210000.0f, moby, 0x40105070, -1);
     } else {
-        effect = *(u8 **)(state + 0x290);
+        effect = ((MutantFireflyVars *)state)->unk_290;
         if (effect && effect[0] == 0x57 && effect + 0x20) {
             *(int *)(effect + 0x20) = 0;
-            *(u8 **)(state + 0x290) = 0;
+            ((MutantFireflyVars *)state)->unk_290 = 0;
         }
-        if (*(short *)(state + 0x202) != -1) moby_free_glow_light(moby);
+        if (((MutantFireflyVars *)state)->unk_202 != -1) moby_free_glow_light(moby);
     }
-    if (moby->state >= 6 && fast_dec_word_timer((int *)(state + 0x258))) {
-        if (*(float *)(state + 0x24c) > 0.5f) *(float *)(state + 0x24c) = math_random_float_range(0.0f, 0.4f);
-        else *(float *)(state + 0x24c) = math_random_float_range(0.6f, 1.0f);
-        *(int *)(state + 0x258) = ((s32)(math_random_int_range(45, 150)) * 5 + 2) / 6;
+    if (moby->state >= 6 && fast_dec_word_timer((int *)&((MutantFireflyVars *)state)->timer_258)) {
+        if (((MutantFireflyVars *)state)->unk_24C > 0.5f) ((MutantFireflyVars *)state)->unk_24C = math_random_float_range(0.0f, 0.4f);
+        else ((MutantFireflyVars *)state)->unk_24C = math_random_float_range(0.6f, 1.0f);
+        ((MutantFireflyVars *)state)->timer_258 = ((s32)(math_random_int_range(45, 150)) * 5 + 2) / 6;
     }
-    if (moby->state == 8) *(float *)(state + 0x28c) = 1.0f;
-    else if (moby->state >= 6 && fast_dec_word_timer((int *)(state + 0x25c))) {
-        if (*(float *)(state + 0x28c) > -1.75f) *(float *)(state + 0x28c) = math_random_float_range(0.5f, 1.1f);
-        else *(float *)(state + 0x28c) = math_random_float_range(1.6500000953674316f, 5.0f);
-        *(int *)(state + 0x25c) = ((s32)(math_random_int_range(110, 60)) * 5 + 2) / 6;
+    if (moby->state == 8) ((MutantFireflyVars *)state)->unk_28C = 1.0f;
+    else if (moby->state >= 6 && fast_dec_word_timer((int *)&((MutantFireflyVars *)state)->timer_25C)) {
+        if (((MutantFireflyVars *)state)->unk_28C > -1.75f) ((MutantFireflyVars *)state)->unk_28C = math_random_float_range(0.5f, 1.1f);
+        else ((MutantFireflyVars *)state)->unk_28C = math_random_float_range(1.6500000953674316f, 5.0f);
+        ((MutantFireflyVars *)state)->timer_25C = ((s32)(math_random_int_range(110, 60)) * 5 + 2) / 6;
     }
 }

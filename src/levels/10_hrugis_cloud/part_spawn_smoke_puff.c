@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/vector.h"
 
 
@@ -21,16 +22,16 @@ extern float IntToFloat(int);
 
 /* Throws out one dark puff of smoke from the object, flying away at a random angle. A
    nonzero joint makes it a slower, flatter puff. */
-void part_spawn_smoke_puff(char *object, int joint, float radius) {
+void part_spawn_smoke_puff(Moby *object, int joint, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     unsigned char *particle;
     unsigned char *data;
     int one = 1;
 
-    *(VecQuad *)initial = *(VecQuad *)(object + 0x10);
-    heading = fast_arc_tan(g_effect_camera.position[0] - *(float *)(object + 0x10),
-                            g_effect_camera.position[1] - *(float *)(object + 0x14));
+    *(VecQuad *)initial = *(VecQuad *)object->position;
+    heading = fast_arc_tan(g_effect_camera.position[0] - object->position[0],
+                            g_effect_camera.position[1] - object->position[1]);
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

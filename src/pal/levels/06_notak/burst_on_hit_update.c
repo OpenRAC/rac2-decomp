@@ -2,6 +2,7 @@
 #include "names.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "pvars/particle_emitter4075.h"
 
 
 extern float g_spark_burst_threshold __attribute__((sda));
@@ -90,7 +91,7 @@ extern void part_emit_facing_pal(char *);
    countdowns written to state take the 50 Hz scale. */
 void particle_l06_emitter_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    ParticleEmitter4075Vars *vars = moby->pvars;
     char *hit;
     float pos[4];
     moby->alpha = 0x80;
@@ -114,23 +115,23 @@ void particle_l06_emitter_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->alpha = 0x80;
-        *(int *)vars = ((s32)(math_random_int_range(40, 250)) * 5 + 2) / 6;
+        vars->unk_00 = ((s32)(math_random_int_range(40, 250)) * 5 + 2) / 6;
         moby->state = 2;
-        *(int *)(vars + 8) = -1;
+        vars->voice_index = -1;
         break;
     case 1:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 32.0f) {
             part_emit_facing_pal(moby);
         }
-        if (fast_dec_word_timer(vars + 4)) {
-            *(int *)vars = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
-            if (*(int *)(vars + 8) != -1) {
-                VoicePoolRow *snd = VOICE_ROW(*(int *)(vars + 8));
+        if (fast_dec_word_timer(&vars->unk_04)) {
+            vars->unk_00 = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
+            if (vars->voice_index != -1) {
+                VoicePoolRow *snd = VOICE_ROW(vars->voice_index);
                 if ((char *)snd->voice.moby == moby && snd->voice.state) {
-                    snd_stop_voice(*(int *)(vars + 8));
+                    snd_stop_voice(vars->voice_index);
                 }
             }
-            *(int *)(vars + 8) = -1;
+            vars->voice_index = -1;
             moby->state = 2;
             moby_set_byte_on_group(moby->group, 0);
         }
@@ -138,10 +139,10 @@ void particle_l06_emitter_update_pal(Moby *moby)
     case 2:
         if (fast_dec_word_timer(vars) && moby->unk_BC == 0) {
             VoicePoolRow *snd;
-            *(int *)(vars + 4) = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
-            snd = VOICE_ROW(*(int *)(vars + 8));
+            vars->unk_04 = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
+            snd = VOICE_ROW(vars->voice_index);
             if ((char *)snd->voice.moby != moby || !snd->voice.state) {
-                *(int *)(vars + 8) = func_003A0948(0, 4, moby);
+                vars->voice_index = func_003A0948(0, 4, moby);
             }
             moby->state = 1;
             moby_set_byte_on_group(moby->group, 1);

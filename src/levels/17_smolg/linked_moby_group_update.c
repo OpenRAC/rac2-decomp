@@ -1,20 +1,6 @@
 #include "common.h"
+#include "pvars/smolg_linked_moby.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmolgLinkedMobyVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s8 unk_16;
-    /* 0x17 */ s8 unk_17;
-    /* 0x18 */ u8 pad_18[0x28];
-    /* 0x40 */ s32 timer;
-    /* 0x44 */ f32 unk_44;
-} SmolgLinkedMobyVars;
 
 /* func_L17_00420A50 has a unit of its own: it needs -ffast-math (config/cflags.txt),
  * and its state switch brings a jump table. The link scan counts with an upward

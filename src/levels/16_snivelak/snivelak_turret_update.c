@@ -56,15 +56,15 @@ void snivelak_turret_update(Moby *self) {
     Global *hero_view;
     switch (self->state) {
     case 0:
-        if (vars->unk_60 == -1) {
+        if (vars->unk_060 == -1) {
             func_00309C08(self);
             return;
         }
         func_0031DB68(self->position, self, self->position);
         self->flags |= MOBY_TAKES_HITS;
-        qcopy(vars->unk_70, self->position);
-        vars->unk_70[3] = self->rot[2];
-        vars->unk_94 = 4.0f;
+        qcopy(vars->unk_070, self->position);
+        vars->unk_070[3] = self->rot[2];
+        vars->unk_094 = 4.0f;
         func_00313DD0(self, 1, -1);
         if (g_snivelak_voice_cue_count >= 2 && g_turret_stage_value < 3)
             func_002ED888(0xa0b, 0x62);
@@ -87,8 +87,8 @@ void snivelak_turret_update(Moby *self) {
             func_00313DD0(self, 2, -1);
             break;
         }
-        if (func_002E73F8(self->position[2] - vars->unk_70[2] + g_turret_angle_offset) > 0.01f)
-            func_00317348(&self->position[2], &vars->unk_98, vars->unk_70[2] - g_turret_angle_offset, 0.0005555555690079927f, 0.0005555555690079927f, 0.03333333507180214f);
+        if (func_002E73F8(self->position[2] - vars->unk_070[2] + g_turret_angle_offset) > 0.01f)
+            func_00317348(&self->position[2], &vars->unk_098, vars->unk_070[2] - g_turret_angle_offset, 0.0005555555690079927f, 0.0005555555690079927f, 0.03333333507180214f);
         if (func_002E7680(self->position, (char *)&g_hero.motion) > g_turret_hero_range) {
             angle = func_002E84F0(func_002E7B60(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]), 3.1415927410125732f);
             func_00317800(&self->rot[2], (float *)((char *)vars + 0x9c), angle, 0.0017453294713050127f, 0.0017453294713050127f, 0.10471977293491364f, 0);
@@ -97,24 +97,24 @@ void snivelak_turret_update(Moby *self) {
     case 2:
         if (func_00321930(self)) {
             func_00357288(3, 0, self);
-            vars->unk_90 = 0;
+            *(s32 *)&vars->unk_090 = 0;
         }
-        angle = func_002E7B60(*(float *)((u8 *)((char *)((vars->unk_64 << 8) + (int)g_moby_instance_table)) + 0x10) - self->position[0], *(float *)((u8 *)((char *)((vars->unk_64 << 8) + (int)g_moby_instance_table)) + 0x14) - self->position[1]);
-        func_00317348(&self->position[2], &vars->unk_98, vars->unk_70[2], 0.0016666667070239782f, 0.0016666667070239782f, 0.10000000894069672f);
+        angle = func_002E7B60(*(float *)((u8 *)((char *)((vars->unk_064 << 8) + (int)g_moby_instance_table)) + 0x10) - self->position[0], *(float *)((u8 *)((char *)((vars->unk_064 << 8) + (int)g_moby_instance_table)) + 0x14) - self->position[1]);
+        func_00317348(&self->position[2], &vars->unk_098, vars->unk_070[2], 0.0016666667070239782f, 0.0016666667070239782f, 0.10000000894069672f);
         func_00317800(&self->rot[2], (float *)((char *)vars + 0x9c), angle, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, 0);
         if (func_002E73F8(func_002E8538(self->rot[2], angle)) < 0.174532949924469f) {
-            if (vars->unk_A4 != -1) {
-                VoicePoolRow *effect = VOICE_ROW(vars->unk_A4);
+            if (vars->handle != -1) {
+                VoicePoolRow *effect = VOICE_ROW(vars->handle);
                 if ((char *)effect->voice.moby == self && effect->voice.state)
-                    func_00356F88(vars->unk_A4);
+                    func_00356F88(vars->handle);
             }
-            vars->unk_A4 = -1;
+            vars->handle = -1;
         } else {
-            VoicePoolRow *effect = VOICE_ROW(vars->unk_A4);
-            if ((char *)effect->voice.moby != self || !effect->voice.state) vars->unk_A4 =
+            VoicePoolRow *effect = VOICE_ROW(vars->handle);
+            if ((char *)effect->voice.moby != self || !effect->voice.state) vars->handle =
                 func_00357288(4, 4, self);
         }
-        if (func_002E73F8(self->position[2] - vars->unk_70[2]) <= vars->unk_98 && func_002E85D8(self->rot[2], angle) <= 0.0872664749622345f)
+        if (func_002E73F8(self->position[2] - vars->unk_070[2]) <= vars->unk_098 && func_002E85D8(self->rot[2], angle) <= 0.0872664749622345f)
             func_00313DD0(self, 3, -1);
         g_turret_target_id = 0xffff;
         turret_set_camera_matrices(self);
@@ -129,12 +129,12 @@ void snivelak_turret_update(Moby *self) {
         if ((g_pad_held_flags & 16) || g_hero.state.current != HERO_STATE_RIDE) {
             turret_reset_camera_state(self);
             func_00313DD0(self, 4, -1);
-            if (vars->unk_A4 != -1) {
-                VoicePoolRow *effect = VOICE_ROW(vars->unk_A4);
+            if (vars->handle != -1) {
+                VoicePoolRow *effect = VOICE_ROW(vars->handle);
                 if ((char *)effect->voice.moby == self && effect->voice.state)
-                    func_00356F88(vars->unk_A4);
+                    func_00356F88(vars->handle);
             }
-            vars->unk_A4 = -1;
+            vars->handle = -1;
             g_snivelak_turret_state = 2;
             g_snivelak_turret_timer = 30;
         } else {
@@ -149,8 +149,8 @@ void snivelak_turret_update(Moby *self) {
     if (!hit)
         return;
     if (*(char **)((u8 *)hit + 0x20) && *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa) == 0x12be)
-        func_003170E8(&vars->unk_94, 0.0f, 1.0f);
-    if (*(char **)((u8 *)hit + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa) == 0xf79 || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa) == 0x9b0 || vars->unk_94 == 0.0f)) {
+        func_003170E8(&vars->unk_094, 0.0f, 1.0f);
+    if (*(char **)((u8 *)hit + 0x20) && (*(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa) == 0xf79 || *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa) == 0x9b0 || vars->unk_094 == 0.0f)) {
         self->flags = (self->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xefff;
         self->collision = 0;
         if ((unsigned)(self->state - 2) < 2)

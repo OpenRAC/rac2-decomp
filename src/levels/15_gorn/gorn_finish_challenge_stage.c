@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/gorn_controller.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ChallengeStageVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x2C];
-    /* 0x50 */ s32 timer_50;
-    /* 0x54 */ u8 pad_54[0x18];
-    /* 0x6C */ s32 timer_6C;
-} ChallengeStageVars;
 
 extern char *g_moby_base;
 extern SoundVoices g_sound_state;
@@ -41,7 +32,7 @@ extern int request_begin_slot(int,int,int,int,int);
 /* Ends a Gorn challenge stage: stops its sound, pays the reward, shows the reward panel and then picks the next menu entry. */
 void gorn_finish_challenge_stage(Moby *moby, int stage_num)
 {
-    ChallengeStageVars *vars = moby->pvars;
+    GornControllerVars *vars = moby->pvars;
     char *target_moby = g_moby_base + (vars->unk_20 << 8);
     GornData *data = *(GornData **)(target_moby + 0x68);
     int sound_id = data->id;

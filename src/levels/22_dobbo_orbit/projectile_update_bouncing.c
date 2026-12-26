@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/timed_record.h"
+#include "pvars/flying_enemy.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -16,12 +18,6 @@ typedef struct DobboProjectileVars {
     /* 0x18 */ s32 timer;
     /* 0x1C */ s32 unk_1C;
 } DobboProjectileVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DobboProjectileCheckVars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ f32 unk_1C;
-} DobboProjectileCheckVars;
 
 extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
 extern s32 math_random_int_below(s32 a0);
@@ -70,7 +66,6 @@ extern int CollLine(void *, void *, int, void *, int);
 extern struct { char pad[0x18]; char *target; } g_collision_l22_result;
 extern void QueueMobyImpact(void *, void *);
 
-
 extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_unused_level_byte __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
@@ -95,8 +90,6 @@ extern void func_32AE80(s32, s32);
 
 extern void text_show_message_at_moby(s32, s32, s32);
 extern void text_show_message_with_sound(s32, s32, s32);
-
-
 
 /* func_L22_00385F40 is in L22_00385F40.c. */
 
@@ -205,7 +198,6 @@ finish:
     }
 }
 
-
 /* Moves a projectile one step along its velocity and bounces it off walls and objects it hits. */
 void projectile_update_motion(Moby *moby) {
     struct {
@@ -285,11 +277,7 @@ finish:
     }
 }
 
-
-
 /* func_L22_003A6620 lives in the -g8 sibling file (it reaches a global through $gp). */
-
-
 
 /* func_L22_003D0840 is in L22_003D0840.c. */
 
@@ -320,7 +308,6 @@ void text_show_message_with_sound(s32 moby_addr, s32 unused1, s32 unused2)
     DeleteMoby(moby);
 }
 
-
 /* Shows the message effect with sound for this object and clears one of its flags. */
 void text_show_message_sound_clear_flag(Moby *moby) {
     s32 vars_ptr = (u32)moby->pvars;
@@ -329,7 +316,6 @@ void text_show_message_sound_clear_flag(Moby *moby) {
     moby->update_dist = 0xFF;
 }
 
-
 /* func_L22_0040C888 is in L22_0040C888-g8.c. */
 
 /* func_L22_0040D638 lives in L22_00358778-state-g8.c. */
@@ -337,18 +323,17 @@ void text_show_message_sound_clear_flag(Moby *moby) {
 /* Updates the timers and animation of an object each frame, and ages it by one tick. */
 void flyer_update_timers_anim(s32 moby) {
     Moby *moby_copy = moby;
-    s32 vars = (u32)moby_copy->pvars;
+    FlyingEnemyVars *vars = (u32)moby_copy->pvars;
 
-    func_2F36F0(vars + 0x258);
-    func_2F3720(vars + 0x25C);
+    func_2F36F0((int)&vars->unk_258);
+    func_2F3720((s32)vars + 0x25C);
     if (moby_copy->state_time <= 0xFFFE)
         moby_copy->state_time = moby_copy->state_time + 1;
-    if (*(u8 *)(vars + 0x211) == 0)
-        func_3167E8(moby_copy, 7, vars + 0x210);
-    func_2F4788(vars + 0x220, 2, *(f32 *)(vars + 0x26C));
-    *(f32 *)(vars + 0x26C) = func_2F4AD0(*(f32 *)(vars + 0x26C), 0.41597018f);
+    if (vars->unk_211 == 0)
+        func_3167E8(moby_copy, 7, (s32)vars + 0x210);
+    func_2F4788((s32)vars + 0x220, 2, vars->unk_26C);
+    vars->unk_26C = func_2F4AD0(vars->unk_26C, 0.41597018f);
 }
-
 
 /* Steers an object toward a target position, scaled by speed and the frame time. */
 void moby_l22_steer_toward_target(s32 moby, s32 target, s32 use_offset, f32 speed) {
@@ -453,7 +438,7 @@ extern void part_start_random_scale_effect(void *, s32, s32);
 
 /* Checks whether the object hit something since its last position. If so it hurts the target, spawns the impact effect and goes to state 2. */
 void projectile_check_hit_explode(Moby *moby, u8 *old_pos) {
-    DobboProjectileCheckVars *vars = moby->pvars;
+    TimedRecordVars *vars = moby->pvars;
     u8 hit_dir[16] __attribute__((aligned(16)));
     u8 hit_event[0x30] __attribute__((aligned(16)));
     u8 impact_pos[16] __attribute__((aligned(16)));
@@ -496,5 +481,4 @@ void projectile_check_hit_explode(Moby *moby, u8 *old_pos) {
 /* func_L22_004135F8 is in L22_004135F8-g8.c. */
 
 /* func_L22_00413B70 is in L22_00413B70-g8.c. */
-
 

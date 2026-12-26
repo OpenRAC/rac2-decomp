@@ -1,12 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
 extern void prompt_bar_init(char *p, void *argument, void *table);
 extern char *GetLocalizedString(int);
 extern void prompt_bar_set_texts(char *p, int a, int b, int c);
 extern void prompt_bar_set_text_offsets(char *p, float a, float b, float c, float d, float e, float f);
 extern void prompt_bar_set_spacing(char *p, float f);
-extern int *ui_return_second_arg(int size, int count);
+extern int *ui_use_cell(int size, int count);
 extern void *pool_alloc_cell(void *argument);
 
 extern int menu_update_two_part_flags_b(char *object, int flags);
@@ -17,14 +17,14 @@ extern int g_prompt_bar_params_c[2] __attribute__((sda));
 
 /* Builds the labelled sub-view on the object: allocation record, two size floats, then the
    three localized strings, the box and the scale, finally the next layer down. */
-void menu_build_page_b(char *object, void *argument)
+void menu_build_page_b(char *object, UiPool *argument)
 {
     int *allocation;
     char *child;
     int text, second;
     *(void **)object = argument;
     if (argument) {
-        allocation = ui_return_second_arg(16, pool_alloc_cell(argument));
+        allocation = ui_use_cell(16, pool_alloc_cell(argument));
         *(int **)(object + 0x2AC) = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
@@ -46,14 +46,14 @@ void menu_build_page_b(char *object, void *argument)
 
 /* Same construction as func_L00_004336E8 with its own label table and lower layer. */
 /* Builds a second menu page the same way as the first one. */
-void menu_build_page_c(char *object, void *argument)
+void menu_build_page_c(char *object, UiPool *argument)
 {
     int *allocation;
     char *child;
     int text, second;
     *(void **)object = argument;
     if (argument) {
-        allocation = ui_return_second_arg(16, pool_alloc_cell(argument));
+        allocation = ui_use_cell(16, pool_alloc_cell(argument));
         *(int **)(object + 0x2AC) = allocation;
         allocation[1] = 0;
         allocation[2] = 0;

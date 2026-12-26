@@ -10,6 +10,7 @@
    out at each use: gcse then carries it in one register across both arms (retail's s5),
    which is what leaves %hi(g_hero) in s6. */
 #include "common.h"
+#include "pvars/wrench.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -18,23 +19,6 @@
 #include "structs/collision.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WrenchVars {
-    /* 0x00 */ u8 pad_00[0x40];
-    /* 0x40 */ f32 unk_40[4];
-    /* 0x50 */ u8 pad_50[0x10];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ u8 pad_68[0x4];
-    /* 0x6C */ s32 timer;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ s16 unk_74;
-    /* 0x76 */ s16 unk_76;
-    /* 0x78 */ u8 pad_78[0x4];
-    /* 0x7C */ s16 unk_7C;
-} WrenchVars;
-
 
 /* the level-class table entry, 0xE0 bytes */
 typedef struct {
@@ -123,7 +107,6 @@ extern int moby_is_in_special_class_range(char *);
 extern float *moby_get_private_value_0(char *);
 extern void LerpVector4(void *, void *, void *, float);
 extern void part_l00_spawn_spark_pairs(void *, int);
-
 
 /* Updates the hero's wrench object: checks what the swing hits, and handles the throw out and the return to the hero. */
 void wrench_update(Moby *moby)
@@ -389,7 +372,7 @@ void wrench_update(Moby *moby)
             }
         }
         mat_apply_offset_to_object(moby, 0.0f, 0.0f, 0.40724355f);
-        if (g_hero.wrench_hit_latch != 0 && fast_dec_word_timer((char *)vars + 0x6C) != 0) {
+        if (g_hero.wrench_hit_latch != 0 && fast_dec_word_timer(&vars->timer) != 0) {
             g_hero.wrench_hit_latch = 0;
         }
         pos = moby->position;

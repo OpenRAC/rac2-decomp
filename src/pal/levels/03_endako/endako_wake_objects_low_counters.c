@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/endako_boss.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WakeObjectsVars {
-    /* 0x00 */ u8 pad_00[0xAC];
-    /* 0xAC */ s32 unk_AC;
-} WakeObjectsVars;
 
 extern s32 g_frame_l03_counter;
 extern u8 *g_moby_record_base;
@@ -26,7 +21,7 @@ extern int moby_fuse_linked_objects(u8 *obj, u8 *pos, u8 *vel, s32 a3, s32 t0);
    objects listed for the state that are in range. */
 void endako_wake_objects_low_counters_pal(Moby *self)
 {
-    WakeObjectsVars *state = self->pvars;
+    EndakoBossVars *state = self->pvars;
     s32 low = 0;
     Moby *obj;
     u8 *pos;
@@ -45,7 +40,7 @@ void endako_wake_objects_low_counters_pal(Moby *self)
         }
     }
     if (low != 0) {
-        list = g_wake_object_lists[state->unk_AC];
+        list = g_wake_object_lists[state->unk_0AC];
         if (list != 0) {
             do {
                 obj = g_moby_record_base + (((u16)*list & 0x7FFF) << 8);

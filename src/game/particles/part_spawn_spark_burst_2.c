@@ -1,5 +1,7 @@
+#include "names.h"
 /* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
 #include "common.h"
+#include "structs/ui.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -416,31 +418,6 @@ void cam_call_helper(void) {
 
 /* ---- Widgets ---- */
 
-/*
- * What a widget of a menu has in common: five small arrays, which two widgets can share. The words of 0x34 and on are
- * different for each kind.
- */
-typedef struct {
-    /* 0x00 */ f32 *position;
-    /* 0x04 */ f32 *size;
-    /* 0x08 */ f32 *unk_08;
-    /* 0x0C */ u32 *colors; /* of its four corners */
-    /* 0x10 */ f32 *visible; /* the first value: 1 or 0 (assumed) */
-    /* 0x14 */ s32 position_is_shared; /* then it is not freed with the widget */
-    /* 0x18 */ s32 size_is_shared;
-    /* 0x1C */ s32 unk_08_is_shared;
-    /* 0x20 */ s32 colors_are_shared;
-    /* 0x24 */ s32 visible_is_shared;
-    /* 0x28 */ s32 id; /* (assumed) */
-    /* 0x2C */ s32 pool; /* the arrays come from here; 0: it has none */
-    /* 0x30 */ void *vtable;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
-} Widget;
 
 #define DESTROY_FREES 1 /* a flag of the destroy functions: free the memory too, as a C++ compiler passes it */
 
@@ -456,8 +433,8 @@ extern int g_hud_mode __attribute__((sda));
 
 extern void ui_nop_a(void *object); /* frees an object; empty in the retail game (assumed) */
 extern void assert_fail_abort(char *file, int line, char *expression);
-extern void *object_init_base(void *widget);
-extern void *table_find_by_id(int table, int id);
+extern void *widget_construct(void *widget);
+extern void *image_table_find(int table, int id);
 extern void pool_free_cell(int pool, int cell);
 
 /* An object with its vtable after one word. */
@@ -540,24 +517,24 @@ void object_destroy_wrapper(void *object, int flags) {
     object_reset_type_and_free(object, flags);
 }
 
-int object_get_stored_counter(void) {
+int widget_get_id(void) {
     return g_hud_mode;
 }
 
-f32 *object_get_first_field(Widget *widget) {
+f32 *widget_get_position(UiWidget *widget) {
     return widget->position;
 }
 
-f32 *object_get_second_field(Widget *widget) {
-    return widget->size;
+f32 *widget_get_scale(UiWidget *widget) {
+    return widget->scale;
 }
 
-u32 *object_get_fourth_field(Widget *widget) {
+u32 *widget_get_colors(UiWidget *widget) {
     return widget->colors;
 }
 
 /* Sets the position. */
-void object_set_first_float4(Widget *widget, f32 x, f32 y, f32 z, f32 w) {
+void widget_set_position(UiWidget *widget, f32 x, f32 y, f32 z, f32 w) {
     widget->position[0] = x;
     widget->position[1] = y;
     widget->position[2] = z;
@@ -565,30 +542,30 @@ void object_set_first_float4(Widget *widget, f32 x, f32 y, f32 z, f32 w) {
 }
 
 /* Shows or hides the widget. */
-void object_set_flag_value(Widget *widget, s32 is_visible) {
+void widget_set_visible(UiWidget *widget, s32 is_visible) {
     f32 *visible = widget->visible;
 
     *visible = (is_visible != 0) ? 1.0f : 0.0f;
 }
 
-s32 object_is_flag_positive(Widget *widget) {
+s32 widget_is_visible(UiWidget *widget) {
     return 0.0f < *widget->visible;
 }
 
 /* Lets the widget use the size of another one; its own array is freed. */
-void object_change_first_value(Widget *widget, int size)
+void widget_share_scale(UiWidget *widget, int size)
 {
-    if (size != (int)widget->size) {
-        if ((widget->pool != 0) && (widget->size_is_shared == 0)) {
-            pool_free_cell(widget->pool, (int)widget->size);
-            widget->size_is_shared = 1;
+    if (size != (int)widget->scale) {
+        if ((widget->pool != 0) && (widget->scale_is_shared == 0)) {
+            pool_free_cell(widget->pool, (int)widget->scale);
+            widget->scale_is_shared = 1;
         }
-        widget->size = (f32 *)size;
+        widget->scale = (f32 *)size;
     }
 }
 
 /* Lets the widget be shown and hidden with another one; its own array is freed. */
-void object_change_second_value(Widget *widget, int visible) {
+void widget_share_visible(UiWidget *widget, int visible) {
     if (visible != (int)widget->visible) {
         if ((widget->pool != 0) && (widget->visible_is_shared == 0)) {
             pool_free_cell(widget->pool, (int)widget->visible);
@@ -599,27 +576,27 @@ void object_change_second_value(Widget *widget, int visible) {
 }
 
 /* Sets the size. */
-void object_set_second_float4(Widget *widget, f32 x, f32 y, f32 z, f32 w) {
-    widget->size[0] = x;
-    widget->size[1] = y;
-    widget->size[2] = z;
-    widget->size[3] = w;
+void widget_set_scale(UiWidget *widget, f32 x, f32 y, f32 z, f32 w) {
+    widget->scale[0] = x;
+    widget->scale[1] = y;
+    widget->scale[2] = z;
+    widget->scale[3] = w;
 }
 
 /* The constructor of a widget. */
-void *object_init_base(void *widget) {
-    ((Widget *)widget)->vtable = g_object_base_table;
+void *widget_construct(void *widget) {
+    ((UiWidget *)widget)->vtable = g_object_base_table;
     return widget;
 }
 
-/* KEPT: these are linker names: ui_return_second_arg (placement new, assumed), pool_alloc_cell and
-   object_set_flag_value. */
+/* KEPT: these are linker names: ui_use_cell (placement new, assumed), pool_alloc_cell and
+   widget_set_visible. */
 extern int *F7b2f1854_FUN_00336DA8(int size, int *cell);
 extern int *F7b2f1854_FUN_00336E40(int pool);
-extern void F7b2f1854_FUN_00335E68(Widget *widget, int is_visible);
+extern void F7b2f1854_FUN_00335E68(UiWidget *widget, int is_visible);
 
 /* Takes the five arrays of a widget from a pool, all zero, and shows the widget. Without a pool it has no arrays. */
-void object_alloc_float4_arrays(Widget *widget, int id, int pool)
+void widget_init(UiWidget *widget, int id, int pool)
 {
     int *cell;
     int pool_again;
@@ -644,7 +621,7 @@ void object_alloc_float4_arrays(Widget *widget, int id, int pool)
 
         cell = F7b2f1854_FUN_00336DA8(16, F7b2f1854_FUN_00336E40(pool_again));
         pool_again = widget->pool;
-        widget->size = (f32 *)cell;
+        widget->scale = (f32 *)cell;
         cell[1] = 0;
         cell[2] = 0;
         cell[3] = 0;
@@ -669,14 +646,14 @@ void object_alloc_float4_arrays(Widget *widget, int id, int pool)
     widget->colors_are_shared = 0;
     widget->position_is_shared = 0;
     widget->unk_08_is_shared = 0;
-    widget->size_is_shared = 0;
+    widget->scale_is_shared = 0;
     widget->visible_is_shared = 0;
     /* BUG: without a pool the last call writes through visible, which nothing here has set. */
     F7b2f1854_FUN_00335E68(widget, 1);
 }
 
 /* The destructor of a widget: frees the arrays it does not share. */
-void object_destroy_array(Widget *widget, int flags)
+void widget_destroy(UiWidget *widget, int flags)
 {
     widget->vtable = g_object_base_table;
     /* BUG: the array of visible is never freed. */
@@ -687,8 +664,8 @@ void object_destroy_array(Widget *widget, int flags)
         if (widget->unk_08_is_shared == 0) {
             pool_free_cell(widget->pool, (int)widget->unk_08);
         }
-        if (widget->size_is_shared == 0) {
-            pool_free_cell(widget->pool, (int)widget->size);
+        if (widget->scale_is_shared == 0) {
+            pool_free_cell(widget->pool, (int)widget->scale);
         }
         if (widget->colors_are_shared == 0) {
             pool_free_cell(widget->pool, (int)widget->colors);
@@ -699,147 +676,144 @@ void object_destroy_array(Widget *widget, int flags)
     }
 }
 
-/* ---- Widget kind A: two more arrays, and something from a table ---- */
+/* ---- Sprites: two more cells, and a shape of the image table ---- */
 
-/* The constructor of kind A. */
-Widget *object_construct_derived_a(Widget *widget) {
-    object_init_base(widget);
-    widget->vtable = g_object_derived_table_a;
+UiSprite *sprite_construct(UiSprite *widget) {
+    widget_construct(widget);
+    widget->base.vtable = g_object_derived_table_a;
     return widget;
 }
 
-/* KEPT: these are linker names: object_alloc_float4_arrays, pool_alloc_cell and ui_return_second_arg. */
-extern void F36efd143_FUN_00335FC8(Widget *widget);
+/* KEPT: these are linker names: widget_init, pool_alloc_cell and ui_use_cell. */
+extern void F36efd143_FUN_00335FC8(UiWidget *widget);
 extern void *F36efd143_FUN_00336E40(int pool);
 extern void *F36efd143_FUN_00336DA8(int size, void *cell);
 
-/* Sets up a widget of kind A: two more arrays from the pool, and a size of 1. */
-void object_init_derived_arrays(Widget *widget)
+/* Sets up a sprite: two more cells from the pool, and a scale of 1. */
+void sprite_init(UiSprite *widget)
 {
     int *cell;
     int pool;
 
     F36efd143_FUN_00335FC8(widget);
-    if (widget->pool != 0) {
-        cell = (int *)F36efd143_FUN_00336DA8(16, F36efd143_FUN_00336E40(widget->pool));
-        widget->unk_34 = (int)cell;
-        pool = widget->pool;
+    if (widget->base.pool != 0) {
+        cell = (int *)F36efd143_FUN_00336DA8(16, F36efd143_FUN_00336E40(widget->base.pool));
+        widget->unk_34 = (f32 *)cell;
+        pool = widget->base.pool;
         cell[1] = 0;
         cell[2] = 0;
         cell[3] = 0;
         cell[0] = 0;
         cell = (int *)F36efd143_FUN_00336DA8(16, F36efd143_FUN_00336E40(pool));
-        widget->unk_38 = (int)cell;
+        widget->frame = (f32 *)cell;
         {
-            f32 *size = widget->size;
+            f32 *size = widget->base.scale;
 
             cell[1] = 0;
             cell[2] = 0;
             cell[3] = 0;
             cell[0] = 0;
             size[0] = 1.0f;
-            widget->size[1] = 1.0f;
-            widget->size[2] = 1.0f;
+            widget->base.scale[1] = 1.0f;
+            widget->base.scale[2] = 1.0f;
         }
     }
-    widget->unk_44 = 0;
-    widget->unk_48 = 0;
+    widget->unk_34_is_shared = 0;
+    widget->frame_is_shared = 0;
 }
 
-f32 *object_get_field_a(Widget *widget) {
-    return (f32 *)widget->unk_38;
+f32 *sprite_get_frame(UiSprite *widget) {
+    return widget->frame;
 }
 
-/* Keeps the entry of a table that has an id. */
-void object_set_helper_result(Widget *widget, int table, int id) {
-    widget->unk_40 = (int)table_find_by_id(table, id);
+/* Gives the sprite the shape with this id. */
+void sprite_set_image(UiSprite *widget, int table, int id) {
+    widget->image = (int)image_table_find(table, id);
 }
 
-/* Sets the first value of the second array of kind A. */
-void object_set_value_float(Widget *widget, f32 value) {
-    f32 *target = (f32 *)widget->unk_38;
+/* Chooses the pose of the shape. */
+void sprite_set_frame(UiSprite *widget, f32 value) {
+    f32 *target = widget->frame;
 
     *target = value;
 }
 
-/* ---- Widget kind B ---- */
+/* ---- Bars ---- */
 
-/* The constructor of kind B. */
-Widget *object_construct_derived_b(Widget *widget) {
-    object_init_base(widget);
-    widget->vtable = g_object_derived_table_b;
+UiBar *bar_construct(UiBar *widget) {
+    widget_construct(widget);
+    widget->base.vtable = g_object_derived_table_b;
     return widget;
 }
 
-/* Sets up a widget of kind B. What its own values mean is not known. */
-void object_init_derived_b(Widget *widget, int value_3c, int value_34, int id, int pool) {
-    object_alloc_float4_arrays(widget, id, pool);
-    widget->unk_3C = value_3c;
-    widget->unk_34 = value_34;
-    widget->unk_40 = 100;
-    widget->unk_44 = 0x80000000;
+/* Sets up a bar with a maximum of 100 on a black back. */
+void bar_init(UiBar *widget, int width, int unk_34, int id, UiPool *pool) {
+    widget_init(widget, id, pool);
+    widget->width = width;
+    widget->unk_34 = unk_34;
+    widget->max = 100;
+    widget->back_color = 0x80000000;
 }
 
-/* Sets the colours of the first two corners. */
-void object_set_first_pair(Widget *widget, s32 first, s32 second) {
-    widget->colors[0] = first;
-    widget->colors[1] = second;
+/* Sets the colours of the left and the right end of the part that is full. */
+void bar_set_fill_colors(UiBar *widget, s32 first, s32 second) {
+    widget->base.colors[0] = first;
+    widget->base.colors[1] = second;
 }
 
-/* Sets the colours of the last two corners. */
-void object_set_second_pair(Widget *widget, s32 third, s32 fourth) {
-    widget->colors[2] = third;
-    widget->colors[3] = fourth;
+/* Sets the other two colours; bar_draw does not use them. */
+void bar_set_other_colors(UiBar *widget, s32 third, s32 fourth) {
+    widget->base.colors[2] = third;
+    widget->base.colors[3] = fourth;
 }
 
-/* Sets the alpha of the first two corners. */
-void object_set_first_pair_top_bytes(Widget *widget, s32 first_alpha, s32 second_alpha) {
-    widget->colors[0] = (widget->colors[0] & 0x00FFFFFF) | (u32)(first_alpha << 24);
-    widget->colors[1] = (widget->colors[1] & 0x00FFFFFF) | (u32)(second_alpha << 24);
+/* The same, only the alpha. */
+void bar_set_fill_alpha(UiBar *widget, s32 first_alpha, s32 second_alpha) {
+    widget->base.colors[0] = (widget->base.colors[0] & 0x00FFFFFF) | (u32)(first_alpha << 24);
+    widget->base.colors[1] = (widget->base.colors[1] & 0x00FFFFFF) | (u32)(second_alpha << 24);
 }
 
-/* Sets the alpha of the last two corners. */
-void object_set_second_pair_top_bytes(Widget *widget, s32 third_alpha, s32 fourth_alpha) {
-    widget->colors[2] = (widget->colors[2] & 0x00FFFFFF) | (u32)(third_alpha << 24);
-    widget->colors[3] = (widget->colors[3] & 0x00FFFFFF) | (u32)(fourth_alpha << 24);
+/* The same, only the alpha. */
+void bar_set_other_alpha(UiBar *widget, s32 third_alpha, s32 fourth_alpha) {
+    widget->base.colors[2] = (widget->base.colors[2] & 0x00FFFFFF) | (u32)(third_alpha << 24);
+    widget->base.colors[3] = (widget->base.colors[3] & 0x00FFFFFF) | (u32)(fourth_alpha << 24);
 }
 
-/* ---- Widget kind C: one more array ---- */
+/* ---- Icons: one more cell ---- */
 
-/* The constructor of kind C. */
-Widget *object_construct_derived_c(Widget *widget) {
-    object_init_base(widget);
-    widget->vtable = g_object_derived_table_c;
+UiIcon *icon_construct(UiIcon *widget) {
+    widget_construct(widget);
+    widget->base.vtable = g_object_derived_table_c;
     return widget;
 }
 
-/* KEPT: these are linker names: object_alloc_float4_arrays, pool_alloc_cell and ui_return_second_arg. */
-extern void F081de6c9_FUN_00335FC8(Widget *widget, int id, char *pool);
+/* KEPT: these are linker names: widget_init, pool_alloc_cell and ui_use_cell. */
+extern void F081de6c9_FUN_00335FC8(UiWidget *widget, int id, char *pool);
 extern void *F081de6c9_FUN_00336E40(int pool);
 extern int *F081de6c9_FUN_00336DA8(int size, int cell);
 
-/* Sets up a widget of kind C at 100, 100 with a size of 64 by 64. */
-void object_init_derived_c(Widget *widget, int id, char *pool)
+/* Sets up an icon at 100, 100 with a size of 64 by 64. */
+void icon_init(UiIcon *widget, int id, UiPool *pool)
 {
     F081de6c9_FUN_00335FC8(widget, id, pool);
     if (pool != 0) {
-        int *cell = F081de6c9_FUN_00336DA8(16, (int)F081de6c9_FUN_00336E40(widget->pool));
+        int *cell = F081de6c9_FUN_00336DA8(16, (int)F081de6c9_FUN_00336E40(widget->base.pool));
 
-        widget->unk_34 = (int)cell;
+        widget->icon = (f32 *)cell;
         cell[1] = 0;
         cell[2] = 0;
         cell[3] = 0;
         cell[0] = 0;
     }
-    ((int *)widget->unk_34)[0] = 0;
-    ((int *)widget->unk_34)[1] = 0;
-    widget->position[0] = 100.0f;
-    widget->position[1] = 100.0f;
-    widget->size[0] = 64.0f;
-    widget->size[1] = 64.0f;
-    widget->unk_38 = 0;
+    ((int *)widget->icon)[0] = 0;
+    ((int *)widget->icon)[1] = 0;
+    widget->base.position[0] = 100.0f;
+    widget->base.position[1] = 100.0f;
+    widget->base.scale[0] = 64.0f;
+    widget->base.scale[1] = 64.0f;
+    widget->icon_is_shared = 0;
 }
 
-void *object_get_field_b(Widget *widget) {
-    return (void *)widget->unk_34;
+void *icon_get_frame(UiIcon *widget) {
+    return widget->icon;
 }

@@ -1,14 +1,8 @@
 #include "common.h"
+#include "pvars/miniturret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "include_asm.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartAddVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ s32 unk_64;
-} PartAddVars;
-
 
 extern void func_002A0F48(char *object);
 
@@ -39,7 +33,7 @@ extern Slot g_part_trail_entry_table[];
 /* Takes the first free entry of the table for the object and counts it. */
 void part_add_trail_entry(Moby *obj, void *other)
 {
-    PartAddVars *vars = obj->pvars;
+    MiniturretVars *vars = obj->pvars;
     VecQuad local;
     int i;
 

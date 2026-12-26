@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/snd_emitter.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
@@ -18,7 +19,7 @@ void moby_push_nearby_sideways(Moby *self)
     f32 seen[4] __attribute__((aligned(16)));
     f32 diff[4] __attribute__((aligned(16)));
     f32 push[4] __attribute__((aligned(16)));
-    u8 *state = self->pvars;
+    SndEmitterVars *state = self->pvars;
     Moby *obj;
     u8 *pos;
     int n;
@@ -61,6 +62,6 @@ void moby_push_nearby_sideways(Moby *self)
         vec_scale_to_length(push, push, g_sideways_push_length);
         push[2] = 1.0f;
         push[3] = HIT_PUSH_MARK;
-        moby_queue_hit(obj, self, 0x10001, pos, push, (float)state[0x14]);
+        moby_queue_hit(obj, self, 0x10001, pos, push, (float)state->unk_14);
     }
 }

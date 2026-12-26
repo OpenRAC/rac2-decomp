@@ -1,6 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/arachnoid.h"
+#include "pvars/sliding_gate.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -54,7 +56,7 @@ extern s32 g_enemy_damage_accum[];
    out of health. */
 void joba_enemy_apply_damage(u8 *moby_arg) {
     Moby *moby = moby_arg;
-    u8 *vars;
+    ArachnoidVars *vars;
     u8 *attacker;
     u8 *hit_info;
     u32 table_offset;
@@ -68,15 +70,15 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
     damage = moby_update_aim_target_strength(moby, attacker);
     if (attacker != 0) {
         if (moby->state >= 3) {
-            *(f32 *)(vars + 0x20) = *(f32 *)(vars + 0x20) - damage;
+            vars->info.health = vars->info.health - damage;
             /* The index is a byte offset into the table: keeping it in a variable leaves
                the constant out of the symbol's address, as the retail has it. */
-            table_offset = *(u8 *)(vars + 0x37) * 4 + 0xE0;
+            table_offset = vars->info.hit_kind * 4 + 0xE0;
             *(s32 *)((u8 *)g_enemy_damage_accum + table_offset) += (s32)(damage * 32.0f);
             if (*(f32 *)(attacker + 0x2C) != 0.0f) {
-                hit_info = vars + 0x70;
+                hit_info = ((u8 *)&vars->unk_070);
                 gfx_start_color_fade(moby, hit_info);
-                if (*(f32 *)(attacker + 0x2C) >= g_joba_damage_threshold || *(f32 *)(vars + 0x20) <= 0.0f) {
+                if (*(f32 *)(attacker + 0x2C) >= g_joba_damage_threshold || vars->info.health <= 0.0f) {
                     gfx_start_color_fade(moby, hit_info);
                     moby_set_state(moby, 8, -1);
                 }
@@ -84,12 +86,12 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
         }
     }
     moby->hit_slot = MOBY_NO_HIT;
-    part_spawn_damage_debris(moby, vars + 0x50, vars + 0x20);
-    if (moby->state >= 2 && *(u8 *)(vars + 0x2E) == 2) {
-        *(s32 *)(vars + 0x20) = 0;
+    part_spawn_damage_debris(moby, vars->parts.thresholds, &vars->info.health);
+    if (moby->state >= 2 && vars->info.morph == 2) {
+        *(s32 *)&vars->info.health = 0;
         joba_enemy_reset(moby);
     }
-    *(s32 *)(vars + 0x258) = weapon_select_aim_target(moby, *(s32 *)(vars + 0x25C), 0, 0, 200.0f, 200.0f);
+    vars->unk_258 = weapon_select_aim_target(moby, vars->unk_25C, 0, 0, 200.0f, 200.0f);
 }
 
 /* Arms the object's two state records through two callbacks and the class setup, then, when
@@ -100,10 +102,10 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
    roll. */
 void joba_enemy_choose_attack_state(u8 *moby_arg) {
     Moby *moby = moby_arg;
-    s32 vars = (s32)moby->pvars;
-    if (*(u16 *)(vars + 0x278) >= 2)
+    ArachnoidVars *vars = (s32)moby->pvars;
+    if (*(u16 *)&vars->unk_278 >= 2)
         return;
-    if (*(u16 *)(vars + 0x27A) >= 2)
+    if (*(u16 *)((u8 *)vars + 0x27A) >= 2)
         return;
     if (math_random_int_below(g_joba_attack_random_range) != 0
         && arena_get_fighter_count((s32)moby->parent) < g_joba_max_fighter_count) {
@@ -143,8 +145,8 @@ extern u32 g_joba_child_offset_step __attribute__((sda));
 /* Puts three child objects in place and turns each one toward the player. */
 void joba_place_child_mobys(u8 *moby_arg) {
     Moby *moby = moby_arg;
-    u8 *vars = moby->pvars;
-    u8 *part;
+    SlidingGateVars *vars = moby->pvars;
+    Moby *part;
     Hero *hero;
     f32 local_point[4];
     s32 offset_total;
@@ -157,45 +159,45 @@ void joba_place_child_mobys(u8 *moby_arg) {
     matrix_mul_vec3(local_point, local_point, moby->rot_rows);
     FastVecAdd(local_point, local_point, moby->position);
 
-    if (*(u8 **)(vars + 0x10) != 0) {
-        *(f32 *)(*(u8 **)(vars + 0x10) + 0x10) = local_point[0] - 2.0f;
-        *(f32 *)(*(u8 **)(vars + 0x10) + 0x14) = local_point[1];
-        *(f32 *)(*(u8 **)(vars + 0x10) + 0x18) = local_point[2];
-        *(f32 *)(*(u8 **)(vars + 0x10) + 0x1C) = local_point[3];
+    if ((u8 *)vars->child_10 != 0) {
+        *(f32 *)((u8 *)vars->child_10 + 0x10) = local_point[0] - 2.0f;
+        *(f32 *)((u8 *)vars->child_10 + 0x14) = local_point[1];
+        *(f32 *)((u8 *)vars->child_10 + 0x18) = local_point[2];
+        *(f32 *)((u8 *)vars->child_10 + 0x1C) = local_point[3];
     }
-    if (*(u8 **)(vars + 0x14) != 0) {
-        *(f32 *)(*(u8 **)(vars + 0x14) + 0x10) = local_point[0];
-        *(f32 *)(*(u8 **)(vars + 0x14) + 0x14) = local_point[1] + 1.0f;
-        *(f32 *)(*(u8 **)(vars + 0x14) + 0x18) = local_point[2];
-        *(f32 *)(*(u8 **)(vars + 0x14) + 0x1C) = local_point[3];
+    if ((u8 *)vars->child_14 != 0) {
+        *(f32 *)((u8 *)vars->child_14 + 0x10) = local_point[0];
+        *(f32 *)((u8 *)vars->child_14 + 0x14) = local_point[1] + 1.0f;
+        *(f32 *)((u8 *)vars->child_14 + 0x18) = local_point[2];
+        *(f32 *)((u8 *)vars->child_14 + 0x1C) = local_point[3];
     }
-    if (*(u8 **)(vars + 0x18) != 0) {
-        *(f32 *)(*(u8 **)(vars + 0x18) + 0x10) = local_point[0];
-        *(f32 *)(*(u8 **)(vars + 0x18) + 0x14) = local_point[1] - 1.0f;
-        *(f32 *)(*(u8 **)(vars + 0x18) + 0x18) = local_point[2];
-        *(f32 *)(*(u8 **)(vars + 0x18) + 0x1C) = local_point[3];
+    if ((u8 *)vars->child_18 != 0) {
+        *(f32 *)((u8 *)vars->child_18 + 0x10) = local_point[0];
+        *(f32 *)((u8 *)vars->child_18 + 0x14) = local_point[1] - 1.0f;
+        *(f32 *)((u8 *)vars->child_18 + 0x18) = local_point[2];
+        *(f32 *)((u8 *)vars->child_18 + 0x1C) = local_point[3];
     }
 
     hero = &g_hero;
-    part = *(u8 **)(vars + 0x10);
+    part = (u8 *)vars->child_10;
     offset_total = 0;
     for (i = 0; i < 3; i++) {
         if (i == 1) {
-            part = *(u8 **)(vars + 0x14);
+            part = (u8 *)vars->child_14;
         }
         if (i == 2) {
-            part = *(u8 **)(vars + 0x18);
+            part = (u8 *)vars->child_18;
         }
         if (part == 0) {
             continue;
         }
-        *(s32 *)(part + 0xF0) = 0;
-        *(f32 *)(part + 0xF4) = 0.0f;
-        *(f32 *)(part + 0xF8) = fast_arc_tan(hero->motion.pos[0] - *(f32 *)(part + 0x10),
-                                          hero->motion.pos[1] - *(f32 *)(part + 0x14));
-        *(s32 *)(part + 0xFC) = 0;
-        euler_rotation_basis(part + 0xC0, part + 0xF0);
-        switch (*(s16 *)(part + 0xAA)) {
+        *(s32 *)part->rot = 0;
+        part->rot[1] = 0.0f;
+        part->rot[2] = fast_arc_tan(hero->motion.pos[0] - part->position[0],
+                                          hero->motion.pos[1] - part->position[1]);
+        *(s32 *)&part->rot[3] = 0;
+        euler_rotation_basis(part->rot_rows, part->rot);
+        switch (part->oclass) {
         case 0xD98: /* moby class 3480 */
             security_robot_init(part, offset_total, 0);
             break;
@@ -206,7 +208,7 @@ void joba_place_child_mobys(u8 *moby_arg) {
             flamethrower_robot_init(part, offset_total, 0);
             break;
         case 0xDF7: /* moby class 3575 */
-            *(f32 *)(part + 0x18) += 0.5f;
+            part->position[2] += 0.5f;
             drone_init_state(part, FloatToInt((f32)offset_total * 0.16666667f), 0);
             break;
         case 0xDF9: /* moby class 3577 */
@@ -219,7 +221,7 @@ void joba_place_child_mobys(u8 *moby_arg) {
         offset_total += g_joba_child_offset_step;
     }
 
-    *(u8 **)(vars + 0x10) = 0;
-    *(u8 **)(vars + 0x14) = 0;
-    *(u8 **)(vars + 0x18) = 0;
+    vars->child_10 = 0;
+    vars->child_14 = 0;
+    vars->child_18 = 0;
 }

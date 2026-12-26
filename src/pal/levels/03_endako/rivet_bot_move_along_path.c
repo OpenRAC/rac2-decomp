@@ -1,6 +1,6 @@
 #include "common.h"
+#include "pvars/endako_path_actor.h"
 #include "structs/moby.h"
-#include "pvars/rivet_bot.h"
 
 
 extern void set_vector_unit_z(void *);
@@ -31,7 +31,7 @@ extern u8 g_status_flag_b[0x40] __attribute__((sda));
 /* Projects the state position onto its path, clamps lateral displacement,
  * advances the path blend nearby, and maintains its movement sound. */
 void rivet_bot_move_along_path_pal(Moby *moby) {
-    RivetBotVars *state = moby->pvars;
+    EndakoPathActorVars *state = moby->pvars;
     u8 *entry = (u8 *)g_path_l03_entry_table[state->unk_210];
     float delta[4], along[4], across[4], axis[4], point[4], scaled[4];
     float distance;
@@ -42,18 +42,18 @@ void rivet_bot_move_along_path_pal(Moby *moby) {
     FastVecCross(across, along, axis);
     vec_scale_to_length(across, across, 1.0f);
     vec_scale_to_length(along, along, 1.0f);
-    FastVecSub(delta, (u8 *)state + 0x1F0, entry + 0x10);
+    FastVecSub(delta, state->aim.position, entry + 0x10);
     delta[2] = 0;
     distance = FastVecDot(delta, across);
-    if (distance > state->unk_218) distance = state->unk_218;
-    else if (distance < -state->unk_218) distance = -state->unk_218;
+    if (distance > state->distance) distance = state->distance;
+    else if (distance < -state->distance) distance = -state->distance;
     lerp_vector(point, entry + 0x10, entry + 0x20, state->unk_340);
     vec_scale_to_length(scaled, across, distance);
     FastVecAdd(point, point, scaled);
-    FastVecSub(delta, (u8 *)state + 0x1F0, point);
+    FastVecSub(delta, state->aim.position, point);
     delta[2] = 0;
     side = FastVecDot(delta, along);
-    if (vec_distance_xy((u8 *)state + 0x1F0, point) < 6.0f) {
+    if (vec_distance_xy(state->aim.position, point) < 6.0f) {
         float target = (side < 0.0f);
         ApproachValue(&state->unk_340, target, 0.020000001f);
     }
@@ -70,7 +70,7 @@ void rivet_bot_move_along_path_pal(Moby *moby) {
         state->slot = -1;
     }
     moby_l01_turn_toward_target_pal(moby, point);
-    state->unk_1A8 = 0;
+    *(s32 *)&state->move.velocity[2] = 0;
 }
 
 

@@ -1,43 +1,9 @@
 
 #include "common.h"
+#include "pvars/oozla_path_ferry.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct OozlaPathFerryVars {
-    /* 0x00 */ u8 pad_00[0x8C];
-    /* 0x8C */ s32 unk_8C;
-    /* 0x90 */ u8 pad_90[0x60];
-    /* 0xF0 */ f32 yaw;
-    /* 0xF4 */ f32 rate_F4;
-    /* 0xF8 */ f32 unk_F8;
-    /* 0xFC */ u8 pad_FC[0x78];
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ u8 pad_178[0x7C];
-    /* 0x1F4 */ f32 unk_1F4;
-    /* 0x1F8 */ u8 pad_1F8[0x98];
-    /* 0x290 */ s32 unk_290;
-    /* 0x294 */ s32 unk_294;
-    /* 0x298 */ s32 unk_298;
-    /* 0x29C */ f32 unk_29C;
-    /* 0x2A0 */ u8 pad_2A0[0x8];
-    /* 0x2A8 */ f32 unk_2A8;
-    /* 0x2AC */ void *child;
-    /* 0x2B0 */ f32 lookahead;
-    /* 0x2B4 */ f32 rate_2B4;
-    /* 0x2B8 */ f32 rate_2B8;
-    /* 0x2BC */ u8 pad_2BC[0x4];
-    /* 0x2C0 */ s32 unk_2C0;
-    /* 0x2C4 */ f32 max_length;
-    /* 0x2C8 */ u8 pad_2C8[0x4];
-    /* 0x2CC */ f32 unk_2CC;
-    /* 0x2D0 */ f32 unk_2D0;
-    /* 0x2D4 */ f32 unk_2D4;
-    /* 0x2D8 */ s32 unk_2D8;
-    /* 0x2DC */ u8 pad_2DC[0x14];
-    /* 0x2F0 */ s32 unk_2F0;
-} OozlaPathFerryVars;
 
 struct RumbleWave;
 typedef struct {
@@ -139,7 +105,7 @@ void path_ferry_update(Moby *object)
                 index = func_001163B0() & 1;
                 anim_start_blended(object, index, 0, math_random_int_range(10, 20));
             }
-            context->unk_8C |= 0x10;
+            context->unk_08C |= 0x10;
             if (context->unk_2D8 != 0) {
                 object->in_view = 0;
                 ((Moby *)object)->collision = 0;
@@ -248,7 +214,7 @@ void path_ferry_update(Moby *object)
             FastVecSub(&target, &target, object->position);
             yaw = fast_arc_tan(target.f[0], target.f[1]);
             yaw = fast_subtract_rotations(yaw, object->rot[2]);
-            context->yaw = yaw; context->unk_F8 = yaw*0.5f;
+            context->yaw = yaw; context->unk_0F8 = yaw*0.5f;
             context->unk_174 = yaw*0.33333334f; context->unk_1F4 = -yaw*0.5f;
         }
         target.f[0] = FastCos(object->rot[2])*10.0f;
@@ -277,7 +243,7 @@ void path_ferry_update(Moby *object)
         }
         if ((context->unk_298 == -1 && target.f[3] != 12345.0f) ||
             g_hero.ground_moby != (char *)object || !g_hero.grounded_frames) {
-            if (context->child) { cam_end_override(context->child); context->child = 0; }
+            if ((void *)context->child) { cam_end_override((void *)context->child); context->child = 0; }
             break;
         }
         index = context->unk_298;
@@ -289,11 +255,11 @@ void path_ferry_update(Moby *object)
             }
         }
         if (target.f[3] == 12345.0f) {
-            if (!context->child) {
+            if (!(void *)context->child) {
                 context->child = (char *)cam_alloc_override_slot(5);
-                if (!context->child) break;
+                if (!(void *)context->child) break;
             }
-            child = context->child;
+            child = (void *)context->child;
             FastVecSub(child+0x20, &target, g_hero.motion.pos);
             ((PoolRecord64 *)child)->f31 = 1;
             ((PoolRecord64 *)child)->f52 = 3;
@@ -344,7 +310,7 @@ void path_ferry_update(Moby *object)
             child = part_spawn_ripple(&target, rate, 13000.0f, g_water_l01_height, ((u32)(i+20)<<24)|0x5060U);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
-        if (context->child) { cam_end_override(context->child); context->child = 0; }
+        if ((void *)context->child) { cam_end_override((void *)context->child); context->child = 0; }
         break;
     }
     case 6: {

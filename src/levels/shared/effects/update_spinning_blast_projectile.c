@@ -1,15 +1,7 @@
 #include "common.h"
+#include "pvars/spinning_blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateSpinningBlastProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0xC];
-    /* 0x24 */ s32 unk_24;
-} UpdateSpinningBlastProjectileVars;
 
 /* func_L12_00429A50 is a unit of its own: -G8 reads the turn rate through $gp, and
    func_L12_00429D60 (L12_003E1CB0-g8.c) is only referenced here. */
@@ -45,7 +37,7 @@ extern float g_spin_rotation_degrees __attribute__((sda));
 void UpdateSpinningBlastProjectile(Moby *object)
 {
     ProjectileWorkspace local;
-    UpdateSpinningBlastProjectileVars *state = object->pvars;
+    SpinningBlastProjectileVars *state = object->pvars;
     if (!object->unk_BC) {
         (state->unk_24)++;
         if (state->unk_24 > 240 && !object->unk_BC) {

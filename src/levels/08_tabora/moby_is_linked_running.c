@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/progress.h"
 #include "structs/moby.h"
 
 
@@ -159,7 +160,7 @@ float level_get_height_map_ground(Moby *moby) {
     float groundHeight;
     s32 positionAddr;
 
-    positionAddr = (s32)moby->pvars + 0x10;
+    positionAddr = (int)((ProgressVars *)moby->pvars)->unk_10;
     ref_L08_003F76C0_00(&query, (s32 *)positionAddr, g_height_query_hero_position);
     groundHeight = ref_L08_003F76C0_01(&query, g_height_query_hero_position + 0x230);
     ref_L08_003F76C0_02((s32 *)positionAddr, &query.x, &query.y);

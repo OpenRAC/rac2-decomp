@@ -1,20 +1,8 @@
 #include "common.h"
+#include "pvars/tether.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TetherVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x20];
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ u8 pad_4C[0x8];
-    /* 0x54 */ void *unk_54;
-    /* 0x58 */ s32 sound;
-} TetherVars;
 
 extern char *g_moby_l02_pool;
 /* Prefix of the resident hero: position, captured actor and capture mode. */
@@ -60,14 +48,14 @@ extern void DrawMirroredRibbons(char *);
 /* Updates a tether actor's capture, release, turning and attached effect. */
 void tether_update(Moby *actor) {
     TetherVars *state = actor->pvars;
-    Moby *target = g_moby_l02_pool + *(int *)state * 0x100;
+    Moby *target = g_moby_l02_pool + state->unk_00 * 0x100;
     float effect_point[4] __attribute__((aligned(16)));
     switch (actor->state) {
     case 0:
         state->unk_48 = actor->rot[2];
-        if (*(int *)state != -1) {
+        if (state->unk_00 != -1) {
             moby_set_state(actor, 1, -1);
-            if (*(short *)(g_moby_l02_pool + *(int *)state * 0x100 + 0xAA) == 0x9BC /* moby class 2492 */) {
+            if (*(short *)(g_moby_l02_pool + state->unk_00 * 0x100 + 0xAA) == 0x9BC /* moby class 2492 */) {
                 char *effect = CreateMoby(0xA61 /* moby class 2657 */);
                 state->unk_54 = effect;
                 if (effect) {
@@ -110,7 +98,7 @@ void tether_update(Moby *actor) {
                     distance = 0.0f;
                 scaledDistance = distance * 0.016666668f;
                 ((Actor *)target)->flags &= 0xEFFF;
-                state->unk_44 = g_tether_speed_base * 0.016666668f + g_tether_speed_scale * scaledDistance;
+                state->radius = g_tether_speed_base * 0.016666668f + g_tether_speed_scale * scaledDistance;
                 PlayMobySound(0, 0, actor);
                 moby_set_state(actor, 3, -1);
             } else {

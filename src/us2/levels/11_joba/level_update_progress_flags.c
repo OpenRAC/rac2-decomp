@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/level_progress_flags.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
@@ -38,7 +39,7 @@ extern u8 g_item_enabled_flags[] MACRO_ADDR;
 void level_update_progress_flags_us2(u8 *moby) {
     Moby *moby_bytes = moby;
     int state = moby_bytes->state;
-    int *vars = moby_bytes->pvars;
+    LevelProgressFlagsVars *vars = moby_bytes->pvars;
     int i;
 
     if (state != 1) {
@@ -62,25 +63,25 @@ void level_update_progress_flags_us2(u8 *moby) {
         int kind = MOBY_CLASS_JOBIAN_SAUR_BEAST;
 
         for (i = 0; i < 40; i++) {
-            u8 *entry = g_moby_l11_table + (vars[1] << 8);
+            u8 *entry = g_moby_l11_table + (vars->unk_04 << 8);
             u16 class_id = *(u16 *)(entry + 0xAA);
             u8 *item_flags = g_item_enabled_flags;
 
             if (class_id == MOBY_CLASS_JOBA_TRIBESMAN || class_id == 0xCF6 || (s16)class_id == kind) {
                 if (((s8 *)entry)[0x20] >= 0) {
-                    vars[0]++;
+                    vars->unk_00++;
                 }
             }
-            vars[1]++;
-            if (g_moby_l11_table + (vars[1] << 8) >= g_moby_table_limit) {
-                if (vars[0] == 0 && item_flags[0x12] == 0) {
+            vars->unk_04++;
+            if (g_moby_l11_table + (vars->unk_04 << 8) >= g_moby_table_limit) {
+                if (vars->unk_00 == 0 && item_flags[0x12] == 0) {
                     item_flags[0x12] = 1;
                     snd_play_from_global_bank(1, 0, 0);
                     value_set_entry_by_index(0x1233, -1);
                     g_level_progress_flag = 1;
                 }
-                vars[1] = 0;
-                vars[0] = 0;
+                vars->unk_04 = 0;
+                vars->unk_00 = 0;
             }
         }
     }

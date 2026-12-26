@@ -3,7 +3,7 @@
 #include "common.h"
 
 /* Returns the record of the selected entry of the current tab: the tab record table plus the index times 20 (PAL). */
-s32 tab_menu_get_records_pal(s32 self) {
+s32 tab_screen_get_records_pal(s32 self) {
     s32 tab;
     s32 table;
     s32 index;

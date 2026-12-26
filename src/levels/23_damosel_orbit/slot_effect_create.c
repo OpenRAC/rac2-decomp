@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/slot_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -28,7 +29,7 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
     VecQuad from_hero;
     s32 i;
     Moby *moby;
-    u8 *pvars;
+    SlotEffectVars *pvars;
     float angle;
 
     if (g_active_slot_effect_count == -1.0f) {
@@ -53,53 +54,53 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;
         moby->state = 0;
-        *(s32 *)(pvars + 0x3C) = i;
+        pvars->unk_3C = i;
         qcopy(moby->position, pos);
         moby->position[3] = 1.0f;
         qcopy(moby->rot_rows, parent + 0xC0);
         qcopy(moby->rot_rows[1], parent + 0xD0);
         qcopy(moby->rot_rows[2], parent + 0xE0);
         moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
-        *(s32 *)(pvars + 0x20) = a3;
-        *(s32 *)(pvars + 0x24) = a4;
-        *(s32 *)(pvars + 0x28) = a5;
-        *(s32 *)(pvars + 0x2C) = a6;
-        *(float *)(pvars + 0x14) = scale;
-        *(s32 *)(pvars + 0x30) = a7;
-        *(s32 *)(pvars + 0x34) = a9;
-        *(s32 *)(pvars + 0x48) = a12;
-        *(s16 *)pvars = 0x3C;
-        *(s16 *)(pvars + 2) = 0x3C;
-        *(float *)(pvars + 8) = scale + scale;
-        *(float *)(pvars + 0xC) = scale * 4.0f;
-        *(s32 *)(pvars + 0x1C) = a10;
-        *(s32 *)(pvars + 0x38) = a11;
-        *(s32 *)(pvars + 0x18) = aim_check;
-        *(float *)(pvars + 0x44) = math_random_signed_float_range(65.0f, 80.0f);
+        pvars->unk_20 = a3;
+        pvars->unk_24 = a4;
+        pvars->unk_28 = a5;
+        pvars->unk_2C = a6;
+        pvars->unk_14 = scale;
+        pvars->unk_30 = a7;
+        pvars->unk_34 = a9;
+        pvars->unk_48 = a12;
+        pvars->unk_00 = 0x3C;
+        pvars->unk_02 = 0x3C;
+        pvars->unk_08 = scale + scale;
+        pvars->unk_0C = scale * 4.0f;
+        pvars->unk_1C = a10;
+        pvars->unk_38 = a11;
+        pvars->aim_check = aim_check;
+        pvars->unk_44 = math_random_signed_float_range(65.0f, 80.0f);
         qcopy(&sphere, moby->position);
         ((float *)&sphere)[3] = scale * 3.0f;
         if (fast_bsphere_check(&sphere, 128.0f) == 1) {
-            *(s16 *)(pvars + 4) = 0x19;
-            *(float *)(pvars + 0x10) = 0.04f;
+            pvars->unk_04 = 0x19;
+            pvars->unk_10 = 0.04f;
             if (fast_vec_dist(pos, g_hero_l23_state_block + 0x140) < 48.0f && shake_camera != 0) {
                 u8 *hero_block = g_hero_l23_state_block;
                 *(s32 *)(hero_block + 0x16C) = 0;
                 *(s32 *)(hero_block + 0x168) = 0x28;
                 *(float *)(hero_block + 0x160) = 0.075f;
             }
-            if (*(s32 *)(pvars + 0x18) != 0) {
+            if (pvars->aim_check != 0) {
                 FastVecSub(&from_hero, moby->position, g_hero_l23_state_block + 0x140);
                 vec_scale_to_length(&from_hero, &from_hero, 1.0f);
                 angle = FastArcSin(FastVecDot(&from_hero, g_hero_l23_state_block + 0x370));
                 if (1.5707964f - angle < 0.45378566f) {
-                    *(s32 *)(pvars + 0x18) = 1;
+                    pvars->aim_check = 1;
                 } else {
-                    *(s32 *)(pvars + 0x18) = 0;
+                    pvars->aim_check = 0;
                 }
             }
         } else {
-            *(s16 *)(pvars + 4) = 0;
-            *(s32 *)(pvars + 0x18) = 0;
+            pvars->unk_04 = 0;
+            pvars->aim_check = 0;
         }
         part_spawn_blue_explosion(moby);
     }

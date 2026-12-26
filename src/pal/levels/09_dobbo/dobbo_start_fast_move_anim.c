@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L09_00409AC8, the PAL copy of func_L09_00404BF0: the same C, where rename-macro func_002A7470 becomes func_PAL_002A7E68; scale blend_time; rename func_L08_00316678 becomes func_PAL_002A7E68; rename D_L09_001B13F4 becomes D_PAL_001B1420. */
 #include "common.h"
+#include "pvars/wandering.h"
 #include "structs/moby.h"
 
 extern f32 g_level_float_scale_a __attribute__((sda));
@@ -16,9 +17,9 @@ extern U16S32 g_dobbo_timer_value __attribute__((sda));
 void dobbo_start_fast_move_anim_pal(char *moby, s32 blend_time) {
     Moby *self = moby;
     f32 speed = g_level_float_scale_a * 0.020000001f;
-    char *vars = self->pvars;
-    *(f32 *)(vars + 0x1D4) = 3.0f;
-    *(f32 *)(vars + 0x1D0) = speed;
+    WanderingVars *vars = self->pvars;
+    vars->move.max_anim_speed = 3.0f;
+    vars->move.anim_base_speed = speed;
     if (self->next_seq == 7) {
         return;
     }
@@ -33,9 +34,9 @@ extern f32 g_level_float_scale_b __attribute__((sda));
 void dobbo_start_slow_move_anim_pal(char *moby, s32 blend_time) {
     Moby *self = moby;
     f32 speed = g_level_float_scale_b * 0.020000001f;
-    char *vars = self->pvars;
-    *(f32 *)(vars + 0x1D4) = 1.75f;
-    *(f32 *)(vars + 0x1D0) = speed;
+    WanderingVars *vars = self->pvars;
+    vars->move.max_anim_speed = 1.75f;
+    vars->move.anim_base_speed = speed;
     if (self->next_seq == 6) {
         return;
     }

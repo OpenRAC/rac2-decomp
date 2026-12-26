@@ -1,14 +1,10 @@
 #include "common.h"
+#include "pvars/homing_projectile4467.h"
+#include "pvars/space_debris.h"
+#include "pvars/space_enemy_and.h"
 #include "structs/moby.h"
-#include "pvars/homing_projectile.h"
 #include "structs/camera_view.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobySpawnVars {
-    /* 0x00 */ u8 pad_00[0x1B8];
-    /* 0x1B8 */ s32 unk_1B8;
-} MobySpawnVars;
 
 /* The gate's word at $gp-0x2B14 is a small index into a table of live sub-objects. */
 extern int g_level_random_object_index __attribute__((sda));
@@ -66,10 +62,10 @@ int moby_can_take_next_step(char *moby_arg)
 
 /* Gives the object a random reach, three random angles and a random cone, and writes the
  * scaled results into its state. */
-void moby_randomize_reach_and_angles(char *moby_arg)
+void moby_randomize_reach_and_angles(Moby *moby_arg)
 {
     Moby *moby = moby_arg;
-    char *pvars = *(char **)(moby_arg + 0x68);
+    SpaceDebrisVars *pvars = moby_arg->pvars;
     float value;
     float scale;
     float degrees_to_radians;
@@ -92,12 +88,12 @@ void moby_randomize_reach_and_angles(char *moby_arg)
     value = math_random_angle();
     moby->rot[2] = value;
     value = math_random_float_range(zero, 0.5f) * degrees_to_radians;
-    *(float *)(pvars + 0x0) = value;
+    pvars->unk_00 = value;
     value = math_random_float_range(zero, one) * degrees_to_radians;
-    *(float *)(pvars + 0x4) = value;
+    pvars->unk_04 = value;
     value = math_random_float_range(zero, 2.0f) * degrees_to_radians;
-    *(float *)(pvars + 0x8) = value;
-    *(float *)(pvars + 0xC) = one;
+    pvars->unk_08 = value;
+    pvars->unk_0C = one;
 }
 
 /* Spawns the object's effect once its guards clear, then runs the timer and marks the run.
@@ -105,7 +101,7 @@ void moby_randomize_reach_and_angles(char *moby_arg)
  * loads the constant once and copies it into the two argument registers. */
 void moby_spawn_effect_once(Moby *moby)
 {
-    MobySpawnVars *pvars = moby->pvars;
+    SpaceEnemyAndVars *pvars = moby->pvars;
     char *motion;
 
     motion = moby_get_motion_data(moby);
@@ -203,7 +199,7 @@ void homing_l05_projectile_update(Moby *moby)
     float previous_position[4];
     float target_point[4];
     HitInfo hit;
-    HomingProjectileVars *pvars = moby->pvars;
+    HomingProjectile4467Vars *pvars = moby->pvars;
     float speed;
     int i;
     int hit_point_found;

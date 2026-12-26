@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/hoverbike_racer.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 
@@ -29,7 +31,7 @@ extern int race_get_course_win_count(int);
    0x840 takes the entry if its flag is set or func_L04_0040A1D0 of the previous entry
    is positive (sound 4, else 5), and 0x10 ends through func_L04_0040AC30. loop.c
    reverses the count-up slot loop, so its counter is set after the hoisted -1. */
-void UpdateRaceSelectionMenu(char *controller, char *vars)
+void UpdateRaceSelectionMenu(Moby *controller, HoverbikeRacerVars *vars)
 {
     int done = 0;
     int *slot, i;
@@ -43,15 +45,15 @@ void UpdateRaceSelectionMenu(char *controller, char *vars)
         g_race_select_initialized = 1;
     }
     if (S32_AT((char *)&g_hero,0x2294) != 0x31) hero_l04_set_move_state(HERO_STATE_RIDE,1);
-    U16_AT(controller,0x34) |= 0x41;
-    if (S32_AT(vars,0x1dc) != -1) {
-        obj = g_moby_l04_pool + (S32_AT(vars,0x1dc) << 8);
+    controller->flags |= 0x41;
+    if (vars->unk_1DC != -1) {
+        obj = g_moby_l04_pool + (vars->unk_1DC << 8);
         extra = g_race_bike_child_moby;
         U16_AT(obj,0x34) |= 0x41;
         if (extra) U16_AT(extra,0x34) |= 0x41;
     }
     base=g_moby_l04_pool;
-    slot=(int *)(vars+0x1e4);
+    slot=(int *)((char *)vars+0x1e4);
     for (i=0;i<21;i++) {
         if (slot[i] != -1) {
             obj=base+(slot[i]<<8);
@@ -77,12 +79,12 @@ void UpdateRaceSelectionMenu(char *controller, char *vars)
         if ((g_race_challenge_table.entry[g_selected_race_index].flags&0x10000000) || (g_selected_race_index>0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
             snd_play_from_global_bank(4,0,0); done=1;
             g_current_race_index=g_selected_race_index;
-            controller[0xbc]=2;
+            controller->unk_BC=2;
         } else snd_play_from_global_bank(5,0,0);
     } else if ((int)g_pad_state.pressed_unmasked&PAD_TRIANGLE) {
         snd_play_from_global_bank(4,0,0);done=1;
         racer_release_link_state(controller,vars);
-        S32_AT(vars,0x320)=-1;controller[0x20]=4;
+        vars->unk_320=-1;controller->state=4;
     }
     if (done) {
         snd_ContinueAllSoundsInGroup(0x5d);music_Unpause();snd_Pump();

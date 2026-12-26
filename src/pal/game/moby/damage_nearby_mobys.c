@@ -1,5 +1,6 @@
 /* func_PAL_003292E8, the PAL copy of func_00327B40: the same C, where rename func_0032D758 becomes func_PAL_0032F0B8; wrap ref_L00_00327B40_00 - 20 (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "pvars/spider_bot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,15 +39,15 @@ void DamageNearbyMobys_pal(Moby *self)
         int enabled;
         char tail[12];
     } hit;
-    char *state = self->pvars;
+    SpiderBotVars *state = self->pvars;
     int count, remaining;
     int *list;
     Moby *obj;
     float radius;
 
-    if (*(int *)(state + 0x20) < (((int)(ref_L00_00327B40_00 - 20) * 5 + 2) / 6))
+    if (state->spider_bot_state < (((int)(ref_L00_00327B40_00 - 20) * 5 + 2) / 6))
         return;
-    radius = *(float *)(state + 0x24) < ref_L00_00327B40_01 ? *(float *)(state + 0x24) : ref_L00_00327B40_01;
+    radius = state->unk_24 < ref_L00_00327B40_01 ? state->unk_24 : ref_L00_00327B40_01;
     count = coll_process_hit(self->position, 0, self, 0, radius);
     if (count > 0) {
         list = g_nearby_mobys;

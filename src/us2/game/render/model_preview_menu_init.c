@@ -17,7 +17,7 @@ typedef struct {
     int timer;
 } CallbackState;
 
-extern CallbackState g_pause_menu_state;
+extern CallbackState g_menu_system;
 
 /* A 256-byte menu line. */
 typedef struct {
@@ -97,65 +97,65 @@ int model_preview_menu_init_us2(void)
     setting_e = (settings >> 9) & 1;
     setting_f = (settings >> 10) & 3;
     setting_g = (settings >> 14) & 3;
-    g_pause_menu_state.items = menu_stream_chunk_claim_free(1);
-    line = (MenuLine *)g_pause_menu_state.items;
+    g_menu_system.items = menu_stream_chunk_claim_free(1);
+    line = (MenuLine *)g_menu_system.items;
     moby_init_instance(line, 0xD54);
     line->kind = 9;
-    line = (MenuLine *)(g_pause_menu_state.items + 0x100);
+    line = (MenuLine *)(g_menu_system.items + 0x100);
     moby_init_instance(line, g_robot_part_ids_b[setting_a]);
     line->kind = 8;
-    line = (MenuLine *)(g_pause_menu_state.items + 0x200);
+    line = (MenuLine *)(g_menu_system.items + 0x200);
     moby_init_instance(line, g_robot_part_ids_b[setting_a]);
     line->kind = 8;
     line->style |= 0x8000;
-    line = (MenuLine *)(g_pause_menu_state.items + 0x300);
+    line = (MenuLine *)(g_menu_system.items + 0x300);
     moby_init_instance(line, g_robot_part_ids_c[setting_b]);
     line->kind = 0;
-    line = (MenuLine *)(g_pause_menu_state.items + 0x400);
+    line = (MenuLine *)(g_menu_system.items + 0x400);
     moby_init_instance(line, g_robot_part_ids_d[setting_c]);
     line->kind = 1;
-    line = (MenuLine *)(g_pause_menu_state.items + 0x500);
+    line = (MenuLine *)(g_menu_system.items + 0x500);
     moby_init_instance(line, g_robot_part_ids_d[setting_c]);
     line->kind = 1;
     line->style |= 0x8000;
     n = 6;
     if (g_robot_part_ids_e[setting_d] != 0) {
-        line = (MenuLine *)(g_pause_menu_state.items + 0x600);
+        line = (MenuLine *)(g_menu_system.items + 0x600);
         n = 7;
         moby_init_instance(line, g_robot_part_ids_e[setting_d]);
         line->kind = 2;
     }
-    line = (MenuLine *)(g_pause_menu_state.items + n++ * 0x100);
+    line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_f[setting_e]);
     line->kind = kind_3;
-    line = (MenuLine *)(g_pause_menu_state.items + n++ * 0x100);
+    line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_f[setting_e]);
     line->kind = kind_3;
     line->style |= 0x8000;
-    line = (MenuLine *)(g_pause_menu_state.items + n++ * 0x100);
+    line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
     line->kind = kind_4;
-    line = (MenuLine *)(g_pause_menu_state.items + n++ * 0x100);
+    line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
     line->kind = kind_4;
     line->style |= 0x8000;
     if ((g_equipment_bits >> 12) & 1) {
-        line = (MenuLine *)(g_pause_menu_state.items + n++ * 0x100);
+        line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
         moby_init_instance(line, 0x10E2);
         line->kind = 5;
     }
     if ((g_equipment_bits >> 13) & 1) {
-        line = (MenuLine *)(g_pause_menu_state.items + n++ * 0x100);
+        line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
         moby_init_instance(line, 0x10E4);
         line->kind = 6;
     }
     if (setting_g != 0) {
-        line = (MenuLine *)(g_pause_menu_state.items + n++ * 0x100);
+        line = (MenuLine *)(g_menu_system.items + n++ * 0x100);
         moby_init_instance(line, g_robot_part_ids_h[setting_g]);
         line->kind = 7;
     }
     for (i = 0; i < n; i++) {
-        line = (MenuLine *)(g_pause_menu_state.items + i * 0x100);
+        line = (MenuLine *)(g_menu_system.items + i * 0x100);
         line->width = 0x1FF;
         gfx_pack_render_command_fields(line, 0x202020, 14, 14, 0);
         line->width = 0xFF;
@@ -172,8 +172,8 @@ int model_preview_menu_init_us2(void)
         line->colour[2] = -2.782353f;
         func_002A0F48(line);
     }
-    g_pause_menu_state.count = n;
-    g_pause_menu_state.timer = 300;
+    g_menu_system.count = n;
+    g_menu_system.timer = 300;
     for (g_preview_selection = 0; g_preview_selection < 21; g_preview_selection++) {
         if ((g_equipment_bits & g_preview_choices[g_preview_selection].mask) == g_preview_choices[g_preview_selection].value) {
             break;

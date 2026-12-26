@@ -193,9 +193,9 @@ history_done:
     }
     else qcopy(g_hero.motion.near_ground_point, g_hero.motion.body_center);
     {
-        unsigned char *held_moby = g_hero.lock_moby;
+        Moby *held_moby = g_hero.lock_moby;
         if (held_moby) {
-            if (!(*(unsigned short *)(held_moby + 0x34)&0x1000) || held_moby == g_hero.ground_moby) g_hero.lock_moby = 0;
+            if (!(held_moby->flags&0x1000) || held_moby == g_hero.ground_moby) g_hero.lock_moby = 0;
             if (g_hero.lock_moby && g_hero.items[0].item_id != ITEM_TRACTOR_BEAM) g_hero.lock_moby = 0;
         }
     }

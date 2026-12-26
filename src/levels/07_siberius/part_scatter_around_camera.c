@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/snowfall.h"
 #include "structs/moby.h"
 
 extern char g_hero_position_block[];
@@ -14,7 +15,7 @@ void part_scatter_around_camera(Moby *moby)
     f32 pos[4] __attribute__((aligned(16)));
     f32 vel[4] __attribute__((aligned(16)));
     f32 ahead[4] __attribute__((aligned(16)));
-    f32 *vars = moby->pvars;
+    SnowfallVars *vars = moby->pvars;
     s32 i;
 
     for (i = 0; i < 200; i++) {
@@ -23,10 +24,10 @@ void part_scatter_around_camera(Moby *moby)
         FastVecAdd(pos, pos, g_hero_position_block);
         FastVecScale(ahead, g_hero_position_block + 0x230, 4.0f);
         FastVecAdd(pos, ahead, pos);
-        math_random_planar_offset(vel, vars[0] * 0.0166666675f);
-        vel[2] = -(vars[1] * 0.0166666675f) * math_random_float_range(0.8f, 1.2f);
+        math_random_planar_offset(vel, vars->unk_00 * 0.0166666675f);
+        vel[2] = -(vars->unk_04 * 0.0166666675f) * math_random_float_range(0.8f, 1.2f);
         part_spawn_snow(pos, vel, 0, 1);
     }
     FastVecScale(ahead, g_hero_position_block + 0x230, 4.0f);
-    FastVecAdd(vars + 0x60 / 4, ahead, g_hero_position_block);
+    FastVecAdd(vars->unk_60, ahead, g_hero_position_block);
 }

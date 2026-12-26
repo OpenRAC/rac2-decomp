@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pvars/hover_tank.h"
+#include "pvars/projectile4.h"
+#include "pvars/trooper.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -21,20 +24,6 @@ typedef struct SharedCounterVars {
 } SharedCounterVars;
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct Trooper2Vars {
-    /* 0x00 */ u8 pad_00[0x2F8];
-    /* 0x2F8 */ void *parent;
-} Trooper2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ProjectileInitVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ u8 pad_40[0x1C];
-    /* 0x5C */ f32 unk_5C;
-} ProjectileInitVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct Projectile2Vars {
     /* 0x00 */ u8 pad_00[0x10];
     /* 0x10 */ f32 unk_10;
@@ -48,21 +37,6 @@ typedef struct Projectile2Vars {
     /* 0x54 */ u8 pad_54[0x8];
     /* 0x5C */ f32 angle;
 } Projectile2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PathAdvanceVars {
-    /* 0x00 */ u8 pad_00[0x78];
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ u8 pad_7C[0x9C];
-    /* 0x118 */ s16 unk_118;
-    /* 0x11A */ s16 unk_11A;
-} PathAdvanceVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PathStartVars {
-    /* 0x00 */ u8 pad_00[0x118];
-    /* 0x118 */ s16 unk_118;
-} PathStartVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct MobyDestroyVars {
@@ -84,7 +58,6 @@ typedef struct EnemyApplyVars {
     /* 0x308 */ s32 unk_308;
 } EnemyApplyVars;
 
-
 typedef struct {
     char b0[16];
     char b1[16];
@@ -103,8 +76,6 @@ typedef struct {
     float v208, f212, f216, v220;
 } LOC;
 
-
-
 extern unsigned int g_path_l09_table[];
 
 extern unsigned int g_track_entry_table[];
@@ -112,7 +83,6 @@ extern unsigned int g_track_entry_table[];
 extern char *g_moby_record_table __attribute__((sda));
 
 extern int moby_get_kind_slot(u8 *object);
-
 
 extern int path_follow_nodes(char *object, unsigned int entry);
 
@@ -243,8 +213,6 @@ extern void ref_L09_003F8858_00(char *object, int value);
 
 /* index -> entry of a per-level table; a live entry's first word is a one-based id. */
 
-
-
 /* Returns 1 if the object is the hero or is in one of a few special states, otherwise 0. */
 int moby_is_hero_or_special(u8 *object)
 {
@@ -289,7 +257,6 @@ int path_apply_entry_to_moby(char *object, int index, int count, int value)
 
 /* func_L09_0033E658 is matched in L09_0033E658-rc2.c. */
 
-
 /* Looks up the entry for an index in the level table and measures the object against it. Returns -1 if there is no entry. */
 int path_measure_moby_against_entry(char *object, int index, float base)
 {
@@ -331,7 +298,6 @@ int path_step_along_entry(char *object, int index, void *out, int current, int d
 
 /* func_L09_0037FCE8 is defined in L09_0037FCE8-g8.c. */
 
-
 /* func_L09_003A01D8 is matched in src/levels/shared/particles/spawn/part_spawn_falling.c (-G8). */
 
 /* func_L09_003A06B0 is defined in L09_003A06B0-helpers.c. */
@@ -343,7 +309,7 @@ int path_step_along_entry(char *object, int index, void *out, int current, int d
 /* Sets up the starting direction and size of a new projectile. */
 void projectile_init_direction(Moby *object)
 {
-    ProjectileInitVars *vars = object->pvars;
+    Projectile4Vars *vars = object->pvars;
     char *position = object->position;
 
     FastVecAdd(vars, position, vars->unk_30);
@@ -464,7 +430,6 @@ void part_spawn_targeted_trail_sparks(Moby *object)
     part_spawn_spark_strips(object, pos);
 }
 
-
 /* func_L09_003B6550 is in L09_003B6550-zp-g8.c. */
 
 /* snapshots the object's frame and re-seeds its four steering angles from the new one */
@@ -476,18 +441,18 @@ void part_spawn_targeted_trail_sparks(Moby *object)
 
 /* steps the run's frame index and hands the sample it lands on to the linked stage */
 int path_advance_index_and_move(Moby *object, int index) {
-    PathAdvanceVars *frame = object->pvars;
+    HoverTankVars *frame = object->pvars;
     char buf[16];
-    short value = frame->unk_118;
-    int dir = value < frame->unk_11A ? 1 : -1;
+    short value = frame->move.path_point;
+    int dir = value < frame->move.path_goal ? 1 : -1;
     float distance;
     int off;
     unsigned int base;
 
-    frame->unk_118 =
-        func_L09_0033E8B0_1(object, index, buf, value, dir, frame->unk_78 * 10.0f);
+    frame->move.path_point =
+        func_L09_0033E8B0_1(object, index, buf, value, dir, frame->move.max_speed * 10.0f);
     base = g_path_l09_table[index];
-    off = (frame->unk_11A << 4) + 0x10;
+    off = (frame->move.path_goal << 4) + 0x10;
     distance = func_00282E48_2(object->position, base + off);
     return path_move_moby_turn_speed(object, buf, distance);
 }
@@ -498,15 +463,15 @@ int path_advance_index_and_move(Moby *object, int index) {
 int path_start_moby_on_entry(Moby *object, int index, int value)
 {
     unsigned int entry = g_path_l09_table[index];
-    PathStartVars *vars = object->pvars;
+    HoverTankVars *vars = object->pvars;
     int result;
 
     if (entry != 0) {
         result = func_L06_00382850_1(object->position, entry, 0.0f);
         result = func_002B6228_1(object, entry, value, result);
-        return vars->unk_118;
+        return vars->move.path_point;
     }
-    vars->unk_118 = 0;
+    vars->move.path_point = 0;
     return -1;
 }
 
@@ -518,12 +483,12 @@ int path_start_moby_on_entry(Moby *object, int index, int value)
 void enemy_bump_frame_counter(Moby *object)
 {
     unsigned short count = object->state_time;
-    char *vars = object->pvars;
+    HoverTankVars *vars = object->pvars;
 
     if (count <= 0xFFFE)
         object->state_time = count + 1;
-    FastDecTimer(vars + 0x36A);
-    fast_dec_byte_timer(vars + 0x368);
+    FastDecTimer(&vars->unk_36A);
+    fast_dec_byte_timer((char *)vars + 0x368);
 }
 
 /* Plays a sound, spawns an explosion at the object and destroys it. */
@@ -541,12 +506,12 @@ void moby_destroy_with_explosion(char *object)
 /* Defined in L09_003F65E0.c. */
 
 /* Per-frame update for trooper torso objects: when the hero is close, wakes them up and switches them to their next state. */
-void trooper_torso_update(char *object)
+void trooper_torso_update(Moby *object)
 {
-    if (*(unsigned char *)(object + 0x31) != 0) {
-        if (fast_vec_dist(object + 0x10, g_camera_l09_position) < 24.0f) {
+    if (object->in_view != 0) {
+        if (fast_vec_dist(object->position, g_camera_l09_position) < 24.0f) {
             moby_update_ground_check(object);
-            *(unsigned char *)(object + 0x6F) = 0x16;
+            object->shadow_range = 0x16;
         }
     }
 }
@@ -589,11 +554,11 @@ void trooper_clear_value_self_torso(Moby *object)
 {
     Moby *parent;
 
-    Trooper2Vars *vars;
+    TrooperVars *vars;
 
     vars = object->pvars;
     object->collision = 0;
-    parent = vars->parent;
+    parent = (void *)vars->torso;
     if (parent == 0)
         return;
     if (parent->oclass != MOBY_CLASS_MEGACORP_TROOPER_TORSO)
@@ -613,7 +578,7 @@ void trooper_clear_value_self_torso(Moby *object)
 void trooper_copy_owner_value_self_torso(Moby *moby)
 {
     char *owner;
-    Trooper2Vars *vars;
+    TrooperVars *vars;
     Moby *linked;
     int linkedOwner;
 
@@ -628,7 +593,7 @@ void trooper_copy_owner_value_self_torso(Moby *moby)
     vars = moby->pvars;
     moby->collision = *(int *)(owner + 16);
 
-    linked = vars->parent;
+    linked = (void *)vars->torso;
     if (linked == 0)
         return;
     if (linked->oclass != MOBY_CLASS_MEGACORP_TROOPER_TORSO)
@@ -673,7 +638,6 @@ void moby_destroy_linked(Moby *object)
     }
 }
 
-
 /* reports whether the index still names a reachable entry, or whether the frame moved close enough */
 int path_is_entry_reachable(Moby *object, int index) {
     PathIsVars *frame = object->pvars;
@@ -688,8 +652,6 @@ int path_is_entry_reachable(Moby *object, int index) {
     }
     return entry;
 }
-
-
 
 /* func_L09_003F7CE0 is defined in L09_003F7CE0-g8.c. */
 
@@ -725,7 +687,5 @@ void enemy_apply_stored_values_helper(Moby *object)
 }
 
 /* func_L09_003F8898 lives in the L09_002B7238-g8.c sibling: its four counters are small data. */
-
-
 
 /* func_L09_003F9108 is defined in L09_003F9108-partner.c. */

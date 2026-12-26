@@ -2,19 +2,10 @@
 /* The state timer is a 16-bit field incremented through a wider local; its old value decides
    case 4. The rest is the door pair: a child object at index s+8 and an optional push volume. */
 #include "common.h"
+#include "pvars/slim_cognito.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/camera.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SlimCognitoVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 cuboid_index_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 cuboid_index_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ s32 link_index;
-} SlimCognitoVars;
 
 extern u8 *g_moby_record_base[] MACRO_ADDR;
 extern u8 *D_L03_001B2A1C_gp SDATA(D_L03_001B2A1C);
@@ -56,7 +47,7 @@ void slim_cognito_button_update(Moby *moby) {
  int link_index;
  switch(moby->state) {
  case 0:
-  if (*(int *)vars) {moby_set_state(moby,3,-1);break;}
+  if (vars->unk_00) {moby_set_state(moby,3,-1);break;}
   moby_set_state(moby,1,-1);
   {u8 *base=g_moby_record_base[0]; Moby *child;
   moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;

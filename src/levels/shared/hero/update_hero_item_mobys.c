@@ -208,16 +208,16 @@ void update_hero_item_mobys(int value)
             }
             if (i == 3 && j == 1 && moby) {
                 Hero *p = &g_hero;
-                u8 *effect;
-                u8 *created;
+                Moby *effect;
+                Moby *created;
                 if (!(u8 *)p->items[3].glow_moby) {
                     p->items[3].glow_moby = CreateMoby(0x4B4);
                     if ((u8 *)p->items[3].glow_moby) {
                         *(int *)((u8 *)p->items[3].glow_moby + 0x78) = 0x801432D7;
                         created = (u8 *)p->items[3].glow_moby;
-                        qcopy(created + 0x10, p->motion.pos);
-                        qcopy(created + 0xF0, p->motion.rot);
-                        *(u16 *)(created + 0x32) = 0x40;
+                        qcopy(created->position, p->motion.pos);
+                        qcopy(created->rot, p->motion.rot);
+                        created->draw_dist = 0x40;
                         ((u8 *)p->items[3].glow_moby)[0x31] = 1;
                         ((u8 *)p->items[3].glow_moby)[0x30] = 0;
                         *(u16 *)((u8 *)p->items[3].glow_moby + 0x34) = 0;
@@ -227,7 +227,7 @@ void update_hero_item_mobys(int value)
                 }
                 if ((u8 *)p->items[3].glow_moby) {
                     effect = (u8 *)p->items[3].glow_moby;
-                    if (((*(u16 *)(effect + 0x34) ^ 1) & 1) != 0) {
+                    if (((effect->flags ^ 1) & 1) != 0) {
                         float angle;
                         int red, green, blue, color_red;
                         moby_transform_joint_point(moby, 8, matrix);
@@ -236,10 +236,10 @@ void update_hero_item_mobys(int value)
                             qcopy(p->glow_pos[3], matrix[3]);
                             hero_queue_glow_draw_routine();
                         }
-                        qcopy(effect + 0x10, matrix[3]);
-                        copy_matrix3x4(effect + 0xC0, matrix);
+                        qcopy(effect->position, matrix[3]);
+                        copy_matrix3x4(effect->rot_rows, matrix);
                         func_002A0F48(effect);
-                        *(u64 *)(effect + 0x38) = *(u64 *)((u8 *)p->moby + 0x38);
+                        effect->light = *(u64 *)((u8 *)p->moby + 0x38);
                         angle = FastSin(((float)(g_frame_l00_counter[0] % random_range) / IntToFloat(random_range)
                                                * 2.0f) * 3.1415927f + (-3.1415927f));
                         color_red = FloatToInt(angle * 90.0f);
@@ -249,8 +249,8 @@ void update_hero_item_mobys(int value)
                         red = color_red + 215;
                         if (red > 255)
                             red = 255;
-                        *(u16 *)(effect + 0x34) |= 16;
-                        *(int *)(effect + 0x78) = blue | ((green + 50) << 8) | red;
+                        effect->flags |= 16;
+                        effect->glow_color = blue | ((green + 50) << 8) | red;
                     }
                 }
             }

@@ -3,33 +3,13 @@
    0.0017453294713050127f becomes 0.0025132746f; 0.10471977293491364f becomes 0.12566373f; 0.02f
    becomes 0.028800001f; 0.4f becomes 0.57600003f. */
 #include "common.h"
+#include "pvars/crawler.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct CrawlerUpdateHitsAimVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0xBC];
-    /* 0xE0 */ s32 unk_E0;
-    /* 0xE4 */ u8 pad_E4[0x12C];
-    /* 0x210 */ f32 unk_210[4];
-    /* 0x220 */ u8 pad_220[0x10];
-    /* 0x230 */ f32 unk_230[4];
-    /* 0x240 */ u8 pad_240[0x10];
-    /* 0x250 */ s32 unk_250;
-    /* 0x254 */ u8 pad_254[0x1E0];
-    /* 0x434 */ f32 unk_434;
-    /* 0x438 */ u8 pad_438[0x54];
-    /* 0x48C */ s32 unk_48C;
-} CrawlerUpdateHitsAimVars;
-
 extern u8 g_hero_position_vec[];
 extern f32 fast_vec_dist(void *, void *);
-
-
-
 
 extern s32 func_3357E8(Moby *, void *, s32);
 extern void func_2FA0B8(void *, void *, f32);
@@ -64,7 +44,7 @@ extern void crawler_release_sounds(Moby *a0);
 void crawler_update_hits_aim_pal(Moby *object)
 {
     float point[4], angles[4], matrix[16], inverse[16], other[16];
-    CrawlerUpdateHitsAimVars *state = object->pvars;
+    CrawlerVars *state = object->pvars;
     float yaw, pitch, target;
     float point_x, point_y;
     float *pitch_angle, *roll_angle;
@@ -85,16 +65,16 @@ void crawler_update_hits_aim_pal(Moby *object)
     moby_store_ground_height(object);
     if (object->position[2] < state->unk_434 + 0.12f) {
         if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11) {
-            state->unk_20 = 0;
+            *(s32 *)&state->info.health = 0;
             object->state = 11;
             return;
         }
     }
     object->scale +=
         (object->pclass->scale * 1.7f - object->scale) * 0.05f;
-    hit = func_3357E8((Moby *)object, (char *)state + 0x50, 0);
+    hit = func_3357E8((Moby *)object, &state->reaction.fade.timer, 0);
     if (hit) {
-        if (hit == 5) state->unk_E0 = 0;
+        if (hit == 5) *(s32 *)state->reaction.spin = 0;
         state->unk_48C = 200;
         crawler_release_sounds((Moby *)object);
     }

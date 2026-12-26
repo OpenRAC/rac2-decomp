@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/barlow_effect_burst.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowEffectBurstVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} BarlowEffectBurstVars;
 
 extern u8 *g_moby_l04_group_lists[];
 extern u8 *g_moby_l04_pool __attribute__((sda));
@@ -23,18 +18,17 @@ extern char g_camera_l04_position[];
 /* Projects the object into the screen, and while its position is inside the
    view asks the level's cursor helper to follow it. */
 
-
 /* walks the entry's two-byte id list and flags each live object of one class */
 /* Goes through the objects in this object's group and flags every Gadgetron Hound in it so it reacts. */
-void gadgetron_hound_flag_group(u8 *object) {
+void gadgetron_hound_flag_group(Moby *object) {
     u8 *mobyPool;
     u8 *idList;
     u16 *idPtr;
     Moby *other;
 
-    if (object[0x21] == 0xFF)
+    if (object->group == 0xFF)
         return;
-    idList = g_moby_l04_group_lists[object[0x21]];
+    idList = g_moby_l04_group_lists[object->group];
     if (idList == 0)
         return;
     idPtr = (u16 *)idList;
@@ -54,15 +48,15 @@ void gadgetron_hound_flag_group(u8 *object) {
 
 /* same walk, one class flag and a visit counter instead */
 /* Goes through the objects in this object's group and flags every Tribesman in it and counts how many times this was done. */
-void tribesman_flag_group(u8 *object) {
+void tribesman_flag_group(Moby *object) {
     u8 *mobyPool;
     u8 *idList;
     u16 *idPtr;
     Moby *other;
 
-    if (object[0x21] == 0xFF)
+    if (object->group == 0xFF)
         return;
-    idList = g_moby_l04_group_lists[object[0x21]];
+    idList = g_moby_l04_group_lists[object->group];
     if (idList == 0)
         return;
     idPtr = (u16 *)idList;
@@ -81,7 +75,6 @@ void tribesman_flag_group(u8 *object) {
         idPtr++;
     }
 }
-
 
 extern u16 **g_light_id_lists;
 extern u8 *g_light_record_table;
@@ -167,7 +160,7 @@ void barlow_effect_burst_update(Moby *object)
         break;
     case 1:
         if (moby_get_hit(object, 0x4010000, 0) != 0) {
-            if (*(s32 *)state == 0)
+            if (state->unk_00 == 0)
                 moby_set_state(object, 2, -1);
         }
         object->hit_slot = 0xFF;

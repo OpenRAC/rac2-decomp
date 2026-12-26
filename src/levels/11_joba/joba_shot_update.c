@@ -9,49 +9,11 @@
  * Owner standard of 12 November 2026; forced on everywhere they change 136 and 436 functions.
  */
 #include "common.h"
+#include "pvars/joba_shot2.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaShot2Vars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 speed;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 damping;
-    /* 0x30 */ f32 turn;
-    /* 0x34 */ u8 pad_34[0xC];
-    /* 0x40 */ f32 acceleration;
-    /* 0x44 */ u8 pad_44[0x4];
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 gravity;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ u8 pad_5C[0x64];
-    /* 0xC0 */ f32 unk_C0[4];
-    /* 0xD0 */ u8 pad_D0[0x58];
-    /* 0x128 */ u8 unk_128;
-    /* 0x129 */ u8 pad_129[0x7];
-    /* 0x130 */ s32 unk_130;
-    /* 0x134 */ u8 pad_134[0x14];
-    /* 0x148 */ u8 unk_148;
-    /* 0x149 */ u8 pad_149[0x1];
-    /* 0x14A */ u8 unk_14A;
-    /* 0x14B */ u8 pad_14B[0x5];
-    /* 0x150 */ s32 duration;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ void *unk_15C;
-    /* 0x160 */ f32 unk_160;
-    /* 0x164 */ void *unk_164;
-    /* 0x168 */ u8 pad_168[0x4];
-    /* 0x16C */ s16 lifetime;
-    /* 0x16E */ u16 unk_16E;
-    /* 0x170 */ s32 sound;
-} JobaShot2Vars;
 
 extern int FloatToInt(float);
 extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
@@ -101,23 +63,23 @@ void joba_shot_update(Moby *moby) {
     waiting for the target, 6 explode. */
  switch(moby->state) {
  case 0: {
-  pvars->unk_148=FloatToInt(15);pvars->unk_14A=FloatToInt(4);
+  pvars->info.look_range=FloatToInt(15);pvars->info.look_height=FloatToInt(4);
   {float speed, max, damping, turn, gravity, limit;
   pvars->unk_160=math_random_float_range(-pvars->unk_160,pvars->unk_160)*0.017453294f;
-  moby->update_dist=128;pvars->unk_24=0;
+  moby->update_dist=128;pvars->move.clearance=0;
   speed=0.3f;max=0.75f;damping=0.5f;turn=1.134464144706726f;gravity=0.0027777778450399637f;limit=0.523598849773407f;
-  pvars->unk_128=3;pvars->unk_130=0;
-  pvars->gravity=gravity;
-  pvars->speed=speed;pvars->unk_28=max;pvars->damping=damping;pvars->turn=turn;pvars->unk_50=limit;pvars->unk_54=0.1f;
-  pvars->unk_58|=0x14;moby->scale*=g_joba_shot_speed_scale;pvars->sound=-1;
+  pvars->info.weight=3;pvars->info.aim_height=0;
+  pvars->move.gravity=gravity;
+  pvars->move.radius=speed;pvars->move.max_step_up=max;pvars->move.max_step_down=damping;pvars->move.max_slope=turn;pvars->move.walk_angle=limit;pvars->move.arrive_distance=0.1f;
+  pvars->move.flags|=0x14;moby->scale*=g_joba_shot_speed_scale;pvars->sound=-1;
   moby->flags=(moby->flags&~MOBY_IS_TARGET)|MOBY_HIDDEN | MOBY_NO_ANIM;moby->collision=0;
   }
   moby_set_state(moby,1,-1);return;
  }
  case 2:case 3:
-  FastVecAdd(scratch.v.a,moby->position,pvars->unk_C0);
-  pvars->unk_C0[2]-=pvars->gravity;
-  if(moby->state==3 && pvars->unk_C0[2]<0) moby->state=2;
+  FastVecAdd(scratch.v.a,moby->position,pvars->move.velocity);
+  pvars->move.velocity[2]-=pvars->move.gravity;
+  if(moby->state==3 && pvars->move.velocity[2]<0) moby->state=2;
   FastDecTimer(&pvars->lifetime);
   if(pvars->lifetime) {
    VecQuad *axis=&g_identity_l11_matrix;
@@ -143,9 +105,9 @@ void joba_shot_update(Moby *moby) {
   if(func_IsOwnerClass((char *)col->moby,pvars))break;}
   vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal.f,g_joba_shot_probe_distance);
   FastVecAdd(moby->position,g_collision_l11_result.point.f,scratch.v.b);
-  reflect_vector(pvars->unk_C0,pvars->unk_C0,g_collision_l11_result.normal.f);
+  reflect_vector(pvars->move.velocity,pvars->move.velocity,g_collision_l11_result.normal.f);
   PlayMobySound(1,0,moby);
-  if(moby->state==2) {float bounce;moby->state=3;bounce=g_joba_shot_bounce_scale;(pvars->unk_16E)++;FastVecScale(pvars->unk_C0,pvars->unk_C0,bounce);}
+  if(moby->state==2) {float bounce;moby->state=3;bounce=g_joba_shot_bounce_scale;(pvars->unk_16E)++;FastVecScale(pvars->move.velocity,pvars->move.velocity,bounce);}
   if((s16)pvars->unk_16E>=g_joba_shot_max_bounces) moby->state=5;
   break;
  case 4: {
@@ -173,7 +135,7 @@ void joba_shot_update(Moby *moby) {
    if(moby->position[2]<*(float *)(center+8)+g_joba_shot_height_offset) {
     float *height=&moby->position[2];
     center=arena_get_center_point(moby->parent);
-    math_step_value_toward_target(height,&pvars->unk_C0[2],*(float *)(center+8)+g_joba_shot_height_offset,pvars->acceleration,pvars->acceleration,pvars->unk_48);
+    math_step_value_toward_target(height,&pvars->move.velocity[2],*(float *)(center+8)+g_joba_shot_height_offset,pvars->move.accel,pvars->move.accel,pvars->move.max_speed);
    }else moby->unk_BC=1;
   }else if(moby->unk_BC==1) {
    if(moby->in_view)moby_turn_toward_target_and_step(moby,((char *)pvars->unk_164)+16,pvars->unk_160);
@@ -201,7 +163,7 @@ void joba_shot_update(Moby *moby) {
  {
   float f;
   float min,max;
-  f=vec_length_xy(pvars->unk_C0);min=0.0033333336468786f;max=0.10000000894069672f;
+  f=vec_length_xy(pvars->move.velocity);min=0.0033333336468786f;max=0.10000000894069672f;
   if(f<min)f=min;if(f>max)f=max;
   f=f-min;
   moby->rot[1]=FastAddRotations(

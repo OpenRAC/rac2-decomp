@@ -1,20 +1,8 @@
 #include "common.h"
+#include "pvars/moby4070.h"
+#include "pvars/notak_linked_rotation.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakLinkedRotationVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 length;
-    /* 0x20 */ s32 voice_index;
-    /* 0x24 */ f32 unk_24;
-} NotakLinkedRotationVars;
 
 extern float g_spark_burst_threshold __attribute__((sda));
 
@@ -78,7 +66,7 @@ void linked_rotation_follower_update(Moby *moby) {
     float tmp[4];
     switch (moby->state) {
     case 0:
-        vars->unk_08 = moby->rot[2];
+        vars->angle = moby->rot[2];
         vars->unk_18 = moby->rot[1];
         vars->unk_10 = 0;
         func_003514C8(moby, 0, tmp);
@@ -86,22 +74,22 @@ void linked_rotation_follower_update(Moby *moby) {
         {
             float length = FastVecLength(tmp);
             vars->unk_04 -= length;
-            vars->length = length;
+            vars->seg_length = length;
         }
-        if (vars->unk_0C == 0.0f) vars->unk_0C = 1.0f;
+        if (vars->dir_tag == 0.0f) vars->dir_tag = 1.0f;
         chained_segment_spawn(moby);
         vars->unk_24 = 0;
         moby->state = 1;
         break;
     case 1:
-        if (*(int *)vars != -1) {
-            other = g_moby_l06_table + *(int *)vars * 256;
+        if (vars->unk_00 != -1) {
+            other = g_moby_l06_table + vars->unk_00 * 256;
             if (other) {
                 char *link_vars = other->pvars;
-                if (math_fabs(vars->unk_0C) > 0.0f)
-                    vars->unk_14 = *(float *)link_vars * (vars->unk_0C * 3.1415927f);
+                if (math_fabs(vars->dir_tag) > 0.0f)
+                    vars->unk_14 = *(float *)link_vars * (vars->dir_tag * 3.1415927f);
                 else vars->unk_14 = 0;
-                moby->rot[2] = FastAddRotations(vars->unk_08, vars->unk_14);
+                moby->rot[2] = FastAddRotations(vars->angle, vars->unk_14);
                 if (*(float *)link_vars > 0.6f)
                     moby->rot[1] = fast_subtract_rotations(vars->unk_18, (*(float *)link_vars - 0.6f) * 0.13089971244335175f);
                 if (vars->unk_10 == 0) {
@@ -125,49 +113,49 @@ void linked_rotation_follower_update(Moby *moby) {
 }
 
 /* Resolves the table entries a spawn record names; returns 1 after reporting a missing one. */
-int spawn_record_resolve_links(u8 *moby, u8 *vars)
+int spawn_record_resolve_links(Moby *moby, Moby4070Vars *vars)
 {
     s32 path_idx_a, path_idx_b, anchor_idx, home_idx;
     u8 *path_a, *path_b;
 
-    path_idx_a = *(s32 *)(vars + 0x100);
+    path_idx_a = vars->path_idx_a;
     if (path_idx_a == -1) {
-        STUB_printf(g_str_spawn_link_debug_a, (moby - g_moby_l06_table) >> 8);
+        STUB_printf(g_str_spawn_link_debug_a, ((u8 *)moby - g_moby_l06_table) >> 8);
         return 1;
     }
     path_a = g_path_list[path_idx_a];
-    *(u8 **)(vars + 0x118) = path_a;
+    vars->path = path_a;
     path_l06_compute_segment_lengths((char *)path_a);
-    path_idx_b = *(s32 *)(vars + 0x134);
+    path_idx_b = vars->path_idx_b;
     if (path_idx_b == -1) {
-        STUB_printf(g_str_spawn_link_debug_b, (moby - g_moby_l06_table) >> 8);
+        STUB_printf(g_str_spawn_link_debug_b, ((u8 *)moby - g_moby_l06_table) >> 8);
         return 1;
     }
     path_b = g_path_list[path_idx_b];
-    *(u8 **)(vars + 0x138) = path_b;
+    vars->path_b = path_b;
     path_l06_compute_segment_lengths((char *)path_b);
-    anchor_idx = *(s32 *)(vars + 0x108);
+    anchor_idx = vars->anchor_idx;
     if (anchor_idx == -1) {
-        STUB_printf(g_str_spawn_link_debug_c, (moby - g_moby_l06_table) >> 8);
+        STUB_printf(g_str_spawn_link_debug_c, ((u8 *)moby - g_moby_l06_table) >> 8);
         return 1;
     }
-    *(u8 **)(vars + 0x11C) = g_moby_l06_table + (anchor_idx << 8) + 0x18;
-    moby[0xBC] = actor_classify_headroom((char *)moby, (char *)vars);
-    home_idx = *(s32 *)(vars + 0x104);
+    vars->unk_11C = g_moby_l06_table + (anchor_idx << 8) + 0x18;
+    moby->unk_BC = actor_classify_headroom((char *)moby, (char *)vars);
+    home_idx = vars->cuboid_index;
     if (home_idx == -1) {
-        STUB_printf(g_str_spawn_link_debug_d, (moby - g_moby_l06_table) >> 8);
+        STUB_printf(g_str_spawn_link_debug_d, ((u8 *)moby - g_moby_l06_table) >> 8);
         return 1;
     }
-    qcopy(vars + 0xE0, g_region_table + 0x30 + (home_idx << 7));
-    qcopy(vars + 0xD0, moby + 0x10);
+    qcopy(vars->unk_0E0, g_region_table + 0x30 + (home_idx << 7));
+    qcopy(vars->unk_0D0, moby->position);
     actor_start_size_anim(moby, vars);
-    *(s32 *)(vars + 0x124) = func_001163B0() % 120;
+    vars->timer = func_001163B0() % 120;
     if (func_001163B0() & 1)
-        *(f32 *)(vars + 0x130) = 0.3490659f;
+        vars->unk_130 = 0.3490659f;
     else
-        *(f32 *)(vars + 0x130) = -0.3490659f;
-    *(s32 *)(vars + 0x13C) = 0;
-    vars[0x29] = 1;
+        vars->unk_130 = -0.3490659f;
+    *(s32 *)&vars->unk_13C = 0;
+    vars->info.unk_09 = 1;
     return 0;
 }
 

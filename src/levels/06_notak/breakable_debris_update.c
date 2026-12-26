@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/breakable_debris4483.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void moby_set_state(char *, int, int);
@@ -26,7 +27,7 @@ extern int g_debris_piece_color __attribute__((sda));
 void breakable_l06_debris_update(Moby *obj)
 {
     float pos[4], vec_a[4], vec_b[4], vec_c[4];
-    char *vars = obj->pvars;
+    BreakableDebris4483Vars *vars = obj->pvars;
     char *hit;
     int state = obj->state;
     int i;
@@ -42,7 +43,7 @@ void breakable_l06_debris_update(Moby *obj)
         break;
     case 1:
         hit = func_0035CBA0(obj, 0x4010000, 0);
-        if (hit && !*(int *)vars) {
+        if (hit && !vars->unk_00) {
             *(VecQuad *)vec_a = 0;
             vec_a[1] = vec_a[0] = 3.0f;
             *(float *)(hit + 0x18) = 0.75f;

@@ -1,20 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spiderbot_glove.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpiderbotGloveUpdateVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ s32 timer;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-} SpiderbotGloveUpdateVars;
 
 extern int fast_dec_word_timer(char *);
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
@@ -48,7 +37,7 @@ void spiderbot_glove_update_pal(Moby *moby) {
     float *sweep;
     char *hit;
     int aux;
-    SpiderbotGloveUpdateVars *moby_vars = moby->pvars;
+    SpiderbotGloveVars *moby_vars = moby->pvars;
     int result, state, ready;
     float height;
 
@@ -63,7 +52,7 @@ void spiderbot_glove_update_pal(Moby *moby) {
         height = (hero->state.current == HERO_STATE_LOOK_WITH_WEAPON) ? 11.0f : 4.5f;
         CalculateAimedLaunchVelocity(sweep, pos, 0, 0, 1.6f, height, 0.16000001f, 0.0044f);
     }
-    moby_vars->unk_24 = coll_trace_projectile_to_impact_pal(pos, sweep, moby_vars, moby_vars->unk_10, moby, &hit, &aux, 0.0044f);
+    moby_vars->unk_24 = coll_trace_projectile_to_impact_pal(pos, sweep, moby_vars, moby_vars->normal, moby, &hit, &aux, 0.0044f);
     result = weapon_get_group(aux);
     if (g_game_l00_mode || g_input_lock_state != -2)
         moby_vars->unk_2C = 1;
@@ -85,7 +74,7 @@ void spiderbot_glove_update_pal(Moby *moby) {
             goto blocked;
     }
     moby_get_facing_direction(moby_vars, normal);
-    if (!(FastVecDot(moby_vars->unk_10, normal) < 0.75f))
+    if (!(FastVecDot(moby_vars->normal, normal) < 0.75f))
         goto timer;
 blocked:
     moby_vars->unk_2C = 1;

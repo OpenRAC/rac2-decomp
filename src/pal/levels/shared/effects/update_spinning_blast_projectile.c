@@ -1,17 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spinning_blast_projectile.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateSpinningBlastProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0xC];
-    /* 0x24 */ s32 unk_24;
-} UpdateSpinningBlastProjectileVars;
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 typedef struct {
@@ -44,7 +36,7 @@ extern float g_spin_rotation_degrees __attribute__((sda));
 void UpdateSpinningBlastProjectile_pal(Moby *object)
 {
     ProjectileWorkspace local;
-    UpdateSpinningBlastProjectileVars *state = object->pvars;
+    SpinningBlastProjectileVars *state = object->pvars;
     if (!object->unk_BC) {
         (state->unk_24)++;
         if (state->unk_24 > 240 && !object->unk_BC) {

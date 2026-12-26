@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/music.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
@@ -76,12 +77,11 @@ typedef struct {
     char pad74[0x118];
     CutsceneMoby *mobys[1];    
 } CutsceneState;
-typedef struct { char pad[0xFC]; char *moby; } CutsceneMenu;
 typedef struct { int unk0; char *moby; void *data; } CutsceneTalk;
 typedef struct { char pad[0xC]; int baseC, base10; } CutsceneResources;
 extern CutsceneState g_scene_playback_state;
 extern MusicStreamState g_music_state;
-extern CutsceneMenu g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern CutsceneTalk g_dialogue_talk_state MACRO_ADDR;
 extern CutsceneResources g_loader_memory;
 extern float g_cutscene_camera_scale, g_cutscene_camera_blend, g_mode_fade_scale, g_screen_fade;
@@ -159,8 +159,8 @@ void cutscene_start_pal(int cutscene_id)
     }
     if (g_dialogue_talk_state.moby)
         *(unsigned short *)(g_dialogue_talk_state.moby + 0x34) |= 1;
-    if (g_pause_menu_state.moby)
-        *(unsigned short *)(g_pause_menu_state.moby + 0x34) |= 1;
+    if ((char *)g_menu_system.scene_moby)
+        *(unsigned short *)((char *)g_menu_system.scene_moby + 0x34) |= 1;
     g_cutscene_active_flag = 1;
     g_cutscene_letterbox_progress = 52;
     if (g_music_state.read_state) {
@@ -269,9 +269,9 @@ void cutscene_end_pal(void)
     }
     if (g_dialogue_talk_state.moby)
         *(unsigned short *)(g_dialogue_talk_state.moby + 0x34) &= 0xFFFE;
-    if (g_pause_menu_state.moby) {
-        *(unsigned short *)(g_pause_menu_state.moby + 0x34) &= 0xFFFE;
-        g_pause_menu_state.moby = 0;
+    if ((char *)g_menu_system.scene_moby) {
+        *(unsigned short *)((char *)g_menu_system.scene_moby + 0x34) &= 0xFFFE;
+        g_menu_system.scene_moby = 0;
     }
     if (g_dialogue_talk_state.moby) {
         char *moby = g_dialogue_talk_state.moby;

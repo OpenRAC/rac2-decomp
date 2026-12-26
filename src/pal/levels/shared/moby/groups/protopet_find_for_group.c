@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/protopet.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef unsigned char BatchA_A18_u8;
@@ -21,11 +22,11 @@ extern BatchA_A18_s32 path_get_entry_id(void *a0);
    answers whether the query found anything */
 BatchA_A18_s32 protopet_find_for_group_pal(Moby *object) {
     BatchA_A18_u8 buf[16];
-    BatchA_A18_s32 state;
+    ProtopetVars *state;
 
     if (math_random_int_below(0x19) == 0) {
         state = (BatchA_A18_s32)object->pvars;
-        return protopet_count_group(*(BatchA_A18_s32 *)((char *)state + 0x25C), buf) != 0;
+        return protopet_count_group((BatchA_A18_s32)state->group, buf) != 0;
     }
     return 0;
 }

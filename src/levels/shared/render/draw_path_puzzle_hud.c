@@ -67,7 +67,7 @@ extern void vec_set_direction_with_complement(void *, void *, float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void *table_find_by_id(void *, int);
+extern void *image_table_find(void *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, u32, float, float, float, float, float);
 extern float IntToFloat(int);
 extern float FastSin(float);
@@ -187,11 +187,11 @@ void DrawPathPuzzleHud(Moby *moby)
         float z, half;
 
         half = 0.5f;
-        sprite = table_find_by_id(g_menu_data_base + entry, 0xCB);
+        sprite = image_table_find(g_menu_data_base + entry, 0xCB);
         y = label_y(sprite, g_path_puzzle_label_size, g_screen_l03_scale[0], half, 1);
         z = 0.0f;
         gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, g_path_puzzle_label_draw_x, (float)y, g_path_puzzle_label_scale_x, g_path_puzzle_label_scale_y, z);
-        sprite = table_find_by_id(g_menu_data_base + entry, 0xCC);
+        sprite = image_table_find(g_menu_data_base + entry, 0xCC);
         y = label_y(sprite, g_path_puzzle_label_size, g_screen_l03_scale[0], half, 1);
         gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, g_path_puzzle_label_draw_x, (float)y, g_path_puzzle_label_scale_x, g_path_puzzle_label_scale_y, z);
     }

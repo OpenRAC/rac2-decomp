@@ -1,27 +1,8 @@
 #include "common.h"
+#include "pvars/desert_dune_monster.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DuneMonsterVars {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ u8 unk_34;
-    /* 0x35 */ u8 pad_35[0xEB];
-    /* 0x120 */ f32 unk_120[4];
-    /* 0x130 */ u8 pad_130[0x10];
-    /* 0x140 */ f32 unk_140[4];
-    /* 0x150 */ u8 pad_150[0x68];
-    /* 0x1B8 */ s16 unk_1B8;
-    /* 0x1BA */ u8 pad_1BA[0x12];
-    /* 0x1CC */ f32 unk_1CC;
-    /* 0x1D0 */ u8 pad_1D0[0x24];
-    /* 0x1F4 */ f32 unk_1F4;
-    /* 0x1F8 */ u8 pad_1F8[0x10];
-    /* 0x208 */ f32 unk_208;
-    /* 0x20C */ u8 pad_20C[0x10];
-    /* 0x21C */ f32 speed;
-} DuneMonsterVars;
 
 extern float coll_probe_ground_height_below(void *, float, int);
 extern float FastAddRotations(float, float);
@@ -43,13 +24,13 @@ void dune_monster_sweep_attack(Moby *actor) {
     float target[4], origin[4], desired[4], matrix[16];
     char hit[48];
     float start[4], end[4];
-    DuneMonsterVars *vars = actor->pvars;
-    float speed = vars->speed * 20.0f;
+    DesertDuneMonsterVars *vars = actor->pvars;
+    float speed = vars->speed_21C * 20.0f;
     float distance;
     qcopy(origin, vars->unk_120);
     origin[2] = coll_probe_ground_height_below(origin, 6.0f, 0) + 0.6f;
-    desired[0] = FastCos(FastAddRotations(vars->unk_208, vars->unk_1F4)) * 8.0f;
-    desired[1] = FastSin(FastAddRotations(vars->unk_208, vars->unk_1F4)) * 8.0f;
+    desired[0] = FastCos(FastAddRotations(vars->speed_208, vars->sweep)) * 8.0f;
+    desired[1] = FastSin(FastAddRotations(vars->speed_208, vars->sweep)) * 8.0f;
     desired[2] = 0.0f;
     FastVecAdd(desired, desired, actor->position);
     desired[2] = coll_probe_ground_height_below(desired, 0.5f, 0) + 0.6f;
@@ -76,7 +57,7 @@ void dune_monster_sweep_attack(Moby *actor) {
     if (distance < speed) {
         *(char **)(hit + 16) = actor;
         *(int *)(hit + 20) = 1;
-        *(float *)(hit + 28) = (float)vars->unk_34;
+        *(float *)(hit + 28) = (float)vars->info.damage;
         *(int *)(hit + 32) = 1;
         *(float *)(hit + 0) = FastCos(actor->rot[2]);
         *(float *)(hit + 4) = FastSin(actor->rot[2]);

@@ -1,19 +1,10 @@
 #include "common.h"
+#include "pvars/spider_bot.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "pvars/robot.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyMoveVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x14];
-    /* 0x30 */ f32 speed;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ f32 unk_38;
-} MobyMoveVars;
 
 extern float g_move_friction_step __attribute__((sda));
 extern float math_fabs(float);
@@ -27,7 +18,7 @@ extern void vehicle_align_to_ground_surface(void *);
 void moby_move_with_friction(Moby *object)
 {
     float vector[4];
-    MobyMoveVars *data = object->pvars;
+    SpiderBotVars *data = object->pvars;
     float speed = data->speed;
     if (speed != 0.0f && data->unk_34) {
         float magnitude;
@@ -149,7 +140,6 @@ void group_alert_peers_type_b(Moby *self)
         }
     }
 }
-
 
 /* Weapon-table entry (0xE0 bytes, slot from D_00139568): the default amount of an ammo pickup. */
 typedef struct {

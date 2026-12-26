@@ -1,9 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
 extern int list_menu_get_selected_index(int);
 
-extern int menu_get_selected_index(unsigned char *);
+extern int option_list_get_selected(unsigned char *);
 
 /* Qwen draft (branch qwen/autonomy, 4419d477), checked by tools/check.py */
 void prompt_bar_draw(int);
@@ -19,46 +19,46 @@ extern char *cam_init_object_table_a(void *);
 /* Returns the index of the selected entry in the menu list. */
 int list_menu_get_selected_index(int owner)
 {
-    return menu_get_selected_index((unsigned char *)(owner + 0x2b0));
+    return option_list_get_selected(&((UiListPage *)owner)->list);
 }
 
 /* Gives the menu list its entries and remembers where they are. */
-void list_page_set_records(unsigned char *owner, float *records)
+void list_page_set_records(UiListPage *owner, float *records)
 {
-    extern void menu_set_entry_table(unsigned char *, float *);
-    menu_set_entry_table(owner + 0x2B0, records);
-    *(float **)(owner + 0x378) = records;
+    extern void option_list_set_rows(unsigned char *, float *);
+    option_list_set_rows(&owner->list, records);
+    owner->rows = records;
 }
 
 extern void prompt_bar_update(char *);
-extern void menu_set_anchor_pos(char *, float, float);
-extern void *UpdateMenuListSelection(char *, int);
-extern void menu_set_position(char *, float, float);
+extern void prompt_bar_set_position(char *, float, float);
+extern void *option_list_update(char *, int);
+extern void option_list_set_position(char *, float, float);
 
 /* Handles input for the list menu page and keeps the list in place. */
-int list_page_update(char *object, int flags)
+int list_page_update(UiListPage *object, int flags)
 {
-    char *first = object + 8;
-    char *second;
+    UiPromptBar *first = &object->prompts;
+    UiOptionList *second;
     float *position;
     prompt_bar_update(first);
-    second = object + 0x2B0;
-    position = *(float **)(object + 0x37C);
-    menu_set_anchor_pos(first, position[0], position[1]);
-    UpdateMenuListSelection(second, flags);
-    menu_set_position(second, (*(float **)(object + 0x37C))[0], (*(float **)(object + 0x37C))[1]);
+    second = &object->list;
+    position = object->position;
+    prompt_bar_set_position(first, position[0], position[1]);
+    option_list_update(second, flags);
+    option_list_set_position(second, (object->position)[0], (object->position)[1]);
     return (flags >> 6) & 1;
 }
 
 
 
-extern int prompt_bar_destroy(void *);
-extern void *hud_construct_widget_base(void *);
+extern int prompt_bar_construct(void *);
+extern void *label_construct(void *);
 
 /* Cleans up a menu page that has a list. */
-char *simple_list_page_destroy(char *object) {
-    prompt_bar_destroy(object + 8);
-    hud_construct_widget_base(object + 0x2B0);
+char *help_log_screen_construct(UiHelpLogScreen *object) {
+    prompt_bar_construct(&object->prompts);
+    label_construct(&object->label);
     return object;
 }
 
@@ -66,39 +66,39 @@ char *simple_list_page_destroy(char *object) {
 
 
 extern void prompt_bar_update(char *p);
-extern void menu_set_anchor_pos(char *p, float x, float y);
+extern void prompt_bar_set_position(char *p, float x, float y);
 
 /* Keeps the simple menu page in place and reports if confirm was pressed. */
-int simple_page_update(char *object, int flags)
+int help_log_screen_update(UiHelpLogScreen *object, int flags)
 {
-    char *p = object + 8;
+    UiPromptBar *p = &object->prompts;
     float *v;
     prompt_bar_update(p);
-    v = *(float **)(object + 0x2A8);
-    menu_set_anchor_pos(p, v[0], v[1]);
+    v = object->position;
+    prompt_bar_set_position(p, v[0], v[1]);
     return (flags >> 6) & 1;
 }
 
 /* Draws the frame of a menu page. */
-void menu_draw_frame(int object) {
-  prompt_bar_draw(object + 8);
+void help_log_screen_draw(UiHelpLogScreen *object) {
+  prompt_bar_draw(&object->prompts);
 }
 
 /* Calls twelve sub-object handlers in sequence, each with the object base plus a fixed byte offset (8, 684, 744, 816, 888, 960, 1040, 1112, 1184, 1256, 1328, 1400), then returns the object pointer. */
 /* Cleans up a menu page made of a frame and eleven text parts. */
-char *frame_text_page_destroy(char *object)
+char *planet_screen_construct(UiPlanetScreen *object)
 {
-    func_0033AB50_1(object + 8);
-    cam_init_object_table_c(object + 684);
-    cam_init_object_table_d(object + 744);
-    cam_init_object_table_d(object + 816);
-    cam_init_object_table_d(object + 888);
-    cam_init_object_table_a(object + 960);
-    cam_init_object_table_d(object + 1040);
-    cam_init_object_table_d(object + 1112);
-    cam_init_object_table_d(object + 1184);
-    cam_init_object_table_d(object + 1256);
-    cam_init_object_table_d(object + 1328);
-    cam_init_object_table_d(object + 1400);
+    func_0033AB50_1(&object->prompts);
+    cam_init_object_table_c(&object->icon);
+    cam_init_object_table_d(&object->back_hint);
+    cam_init_object_table_d(&object->title);
+    cam_init_object_table_d(&object->info);
+    cam_init_object_table_a(&object->box);
+    cam_init_object_table_d(object->counters);
+    cam_init_object_table_d(&object->counters[1]);
+    cam_init_object_table_d(&object->counters[2]);
+    cam_init_object_table_d(&object->hint);
+    cam_init_object_table_d(&object->value);
+    cam_init_object_table_d(&object->name_label);
     return object;
 }

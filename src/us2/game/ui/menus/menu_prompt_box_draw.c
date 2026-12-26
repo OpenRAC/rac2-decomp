@@ -23,7 +23,7 @@ extern void gfx_draw_screen_rectangle(int, int, int, int, int, void *);
 extern void DoGifPaging(void);
 
 /* Draws the prompt box over the menu area: the text with a shadow, a border, and a bright copy on top. */
-int menu_prompt_box_draw_us2(PromptMenuPrefix *menu)
+int save_question_draw_us2(PromptMenuPrefix *menu)
 {
     unsigned char *text;
     int kind;

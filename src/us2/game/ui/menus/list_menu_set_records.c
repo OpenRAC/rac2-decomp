@@ -1,12 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
-extern void menu_set_entry_table(unsigned char *owner, float *records);
+extern void option_list_set_rows(unsigned char *owner, float *records);
 
 /* Sets the record table of a list menu and of its list. */
-void list_menu_set_records_us2(unsigned char *owner, float *records)
+void small_list_menu_set_rows_us2(UiSmallListMenu *owner, float *records)
 {
-    menu_set_entry_table(owner + 0x10, records);
-    *(float **)(owner + 0xE8) = records;
+    option_list_set_rows(&owner->list, records);
+    owner->rows = records;
 }
 

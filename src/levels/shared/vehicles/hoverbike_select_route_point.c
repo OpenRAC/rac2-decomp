@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/enemy_hoverbike.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -15,9 +16,9 @@ extern f32 IntToFloat(s32 value);
 extern void L04_UpdatePath(float, float, u8 *, u8 *, u8 *, u8 *) __asm__("func_002C96F8");
 
 /* Picks a route and the nearest point on it for a racing hoverbike, then points its steering at that spot. */
-void hoverbike_select_route_point(u8 *racer, u8 *bike, s32 snap_to_point)
+void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 snap_to_point)
 {
-    u8 *rider_vars = *(u8 **)(*(u8 **)(bike + 0x164) + 0x68);
+    u8 *rider_vars = *(u8 **)((u8 *)bike->target + 0x68);
     s32 point_index = -1;
     f32 target_dist;
     f32 point_dist;
@@ -26,32 +27,32 @@ void hoverbike_select_route_point(u8 *racer, u8 *bike, s32 snap_to_point)
 
     if ((s32)ref_L04_00400D48_00 == 0x28 || g_current_map_index == 4) {
         if (*(s32 *)(rider_vars + 0x314) == -1) {
-            *(u8 **)(bike + 0x110) = g_route_path_table[*(s32 *)(bike + 0x54)];
+            bike->route = g_route_path_table[bike->unk_054];
         } else if (g_race_challenge_table[g_hoverbike_race_index].flags & 4) {
-            *(u8 **)(bike + 0x110) = g_route_path_table[*(s32 *)(bike + 0x6C)];
-            if (*(s32 *)(bike + 0x120) == 1 && *(s32 *)(bike + 0x124) >= 3) {
+            bike->route = g_route_path_table[bike->unk_06C];
+            if (bike->anim_id == 1 && bike->anim_frame >= 3) {
                 point_index = 0x82;
             }
         }
     }
     if (point_index == -1) {
-        point_index = ref_L04_00400D48_02(racer, *(u8 **)(bike + 0x110), 1);
+        point_index = ref_L04_00400D48_02(racer, bike->route, 1);
     }
     if (snap_to_point != 0) {
-        *(VecQuad *)(racer + 0x10) = *(VecQuad *)(*(u8 **)(bike + 0x110) + point_index * 16 + 0x10);
+        *(VecQuad *)racer->position = *(VecQuad *)(bike->route + point_index * 16 + 0x10);
     }
     point_dist = IntToFloat(point_index);
-    point_dist = point_dist * *(f32 *)(*(u8 **)(bike + 0x110) + 0x1C);
-    if (*(s32 *)(bike + 0x244) != 0) {
+    point_dist = point_dist * *(f32 *)(bike->route + 0x1C);
+    if (bike->unk_244 != 0) {
         target_dist = point_dist + 15.0f;
     } else {
         target_dist = point_dist + 5.0f;
     }
-    *(f32 *)(bike + 0xA8) = target_dist;
-    route = *(u8 **)(bike + 0x110);
+    bike->target_distance = target_dist;
+    route = bike->route;
     route_length = *(f32 *)(route + 0x1C);
-    L04_UpdatePath(target_dist, route_length, route, bike + 0x114, bike + 0x118, bike + 0xF0);
-    *(s32 *)(bike + 0x1C0) = 0;
+    L04_UpdatePath(target_dist, route_length, route, &bike->old_index, (u8 *)bike + 0x118, bike->unk_0F0);
+    bike->unk_1C0 = 0;
     *(f32 *)(rider_vars + 0x63C) = 1.0f;
     *(s32 *)(rider_vars + 0x4C4) = 0;
 }
@@ -85,7 +86,7 @@ extern char ref_L04_00400AB0_00[];     /* an absolute symbol: 4 in level 04 */
 /* Returns the index of the point of path nearest to the moby: a coarse pass over every
    fifth point, then a pass over the ten points around the best one, wrapping at the ends.
    With clamp set, in Barlow (level 4) and Joba (level 11), an index inside certain
-   stretches of the moby's routes is moved to the end of the stretch. */
+   stretches of the moby's routes is moved to the end of the frame. */
 int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
 {
     int best = 0;

@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/falling_object2852.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FallingObjectVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ s32 unk_10;
-} FallingObjectVars;
 
 extern f32 g_falling_object_target_scale __attribute__((sda));
 extern f32 g_falling_object_scale_blend __attribute__((sda));
@@ -30,7 +23,7 @@ extern void part_queue_ground_shadow(void *, f32);
 void falling_l01_object_update(Moby *obj) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 bottom[4] __attribute__((aligned(16)));
-    FallingObjectVars *state = obj->pvars;
+    FallingObject2852Vars *state = obj->pvars;
     f32 height;
     obj->scale += (obj->pclass->scale * g_falling_object_target_scale - obj->scale) * g_falling_object_scale_blend;
     qcopy(pos, obj->position);

@@ -2,6 +2,8 @@
 /* func_PAL_L05_0042CAA0 and func_PAL_L05_0042D3B8, the PAL copies of func_L05_00427090 and func_L05_00427988:
  * the same C at 50 Hz, where 1/60 becomes 0.02 and the frame count at 0x28 is scaled by 5/6. */
 #include "common.h"
+#include "pvars/projectile4482.h"
+#include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
 
 extern int FloatToInt(float);
@@ -24,7 +26,7 @@ char *projectile_spawn_with_target_pal(char *pos, char *vec, int value_10, char 
     Moby *obj = CreateMoby(0x1182);
 
     if (obj != 0) {
-        char *vars = obj->pvars;
+        Projectile4482Vars *vars = obj->pvars;
         float one;
         float travel_frames;
         float frame_step;
@@ -35,19 +37,19 @@ char *projectile_spawn_with_target_pal(char *pos, char *vec, int value_10, char 
         obj->draw_dist = 0x1FF;
         obj->in_view = 1;
         obj->state = 1;
-        *(int *)(vars + 0x24) = flag;
+        vars->unk_24 = flag;
         frame_step = (flag ? g_projectile_frame_time_alt : g_projectile_frame_time_normal) * 0.020000001f;
         travel_frames = (flag ? g_projectile_travel_time_alt : g_projectile_travel_time_normal) / frame_step;
         one = 1.0f;
         count = FloatToInt(travel_frames);
         spawn_delay = g_projectile_spawn_var;
-        *(int *)(vars + 0x18) = count;
-        *(int *)(vars + 0x10) = value_10;
-        *(char **)(vars + 0x20) = owner;
-        *(int *)(vars + 0x14) = 0;
-        *(float *)(vars + 0x1C) = one / travel_frames;
-        *(int *)(vars + 0x28) = ((s32)(spawn_delay) * 5 + 2) / 6;
-        *(int *)(vars + 0x2C) = value_2c;
+        vars->unk_18 = count;
+        vars->unk_10 = value_10;
+        vars->target = owner;
+        vars->unk_14 = 0;
+        vars->unk_1C = one / travel_frames;
+        vars->unk_28 = ((s32)(spawn_delay) * 5 + 2) / 6;
+        vars->unk_2C = value_2c;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
         qcopy(obj->position, pos);
         vec_scale_to_length(vars, vec, frame_step);
@@ -65,7 +67,7 @@ char *projectile_l05_spawn_pal(char *pos, char *vec, int value_10, char *owner, 
     Moby *obj = CreateMoby(0x1191);
 
     if (obj != 0) {
-        char *vars = obj->pvars;
+        TrailingProjectileVars *vars = obj->pvars;
         float one;
         float travel_frames;
         float frame_step;
@@ -76,18 +78,18 @@ char *projectile_l05_spawn_pal(char *pos, char *vec, int value_10, char *owner, 
         obj->draw_dist = 0x1FF;
         obj->in_view = 1;
         obj->state = 1;
-        *(int *)(vars + 0x24) = flag;
+        vars->unk_24 = flag;
         frame_step = (flag ? g_projectile_l05_frame_time_alt : g_projectile_l05_frame_time_normal) * 0.020000001f;
         travel_frames = (flag ? g_projectile_l05_travel_time_alt : g_projectile_l05_travel_time_normal) / frame_step;
         one = 1.0f;
         count = FloatToInt(travel_frames);
         spawn_delay = g_projectile_l05_spawn_var;
-        *(int *)(vars + 0x18) = count;
-        *(int *)(vars + 0x10) = value_10;
-        *(char **)(vars + 0x20) = owner;
-        *(int *)(vars + 0x14) = 0;
-        *(float *)(vars + 0x1C) = one / travel_frames;
-        *(int *)(vars + 0x28) = ((s32)(spawn_delay) * 5 + 2) / 6;
+        vars->unk_18 = count;
+        vars->unk_10 = value_10;
+        vars->target = owner;
+        vars->unk_14 = 0;
+        vars->unk_1C = one / travel_frames;
+        vars->unk_28 = ((s32)(spawn_delay) * 5 + 2) / 6;
         obj->flags = obj->flags | MOBY_OWN_MATRIX;
         qcopy(obj->position, pos);
         vec_scale_to_length(vars, vec, frame_step);

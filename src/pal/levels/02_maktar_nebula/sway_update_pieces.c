@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/camera_point_actor.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwayUpdatePiecesVars {
-    /* 0x00 */ u8 pad_00[0x80];
-    /* 0x80 */ s32 unk_80;
-    /* 0x84 */ s32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ f32 unk_8C;
-    /* 0x90 */ s32 timer;
-} SwayUpdatePiecesVars;
 
 extern s32 func_002F3220(char *, float);
 extern int fast_dec_word_timer(void *);
@@ -39,7 +30,7 @@ extern s32 moby_get_busy_flag(char *);
    which multiplies the 64-byte records of D_L02_001B3B00 that the entries of the list at +0x40 name,
    for each bit set in the mask at +0x84. */
 void sway_update_pieces_pal(Moby *moby) {
-    SwayUpdatePiecesVars *state = moby->pvars;
+    CameraPointActorVars *state = moby->pvars;
     float matrix[12];
     float angle_copy[4];
     float angle_vec[4];
@@ -48,36 +39,35 @@ void sway_update_pieces_pal(Moby *moby) {
 
     if (g_frame_l02_counter & 1)
         sway_update_piece_mask(moby);
-    if (fast_dec_word_timer((char *)state + 0x90) != 0) {
-        ApproachValue(&state->unk_88, state->unk_8C, 0.0012566373f);
-        if ((state->unk_88 >= state->unk_8C && state->unk_8C >= 0.0f) ||
-            (state->unk_88 <= state->unk_8C && state->unk_8C <= 0.0f)) {
+    if (fast_dec_word_timer(&state->timer) != 0) {
+        ApproachValue(&state->unk_088, state->unk_08C, 0.0012566373f);
+        if ((state->unk_088 >= state->unk_08C && state->unk_08C >= 0.0f) ||
+            (state->unk_088 <= state->unk_08C && state->unk_08C <= 0.0f)) {
             state->timer = ((s32)(math_random_int_range(0x1E, 0x5A)) * 5 + 2) / 6;
-            if (0.0f < state->unk_8C)
-                state->unk_8C =
+            if (0.0f < state->unk_08C)
+                state->unk_08C =
                     -(math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 0.0003490659f);
             else
-                state->unk_8C =
+                state->unk_08C =
                     math_random_float_range(g_sway_angle_range[0], g_sway_angle_range[1]) * 0.0003490659f;
         }
     } else {
-        ApproachValue(&state->unk_88, 0.0f, 0.0012566373f);
+        ApproachValue(&state->unk_088, 0.0f, 0.0012566373f);
     }
     *(VecQuad *)angle_vec = 0;
-    angle_vec[2] = state->unk_88;
+    angle_vec[2] = state->unk_088;
     *(VecQuad *)angle_copy = *(VecQuad *)angle_vec;
     euler_rotation_basis(matrix, angle_copy);
-    for (i = 0; i < state->unk_80; i++) {
+    for (i = 0; i < state->unk_080; i++) {
         char *piece_record;
         s32 is_skipped;
 
         piece_index_ptr = (s16 *)((char *)state + 0x40 + i * 2);
-        is_skipped = ((state->unk_84 >> i) & 1) == 0;
+        is_skipped = (((s32)state->unk_084 >> i) & 1) == 0;
         if (is_skipped)
             continue;
         piece_record = g_sway_piece_table + *piece_index_ptr * 64;
         mat_multiply_rotation(piece_record, piece_record, matrix);
     }
 }
-
 

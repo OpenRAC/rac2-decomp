@@ -222,16 +222,16 @@ extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern s32 g_max_l19_group_index[] __attribute__((sda));
 
 /* Mark every entity in this object's group state. */
-void group_mark_entities(u8 *object)
+void group_mark_entities(Moby *object)
 {
     u16 *group_ptr;
     Moby *entity;
 
-    if (object[0x21] == 0xFF)
+    if (object->group == 0xFF)
         return;
-    group_ptr = g_group_ptr_table[object[0x21]];
-    while (object[0x21] != 0xFF && object[0x21] <= g_max_l19_group_index[0] && group_ptr != 0 &&
-           ((group_ptr != 0 && (s16)group_ptr[-1] >= 0) || group_ptr == g_group_ptr_table[object[0x21]])) {
+    group_ptr = g_group_ptr_table[object->group];
+    while (object->group != 0xFF && object->group <= g_max_l19_group_index[0] && group_ptr != 0 &&
+           ((group_ptr != 0 && (s16)group_ptr[-1] >= 0) || group_ptr == g_group_ptr_table[object->group])) {
         entity = g_moby_l19_array[0] + ((*group_ptr & 0x7FFF) << 8);
         if (entity == 0)
             break;

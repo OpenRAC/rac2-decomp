@@ -1,5 +1,5 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
 extern int g_menu_level_choice;
 
@@ -11,13 +11,13 @@ void menu_clear_level_choice(void)
 
 /* func_0029BCD8 is in 0029BCC8-g8.c. */
 
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern void hud_update_subobject_alt(void *);
 
 /* Draws the first on-screen menu panel, if the menu system exists. */
 void resident_hud_update_subobject_alt(void) {
-    if (g_resident_data_base != 0)
-        hud_update_subobject_alt(g_resident_data_base + 0x36F28);
+    if (g_ui != 0)
+        hud_update_subobject_alt(&g_ui->hud);
 }
 
 extern int g_mission_menu_depth __attribute__((sda));
@@ -27,8 +27,8 @@ extern void circle_menu_draw(void *);
 
 /* Draws a menu panel, but only when the menu system exists and the game is in the right state. */
 void resident_circle_menu_draw(void) {
-    if (g_mission_menu_depth != 0 && g_notice_owner == 0 && g_mission_select_enabled != 0 && g_resident_data_base != 0)
-        circle_menu_draw(g_resident_data_base + 0x3F138);
+    if (g_mission_menu_depth != 0 && g_notice_owner == 0 && g_mission_select_enabled != 0 && g_ui != 0)
+        circle_menu_draw(&g_ui->circle_menu);
 }
 
 /* func_0029BF08 is in 0029BCC8-g8.c. */
@@ -41,67 +41,67 @@ extern void hud_update_subsystems(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_hud_update_subsystems(void) {
-    if (g_resident_data_base != 0)
-        hud_update_subsystems(g_resident_data_base + 0x36F28);
+    if (g_ui != 0)
+        hud_update_subsystems(&g_ui->hud);
 }
 
 extern void hud_item_bolt_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_hud_item_bolt_draw(void) {
-    if (g_resident_data_base != 0)
-        hud_item_bolt_draw(g_resident_data_base + 0x36F28);
+    if (g_ui != 0)
+        hud_item_bolt_draw(&g_ui->hud);
 }
 
-extern void list_menu_draw_centered_rows(void *);
+extern void choice_list_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_list_menu_draw_centered_rows(void) {
-    if (g_resident_data_base != 0)
-        list_menu_draw_centered_rows(g_resident_data_base + 0x39140);
+void resident_choice_list_draw(void) {
+    if (g_ui != 0)
+        choice_list_draw(&g_ui->choice_list);
 }
 
-extern int UpdateMenuChoiceListWidgets(void *, int);
+extern int choice_list_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_update_menu_choice_list_widgets(int value) {
-    if (g_resident_data_base != 0)
-        return UpdateMenuChoiceListWidgets(g_resident_data_base + 0x39140, value);
+int resident_choice_list_update(int value) {
+    if (g_ui != 0)
+        return choice_list_update(&g_ui->choice_list, value);
     return 0;
 }
 
-extern void item_grid_menu_draw(void *);
+extern void weapon_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_item_grid_menu_draw(void) {
-    if (g_resident_data_base != 0)
-        item_grid_menu_draw(g_resident_data_base + 0x39590);
+void resident_weapon_screen_draw(void) {
+    if (g_ui != 0)
+        weapon_screen_draw(&g_ui->weapon_screen);
 }
 
-extern void menu_screen_large_draw_parts(void *);
+extern void gadget_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_menu_screen_large_draw_parts(void) {
-    if (g_resident_data_base != 0)
-        menu_screen_large_draw_parts(g_resident_data_base + 0x39A98);
+void resident_gadget_screen_draw(void) {
+    if (g_ui != 0)
+        gadget_screen_draw(&g_ui->gadget_screen);
 }
 
-extern int UpdateItemGridMenu(void *, int);
+extern int weapon_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_update_item_grid_menu(int value) {
-    if (g_resident_data_base != 0)
-        return UpdateItemGridMenu(g_resident_data_base + 0x39590, value);
+int resident_weapon_screen_update(int value) {
+    if (g_ui != 0)
+        return weapon_screen_update(&g_ui->weapon_screen, value);
     return 0;
 }
 
-extern int selection_menu_update_layout(void *, int, int);
+extern int gadget_screen_update(void *, int, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_selection_menu_update_layout(int first, int second)
+int resident_gadget_screen_update(int first, int second)
 {
-    if (g_resident_data_base != 0)
-        return selection_menu_update_layout(g_resident_data_base + 0x39A98, first, second);
+    if (g_ui != 0)
+        return gadget_screen_update(&g_ui->gadget_screen, first, second);
     return 0;
 }
 
@@ -109,8 +109,8 @@ extern int mission_screen_place_parts(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_mission_screen_place_parts(int value) {
-    if (g_resident_data_base != 0)
-        return mission_screen_place_parts(g_resident_data_base + 0x3B1F0, value);
+    if (g_ui != 0)
+        return mission_screen_place_parts(&g_ui->mission_screen, value);
     return 0;
 }
 
@@ -118,16 +118,16 @@ extern void mission_screen_draw_parts(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_mission_screen_draw_parts(void) {
-    if (g_resident_data_base != 0)
-        mission_screen_draw_parts(g_resident_data_base + 0x3B1F0);
+    if (g_ui != 0)
+        mission_screen_draw_parts(&g_ui->mission_screen);
 }
 
 extern int list_screen_layout(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_screen_layout(int value) {
-    if (g_resident_data_base != 0)
-        return list_screen_layout(g_resident_data_base + 0x3ADE8, value);
+    if (g_ui != 0)
+        return list_screen_layout(&g_ui->list_screen, value);
     return 0;
 }
 
@@ -135,233 +135,233 @@ extern void list_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_list_screen_draw(void) {
-    if (g_resident_data_base != 0)
-        list_screen_draw(g_resident_data_base + 0x3ADE8);
+    if (g_ui != 0)
+        list_screen_draw(&g_ui->list_screen);
 }
 
 extern void map_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_map_screen_draw(void) {
-    if (g_resident_data_base != 0)
-        map_screen_draw(g_resident_data_base + 0x3B490);
+    if (g_ui != 0)
+        map_screen_draw(&g_ui->map_screen);
 }
 
 extern int map_screen_update_layout(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_map_screen_update_layout(int value) {
-    if (g_resident_data_base != 0)
-        return map_screen_update_layout(g_resident_data_base + 0x3B490, value);
+    if (g_ui != 0)
+        return map_screen_update_layout(&g_ui->map_screen, value);
     return 0;
 }
 
-extern void radial_menu_destroy(void *);
+extern void planet_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_radial_menu_destroy(void) {
-    if (g_resident_data_base != 0)
-        radial_menu_destroy(g_resident_data_base + 0x3B7C0);
+void resident_planet_screen_draw(void) {
+    if (g_ui != 0)
+        planet_screen_draw(&g_ui->planet_screen);
 }
 
-extern int info_panel_update(void *, int);
+extern int planet_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_info_panel_update(int value) {
-    if (g_resident_data_base != 0)
-        return info_panel_update(g_resident_data_base + 0x3B7C0, value);
+int resident_planet_screen_update(int value) {
+    if (g_ui != 0)
+        return planet_screen_update(&g_ui->planet_screen, value);
     return 0;
 }
 
-extern void menu_screen_draw_parts(void *);
+extern void item_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_menu_screen_draw_parts(void) {
-    if (g_resident_data_base != 0)
-        menu_screen_draw_parts(g_resident_data_base + 0x39F38);
+void resident_item_screen_draw(void) {
+    if (g_ui != 0)
+        item_screen_draw(&g_ui->item_screen);
 }
 
-extern int grid_menu_update(void *, int);
+extern int item_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_grid_menu_update(int value) {
-    if (g_resident_data_base != 0)
-        return grid_menu_update(g_resident_data_base + 0x39F38, value);
+int resident_item_screen_update(int value) {
+    if (g_ui != 0)
+        return item_screen_update(&g_ui->item_screen, value);
     return 0;
 }
 
-extern void tab_menu_draw(void *);
+extern void tab_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_tab_menu_draw(void) {
-    if (g_resident_data_base != 0)
-        tab_menu_draw(g_resident_data_base + 0x3BE08);
+void resident_tab_screen_draw(void) {
+    if (g_ui != 0)
+        tab_screen_draw(&g_ui->tab_screen);
 }
 
-extern int tab_menu_update(void *, int);
+extern int tab_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_tab_menu_update(int value) {
-    if (g_resident_data_base != 0)
-        return tab_menu_update(g_resident_data_base + 0x3BE08, value);
+int resident_tab_screen_update(int value) {
+    if (g_ui != 0)
+        return tab_screen_update(&g_ui->tab_screen, value);
     return 0;
 }
 
 /* Same as the other 3BE08 panel draw: draws the menu panel if the menu system exists. */
-void resident_tab_menu_draw_alt(void) {
-    if (g_resident_data_base != 0)
-        tab_menu_draw(g_resident_data_base + 0x3BE08);
+void resident_tab_screen_draw_alt(void) {
+    if (g_ui != 0)
+        tab_screen_draw(&g_ui->tab_screen);
 }
 
 /* Same as the other 3BE08 panel update: updates the menu panel and returns its answer. */
-int resident_tab_menu_update_alt(int value) {
-    if (g_resident_data_base != 0)
-        return tab_menu_update(g_resident_data_base + 0x3BE08, value);
+int resident_tab_screen_update_alt(int value) {
+    if (g_ui != 0)
+        return tab_screen_update(&g_ui->tab_screen, value);
     return 0;
 }
 
-extern void item_menu_draw(void *);
+extern void item_list_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_item_menu_draw(void) {
-    if (g_resident_data_base != 0)
-        item_menu_draw(g_resident_data_base + 0x3C108);
+void resident_item_list_screen_draw(void) {
+    if (g_ui != 0)
+        item_list_screen_draw(&g_ui->item_list_screen);
 }
 
-extern int item_menu_update(void *, int);
+extern int item_list_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_item_menu_update(int value) {
-    if (g_resident_data_base != 0)
-        return item_menu_update(g_resident_data_base + 0x3C108, value);
+int resident_item_list_screen_update(int value) {
+    if (g_ui != 0)
+        return item_list_screen_update(&g_ui->item_list_screen, value);
     return 0;
 }
 
-extern void menu_draw_frame(void *);
+extern void help_log_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_menu_draw_frame(void) {
-    if (g_resident_data_base != 0)
-        menu_draw_frame(g_resident_data_base + 0x3C440);
+void resident_help_log_screen_draw(void) {
+    if (g_ui != 0)
+        help_log_screen_draw(&g_ui->help_log_screen);
 }
 
-extern int simple_page_update(void *, int);
+extern int help_log_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_simple_page_update(int value) {
-    if (g_resident_data_base != 0)
-        return simple_page_update(g_resident_data_base + 0x3C440, value);
+int resident_help_log_screen_update(int value) {
+    if (g_ui != 0)
+        return help_log_screen_update(&g_ui->help_log_screen, value);
     return 0;
 }
 
-extern void two_toggle_b_draw(void *);
+extern void controls_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_two_toggle_b_draw(void) {
-    if (g_resident_data_base != 0)
-        two_toggle_b_draw(g_resident_data_base + 0x3CDB0);
+void resident_controls_screen_draw(void) {
+    if (g_ui != 0)
+        controls_screen_draw(&g_ui->controls_screen);
 }
 
-extern int two_toggle_b_update(void *, int);
+extern int controls_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_two_toggle_b_update(int value) {
-    if (g_resident_data_base != 0)
-        return two_toggle_b_update(g_resident_data_base + 0x3CDB0, value);
+int resident_controls_screen_update(int value) {
+    if (g_ui != 0)
+        return controls_screen_update(&g_ui->controls_screen, value);
     return 0;
 }
 
 extern int UpdateFourOptionMenuInput(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_update_four_option_menu_input(int value) {
-    if (g_resident_data_base != 0)
-        return UpdateFourOptionMenuInput(g_resident_data_base + 0x3D060, value);
+int resident_update_camera_screen_input(int value) {
+    if (g_ui != 0)
+        return UpdateFourOptionMenuInput(&g_ui->camera_screen, value);
     return 0;
 }
 
-extern void four_option_menu_draw(void *);
+extern void camera_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_four_option_menu_draw(void) {
-    if (g_resident_data_base != 0)
-        four_option_menu_draw(g_resident_data_base + 0x3D060);
+void resident_camera_screen_draw(void) {
+    if (g_ui != 0)
+        camera_screen_draw(&g_ui->camera_screen);
 }
 
-extern int two_toggle_a_update(void *, int);
+extern int helpdesk_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_two_toggle_a_update(int value) {
-    if (g_resident_data_base != 0)
-        return two_toggle_a_update(g_resident_data_base + 0x3D310, value);
+int resident_helpdesk_screen_update(int value) {
+    if (g_ui != 0)
+        return helpdesk_screen_update(&g_ui->helpdesk_screen, value);
     return 0;
 }
 
-extern void two_toggle_a_draw(void *);
+extern void helpdesk_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_two_toggle_a_draw(void) {
-    if (g_resident_data_base != 0)
-        two_toggle_a_draw(g_resident_data_base + 0x3D310);
+void resident_helpdesk_screen_draw(void) {
+    if (g_ui != 0)
+        helpdesk_screen_draw(&g_ui->helpdesk_screen);
 }
 
-extern int single_toggle_a_update(void *, int);
+extern int subtitles_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_single_toggle_a_update(int value) {
-    if (g_resident_data_base != 0)
-        return single_toggle_a_update(g_resident_data_base + 0x3D900, value);
+int resident_subtitles_screen_update(int value) {
+    if (g_ui != 0)
+        return subtitles_screen_update(&g_ui->subtitles_screen, value);
     return 0;
 }
 
-extern void single_toggle_a_draw(void *);
+extern void subtitles_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_single_toggle_a_draw(void) {
-    if (g_resident_data_base != 0)
-        single_toggle_a_draw(g_resident_data_base + 0x3D900);
+void resident_subtitles_screen_draw(void) {
+    if (g_ui != 0)
+        subtitles_screen_draw(&g_ui->subtitles_screen);
 }
 
-extern int screen_adjust_menu_update(void *, int);
+extern int progressive_scan_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_screen_adjust_menu_update(int value) {
-    if (g_resident_data_base != 0)
-        return screen_adjust_menu_update(g_resident_data_base + 0x3DBB0, value);
+int resident_progressive_scan_screen_update(int value) {
+    if (g_ui != 0)
+        return progressive_scan_screen_update(&g_ui->progressive_scan_screen, value);
     return 0;
 }
 
-extern void onoff_menu_draw_with_help(void *);
+extern void progressive_scan_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_onoff_menu_draw_with_help(void) {
-    if (g_resident_data_base != 0)
-        onoff_menu_draw_with_help(g_resident_data_base + 0x3DBB0);
+void resident_progressive_scan_screen_draw(void) {
+    if (g_ui != 0)
+        progressive_scan_screen_draw(&g_ui->progressive_scan_screen);
 }
 
-extern int onoff_menu_update(void *, int);
+extern int widescreen_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_onoff_menu_update(int value) {
-    if (g_resident_data_base != 0)
-        return onoff_menu_update(g_resident_data_base + 0x3DE60, value);
+int resident_widescreen_screen_update(int value) {
+    if (g_ui != 0)
+        return widescreen_screen_update(&g_ui->widescreen_screen, value);
     return 0;
 }
 
-extern void onoff_menu_draw(void *);
+extern void widescreen_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_onoff_menu_draw(void) {
-    if (g_resident_data_base != 0)
-        onoff_menu_draw(g_resident_data_base + 0x3DE60);
+void resident_widescreen_screen_draw(void) {
+    if (g_ui != 0)
+        widescreen_screen_draw(&g_ui->widescreen_screen);
 }
 
 extern int list_page_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_page_update(int value) {
-    if (g_resident_data_base != 0)
-        return list_page_update(g_resident_data_base + 0x3EDB8, value);
+    if (g_ui != 0)
+        return list_page_update(&g_ui->list_page, value);
     return 0;
 }
 
@@ -369,50 +369,50 @@ extern void list_page_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_list_page_draw(void) {
-    if (g_resident_data_base != 0)
-        list_page_draw(g_resident_data_base + 0x3EDB8);
+    if (g_ui != 0)
+        list_page_draw(&g_ui->list_page);
 }
 
-extern int audio_menu_update(void *, int);
+extern int sound_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_audio_menu_update(int value) {
-    if (g_resident_data_base != 0)
-        return audio_menu_update(g_resident_data_base + 0x3D5C0, value);
+int resident_sound_screen_update(int value) {
+    if (g_ui != 0)
+        return sound_screen_update(&g_ui->sound_screen, value);
     return 0;
 }
 
-extern void audio_menu_draw(void *);
+extern void sound_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_audio_menu_draw(void) {
-    if (g_resident_data_base != 0)
-        audio_menu_draw(g_resident_data_base + 0x3D5C0);
+void resident_sound_screen_draw(void) {
+    if (g_ui != 0)
+        sound_screen_draw(&g_ui->sound_screen);
 }
 
-extern int single_toggle_c_update(void *, int);
+extern int vibration_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_single_toggle_c_update(int value) {
-    if (g_resident_data_base != 0)
-        return single_toggle_c_update(g_resident_data_base + 0x3E5A8, value);
+int resident_vibration_screen_update(int value) {
+    if (g_ui != 0)
+        return vibration_screen_update(&g_ui->vibration_screen, value);
     return 0;
 }
 
-extern void single_toggle_c_draw(void *);
+extern void vibration_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_single_toggle_c_draw(void) {
-    if (g_resident_data_base != 0)
-        single_toggle_c_draw(g_resident_data_base + 0x3E5A8);
+void resident_vibration_screen_draw(void) {
+    if (g_ui != 0)
+        vibration_screen_draw(&g_ui->vibration_screen);
 }
 
 extern int list_menu_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_menu_update_alt(int value) {
-    if (g_resident_data_base != 0)
-        return list_menu_update(g_resident_data_base + 0x3E1D8, value);
+    if (g_ui != 0)
+        return list_menu_update(&g_ui->list_menu, value);
     return 0;
 }
 
@@ -420,16 +420,16 @@ extern void menu_draw_if_active(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_menu_draw_if_active_alt(void) {
-    if (g_resident_data_base != 0)
-        menu_draw_if_active(g_resident_data_base + 0x3E1D8);
+    if (g_ui != 0)
+        menu_draw_if_active(&g_ui->list_menu);
 }
 
-extern int list_menu_set_selection(void *, int);
+extern int small_list_menu_set_selected(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_list_menu_set_selection_alt(int value) {
-    if (g_resident_data_base != 0)
-        return list_menu_set_selection(g_resident_data_base + 0x3E430, value);
+    if (g_ui != 0)
+        return small_list_menu_set_selected(&g_ui->small_list_menu, value);
     return 0;
 }
 
@@ -437,8 +437,8 @@ extern void small_list_menu_draw_rows(void *);
 
 /* Draws a menu panel, if the menu system exists. */
 void resident_small_list_menu_draw_rows_alt(void) {
-    if (g_resident_data_base != 0)
-        small_list_menu_draw_rows(g_resident_data_base + 0x3E430);
+    if (g_ui != 0)
+        small_list_menu_draw_rows(&g_ui->small_list_menu);
 }
 
 
@@ -446,7 +446,7 @@ extern void UpdateBoltCounter(void);
 
 /* Updates the bolt counter, if the menu system exists. */
 void resident_update_bolt_counter(void) {
-    if (g_resident_data_base != 0)
+    if (g_ui != 0)
         UpdateBoltCounter();
 }
 
@@ -454,53 +454,53 @@ extern void DrawBoltCounterDeltas(void);
 
 /* Draws the bolt gain and loss numbers, if the menu system exists. */
 void resident_draw_bolt_counter_deltas(void) {
-    if (g_resident_data_base != 0)
+    if (g_ui != 0)
         DrawBoltCounterDeltas();
 }
 
-extern void menu_set_screen_field_2bc(void *, int);
+extern void hud_set_bolt_counter(void *, int);
 
 /* Gives a value to a menu panel, if the menu system exists. */
-void resident_menu_set_screen_field_2bc(int value) {
-    if (g_resident_data_base != 0)
-        menu_set_screen_field_2bc(g_resident_data_base + 0x376C8, value);
+void resident_hud_set_bolt_counter(int value) {
+    if (g_ui != 0)
+        hud_set_bolt_counter(&g_ui->hud.hud, value);
 }
 
-extern int menu_update_eight_item_rows(void *, int);
+extern int quick_select_screen_update(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
-int resident_menu_update_eight_item_rows(int value) {
-    if (g_resident_data_base != 0)
-        return menu_update_eight_item_rows(g_resident_data_base + 0x3A388, value);
+int resident_quick_select_screen_update(int value) {
+    if (g_ui != 0)
+        return quick_select_screen_update(&g_ui->quick_select_screen, value);
     return 0;
 }
 
-extern void radial_menu_draw(void *);
+extern void quick_select_screen_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_radial_menu_draw_alt(void) {
-    if (g_resident_data_base != 0)
-        radial_menu_draw(g_resident_data_base + 0x3A388);
+void resident_quick_select_screen_draw_alt(void) {
+    if (g_ui != 0)
+        quick_select_screen_draw(&g_ui->quick_select_screen);
 }
 
 extern void msg_box_init_localized(void *, int, int, int);
 /* Passes three values to the first menu panel, if the menu system exists. */
-void resident_msg_box_init_localized(int first, int second, int third) { if (g_resident_data_base != 0) msg_box_init_localized(g_resident_data_base + 0x36F28, first, second, third); }
+void resident_msg_box_init_localized(int first, int second, int third) { if (g_ui != 0) msg_box_init_localized(&g_ui->hud, first, second, third); }
 
 extern void msg_box_init_short(void *, int, int);
 
 /* Passes two values to the first menu panel, if the menu system exists. */
 void resident_msg_box_init_short_alt(int first, int second) {
-    if (g_resident_data_base != 0)
-        msg_box_init_short(g_resident_data_base + 0x36F28, first, second);
+    if (g_ui != 0)
+        msg_box_init_short(&g_ui->hud, first, second);
 }
 
 extern void msg_box_init_long(void *, int, int);
 
 /* Passes two other values to the first menu panel, if the menu system exists. */
 void resident_msg_box_init_long(int first, int second) {
-    if (g_resident_data_base != 0)
-        msg_box_init_long(g_resident_data_base + 0x36F28, first, second);
+    if (g_ui != 0)
+        msg_box_init_long(&g_ui->hud, first, second);
 }
 
 /* Does nothing. */
@@ -523,7 +523,7 @@ void menu_start_notice_if_unpaused(void)
     extern int g_notice_owner;
     extern int hud_update_record_timers(int);
     extern void level_run_callbacks(void);
-    if (g_resident_data_base != 0) {
+    if (g_ui != 0) {
         if (g_notice_owner == 0) {
             hud_update_record_timers(1);
             level_run_callbacks();
@@ -534,20 +534,20 @@ void menu_start_notice_if_unpaused(void)
 
 
 
-extern void menu_draw_with_prompts(void *);
+extern void popup_draw(void *);
 
 /* Draws a menu panel, if the menu system exists. */
-void resident_menu_draw_with_prompts_alt(void) {
-    if (g_resident_data_base != 0)
-        menu_draw_with_prompts(g_resident_data_base + 0x3CAA8);
+void resident_popup_draw_alt(void) {
+    if (g_ui != 0)
+        popup_draw(&g_ui->popup);
 }
 
 extern int popup_update_position(void *, int);
 
 /* Passes a value to a menu panel and returns its answer; returns 0 if the menu system does not exist. */
 int resident_popup_update_position_alt(int value) {
-    if (g_resident_data_base != 0)
-        return popup_update_position(g_resident_data_base + 0x3CAA8, value);
+    if (g_ui != 0)
+        return popup_update_position(&g_ui->popup, value);
     return 0;
 }
 

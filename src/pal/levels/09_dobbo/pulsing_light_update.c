@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L09_0039EEE0, the PAL copy of func_L09_0039BA18: the same C, where the start delay and each frame length get the 50 Hz scale. */
 #include "common.h"
+#include "pvars/pulsing_light.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -22,7 +23,8 @@ extern unsigned char g_sound_effect_table[];
 /* Updates a pulsing light with a looping sound: fades its colour and pitch between two settings and plays its sound at the right spot. */
 void pulsing_l09_light_update_pal(Moby *moby)
 {
-    unsigned char *vars, *key_data, *sound;
+    PulsingLightVars *vars;
+    unsigned char *key_data, *sound;
     Moby *target;
     Vec4 pos, origin, delta;
     int length;
@@ -33,10 +35,10 @@ void pulsing_l09_light_update_pal(Moby *moby)
     vars = moby->pvars;
     if (!vars)
         return;
-    if (*(short *)(vars + 0x28) != -1 && FastDecTimer((unsigned short *)(vars + 0x28))) {
-        if (*(signed char *)(vars + 0x2E) != -1) {
-            gfx_free_point_light(*(signed char *)(vars + 0x2E));
-            *(signed char *)(vars + 0x2E) = -1;
+    if (vars->unk_28 != -1 && FastDecTimer((unsigned short *)&vars->unk_28)) {
+        if (vars->unk_2E != -1) {
+            gfx_free_point_light(vars->unk_2E);
+            vars->unk_2E = -1;
         }
         DeleteMoby(moby);
         return;
@@ -44,32 +46,32 @@ void pulsing_l09_light_update_pal(Moby *moby)
     switch (moby->state) {
     case 0:
         moby->update_dist = 255;
-        qcopy(vars + 0x10, moby->position);
-        *(int *)(vars + 0xC) = *(int *)(vars + 0x24);
-        *(signed char *)(vars + 0x2E) = -1;
-        if (*(int *)(vars + 0x20) != -1)
-            *(unsigned char **)(vars + 0x34) = g_moby_record_table + (*(int *)(vars + 0x20) << 8);
-        *(int *)(vars + 0x30) = ((s32)(vars[0x2F]) * 5 + 2) / 6;
-        vars[0x2D] = 0;
+        qcopy(vars->unk_10, moby->position);
+        vars->unk_0C = vars->unk_24;
+        vars->unk_2E = -1;
+        if (vars->unk_20 != -1)
+            vars->attached_moby = g_moby_record_table + (vars->unk_20 << 8);
+        vars->unk_30 = ((s32)(vars->unk_2F) * 5 + 2) / 6;
+        vars->unk_2D = 0;
         moby->state = 1;
         break;
     case 1:
-        if (fast_dec_word_timer((char *)(vars + 0x30)))
+        if (fast_dec_word_timer((char *)&vars->unk_30))
             moby->state = 2;
         break;
     case 2:
-        key_data = vars + 0x38 + vars[0x2D] * 5;
+        key_data = (unsigned char *)vars + 0x38 + vars->unk_2D * 5;
         r = IntToFloat(*key_data++) * 0.01f;
         g = IntToFloat(*key_data++) * 0.01f;
         b = IntToFloat(*key_data++) * 0.01f;
         pitch = IntToFloat(*key_data++);
         length = ((s32)(*key_data++) * 5 + 2) / 6;
-        num = IntToFloat(*(int *)(vars + 0x30));
+        num = IntToFloat(vars->unk_30);
         den = IntToFloat(length);
         t = num / den;
-        if (vars[0x2C] < vars[0x2D] + 1) {
-            if (*(int *)(vars + 0x24) & 0x4000)
-                key_data = vars + 0x38;
+        if (vars->unk_2C < vars->unk_2D + 1) {
+            if (vars->unk_24 & 0x4000)
+                key_data = (unsigned char *)vars + 0x38;
             else
                 key_data -= 5;
         }
@@ -84,69 +86,69 @@ void pulsing_l09_light_update_pal(Moby *moby)
         qcopy(&pos, moby->position);
         pos.f[3] = pitch2;
         if (fast_bsphere_check(&pos, 255.0f) != -1) {
-            target = *(unsigned char **)(vars + 0x34);
-            if ((*(int *)(vars + 0x24) & 0x1000000) && target && !((target->flags ^ 1) & 1))
+            target = (unsigned char *)vars->attached_moby;
+            if ((vars->unk_24 & 0x1000000) && target && !((target->flags ^ 1) & 1))
                 goto stop;
             if (target)
                 qcopy_nc(&origin, target->position);
             else
-                qcopy_nc(&origin, vars + 0x10);
-            if (!(*(int *)(vars + 0x24) & 0x800000)) {
-                if (*(int *)(vars + 0x24) & 0x100000) {
-                    if (*(int *)(vars + 0x24) & 0x200000) {
-                        delta.f[0] = math_random_float_range(-*(float *)(vars + 0), *(float *)(vars + 0));
-                        delta.f[1] = math_random_float_range(-*(float *)(vars + 4), *(float *)(vars + 4));
-                        delta.f[2] = math_random_float_range(-*(float *)(vars + 8), *(float *)(vars + 8));
+                qcopy_nc(&origin, vars->unk_10);
+            if (!(vars->unk_24 & 0x800000)) {
+                if (vars->unk_24 & 0x100000) {
+                    if (vars->unk_24 & 0x200000) {
+                        delta.f[0] = math_random_float_range(-vars->unk_00, vars->unk_00);
+                        delta.f[1] = math_random_float_range(-vars->unk_04, vars->unk_04);
+                        delta.f[2] = math_random_float_range(-vars->unk_08, vars->unk_08);
                     } else {
-                        int saved = *(int *)(vars + 0xC);
-                        *(int *)(vars + 0xC) = 0;
-                        FastVecScale(&delta, vars, math_random_float_range(*(float *)(vars + 0xC), 1.0f));
-                        *(int *)(vars + 0xC) = saved;
+                        int saved = vars->unk_0C;
+                        vars->unk_0C = 0;
+                        FastVecScale(&delta, vars, math_random_float_range(*(float *)&vars->unk_0C, 1.0f));
+                        vars->unk_0C = saved;
                     }
                 } else {
-                    int saved = *(int *)(vars + 0xC);
-                    *(int *)(vars + 0xC) = 0;
+                    int saved = vars->unk_0C;
+                    vars->unk_0C = 0;
                     qcopy(&delta, vars);
-                    *(int *)(vars + 0xC) = saved;
+                    vars->unk_0C = saved;
                 }
-                if ((*(int *)(vars + 0x24) & 0x400000) && *(unsigned char **)(vars + 0x34))
-                    matrix_mul_vec3(&delta, &delta, *(unsigned char **)(vars + 0x34) + 0xC0);
+                if ((vars->unk_24 & 0x400000) && (unsigned char *)vars->attached_moby)
+                    matrix_mul_vec3(&delta, &delta, (unsigned char *)vars->attached_moby + 0xC0);
                 FastVecAdd((char *)moby->position, (char *)&origin, (char *)&delta);
             } else {
                 qcopy(moby->position, &origin);
             }
-            if (*(signed char *)(vars + 0x2E) == -1) {
-                vars[0x2E] = part_l00_alloc_effect_slot_2(moby->position, pitch2, IntToFloat(vars[0x2A]) * 0.01f, r2, g2, b2);
+            if (vars->unk_2E == -1) {
+                vars->unk_2E = part_l00_alloc_effect_slot_2(moby->position, pitch2, IntToFloat(vars->unk_2A) * 0.01f, r2, g2, b2);
             } else {
-                sound = g_sound_effect_table + (*(signed char *)(vars + 0x2E) << 5);
+                sound = g_sound_effect_table + (vars->unk_2E << 5);
                 qcopy(sound + 0x10, moby->position);
                 *(float *)(sound + 0x1C) = pitch2;
                 *(float *)(sound + 0) = r2;
                 *(float *)(sound + 4) = g2;
                 *(float *)(sound + 8) = b2;
-                *(float *)(sound + 0xC) = IntToFloat(vars[0x2A]) * 0.01f;
+                *(float *)(sound + 0xC) = IntToFloat(vars->unk_2A) * 0.01f;
             }
         } else {
         stop:
-            if (*(signed char *)(vars + 0x2E) != -1) {
-                gfx_free_point_light(*(signed char *)(vars + 0x2E));
-                *(signed char *)(vars + 0x2E) = -1;
+            if (vars->unk_2E != -1) {
+                gfx_free_point_light(vars->unk_2E);
+                vars->unk_2E = -1;
             }
         }
-        if (++*(int *)(vars + 0x30) >= length) {
-            *(int *)(vars + 0x30) = 0;
-            if (++vars[0x2D] > vars[0x2C]) {
-                if (*(int *)(vars + 0x24) & 0x4000)
-                    vars[0x2D] = 0;
+        if (++vars->unk_30 >= length) {
+            vars->unk_30 = 0;
+            if (++vars->unk_2D > vars->unk_2C) {
+                if (vars->unk_24 & 0x4000)
+                    vars->unk_2D = 0;
                 else
                     moby->state = 3;
             }
         }
         break;
     case 3:
-        if (*(signed char *)(vars + 0x2E) != -1) {
-            gfx_free_point_light(*(signed char *)(vars + 0x2E));
-            *(signed char *)(vars + 0x2E) = -1;
+        if (vars->unk_2E != -1) {
+            gfx_free_point_light(vars->unk_2E);
+            vars->unk_2E = -1;
             DeleteMoby(moby);
         }
         break;

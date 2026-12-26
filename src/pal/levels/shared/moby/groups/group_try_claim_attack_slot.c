@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/robot_guard.h"
 #include "structs/moby.h"
 
 
@@ -12,8 +13,8 @@ extern void func_L12_0031E1D0(s32, s32, s32);
 /* Tries to take the shared attack slot for this group so only one member attacks at a time. */
 void group_try_claim_attack_slot_pal(s32 moby_addr) {
     Moby *moby = moby_addr;
-    s32 vars = (u32)moby->pvars;
-    s32 owner_index = *(s32 *)(*(u32 *)(vars + 0x294));
+    RobotGuardVars *vars = (u32)moby->pvars;
+    s32 owner_index = *(s32 *)((u32)vars->attacker_slot);
 
     if (owner_index != -1) {
         s32 moby_base = g_moby_list_start;
@@ -34,8 +35,8 @@ void group_try_claim_attack_slot_pal(s32 moby_addr) {
     {
         s32 i = ((s32)moby - g_moby_list_start) >> 8;
 
-        *(u16 *)(vars + 0x29C) = 0xFA;
-        *(s32 *)(*(u32 *)(vars + 0x294)) = i;
+        vars->attack_turn_timer = 0xFA;
+        *(s32 *)((u32)vars->attacker_slot) = i;
     }
 }
 

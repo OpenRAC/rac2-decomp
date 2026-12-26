@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyExplodeVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-} MobyExplodeVars;
 
 typedef struct {
     float direction[4];
@@ -31,7 +26,7 @@ extern int coll_process_hit(void *, int, int, void *, float);
 /* Makes an explosion: hurts every living object in the level except a few excluded ones, then plays the blast effect. */
 void moby_explode_damage_nearby(Moby *object)
 {
-    MobyExplodeVars *state = object->pvars;
+    TrailingProjectileVars *state = object->pvars;
     int i;
     Moby *target;
     Impact impact;
@@ -53,5 +48,5 @@ void moby_explode_damage_nearby(Moby *object)
     }
     part_spawn_limited_blast(object->position, object, 0, 50, 30, 30, 30, 40,
                       1, 1, 1, 1, 67, 4.0f);
-    coll_process_hit(object->position, 1, state->unk_20, &impact, g_moby_explode_damage_radius);
+    coll_process_hit(object->position, 1, (s32)state->target, &impact, g_moby_explode_damage_radius);
 }

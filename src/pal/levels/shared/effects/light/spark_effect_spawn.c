@@ -62,7 +62,7 @@ typedef struct { char pad[0x140]; float x, y; } CameraHead;
 extern void part_spawn_drifting_particles(char *);
 
 /* Spawns 25 particles around the object, each drifting away from the camera at a random angle. */
-void part_spawn_drifting_particles_pal(char *object)
+void part_spawn_drifting_particles_pal(Moby *object)
 {
     float spawn[8];
     float heading, angle, speed;
@@ -70,13 +70,13 @@ void part_spawn_drifting_particles_pal(char *object)
     int i;
 
     for (i = 24; i >= 0; i--) {
-        heading = fast_arc_tan(((CameraHead *)g_camera_l00_state)->x - *(float *)(object + 0x10),
-                                ((CameraHead *)g_camera_l00_state)->y - *(float *)(object + 0x14));
+        heading = fast_arc_tan(((CameraHead *)g_camera_l00_state)->x - object->position[0],
+                                ((CameraHead *)g_camera_l00_state)->y - object->position[1]);
         speed = math_random_signed_float_range(1.0f, 2.0f);
         FloatToInt(speed);
-        spawn[0] = *(float *)(object + 0x10) + math_random_signed_float_range(-0.25f, 0.25f);
-        spawn[1] = *(float *)(object + 0x14) + math_random_signed_float_range(-0.25f, 0.25f);
-        spawn[2] = *(float *)(object + 0x18) + math_random_signed_float_range(-0.25f, 0.25f);
+        spawn[0] = object->position[0] + math_random_signed_float_range(-0.25f, 0.25f);
+        spawn[1] = object->position[1] + math_random_signed_float_range(-0.25f, 0.25f);
+        spawn[2] = object->position[2] + math_random_signed_float_range(-0.25f, 0.25f);
         spread = 0.0f;
         angle = FastAddRotations(heading, math_random_signed_float_range(spread, -1.5707965f));
         speed = 4.0f;

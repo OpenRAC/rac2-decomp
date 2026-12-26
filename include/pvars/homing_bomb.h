@@ -1,16 +1,21 @@
 #ifndef PVARS_HOMING_BOMB_H
 #define PVARS_HOMING_BOMB_H
 
-#include "common.h"
+#include "structs/moby_blocks.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
+/*
+ * Class 3666.
+ * Its update: homing_bomb_update.
+ */
 typedef struct HomingBombVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x3A];
+    /* 0x00 */ MobyBlocks blocks;
+    /* 0x20 */ TargetInfo info;
+    /* 0x50 */ u8 pad_50[0x10];
     /* 0x60 */ f32 rest_yaw;
     /* 0x64 */ f32 unk_64;
+    /* 0x68 */ u8 pad_68[0x38];
 } HomingBombVars;
+
+typedef char HomingBombVarsSizeCheck[(sizeof(HomingBombVars) == 0xA0) ? 1 : -1];
 
 #endif /* PVARS_HOMING_BOMB_H */

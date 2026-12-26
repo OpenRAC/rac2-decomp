@@ -21,12 +21,12 @@ void grulch_turn_and_fall(Moby *obj) {
     float tmp[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
     GrulchVars *state=obj->pvars;
-    char *target;
+    Moby *target;
     float ground, angle, frame;
     int frames;
     if(obj->state==4 && obj->seq==9) {
-        target=state->target_408;
-        angle=fast_arc_tan(*(float *)((u8 *)target + 0x10)-obj->position[0],*(float *)((u8 *)target + 0x14)-obj->position[1]);
+        target=(void *)state->target_408;
+        angle=fast_arc_tan(target->position[0]-obj->position[0],target->position[1]-obj->position[1]);
         angle=FastAddRotations(angle,state->angle);
         MobySpringTurn(obj,(char *)state+0x410,angle,0.05f,0.3f,0.10471977f);
         frames=FloatToInt(g_grulch_frame_scalar*1024.0f);
@@ -36,8 +36,8 @@ void grulch_turn_and_fall(Moby *obj) {
         coll_probe_ahead_of_moby(obj,&state->frames);
         if(state->unk_444!=-1) path_push_point_away(state->unk_444,obj->position,obj->position,g_grulch_frame_scalar);
     } else if(obj->state==5) {
-        target=state->target_408;
-        angle=fast_arc_tan(*(float *)((u8 *)target + 0x10)-obj->position[0],*(float *)((u8 *)target + 0x14)-obj->position[1]);
+        target=(void *)state->target_408;
+        angle=fast_arc_tan(target->position[0]-obj->position[0],target->position[1]-obj->position[1]);
         angle=FastAddRotations(angle,state->angle);
         MobySpringTurn(obj,(char *)state+0x410,angle,0.05f,0.3f,0.10471977f);
     }

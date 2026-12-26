@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
-#include "pvars/swamp_monster.h"
 extern void swamp_monster_apply_damage_pal(u8 *);
 extern void swamp_monster_release_timers(u8 *);
 extern void anim_start_blended_pal(void *,int,int,int);
@@ -30,7 +30,7 @@ extern void DeleteMoby(void *);
  * Separate unit for the jump table and small-data entity-base access. */
 void swamp_monster_eye_update_pal(Moby *moby)
 {
-    SwampMonsterVars *vars = moby->pvars;
+    SwampMonsterEyeVars *vars = moby->pvars;
     float offset[4] __attribute__((aligned(16)));
     float pull[4] __attribute__((aligned(16)));
     float angle;
@@ -109,9 +109,9 @@ void swamp_monster_eye_update_pal(Moby *moby)
         angle=FastVecLength((u8 *)vars+0x90)-0.0044f;
         if (angle<0.0f) angle=0.0f;
         vec_scale_to_length((u8 *)vars+0x90,(u8 *)vars+0x90,angle);
-        if (vars->unk_20<=0.0f && !math_random_int_below(4)) swamp_monster_spawn_splash_pal(moby,3,10,1);
+        if (vars->info.health<=0.0f && !math_random_int_below(4)) swamp_monster_spawn_splash_pal(moby,3,10,1);
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
-            if (vars->unk_20<=0.0f) {
+            if (vars->info.health<=0.0f) {
                 moby->flags &= ~MOBY_IS_TARGET;
                 moby_set_state(moby,0,7);
             } else {

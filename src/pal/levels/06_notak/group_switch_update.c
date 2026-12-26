@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/group_switch.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/vector.h"
@@ -40,7 +41,7 @@ void group_switch_update_pal(char *moby)
 {
     static void *cases[5] = {&&c0, &&c1, &&c2, &&done, &&c4};
     char *s1 = moby;
-    char *state;
+    GroupSwitchVars *state;
     unsigned short *id_ptr;
     char *member;
     VoicePoolRow *sound_slot;
@@ -61,7 +62,7 @@ c0:
     initialize_path_moby_group_pal(((Moby *)s1)->group);
     goto done;
 c1:
-    if (*(int *)(state + 0x64) != -1 && coll_point_inside_region(g_hero_l06_position, *(int *)(state + 0x64)) != 0) {
+    if (state->unk_64 != -1 && coll_point_inside_region(g_hero_l06_position, state->unk_64) != 0) {
         FOR_EACH_ID(id_ptr) {
             member = D_L06_001B281C_abs[0] + ((*id_ptr & 0x7FFF) << 8);
             if (member == 0)
@@ -72,18 +73,18 @@ c1:
         moby_set_state(s1, 4, -1);
     }
     update_path_moby_spacing_pal(s1);
-    sound_slot = VOICE_ROW(*(int *)(state + 0x54));
+    sound_slot = VOICE_ROW(state->sound);
     if ((int)sound_slot->voice.moby != (int)s1 || sound_slot->voice.state == VOICE_FREE)
-        *(int *)(state + 0x54) = PlayMobySound(0, 4, s1);
+        state->sound = PlayMobySound(0, 4, s1);
     if (((Moby *)s1)->in_view == 0)
         goto done;
-    if (fast_dec_word_timer(state + 0x44)) {
+    if (fast_dec_word_timer(&state->unk_44)) {
         if (((Moby *)s1)->flags & 0x10) {
             ((Moby *)s1)->flags &= 0xFFEF;
-            *(int *)(state + 0x44) = *(int *)(state + 0x48);
+            state->unk_44 = state->unk_48;
         } else {
             ((Moby *)s1)->flags |= 0x10;
-            *(int *)(state + 0x44) = 4;
+            state->unk_44 = 4;
         }
     }
     if (moby_get_hit(s1, 0x4010000, 0)) {
@@ -93,9 +94,9 @@ c1:
         ((Moby *)s1)->parts_left = (1 << cls) - 0x8000;
         SpawnExplosion_pal(((Moby *)s1)->position, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 1, 1.0f, 20.0f, 1, 0, 0, 0);
         moby_set_state(s1, 2, -1);
-        *(int *)(state + 0x38) = 0;
-        *(int *)(state + 0x14) = 0;
-        *(int *)(state + 0x58) = 0x96;
+        *(int *)&state->next_speed = 0;
+        *(int *)&state->unk_14 = 0;
+        state->unk_58 = 0x96;
         ((Moby *)s1)->collision = 0;
     }
     ((Moby *)s1)->hit_slot = 0xFF;
@@ -103,7 +104,7 @@ c1:
     euler_rotation_basis(((Moby *)s1)->rot_rows, ((Moby *)s1)->rot);
     goto done;
 c4:
-    if (coll_point_inside_region(g_hero_l06_position, *(int *)(state + 0x64)) == 0) {
+    if (coll_point_inside_region(g_hero_l06_position, state->unk_64) == 0) {
         FOR_EACH_ID(id_ptr_b) {
             member_b = D_L06_001B281C_abs[0] + ((*id_ptr_b & 0x7FFF) << 8);
             if (member_b == 0)
@@ -124,7 +125,7 @@ c2:
         moby_compute_local_point(s1, point, -1.5f, 0.0f, 1.0f);
         part_l01_spawn_spark_burst_pal(point, velocity, 1, 0x40F0E0D0, 0, 0.050000004f, 2.0f, 1.02f);
     }
-    if (fast_dec_word_timer(state + 0x58)) {
+    if (fast_dec_word_timer(&state->unk_58)) {
         ((Moby *)s1)->in_view = 0;
         ((Moby *)s1)->flags |= 1;
         moby_set_state(s1, 3, -1);

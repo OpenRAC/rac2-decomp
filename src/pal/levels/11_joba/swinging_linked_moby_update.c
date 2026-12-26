@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/swinging_linked.h"
 #include "structs/moby.h"
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 extern u8 *moby_get_hit(s32 arg0, s32 arg1, s32 arg2);
@@ -47,8 +48,8 @@ extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
 void swinging_linked_moby_update_pal(u8 *moby) {
     f32 up_offset[4], side_offset[4];
     Moby *swing = moby;
-    u8 *vars = swing->pvars;
-    u8 *linked = g_moby_l11_table[0] + *(s32 *)vars * 256;
+    SwingingLinkedVars *vars = swing->pvars;
+    u8 *linked = g_moby_l11_table[0] + vars->unk_00 * 256;
     u8 *linked_pos;
 
     switch (swing->state) {
@@ -66,44 +67,44 @@ void swinging_linked_moby_update_pal(u8 *moby) {
         }
         break;
     case 2:
-        math_step_value_toward_target(swing->rot, vars + 4, -1.5707965f, 0.000767945f,
+        math_step_value_toward_target(swing->rot, &vars->unk_04, -1.5707965f, 0.000767945f,
                       251.32744f, 349.06592f);
         if (swing->rot[0] <= -1.5707965f) {
-            *(s32 *)(vars + 4) = 0;
+            vars->unk_04 = 0;
             moby_set_state(swing, 3, -1);
             PlayMobySound(1, 0, swing);
         }
         break;
     case 3:
-        math_step_value_toward_target(swing->rot, vars + 4, -1.308997f, 0.025132746f,
+        math_step_value_toward_target(swing->rot, &vars->unk_04, -1.308997f, 0.025132746f,
                       0.00062831864f, 1.0471977f);
         if (swing->rot[0] >= -1.308997f) {
-            *(s32 *)(vars + 4) = 0;
+            vars->unk_04 = 0;
             moby_set_state(swing, 4, -1);
         }
         break;
     case 4:
-        math_step_value_toward_target(swing->rot, vars + 4, -1.5707965f, 0.00062831864f,
+        math_step_value_toward_target(swing->rot, &vars->unk_04, -1.5707965f, 0.00062831864f,
                       0.25132746f, 3.4906592f);
         if (swing->rot[0] <= -1.5707965f) {
-            *(s32 *)(vars + 4) = 0;
+            vars->unk_04 = 0;
             moby_set_state(swing, 5, -1);
             PlayMobySound(1, 0, swing);
         }
         break;
     case 5:
-        math_step_value_toward_target(swing->rot, vars + 4, -1.48353f, 0.025132746f,
+        math_step_value_toward_target(swing->rot, &vars->unk_04, -1.48353f, 0.025132746f,
                       0.00062831864f, 1.0471977f);
         if (swing->rot[0] >= -1.48353f) {
-            *(s32 *)(vars + 4) = 0;
+            vars->unk_04 = 0;
             moby_set_state(swing, 6, -1);
         }
         break;
     case 6:
-        math_step_value_toward_target(swing->rot, vars + 4, -1.5707965f, 0.00062831864f,
+        math_step_value_toward_target(swing->rot, &vars->unk_04, -1.5707965f, 0.00062831864f,
                       0.25132746f, 3.4906592f);
         if (swing->rot[0] <= -1.5707965f) {
-            *(s32 *)(vars + 4) = 0;
+            vars->unk_04 = 0;
             moby_set_state(swing, 7, -1);
             PlayMobySound(1, 0, swing);
         }

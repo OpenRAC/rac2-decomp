@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hk22.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -38,7 +39,7 @@ extern void vec_rotate_by_quaternion(void *, void *, void *);
 
 /* Updates the HK22: keeps its aim and ammo marker, and fires three spread shots when the button is pressed (US2 copy of hk22_update). */
 void hk22_update_us2(Moby *hk22) {
-    char *vars = hk22->pvars;
+    Hk22Vars *vars = hk22->pvars;
     Vec4 aim, velocity, position, direction, rotation, rotated;
     char *spawn, *target;
     unsigned int color;
@@ -56,7 +57,7 @@ void hk22_update_us2(Moby *hk22) {
     if (g_hero.state.current == HERO_STATE_LOOK)
         hero_l00_set_move_state_us2(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
-        if (*(float *)vars > 0.0f && get_ammo(-1))
+        if (vars->unk_00 > 0.0f && get_ammo(-1))
             color = 0x600000FF;
         else color = 0x600FFF0F;
         hud_add_moby_marker(hk22, color, 0, 0x27, -1, 4, 2.0f, 0.0f, 90.0f);
@@ -109,7 +110,7 @@ void hk22_update_us2(Moby *hk22) {
             if (spawn)
                 *(unsigned char **)(spawn + 0xB8) = hk22;
             entry = (ShotTuning *)&g_weapon_l00_table[g_item_slot_to_record[ITEM_SEEKER_GUN]];
-            *(float *)vars = 1.0f / entry->cooldown;
+            vars->unk_00 = 1.0f / entry->cooldown;
         } else if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) {
             PlayMobySound(0, 0, (char *)hk22);
         }

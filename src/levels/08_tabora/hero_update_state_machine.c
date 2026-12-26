@@ -200,7 +200,7 @@ void hero_l08_update_state_machine(void) {
     s32 next_anim_blend;
     f32 speed_accel;
     void *pending_impulse;
-    void* target_s23;
+    Moby *target_s23;
     void* velocity_s74;
     f32 var_f12_n16_u2;
     void* var_a1_n5_u2;
@@ -414,7 +414,7 @@ void hero_l08_update_state_machine(void) {
     s32 tmp_s0_n5;
     s32 tmp_s0_n9;
     s32 tmp_s7;
-    s32 spawned_moby;
+    Moby *spawned_moby;
     s32 hit_count;
     s32 tmp_v0_n13;
     s32 tmp_v0_n14;
@@ -524,15 +524,15 @@ void hero_l08_update_state_machine(void) {
     void* hero_s67;
     void* position_swing;
     void* attack_entry;
-    void* weapon_moby;
+    Moby *weapon_moby;
     void* tmp_s2_n5;
-    void* water_moby;
+    Moby *water_moby;
     void* velocity_s2b;
     void* position_s2b;
     Moby *moby_swing_back;
-    void* target_s24;
+    Moby *target_s24;
     void* grapple_pvars;
-    void* grapple_moby_2;
+    Moby *grapple_moby_2;
     Moby *moby_swing_fwd;
     Moby *moby_s2f;
     Moby *grapple_moby;
@@ -545,7 +545,7 @@ void hero_l08_update_state_machine(void) {
     void* var_a1_n5;
     void* velocity_s16;
     void* velocity_s2c;
-    void* target_s8a;
+    Moby *target_s8a;
 
     /* Remember the sub-state and animation so their frame counters can be reset at the end if
        they change. */
@@ -687,9 +687,9 @@ void hero_l08_update_state_machine(void) {
             spawned_moby = CreateMoby(0x52A);
             *(s32 *)((char *)(u8 *)hero_s7c + 0x7A4) = spawned_moby;
             if (*(s32 *)((char *)(u8 *)hero_s7c + 0x7A4) != 0) {
-            qcopy((u8 *)spawned_moby + 0x10, hero_s7c->motion.pos);
-            qcopy((u8 *)spawned_moby + 0xF0, hero_s7c->motion.rot);
-            (*(s16*)((s8 *)(spawned_moby) + 0x32)) = 0x40;
+            qcopy(spawned_moby->position, hero_s7c->motion.pos);
+            qcopy(spawned_moby->rot, hero_s7c->motion.rot);
+            (spawned_moby->draw_dist) = 0x40;
             (*(s8*)((s8 *)(*(s32 *)((char *)(u8 *)hero_s7c + 0x7A4)) + 0x31)) = 1;
             (*(s8*)((s8 *)(*(s32 *)((char *)(u8 *)hero_s7c + 0x7A4)) + 0x30)) = 0;
             (*(u8*)((s8 *)(*(s32 *)((char *)(u8 *)hero_s7c + 0x7A4)) + 0x23)) = 0U;
@@ -922,7 +922,7 @@ void hero_l08_update_state_machine(void) {
             if (FastDecTimer((s32) &g_hero.pack_particle_timer) != 0) {
                 water_moby = g_hero.items[3].moby;
                 if (water_moby != 0) {
-                    if ((*(s16*)((s8 *)(water_moby) + 0xAA)) == 0x261) {
+                    if ((water_moby->oclass) == 0x261) {
                         for (bubble_index = 0; bubble_index < 4; bubble_index++) {
                             moby_transform_joint_to_world((s32) water_moby, bubble_index % 2, (s32)((VecQuad*)v0));
                             (*(VecQuad*)v20) = 0;
@@ -1145,7 +1145,7 @@ block_224:
         }
         target_s8a = g_hero.pull_target;
         if (target_s8a != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(target_s8a) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(target_s8a) + 0x14)) - (hero_moby->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((target_s8a->position[0]) - (hero_moby->position[0]), (target_s8a->position[1]) - (hero_moby->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -1163,7 +1163,7 @@ block_224:
         }
         target_s23 = g_hero.grapple_target;
         if (target_s23 != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(target_s23) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(target_s23) + 0x14)) - (hero_moby->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((target_s23->position[0]) - (hero_moby->position[0]), (target_s23->position[1]) - (hero_moby->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -1179,7 +1179,7 @@ block_224:
         if (substate_s24 == 0) {
             ApproachValue((s32) &g_hero.grapple_pull_speed, 0.45000002f, 0.022222223f);
             target_s24 = g_hero.grapple_target;
-            yaw_to_target = fast_arc_tan((*(f32*)((s8 *)(target_s24) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(target_s24) + 0x14)) - (hero_moby->position[1]));
+            yaw_to_target = fast_arc_tan((target_s24->position[0]) - (hero_moby->position[0]), (target_s24->position[1]) - (hero_moby->position[1]));
             if (g_hero.platform_moby != 0) {
                 if (FastDiffRots(g_hero.motion.rot[2], yaw_to_target) > 1.5707964f) {
                     yaw_to_target = FastAddRotations(yaw_to_target, 3.1415927f);
@@ -1296,7 +1296,7 @@ block_224:
         }
         grapple_moby_2 = g_hero.swing_target_moby;
         if (grapple_moby_2 != 0) {
-            grapple_pvars_2 = (*(void**)((s8 *)(grapple_moby_2) + 0x68));
+            grapple_pvars_2 = (grapple_moby_2->pvars);
             velocity_clamp = g_hero.motion.velocity;
             if (grapple_pvars_2 != 0) {
                 speed_now = FastVecLength((s32) velocity_clamp);
@@ -1752,7 +1752,7 @@ block_224:
                     v0[3] = HIT_PUSH_MARK;
                     (*(u8*)((u8*)v10+8)) = 0;
                     swing_angle = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)v10+10)) = (*(u16*)((s8 *)(weapon_moby) + 0xAA));
+                    (*(u16*)((u8*)v10+10)) = ((u16)weapon_moby->oclass);
                     v40[0] = FastCos(swing_angle) * 0.8f;
                     swing_offset_y = FastSin(swing_angle) * 0.8f;
                     v40[2] = 0.55f;

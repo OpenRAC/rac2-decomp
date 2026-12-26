@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/moving_beam.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct {
@@ -24,7 +25,7 @@ extern int g_hero_locked_flag[] __attribute__((sda));
 int beam_update_particles(Moby *object)
 {
     float local[2][4] __attribute__((aligned(16)));
-    Particle *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, *(short *)(object->pvars + 26));
+    Particle *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, ((MovingBeamVars *)object->pvars)->unk_1A);
     int i, j, k;
     int active = 0;
     for (i = 0; i < 80; i = j) {

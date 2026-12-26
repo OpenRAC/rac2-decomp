@@ -1,20 +1,10 @@
 #include "names.h"
 /* Casts the ray ahead of the object and, on a hit, places the follow point against the surface. */
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselEnemyProbeVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ u8 pad_58[0x214];
-    /* 0x26C */ s16 unk_26C;
-    /* 0x26E */ u16 unk_26E;
-} DamoselEnemyProbeVars;
-
 
 extern float g_mothership_surface_radius MACRO_ADDR;
 extern int g_enemy_timer_base __attribute__((sda));
@@ -37,7 +27,7 @@ extern int CollLine(void *, void *, int, int, int);
 /* Fires a ray ahead of the enemy; on a hit it picks a new point to move toward next to the wall and returns 1. */
 int enemy_probe_ahead_point(Moby *moby) {
     VecQuad loc[8];
-    DamoselEnemyProbeVars *vars = moby->pvars;
+    DamoselEnemy2Vars *vars = moby->pvars;
     int value;
     VecQuad *hit_info;
     VecQuad *hit_normal;
@@ -45,13 +35,13 @@ int enemy_probe_ahead_point(Moby *moby) {
     VecQuad *clamped_point;
 
     loc[1] = 0;
-    F(1, 2) = vars->unk_54 + vars->unk_50;
+    F(1, 2) = vars->move.clearance + vars->move.radius;
     loc[2] = 0;
     F(2, 0) = 4.0f;
     loc[0] = loc[1];
     value = math_random_int_below(8);
     F(2, 1) = (float)value * 0.4285714626f + -1.5f;
-    F(2, 2) = vars->unk_54 + vars->unk_50;
+    F(2, 2) = vars->move.clearance + vars->move.radius;
     loc[1] = loc[2];
     FastVecScale(loc, moby->rot_rows[2], F(0, 2));
     FastVecAdd(loc, loc, moby->position);
@@ -73,7 +63,7 @@ int enemy_probe_ahead_point(Moby *moby) {
     FastVecScale(&loc[4], hit_normal, distance); }
     FastVecSub(&loc[6], &loc[3], &loc[4]);
     vec_scale_to_length(&loc[6], &loc[6], -30.0f);
-    follow_point = (VecQuad *)((char *)vars + 0x2D0);
+    follow_point = (VecQuad *)vars->unk_2D0;
     FastVecAdd(follow_point, moby->position, &loc[6]);
     clamped_point = &loc[7];
     FastVecSub(clamped_point, follow_point, g_hero.motion.gravity_point);
@@ -82,7 +72,7 @@ int enemy_probe_ahead_point(Moby *moby) {
     qcopy(follow_point, clamped_point);
     value = g_enemy_timer_base;
     vars->unk_26C = 1;
-    vars->unk_26E = (unsigned short)g_enemy_timer_base + math_random_int_range(-value / 2, value / 2);
+    vars->timer_26E = (unsigned short)g_enemy_timer_base + math_random_int_range(-value / 2, value / 2);
     vec_scale_to_length(hit_normal, hit_normal, 10.0f);
     FastVecAdd(hit_normal, hit_normal, hit_info);
     return 1;

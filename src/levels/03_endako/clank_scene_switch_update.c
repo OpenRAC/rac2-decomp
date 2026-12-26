@@ -54,7 +54,7 @@ void clank_scene_switch_update(Moby *moby)
         if (!(*(unsigned char *)(g_moby_group_flags + (moby->mission + (g_current_map_index << 4))) & 128)) {
             if (g_hero.vehicle_mode == HERO_AS_CLANK) {
                 func_31B920(moby, 2, -1);
-                func_32F140(vars->request_key, -1);
+                func_32F140(vars->request_key_20, -1);
             } else {
                 func_31B920(moby, 1, -1);
                 {
@@ -64,8 +64,8 @@ void clank_scene_switch_update(Moby *moby)
                 }
                 spawned = func_3113F0(MOBY_CLASS_CLANK);
                 func_32AA20(spawned, moby);
-                qcopy_nc(spawned->position, g_linked_effect_records[vars->unk_04].position);
-                qcopy_nc(spawned->rot, g_linked_effect_records[vars->unk_04].rotation);
+                qcopy_nc(spawned->position, g_linked_effect_records[vars->cuboid_index].position);
+                qcopy_nc(spawned->rot, g_linked_effect_records[vars->cuboid_index].rotation);
                 spawned->draw_dist = 0x30;
                 spawned->flags |= MOBY_NO_UPDATE;
                 func_31B568(spawned, 0x13, 0);
@@ -80,7 +80,7 @@ void clank_scene_switch_update(Moby *moby)
                     func_324168(vars->unk_18, vars->unk_1C);
                 }
             }
-            func_31C988(vars->unk_0C, 1);
+            func_31C988(vars->group_id_0C, 1);
             g_hero.pack_disabled = 1;
         } else {
             if (!g_game_flag_table.seen) {
@@ -88,7 +88,7 @@ void clank_scene_switch_update(Moby *moby)
                 func_2BEE78(moby->position, moby->rot, 0, 1);
             }
             if (g_hero.vehicle_mode == HERO_AS_CLANK) {
-                func_32F140(vars->unk_24, -1);
+                func_32F140(vars->request_key_24, -1);
                 func_2B8510(0);
                 func_311758(g_moby_record_base + (vars->unk_00 << 8));
                 func_313378(moby->mission);
@@ -104,15 +104,15 @@ void clank_scene_switch_update(Moby *moby)
             g_item_owned_flags[ITEM_HYDRO_PACK] = 1;
             g_item_owned_flags[0x3C] = 1;
             g_hero.pack_disabled = 0;
-            func_31C988(vars->unk_08, 1);
-            func_31C988(vars->unk_0C, 0);
+            func_31C988(vars->group_id_08, 1);
+            func_31C988(vars->group_id_0C, 0);
             func_311758(moby);
         }
         return;
     }
     case 1:
         if (!g_game_flag_table.first
-            && func_321988(&g_hero.motion, vars->unk_04)
+            && func_321988(&g_hero.motion, vars->cuboid_index)
             && func_2F5010(g_str_clank_scene_key, 0x31)) {
             func_2F5158(g_str_clank_scene_key);
             func_371D60(object_restore_linked_after_scene, moby);
@@ -150,7 +150,7 @@ void clank_scene_switch_update(Moby *moby)
         } else if (g_hero.vehicle_mode == HERO_AS_CLANK) {
             Moby *spawned;
 
-            func_32F140(vars->request_key, -1);
+            func_32F140(vars->request_key_20, -1);
             spawned = g_moby_record_base + (vars->unk_00 << 8);
             spawned->flags = (spawned->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
             spawned->collision = spawned->pclass->collision;
@@ -163,8 +163,8 @@ void clank_scene_switch_update(Moby *moby)
         return;
     case 2:
         if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
-            func_31C988(vars->unk_08, 1);
-            func_31C988(vars->unk_0C, 0);
+            func_31C988(vars->group_id_08, 1);
+            func_31C988(vars->group_id_0C, 0);
             if (func_2F5010(g_str_clank_scene_key, 0x33)) {
                 func_2F5158(g_str_clank_scene_key);
                 func_371D60(console_remote_view_cleanup, moby);

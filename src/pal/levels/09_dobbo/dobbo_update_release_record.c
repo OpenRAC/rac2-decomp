@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/wandering.h"
 #include "structs/moby.h"
 extern f32 g_dobbo_fast_move_speed __attribute__((sda));
 extern f32 g_dobbo_slow_move_speed __attribute__((sda));
@@ -29,7 +30,7 @@ extern f32 FastSin(f32);
    rebuilds the sub-object's effect. */
 void dobbo_update_release_record_pal(char *moby) {
     Moby *self = moby;
-    char *vars = self->pvars;
+    WanderingVars *vars = self->pvars;
     s32 damage;
     s16 idx;
 
@@ -42,14 +43,14 @@ void dobbo_update_release_record_pal(char *moby) {
             self->shadow_range = 0x16;
         }
     }
-    damage = moby_apply_damage_to_object(self, vars + 0x50, 0);
+    damage = moby_apply_damage_to_object(self, &vars->reaction.fade.timer, 0);
     if (g_current_map_index == 9) {
-        idx = *(s16 *)(vars + 0xC0);
+        idx = vars->reaction.attacker_slot;
         if (idx != -1) {
             if (moby_is_hero_or_special(g_moby_record_table + (idx << 8)) == 0) {
                 g_release_busy_flag = 0;
             }
-            *(s16 *)(vars + 0xC0) = -1;
+            vars->reaction.attacker_slot = -1;
         }
     }
     if (damage != 0) {
@@ -59,7 +60,7 @@ void dobbo_update_release_record_pal(char *moby) {
         }
     }
     if (self->behavior != 3 && self->behavior != 4) {
-        *(s16 *)(vars + 0x334) = weapon_select_aim_target(self, *(s32 *)(vars + 0x230), 0, 0, 16.0f, 0.0f);
+        vars->unk_334 = weapon_select_aim_target(self, vars->unk_230, 0, 0, 16.0f, 0.0f);
     }
 }
 

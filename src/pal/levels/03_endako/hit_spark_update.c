@@ -24,7 +24,7 @@ void hit_spark_update_pal(Moby *moby)
 {
     float pos[4], vel[4];
     int i;
-    char *flash;
+    Moby *flash;
     switch (moby->state) {
     case 0:
         moby->flags |= MOBY_IS_TARGET;
@@ -71,8 +71,8 @@ void hit_spark_update_pal(Moby *moby)
         if (g_hit_spark_threshold >= 1) {
             flash = CreateMoby(0x1335);
             if (flash) {
-                qcopy(flash + 0x10, g_camera_pose_buffer);
-                *(unsigned char *)(flash + 0x30) = 255;
+                qcopy(flash->position, g_camera_pose_buffer);
+                flash->update_dist = 255;
             }
             g_hero_allowed_mode = 2;
             g_hit_spark_timer = 12;

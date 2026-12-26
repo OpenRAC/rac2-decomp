@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/decaying_enemy.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -23,7 +24,7 @@ extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, 
 void decaying_enemy_update_pal(char *moby_arg)
 {
     Moby *moby = moby_arg;
-    char *vars;
+    DecayingEnemyVars *vars;
     unsigned char state;
     char *effect;
     Moby *owner;
@@ -39,16 +40,16 @@ void decaying_enemy_update_pal(char *moby_arg)
         level_list_add_key((ObjectView *)moby);
         moby->state = 1;
     case 1:
-        gfx_update_color_fade_pal(moby, vars + 0x50);
+        gfx_update_color_fade_pal(moby, &vars->reaction.fade.timer);
         effect = (char *)moby_get_hit(moby, 1, 0);
-        if (FastDecTimer(vars + 0x26) == 0)
+        if (FastDecTimer(&vars->info.hit_timer) == 0)
             effect = 0;
         if (effect != 0) {
             scale = *(f32 *)(effect + 0x2C);
-            if (*(f32 *)(vars + 0xF8) != 0.0f) {
+            if (vars->reaction.own_class_damage != 0.0f) {
                 owner = *(char **)(effect + 0x20);
                 if (owner != 0 && moby->oclass == owner->oclass)
-                    *(f32 *)(effect + 0x2C) = scale * *(f32 *)(vars + 0xF8);
+                    *(f32 *)(effect + 0x2C) = scale * vars->reaction.own_class_damage;
             }
         } else {
             effect = (char *)moby_get_hit(moby, 0x10000, 0);
@@ -56,18 +57,18 @@ void decaying_enemy_update_pal(char *moby_arg)
                 scale = *(f32 *)(effect + 0x2C);
                 scale *= 0.5f;
                 *(f32 *)(effect + 0x2C) = scale;
-                if (*(f32 *)(vars + 0xF8) != 0.0f) {
+                if (vars->reaction.own_class_damage != 0.0f) {
                     owner = *(char **)(effect + 0x20);
                     if (owner != 0 && moby->oclass == owner->oclass)
-                        *(f32 *)(effect + 0x2C) = scale * *(f32 *)(vars + 0xF8);
+                        *(f32 *)(effect + 0x2C) = scale * vars->reaction.own_class_damage;
                 }
             }
         }
         scale = moby_update_aim_target_strength_pal(moby, effect);
         moby->hit_slot = MOBY_NO_HIT;
-        *(f32 *)(vars + 0x20) -= scale;
-        part_spawn_damage_debris_pal(moby, vars + 0x100, vars + 0x20);
-        if (*(f32 *)(vars + 0x20) <= 0.0f) {
+        vars->info.health -= scale;
+        part_spawn_damage_debris_pal(moby, vars->parts.thresholds, &vars->info.health);
+        if (vars->info.health <= 0.0f) {
             {
             f32 *v = pos;
             *(VecQuad *)v = *(VecQuad *)moby->position;

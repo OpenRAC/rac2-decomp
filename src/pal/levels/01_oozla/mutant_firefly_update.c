@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/mutant_firefly.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -54,7 +55,7 @@ extern void func_003E9CF8(u8 *, s32, s32);
 void mutant_firefly_update_pal(Moby *moby)
 {
     f32 vec[4] __attribute__((aligned(16)));
-    u8 *data;
+    MutantFireflyVars *data;
     u8 *moby_pos;
     u8 *position;
     u8 *target;
@@ -66,20 +67,20 @@ void mutant_firefly_update_pal(Moby *moby)
 
     data = moby->pvars;
     if (g_hero.state.current == HERO_STATE_STAND_STILL) {
-        if (*(s16 *)(data + 0x202) != -1) {
-            *(s32 *)(data + 0x204) = 0;
-            func_002F2A30(*(s16 *)(data + 0x202));
-            *(s16 *)(data + 0x202) = -1;
+        if (data->unk_202 != -1) {
+            *(s32 *)&data->unk_204 = 0;
+            func_002F2A30(data->unk_202);
+            data->unk_202 = -1;
         }
-        if (*(s32 *)(data + 0x290) != 0) {
-            func_003258B8(*(s32 *)(data + 0x290));
-            *(s32 *)(data + 0x290) = 0;
+        if ((s32)data->unk_290 != 0) {
+            func_003258B8((s32)data->unk_290);
+            *(s32 *)&data->unk_290 = 0;
         }
         moby->in_view = 0;
         moby->flags |= MOBY_HIDDEN;
         return;
     }
-    if ((moby->flags & MOBY_HIDDEN) && *(s16 *)(data + 0x202) == -1) {
+    if ((moby->flags & MOBY_HIDDEN) && data->unk_202 == -1) {
         moby->flags &= ~MOBY_HIDDEN;
         moby->in_view = 1;
     }
@@ -91,10 +92,10 @@ void mutant_firefly_update_pal(Moby *moby)
         mutant_firefly_init_pal(moby);
         break;
     case 1:
-        *(f32 *)(data + 0x22C) = 0;
-        *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x294);
+        data->range = 0;
+        data->unk_29C = data->unk_294;
         hit = 0;
-        if (*(s32 *)(data + 0x114) == 1) {
+        if (data->aim.found == 1) {
             hit = 1;
         }
         if (moby->unk_BC != 0) {
@@ -104,14 +105,14 @@ void mutant_firefly_update_pal(Moby *moby)
             hit = 1;
         }
         if (hit) {
-            moby->update_dist = data[0x200];
-            qzero(data + 0x1F0);
-            *(s32 *)(data + 0x230) = func_00310528(g_firefly_random_min, g_firefly_random_max);
+            moby->update_dist = data->unk_200;
+            qzero(&data->movement);
+            data->unk_230 = func_00310528(g_firefly_random_min, g_firefly_random_max);
             func_00310418(moby, 3, -1);
         }
         break;
     case 3:
-        if (func_002E30E0(data + 0x230) != 0) {
+        if (func_002E30E0(&data->unk_230) != 0) {
             if (moby->next_seq != 0) {
                 func_00310138(moby, 0, 0, 0xA);
             }
@@ -122,16 +123,16 @@ void mutant_firefly_update_pal(Moby *moby)
         target_height = moby->position[2];
         switch (moby->behavior) {
         case 0:
-            target_height = *(f32 *)(data + 0x228);
+            target_height = data->unk_228;
             break;
         case 1:
-            target_height = *(f32 *)(data + 0x224) - 1.7f;
+            target_height = data->unk_224 - 1.7f;
             break;
         }
-        func_00313BF8(&moby->position[2], target_height, 0.010000001f, 0.006f, data + 0x1F8, 0.6f);
+        func_00313BF8(&moby->position[2], target_height, 0.010000001f, 0.006f, &data->unk_1F8, 0.6f);
         if (func_00306448(moby) < 12.0f) {
             qcopy(vec, moby->position);
-            vec[2] = *(f32 *)(data + 0x224);
+            vec[2] = data->unk_224;
             part_spawn_radial_dust_puffs_pal(moby, vec, 3, 1.0f, 1.5f, 0.5f, 0.0f, 0.1f, 0.8f);
         }
         if (func_002E33E0(moby->position[2] - target_height) < 0.2f) {
@@ -141,7 +142,7 @@ void mutant_firefly_update_pal(Moby *moby)
                 if (moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
-                *(s32 *)(data + 0x230) = ((s32)(func_00310528(0xB4, 0x168)) * 5 + 2) / 6;
+                data->unk_230 = ((s32)(func_00310528(0xB4, 0x168)) * 5 + 2) / 6;
                 func_00310418(moby, 5, -1);
                 break;
             case 1:
@@ -149,9 +150,9 @@ void mutant_firefly_update_pal(Moby *moby)
                 if (moby->next_seq != 1) {
                     func_00310138(moby, 1, 0, 3);
                 }
-                *(s32 *)(data + 0x230) = 0;
-                *(f32 *)(data + 0x22C) = 0;
-                *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x294);
+                data->unk_230 = 0;
+                data->range = 0;
+                data->unk_29C = data->unk_294;
                 func_00310418(moby, 1, -1);
                 break;
             }
@@ -159,89 +160,89 @@ void mutant_firefly_update_pal(Moby *moby)
         break;
     case 4:
         moby_pos = moby->position;
-        func_002E3470(moby_pos, moby_pos, data + 0x1F0);
-        *(f32 *)(data + 0x1F8) -= 0.00392f;
+        func_002E3470(moby_pos, moby_pos, &data->movement);
+        data->unk_1F8 -= 0.00392f;
         moby->position[2] += 0.3f;
         if (func_002D4CE0(moby_pos, 0, moby, 0.3f) != 0 &&
             (g_hit_l01_result[0] == 0 || *(s16 *)(g_hit_l01_result[0] + 0xAA) != 0x945)) {
             if (moby->next_seq != 3) {
                 func_00310138(moby, 3, 0, 3);
             }
-            *(s32 *)(data + 0x230) = ((s32)(func_00310528(0xB4, 0x168)) * 5 + 2) / 6;
+            data->unk_230 = ((s32)(func_00310528(0xB4, 0x168)) * 5 + 2) / 6;
             func_00310418(moby, 5, -1);
         }
-        if (*(f32 *)(data + 0x1F8) < 0.0f || *(s32 *)(data + 0x234) >= 0xC9) {
+        if (data->unk_1F8 < 0.0f || data->unk_234 >= 0xC9) {
             if (moby->next_seq != 3) {
                 func_00310138(moby, 3, 0, 3);
             }
-            *(s32 *)(data + 0x230) = ((s32)(func_00310528(0xB4, 0x168)) * 5 + 2) / 6;
+            data->unk_230 = ((s32)(func_00310528(0xB4, 0x168)) * 5 + 2) / 6;
             func_00310418(moby, 5, -1);
         }
         moby->position[2] -= 0.3f;
-        *(f32 *)(data + 0x1F8) -= 0.00392f;
-        if (moby->position[2] < *(f32 *)(data + 0x224)) {
-            moby->position[2] = *(f32 *)(data + 0x224);
+        data->unk_1F8 -= 0.00392f;
+        if (moby->position[2] < data->unk_224) {
+            moby->position[2] = data->unk_224;
         }
         break;
     case 5:
-        if (func_002E30E0(data + 0x258) != 0) {
-            *(f32 *)(data + 0x260) = func_00310580(10.0f, 180.0f) * 0.0003490659f;
-            *(s32 *)(data + 0x258) = ((s32)(func_00310528(0x1E, 0xB4)) * 5 + 2) / 6;
+        if (func_002E30E0(&data->timer_258) != 0) {
+            data->unk_260 = func_00310580(10.0f, 180.0f) * 0.0003490659f;
+            data->timer_258 = ((s32)(func_00310528(0x1E, 0xB4)) * 5 + 2) / 6;
         }
-        if (func_002E30E0(data + 0x25C) != 0) {
-            *(f32 *)(data + 0x264) = func_00310580(60.0f, 170.0f) * 0.0003490659f;
-            *(s32 *)(data + 0x25C) = ((s32)(func_00310528(0x3C, 0xC8)) * 5 + 2) / 6;
+        if (func_002E30E0(&data->timer_25C) != 0) {
+            data->unk_264 = func_00310580(60.0f, 170.0f) * 0.0003490659f;
+            data->timer_25C = ((s32)(func_00310528(0x3C, 0xC8)) * 5 + 2) / 6;
         }
-        if (func_002E30E0(data + 0x278) != 0) {
-            *(f32 *)(data + 0x268) = func_00310580(30.0f, 160.0f) * 0.0003490659f;
-            *(s32 *)(data + 0x278) = ((s32)(func_00310528(0x2D, 0x5A)) * 5 + 2) / 6;
+        if (func_002E30E0(&data->unk_278) != 0) {
+            data->unk_268 = func_00310580(30.0f, 160.0f) * 0.0003490659f;
+            data->unk_278 = ((s32)(func_00310528(0x2D, 0x5A)) * 5 + 2) / 6;
         }
-        *(f32 *)(data + 0x26C) = func_002E4460(*(f32 *)(data + 0x26C), *(f32 *)(data + 0x260));
-        *(f32 *)(data + 0x270) = func_002E4460(*(f32 *)(data + 0x270), *(f32 *)(data + 0x264) * func_002E3A60(*(f32 *)(data + 0x26C)));
-        *(f32 *)(data + 0x274) = func_002E4460(*(f32 *)(data + 0x274),
-            *(f32 *)(data + 0x268) * func_002E4460(func_002E3A48(*(f32 *)(data + 0x26C)), func_002E3A60(*(f32 *)(data + 0x270))));
-        *(f32 *)(data + 0x1E0) = func_002E3A48(func_002E4460(moby->rot[2], func_002E3A60(*(f32 *)(data + 0x270)) * 0.1954769f));
-        *(f32 *)(data + 0x1E4) = func_002E3A60(func_002E4460(moby->rot[2], func_002E3A60(*(f32 *)(data + 0x270)) * 0.1954769f));
-        *(f32 *)(data + 0x1E8) = 0.0f;
-        func_002E3470(data + 0x1E0, data + 0x1E0, moby->position);
+        data->unk_26C = func_002E4460(data->unk_26C, data->unk_260);
+        data->unk_270 = func_002E4460(data->unk_270, data->unk_264 * func_002E3A60(data->unk_26C));
+        data->unk_274 = func_002E4460(data->unk_274,
+            data->unk_268 * func_002E4460(func_002E3A48(data->unk_26C), func_002E3A60(data->unk_270)));
+        data->unk_1E0[0] = func_002E3A48(func_002E4460(moby->rot[2], func_002E3A60(data->unk_270) * 0.1954769f));
+        data->unk_1E0[1] = func_002E3A60(func_002E4460(moby->rot[2], func_002E3A60(data->unk_270) * 0.1954769f));
+        data->unk_1E0[2] = 0.0f;
+        func_002E3470(data->unk_1E0, data->unk_1E0, moby->position);
         func_003BDBE8(moby);
         moby_l01_steer_toward_target_pal(moby, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
-                      *(f32 *)(data + 0x24C) + func_002E3A60(*(f32 *)(data + 0x274)) * 2.0f, -2.0f);
-        if (*(s32 *)(data + 0x230) == 0) {
+                      data->unk_24C + func_002E3A60(data->unk_274) * 2.0f, -2.0f);
+        if (data->unk_230 == 0) {
             if (moby->next_seq != 1) {
                 func_00310138(moby, 1, 0, 3);
             }
-            *(f32 *)(data + 0x22C) = 0.0f;
+            data->range = 0.0f;
             func_00310418(moby, 6, 0);
         }
         break;
     case 6:
         switch (moby->behavior) {
         case 0:
-            if (*(s32 *)(data + 0x230) == 0) {
-                *(s32 *)(data + 0x230) = ((s32)(func_00310528(0x1E, 0x5A)) * 5 + 2) / 6;
-                if (*(s32 *)(data + 0x230) >= 7 && moby->next_seq != 3) {
+            if (data->unk_230 == 0) {
+                data->unk_230 = ((s32)(func_00310528(0x1E, 0x5A)) * 5 + 2) / 6;
+                if (data->unk_230 >= 7 && moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
-                *(f32 *)(data + 0x22C) = 0;
+                data->range = 0;
                 func_00310418(moby, 6, 1);
             }
             break;
         case 1:
-            moby_l01_steer_toward_target_pal(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, *(f32 *)(data + 0x24C) + 1.7f, 1.0f);
-            if (*(s32 *)(data + 0x230) == 0) {
+            moby_l01_steer_toward_target_pal(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, data->unk_24C + 1.7f, 1.0f);
+            if (data->unk_230 == 0) {
                 func_003BDF28(moby);
-                *(s32 *)(data + 0x230) = ((s32)(func_00310528(0, 0)) * 5 + 2) / 6;
-                if (*(s32 *)(data + 0x230) >= 7 && moby->next_seq != 1) {
+                data->unk_230 = ((s32)(func_00310528(0, 0)) * 5 + 2) / 6;
+                if (data->unk_230 >= 7 && moby->next_seq != 1) {
                     func_00310138(moby, 1, 0, 3);
                 }
-                *(f32 *)(data + 0x22C) = 0;
+                data->range = 0;
                 func_00310418(moby, 6, 0);
             }
             break;
         case 2:
-            qcopy(data + 0x1E0, data + 0x1D0);
-            if (moby_l01_steer_toward_target_pal(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, *(f32 *)(data + 0x24C) + 1.7f, 1.0f) & 8) {
+            qcopy(data->unk_1E0, data->unk_1D0);
+            if (moby_l01_steer_toward_target_pal(moby, 120.0f, 360.0f, 120.0f, 30.0f, 0.0f, 8.0f, data->unk_24C + 1.7f, 1.0f) & 8) {
                 if (moby->next_seq != 2) {
                     func_00310138(moby, 2, 0, 0xA);
                 }
@@ -249,91 +250,91 @@ void mutant_firefly_update_pal(Moby *moby)
             }
             break;
         }
-        *(f32 *)(data + 0x22C) = 0;
-        if (*(s32 *)(data + 0x114) == 1 || *(s32 *)(data + 0x238) != 0) {
+        data->range = 0;
+        if (data->aim.found == 1 || data->unk_238 != 0) {
             if (func_003104E8(9) == 0) {
-                *(s32 *)(data + 0x238) = ((s32)(func_00310528(0x12C, 0x168)) * 5 + 2) / 6;
-                *(f32 *)(data + 0x22C) = *(f32 *)(data + 0x20C);
-                *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+                data->unk_238 = ((s32)(func_00310528(0x12C, 0x168)) * 5 + 2) / 6;
+                data->range = data->unk_20C;
+                data->unk_29C = data->unk_298;
                 func_00310418(moby, 7, 0);
             }
-        } else if (moby->state == 6 && *(s32 *)(data + 0x208) == 0) {
-            *(f32 *)(data + 0x22C) = 0;
+        } else if (moby->state == 6 && data->unk_208 == 0) {
+            data->range = 0;
             func_00310418(moby, 6, 2);
         }
         break;
     case 7:
         switch (moby->behavior) {
         case 0:
-            if (*(s32 *)(data + 0x230) == 0) {
-                *(s32 *)(data + 0x230) = ((s32)(func_00310528(0x1E, 0x5A)) * 5 + 2) / 6;
-                if (*(s32 *)(data + 0x230) >= 7 && moby->next_seq != 3) {
+            if (data->unk_230 == 0) {
+                data->unk_230 = ((s32)(func_00310528(0x1E, 0x5A)) * 5 + 2) / 6;
+                if (data->unk_230 >= 7 && moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
-                *(f32 *)(data + 0x22C) = *(f32 *)(data + 0x20C);
-                *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+                data->range = data->unk_20C;
+                data->unk_29C = data->unk_298;
                 func_00310418(moby, 7, 1);
             }
             break;
         case 1:
-            if (moby_l01_steer_toward_target_pal(moby, 250.0f, 180.0f, 250.0f, 32.0f, 0.1f, 13.0f, *(f32 *)(data + 0x24C) + 1.7f, 1.0f) & 8) {
-                *(s32 *)(data + 0x230) = 0;
+            if (moby_l01_steer_toward_target_pal(moby, 250.0f, 180.0f, 250.0f, 32.0f, 0.1f, 13.0f, data->unk_24C + 1.7f, 1.0f) & 8) {
+                data->unk_230 = 0;
             }
-            if (*(s32 *)(data + 0x230) == 0) {
+            if (data->unk_230 == 0) {
                 func_003BDF28(moby);
-                *(s32 *)(data + 0x230) = ((s32)(func_00310528(0, 0)) * 5 + 2) / 6;
-                if (*(s32 *)(data + 0x230) >= 7 && moby->next_seq != 1) {
+                data->unk_230 = ((s32)(func_00310528(0, 0)) * 5 + 2) / 6;
+                if (data->unk_230 >= 7 && moby->next_seq != 1) {
                     func_00310138(moby, 1, 0, 3);
                 }
-                *(f32 *)(data + 0x22C) = *(f32 *)(data + 0x20C);
-                *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+                data->range = data->unk_20C;
+                data->unk_29C = data->unk_298;
                 func_00310418(moby, 7, 0);
             }
             break;
         }
-        *(f32 *)(data + 0x22C) = *(f32 *)(data + 0x20C);
-        *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
-        if (*(s32 *)(data + 0x114) == 0 || g_hero.state.current == HERO_STATE_RIDE ||
+        data->range = data->unk_20C;
+        data->unk_29C = data->unk_298;
+        if (data->aim.found == 0 || g_hero.state.current == HERO_STATE_RIDE ||
             g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE ||
             g_hero_l01_control_mode == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
-            *(s32 *)(data + 0x114) = 0;
-            if (*(s32 *)(data + 0x238) == 0) {
-                *(f32 *)(data + 0x22C) = 0;
+            data->aim.found = 0;
+            if (data->unk_238 == 0) {
+                data->range = 0;
                 func_00310418(moby, 6, 0);
             }
-        } else if (**(s32 **)(data + 0x250) < 3 && *(s32 *)(data + 0x23C) == 0) {
+        } else if (*(s32 *)data->unk_250 < 3 && data->unk_23C == 0) {
             position = moby->position;
-            target = data + 0x100;
+            target = ((u8 *)data->aim.position);
             if (func_002E3650(position, target) < 12.0f &&
-                func_003165E8(position, *(s32 *)(data + 0x210), *(s32 *)(data + 0x218), *(s32 *)(data + 0x21C), -1) != 0) {
-                *(s32 *)(data + 0x254) = 1;
-                qcopy(data + 0x1E0, target);
-                *(f32 *)(data + 0x22C) = 0;
-                *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+                func_003165E8(position, data->shape_index, data->shape_b, data->shape_c, -1) != 0) {
+                data->unk_254 = 1;
+                qcopy(data->unk_1E0, target);
+                data->range = 0;
+                data->unk_29C = data->unk_298;
                 func_00310418(moby, 8, 0);
-                **(s32 **)(data + 0x250) += 1;
+                *(s32 *)data->unk_250 += 1;
             }
         }
         break;
     case 8:
-        qcopy(data + 0x1E0, data + 0x100);
+        qcopy(data->unk_1E0, data->aim.position);
         switch (moby->behavior) {
         case 0:
             moby_l01_steer_toward_target_pal(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
-            if (func_002E3650(moby->position, data + 0x100) < 1.0f &&
-                func_002E33E0(moby->position[2] - *(f32 *)(*(u8 **)(data + 0x110) + 0x18)) < 1.3f) {
+            if (func_002E3650(moby->position, data->aim.position) < 1.0f &&
+                func_002E33E0(moby->position[2] - *(f32 *)((u8 *)data->aim.moby + 0x18)) < 1.3f) {
                 if (moby->next_seq != 4) {
                     func_00310138(moby, 4, 0, 0xA);
                 }
-                *(f32 *)(data + 0x22C) = 0;
-                *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+                data->range = 0;
+                data->unk_29C = data->unk_298;
                 func_00310418(moby, 8, 1);
             }
             break;
         case 1:
             moby_l01_steer_toward_target_pal(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
-            *(f32 *)(data + 0x22C) = 0;
-            *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+            data->range = 0;
+            data->unk_29C = data->unk_298;
             func_00310418(moby, 8, 2);
             break;
         case 2:
@@ -342,106 +343,106 @@ void mutant_firefly_update_pal(Moby *moby)
             if (moby->seq == 4) {
                 if (func_00306448(moby) > 19.5f && func_00306448(moby) < 29.0f) {
                     func_00307390(moby, 1, vec);
-                    func_00311EB8(moby, vec, 0x4000001, 0, 1, 0, speed, data[0x34], 1.0f);
+                    func_00311EB8(moby, vec, 0x4000001, 0, 1, 0, speed, data->info.damage, 1.0f);
                 }
                 if (moby->anim_flags & MOBY_ANIM_ENDED) {
-                    *(s32 *)(data + 0x230) = 0x64;
-                    *(s32 *)(data + 0x23C) = ((s32)(func_00310528(0xB4, 0x104)) * 5 + 2) / 6;
+                    data->unk_230 = 0x64;
+                    data->unk_23C = ((s32)(func_00310528(0xB4, 0x104)) * 5 + 2) / 6;
                     if (moby->next_seq != 1) {
                         func_00310138(moby, 1, 0, 3);
                     }
-                    *(f32 *)(data + 0x22C) = 0;
-                    *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+                    data->range = 0;
+                    data->unk_29C = data->unk_298;
                     func_00310418(moby, 8, 3);
                 }
             }
             break;
         case 3:
-            if (func_002E30E0(data + 0x230) != 0) {
-                if (func_002E3650(moby->position, data + 0x100) < 1.0f &&
-                    func_002E33E0(moby->position[2] - *(f32 *)(*(u8 **)(data + 0x110) + 0x18)) < 1.3f) {
+            if (func_002E30E0(&data->unk_230) != 0) {
+                if (func_002E3650(moby->position, data->aim.position) < 1.0f &&
+                    func_002E33E0(moby->position[2] - *(f32 *)((u8 *)data->aim.moby + 0x18)) < 1.3f) {
                     if (moby->next_seq != 4) {
                         func_00310138(moby, 4, 0, 3);
                     }
-                    *(f32 *)(data + 0x22C) = 0;
-                    *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+                    data->range = 0;
+                    data->unk_29C = data->unk_298;
                     func_00310418(moby, 8, 1);
                 } else {
-                    qcopy(data + 0x1E0, data + 0x100);
-                    *(f32 *)(data + 0x22C) = 0;
-                    *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+                    qcopy(data->unk_1E0, data->aim.position);
+                    data->range = 0;
+                    data->unk_29C = data->unk_298;
                     func_00310418(moby, 8, 0);
                 }
             }
             break;
         }
-        *(f32 *)(data + 0x22C) = 0;
-        *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
-        is_near = func_003165E8(moby->position, *(s32 *)(data + 0x210), *(s32 *)(data + 0x218), *(s32 *)(data + 0x21C), -1) != 0;
-        if (*(s32 *)(data + 0x114) == 0 || g_hero.state.current == HERO_STATE_RIDE ||
+        data->range = 0;
+        data->unk_29C = data->unk_298;
+        is_near = func_003165E8(moby->position, data->shape_index, data->shape_b, data->shape_c, -1) != 0;
+        if (data->aim.found == 0 || g_hero.state.current == HERO_STATE_RIDE ||
             g_hero.state.control_mode == HERO_MODE_SWIM || g_hero.state.control_mode == HERO_MODE_WATER_SURFACE ||
             !is_near || g_hero_l01_control_mode == 2 || g_hero.state.current == HERO_STATE_STAND_STILL) {
-            if (*(s32 *)(data + 0x238) != 0) {
+            if (data->unk_238 != 0) {
                 func_003BDBB0(moby);
-                *(s32 *)(data + 0x230) = 0;
+                data->unk_230 = 0;
                 if (moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
-                *(f32 *)(data + 0x22C) = 0;
+                data->range = 0;
                 func_00310418(moby, 6, 1);
             } else {
                 func_003BDBB0(moby);
-                func_002E34A0(data + 0x1E0, moby->position, data + 0x1E0);
-                func_002E3470(data + 0x1E0, data + 0x1E0, moby->position);
-                func_002E3738(data + 0x1E0, data + 0x1E0, 5.0f);
+                func_002E34A0(data->unk_1E0, moby->position, data->unk_1E0);
+                func_002E3470(data->unk_1E0, data->unk_1E0, moby->position);
+                func_002E3738(data->unk_1E0, data->unk_1E0, 5.0f);
                 func_003BDBE8(moby);
-                *(f32 *)(data + 0x244) *= 3.0f;
+                data->unk_244 *= 3.0f;
                 if (is_near) {
                     moby_l01_steer_toward_target_pal(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
                 } else {
                     moby_l01_steer_toward_target_pal(moby, 780.0f, 180.0f, 810.0f, 32.0f, 0.2f, 3.5f, 0.3f, 0.5f);
                 }
-                *(s32 *)(data + 0x230) = 0;
+                data->unk_230 = 0;
                 if (moby->next_seq != 3) {
                     func_00310138(moby, 3, 0, 3);
                 }
-                *(s32 *)(data + 0x23C) = ((s32)(func_00310528(0xB4, 0x104)) * 5 + 2) / 6;
-                *(f32 *)(data + 0x22C) = *(f32 *)(data + 0x20C);
-                *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+                data->unk_23C = ((s32)(func_00310528(0xB4, 0x104)) * 5 + 2) / 6;
+                data->range = data->unk_20C;
+                data->unk_29C = data->unk_298;
                 func_00310418(moby, 7, 1);
             }
         }
         break;
     case 9:
-        *(s32 *)(data + 0x220) += 1;
-        flags = func_0031D548(moby, data + 0x50);
+        data->unk_220 += 1;
+        flags = func_0031D548(moby, &data->reaction.fade.timer);
         if (flags & 1) {
             func_00310418(moby, 0xB, -1);
-        } else if ((flags & 2) || *(s32 *)(data + 0x220) >= 0x12D) {
-            data[0x6A] = 2;
+        } else if ((flags & 2) || data->unk_220 >= 0x12D) {
+            data->reaction.phase = 2;
             if (moby->next_seq != 1) {
                 func_00310138(moby, 1, 0, 3);
             }
-            *(s32 *)(data + 0x220) = 0;
-            qzero(data + 0x1F0);
-            *(f32 *)(data + 0x22C) = *(f32 *)(data + 0x20C);
-            *(s32 *)(data + 0x29C) = *(s32 *)(data + 0x298);
+            data->unk_220 = 0;
+            qzero(&data->movement);
+            data->range = data->unk_20C;
+            data->unk_29C = data->unk_298;
             func_00310418(moby, 7, 0);
         }
         break;
     case 11:
         func_003BDB28(moby);
-        if (*(s16 *)(data + 0x202) != -1) {
-            *(s32 *)(data + 0x204) = 0;
-            func_002F2A30(*(s16 *)(data + 0x202));
-            *(s16 *)(data + 0x202) = -1;
+        if (data->unk_202 != -1) {
+            *(s32 *)&data->unk_204 = 0;
+            func_002F2A30(data->unk_202);
+            data->unk_202 = -1;
         }
-        *(s16 *)(data + 0x188) = 0;
+        data->unk_188 = 0;
         func_003BD410(moby);
         func_003BDBB0(moby);
-        data[0x54] = 0x40;
-        data[0x55] = 0x40;
-        data[0x56] = 0x40;
+        data->reaction.fade.normal[0] = 0x40;
+        data->reaction.fade.normal[1] = 0x40;
+        data->reaction.fade.normal[2] = 0x40;
         func_003E9CF8(moby, 0, 0);
         func_0030F920(moby, 0, 3);
         func_00306250(moby);

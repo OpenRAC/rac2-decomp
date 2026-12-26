@@ -1,8 +1,8 @@
 #include "names.h"
 /* func_PAL_002D82D8, the PAL copy of func_002D7698: the same C. */
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
-extern char g_pause_menu_state[];
 
 /* One save-slot summary row of the save context at D_001393E0 (28 bytes). */
 typedef struct {
@@ -74,7 +74,7 @@ extern char g_map_overlay_state[];
 extern PadState g_pad_state;
 
 extern PagePreview g_page_preview;
-extern u8 g_level_page_root[];
+extern u8 g_page_planet_missions[];
 extern u8 g_map_visited_flags[] MACRO_ADDR;  /* page available, one byte per page */
 extern int g_request_flag_table[];            /* flag bits: bit (n & 31) of word n >> 2 */
 extern int g_level_page_entry_value[];
@@ -93,17 +93,17 @@ extern int req_push_queue(char *, int);
 extern int req_launch_queued(char *);
 
 /* Level page menu input: changes the shown page, moves the row selection, goes back and opens the page's special screen. */
-int level_page_menu_update_input_pal(PageMenu *menu)
+int mission_list_update_pal(PageMenu *menu)
 {
     int previous, count, old, next, mapped;
 
     previous = ((PageMap *)g_map_overlay_state)->page;
-    if (*(PageMenu **)(((PageRoot *)g_pause_menu_state)->owner + 0xE8) != menu) {
+    if (*(PageMenu **)((s32)g_menu_system.current + 0xE8) != menu) {
         if (((PageMap *)g_map_overlay_state)->page < 28)
             menu->selection[((PageMap *)g_map_overlay_state)->page] = -1;
         return 0;
     }
-    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !((PageRoot *)g_pause_menu_state)->lock && ((PageRoot *)g_pause_menu_state)->owner != g_level_page_root)
+    if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_R3 | PAD_START)) && !g_menu_system.close_locked && (s32)g_menu_system.current != g_page_planet_missions)
         return 1;
 
     /* Next and previous available page. */
@@ -166,23 +166,13 @@ int level_page_menu_update_input_pal(PageMenu *menu)
     }
 
     /* Back. */
-    if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) && ((PageRoot *)g_pause_menu_state)->owner != g_level_page_root) {
-        int back = *(int *)(((PageRoot *)g_pause_menu_state)->owner + 0xE0);
-        int status;
-        if (back)
-            ((PageRoot *)g_pause_menu_state)->current = back;
-        else if (!((PageRoot *)g_pause_menu_state)->lock) {
-            status = -1;
-            goto done;
-        }
-        status = 0;
-done:
-        return status;
+    if ((g_pad_state.pressed_unmasked & PAD_TRIANGLE) && (s32)g_menu_system.current != g_page_planet_missions) {
+        return menu_go_back();
     }
 
     /* Open the page's special screen. */
     if ((g_pad_state.pressed_unmasked & PAD_CIRCLE) && ((PageMap *)g_map_overlay_state)->page >= 0) {
-        if (((PageRoot *)g_pause_menu_state)->active)
+        if (g_menu_system.map_is_read)
             return 0;
         if (((PageMap *)g_map_overlay_state)->page == 0)
             mapped = 21;
@@ -194,12 +184,12 @@ done:
             unsigned int word = (unsigned)mapped >> 2;
             int bit = 1 << (mapped & 0x1F);
             if (g_request_flag_table[word] & bit) {
-                g_vram_frame_base = ((PageRoot *)g_pause_menu_state)->saved;
+                g_vram_frame_base = g_menu_system.saved_texture_start;
                 menu_restore_saved_screen_image(0);
-                ((PageRoot *)g_pause_menu_state)->saved_mode = g_loader_state_word;
-                ((PageRoot *)g_pause_menu_state)->saved_owner = ((PageRoot *)g_pause_menu_state)->owner;
-                ((PageRoot *)g_pause_menu_state)->page = ((PageMap *)g_map_overlay_state)->page;
-                ((PageRoot *)g_pause_menu_state)->saved_current = ((PageRoot *)g_pause_menu_state)->field8;
+                g_menu_system.saved_decode_mode = g_loader_state_word;
+                g_menu_system.return_page = (s32)g_menu_system.current;
+                g_menu_system.action_value = ((PageMap *)g_map_overlay_state)->page;
+                g_menu_system.return_kind = g_menu_system.opened_as;
                 g_loader_state_word = 2;
                 req_push_queue(g_loader_movie, mapped);
                 req_launch_queued(g_loader_movie);

@@ -1,33 +1,7 @@
 #include "common.h"
+#include "pvars/sway_path.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwayPathVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0xDA];
-    /* 0x100 */ s32 unk_100;
-    /* 0x104 */ s32 cuboid_index;
-    /* 0x108 */ u8 pad_108[0x8];
-    /* 0x110 */ s32 group;
-    /* 0x114 */ u8 pad_114[0x8];
-    /* 0x11C */ f32 unk_11C;
-    /* 0x120 */ f32 unk_120[4];
-    /* 0x130 */ u8 pad_130[0x8];
-    /* 0x138 */ f32 unk_138;
-    /* 0x13C */ u8 pad_13C[0x10];
-    /* 0x14C */ f32 unk_14C;
-    /* 0x150 */ s32 unk_150;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 acceleration;
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
-    /* 0x164 */ void *path;
-    /* 0x168 */ s32 timer;
-    /* 0x16C */ s32 unk_16C;
-} SwayPathVars;
 
 extern void moby_set_state(char *,int,int);
 extern float ApproachValue(float *,float,float);
@@ -64,9 +38,9 @@ void sway_path_update(Moby *moby) {
     switch (moby->state) {
     case 0: {
         float inv;
-        if (!vars->unk_24) { vars->unk_24=40; vars->unk_20=40.0f; }
+        if (!vars->info.max_health) { vars->info.max_health=40; vars->info.health=40.0f; }
         moby_set_state(moby,1,-1);
-        vars->unk_16C=-1;
+        vars->sound=-1;
         path=g_route_polygons[vars->unk_100];
         vars->path=path;
         inv=fast_vec_dist(path+0x10,path+0x20);
@@ -111,9 +85,9 @@ void sway_path_update(Moby *moby) {
             t=*(float *)(path+0x14);
             t=fast_arc_tan(z,t-*(float *)(low_point+0x14));
         }
-        t=1.0f-FastDiffRots(t,vars->unk_138); if(t<0.1f)t=0.1f;
+        t=1.0f-FastDiffRots(t,vars->unk_130[2]); if(t<0.1f)t=0.1f;
         math_step_value_toward_target(&vars->unk_14C,&vars->unk_150,(float)*((int *)vars->path)-1.0f,vars->unk_154,vars->acceleration,t*vars->unk_15C);
-        path_sample_position(vars->path,0,vars->unk_120,(char *)vars+0x130,0,vars->unk_14C);
+        path_sample_position(vars->path,0,vars->unk_120,vars->unk_130,0,vars->unk_14C);
         if(vars->unk_14C>=(float)*((int *)vars->path)-1.0f)moby_set_state(moby,3,-1);
         break;
     case 3:
@@ -136,9 +110,8 @@ void sway_path_update(Moby *moby) {
     }
     if(moby->state>=2){
         void *hit_moby=moby_get_hit(moby,0x10000,0); x=moby_update_aim_target_strength(moby,hit_moby);
-        ApproachValue(&vars->unk_20,0.0f,x); moby->hit_slot=MOBY_NO_HIT;
-        if(vars->unk_20==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris(moby,0x7f7,g_zero_l02_vector,255,5.0f,10.0f,5.0f,10.0f);FastVecSub(&scratch,g_camera_l02_position,moby->position);vec_scale_to_length(&scratch,&scratch,1.0f);part_spawn_blast_effect_moby(moby,moby->position,&scratch,0.0f);DeleteMoby(moby);}
+        ApproachValue(&vars->info.health,0.0f,x); moby->hit_slot=MOBY_NO_HIT;
+        if(vars->info.health==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris(moby,0x7f7,g_zero_l02_vector,255,5.0f,10.0f,5.0f,10.0f);FastVecSub(&scratch,g_camera_l02_position,moby->position);vec_scale_to_length(&scratch,&scratch,1.0f);part_spawn_blast_effect_moby(moby,moby->position,&scratch,0.0f);DeleteMoby(moby);}
     }
 }
-
 

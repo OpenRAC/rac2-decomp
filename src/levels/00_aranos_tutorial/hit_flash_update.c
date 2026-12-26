@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/flash.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -13,13 +14,13 @@ extern void part_explode_object_into_pieces(void *,void *,void *,void *,int,int,
 /* Spawns a small flash effect where the object hits something, then removes itself. */
 void hit_l00_flash_update(Moby *object) {
     float minimum[4],maximum[4],size[4];
-    int *state=object->pvars;
+    FlashVars *state=object->pvars;
     char *hit;
     switch(object->state) {
     case 0: moby_set_state(object,1,-1);break;
     case 1:
         hit=moby_get_hit(object,0x04010000,0);
-        if(hit && !state[0]) {
+        if(hit && !state->unk_00) {
             *(VecQuad *)size=0;
             size[0]=3.5f;size[1]=3.5f;
             *(float *)(hit+0x18)=1.0f;

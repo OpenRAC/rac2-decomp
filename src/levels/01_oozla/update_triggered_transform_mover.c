@@ -1,26 +1,7 @@
 #include "common.h"
+#include "pvars/triggered_transform_mover.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateTriggeredTransformMoverVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ f32 unk_70[4];
-    /* 0x80 */ f32 unk_80[4];
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ f32 unk_94;
-    /* 0x98 */ f32 unk_98;
-    /* 0x9C */ u8 pad_9C[0x4];
-    /* 0xA0 */ s32 cuboid_index;
-    /* 0xA4 */ f32 unk_A4;
-    /* 0xA8 */ u8 pad_A8[0x2];
-    /* 0xAA */ s16 unk_AA;
-    /* 0xAC */ f32 unk_AC;
-    /* 0xB0 */ s32 timer;
-    /* 0xB4 */ u8 pad_B4[0x4];
-    /* 0xB8 */ s32 unk_B8;
-} UpdateTriggeredTransformMoverVars;
 
 extern s32 g_current_map_index[] __attribute__((sda));
 extern u8 g_moby_group_flags[] NOT_SDA;
@@ -51,7 +32,7 @@ void UpdateTriggeredTransformMover(Moby *moby)
     f32 oldAngle[4] __attribute__((aligned(16)));
     f32 delta[4] __attribute__((aligned(16)));
     f32 rotation[12] __attribute__((aligned(16)));
-    UpdateTriggeredTransformMoverVars *vars = moby->pvars;
+    TriggeredTransformMoverVars *vars = moby->pvars;
     s32 level, bits;
     u16 uid;
     u8 *entry;
@@ -69,7 +50,7 @@ void UpdateTriggeredTransformMover(Moby *moby)
             (uid = (u16)moby->uid, g_level_save_state_backup.collected[(s16)uid]) ||
             (entry = g_moby_nibble_table + (((s16)uid >> 1) + (level << 10)),
             (bits = *entry, (uid & 1) ? (bits >> 4) & 7 : bits & 7))) {
-            ((u8 *)vars)[0xA8] = 1;
+            vars->unk_A8 = 1;
             moby_set_state(moby, 2, -1);
         } else {
             moby_set_state(moby, 1, -1);
@@ -91,7 +72,7 @@ void UpdateTriggeredTransformMover(Moby *moby)
                 if ((*entry & 7) != 7)
                     ++*entry;
             }
-            ((u8 *)vars)[0xA8] = 1;
+            vars->unk_A8 = 1;
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -133,9 +114,9 @@ void UpdateTriggeredTransformMover(Moby *moby)
                 if ((*entry & 7) != 7)
                     ++*entry;
             }
-            ((u8 *)vars)[0xA8] = 1;
+            vars->unk_A8 = 1;
         }
-        if (!((u8 *)vars)[0xA8] && !moby->unk_BC && fast_dec_word_timer(&vars->timer))
+        if (!vars->unk_A8 && !moby->unk_BC && fast_dec_word_timer(&vars->timer))
             moby_set_state(moby, 4, -1);
         break;
     }
@@ -161,7 +142,7 @@ void UpdateTriggeredTransformMover(Moby *moby)
         if (moby->unk_BC)
             moby_set_state(moby, 2, -1);
         if (vars->cuboid_index != -1 && IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
-            ((u8 *)vars)[0xA8] = 1;
+            vars->unk_A8 = 1;
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -173,6 +154,6 @@ void UpdateTriggeredTransformMover(Moby *moby)
         FastVecSub(delta, moby->position, oldPos);
         mat_combine_and_store((u8 *)vars + 0x20, delta, oldAngle, moby->rot);
     }
-    if (((u8 *)vars)[0xA9])
+    if (vars->unk_A9)
         moby->unk_BC = 0;
 }

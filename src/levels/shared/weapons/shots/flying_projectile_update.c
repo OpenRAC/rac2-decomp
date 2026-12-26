@@ -1,17 +1,9 @@
 #include "common.h"
+#include "pvars/flying_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlyingProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0xC];
-    /* 0x24 */ s32 unk_24;
-} FlyingProjectileVars;
 
 extern int coll_sweep_from_object(char *, float, char *, int, float, float, int, int, int);
 extern void moby_set_state(char *, int, int);

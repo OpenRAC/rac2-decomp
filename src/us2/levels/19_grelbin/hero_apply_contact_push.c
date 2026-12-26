@@ -45,7 +45,7 @@ s32 hero_l19_apply_contact_push_us2(s32 apply_push) {
     VecQuad push_vector;
     Entry *contact;
     Moby *moby;
-    u8 *other_moby;
+    Moby *other_moby;
     s32 is_special;
     s32 unused_bits;
 
@@ -113,7 +113,7 @@ s32 hero_l19_apply_contact_push_us2(s32 apply_push) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other_moby = g_hero.damage_source_moby;
-        if (other_moby != 0 && (*(s16 *)(other_moby + 0xAA) == 0x4EB || *(s16 *)(other_moby + 0xAA) == 0x558)) {
+        if (other_moby != 0 && (other_moby->oclass == 0x4EB || other_moby->oclass == 0x558)) {
             hero_l19_set_move_state_us2(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }

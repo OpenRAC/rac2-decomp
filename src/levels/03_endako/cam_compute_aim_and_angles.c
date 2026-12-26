@@ -1,14 +1,8 @@
 #include "common.h"
+#include "pvars/camera_trigger_area.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EndakoCamComputeVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} EndakoCamComputeVars;
-
 
 /* The camera's 128-byte matrices, reloaded through an absolute macro access each time. */
 extern char *g_linked_effect_records[] __attribute__((sda));
@@ -28,7 +22,7 @@ void cam_compute_aim_and_angles(Moby *self, f32 *aim, f32 *angles)
     f32 rel[4] __attribute__((aligned(16)));
     f32 tilt[4] __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
-    EndakoCamComputeVars *state = self->pvars;
+    CameraTriggerAreaVars *state = self->pvars;
     f32 near;
     f32 x;
 

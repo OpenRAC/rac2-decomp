@@ -1,0 +1,20 @@
+#ifndef PVARS_FAN_H
+#define PVARS_FAN_H
+
+#include "common.h"
+
+/*
+ * Class 2478.
+ * Its update: fan_l17_update.
+ */
+typedef struct FanVars {
+    /* 0x00 */ f32 limit_y;
+    /* 0x04 */ f32 limit_x;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ u8 pad_10[0x20];
+} FanVars;
+
+typedef char FanVarsSizeCheck[(sizeof(FanVars) == 0x30) ? 1 : -1];
+
+#endif /* PVARS_FAN_H */

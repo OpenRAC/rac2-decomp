@@ -14,7 +14,7 @@ extern int g_arena_tally_reload_time __attribute__((sda));
 void arena_start_enemy_tally_pal(Moby *moby)
 {
     MaktarNebulaArenaVars *state = moby->pvars;
-    u32 index = state->unk_40;
+    u32 index = state->unk_040;
     u32 entry;
     short *cursor;
     char *table;
@@ -48,7 +48,7 @@ void arena_start_enemy_tally_pal(Moby *moby)
         }
     } while (*cursor++ >= 0);
     hero = &g_hero;
-    state->unk_68 = (float)hero->health.hp;
+    state->unk_068 = (float)hero->health.hp;
     state->unwrapped_index = 0;
     do {
         state->reload_time = ((int)g_arena_tally_reload_time * 5 + 2) / 6;

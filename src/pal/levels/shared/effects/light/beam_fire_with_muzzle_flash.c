@@ -1,21 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/pulse_rifle.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BeamFireVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 handle;
-    /* 0x1C */ u8 pad_1C[0x14];
-    /* 0x30 */ void *unk_30;
-} BeamFireVars;
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern WeaponRow g_weapon_l00_table[];
@@ -39,7 +30,7 @@ extern char *part_spawn_ground_effect(void *, int, unsigned int, int, int, float
 void beam_fire_with_muzzle_flash_pal(Moby *moby)
 {
     Vector origin, velocity, target_position, delta, unit;
-    BeamFireVars *state = moby->pvars;
+    PulseRifleVars *state = moby->pvars;
     char *beam;
     float speed = (&g_weapon_l00_table[g_item_slot_to_record[ITEM_PULSE_RIFLE]])->shot_speed * 0.020000001f;
     int mode;
@@ -60,7 +51,7 @@ void beam_fire_with_muzzle_flash_pal(Moby *moby)
         vec_compute_object_to_target(g_hero.unk_BF8, (char *)origin, (char *)velocity, speed);
     }
     if (g_active_tether_object) {
-        char *target = state->unk_30;
+        char *target = (void *)state->target;
         if ((target && g_hero.item_mode) || (g_hero.unk_BF8 && !g_hero.item_mode)) {
             if (target)
                 qcopy(target_position, (target + 0x10));

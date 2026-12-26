@@ -1,14 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/curved_projectile.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CurvedProjectileVars {
-    /* 0x00 */ u8 pad_00[0x44];
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-} CurvedProjectileVars;
 
 extern f32 D_L16_001B1C40_gp[] SDATA(D_L16_001B1C40);
 extern f32 D_L16_001B1C50_gp[] SDATA(D_L16_001B1C50);

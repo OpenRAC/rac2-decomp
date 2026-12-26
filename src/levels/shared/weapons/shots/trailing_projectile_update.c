@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TrailingProjectileVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ void *unk_20;
-} TrailingProjectileVars;
 
 extern VecQuad g_projectile_pos_scratch;
 /* Retail holds this table base and reads its texture pointer at+0x184. */
@@ -40,18 +35,18 @@ void trailing_projectile_update(Moby *object) {
     object->scale = size;
     limit = object->pclass->scale;
     if (limit < size) object->scale = limit;
-    if (!fast_dec_word_timer((int *)((char *)state + 0x18)) &&
+    if (!fast_dec_word_timer((int *)&state->unk_18) &&
         !(object->position[0] < 2.0f) && !(1021.0f < object->position[0]) &&
         !(object->position[1] < 2.0f) && !(1021.0f < object->position[1]) &&
         !(object->position[2] < 2.0f) && !(1021.0f < object->position[2])) {
-        if (!fast_dec_word_timer((int *)((char *)state + 0x28))) {
+        if (!fast_dec_word_timer((int *)&state->unk_28)) {
             if (GetCollHitMaterial() == 6) goto trail;
             contact = 0;
-            if (coll_test_point(object->position, 16, 1.0f, state->unk_20)) {
+            if (coll_test_point(object->position, 16, 1.0f, (void *)state->target)) {
                 contact = 1;
                 *(VecQuad *)object->position = g_projectile_pos_scratch;
             }
-            if (!contact && !CollLine(&local.previous, object->position, 16, state->unk_20, 0)) goto trail;
+            if (!contact && !CollLine(&local.previous, object->position, 16, (void *)state->target, 0)) goto trail;
 
         }
         moby_explode_damage_nearby(object);

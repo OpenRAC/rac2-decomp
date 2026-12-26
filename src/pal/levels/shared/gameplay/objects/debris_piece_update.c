@@ -1,22 +1,8 @@
 #include "include_asm.h"
 
-
-
 #include "common.h"
+#include "pvars/debris_piece2.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DebrisPiece2Vars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 angles[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ s16 timer;
-    /* 0x32 */ u16 unk_32;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ f32 unk_38;
-} DebrisPiece2Vars;
 
 extern void FastVecSub(void *, void *, void *);
 extern int FloatToInt(float);

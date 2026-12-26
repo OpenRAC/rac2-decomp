@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/linked_object_watcher.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -235,11 +236,11 @@ void UpdateCutsceneEffects(void)
 /* Keeps track of up to eight linked objects and removes itself when too few of them are still alive. */
 void linked_object_watcher_update(Moby *moby)
 {
-    int *vars = moby->pvars;
+    LinkedObjectWatcherVars *vars = moby->pvars;
 
     if (moby->state == 0) {
-        int *ids = vars + 4;
-        int *cls = vars + 12;
+        int *ids = (int *)vars + 4;
+        int *cls = (int *)vars + 12;
         char *base;
         int i;
 
@@ -252,13 +253,13 @@ void linked_object_watcher_update(Moby *moby)
             else
                 cls[i] = -1;
         }
-        if (vars[0] == 0) {
+        if (vars->unk_00 == 0) {
             moby->state = 2;
             moby->flags |= 2;
         }
     } else if (moby->state == 1) {
-        int *ids = vars + 4;
-        int *cls = vars + 12;
+        int *ids = (int *)vars + 4;
+        int *cls = (int *)vars + 12;
         char *base = g_moby_l19_array;
         int alive_count = 0;
         int i;
@@ -276,7 +277,7 @@ void linked_object_watcher_update(Moby *moby)
             }
             cls[i] = -1;
         }
-        if (alive_count < vars[0])
+        if (alive_count < vars->unk_00)
             DeleteMoby(moby);
     }
 }

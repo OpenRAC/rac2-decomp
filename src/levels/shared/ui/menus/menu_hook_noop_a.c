@@ -1,10 +1,11 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
+
 extern unsigned char g_toggle_option_b __attribute__((sda));
 
 extern void prompt_bar_set_texts_enabled(unsigned char *owner, int value);
 
-extern int prompt_bar_destroy(char *p);
+extern int prompt_bar_construct(char *p);
 
 extern void func_0033AE28_2(char *p);
 
@@ -71,7 +72,7 @@ void mem_store_two_floats_through_cell(float first, float second, float **cell)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_a(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -79,7 +80,7 @@ char *menu_init_page_record_a(char *object)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_b(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -87,7 +88,7 @@ char *menu_init_page_record_b(char *object)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_c(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -95,33 +96,33 @@ char *menu_init_page_record_c(char *object)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_d(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
 
 /* Handles input for a two-row options page: up or down moves the selection, and cross toggles
    the selected option (the first option byte or subtitles). Returns 1 when cross is pressed. */
-int menu_handle_page_input_a(char *page, int buttons)
+int menu_handle_page_input_a(UiToggleScreen *page, int buttons)
 {
-    char *prompt_bar = page + 8;
+    UiPromptBar *prompt_bar = &page->prompts;
     float *position;
     int row;
 
     func_0033AE28_2(prompt_bar);
-    position = *(float **)(page + 684);
+    position = page->position;
     func_L00_00430948_3(prompt_bar, position[0], position[1]);
     if (buttons & 0x1000) {
         func_002E5E58_3(3, 0, 0);
-        row = *(int *)(page + 680);
-        *(int *)(page + 680) = (row + 1) % 2;
+        row = page->selected;
+        page->selected = (row + 1) % 2;
     } else if (buttons & 0x4000) {
         func_002E5E58_3(3, 0, 0);
-        row = *(int *)(page + 680);
-        *(int *)(page + 680) = (row + 1) % 2;
+        row = page->selected;
+        page->selected = (row + 1) % 2;
     } else if (buttons & 0x40) {
         func_002E5E58_3(4, 0, 0);
-        switch (*(int *)(page + 680)) {
+        switch (page->selected) {
         case 0:
             g_toggle_option_a = g_toggle_option_a == 0;
             break;
@@ -137,7 +138,7 @@ int menu_handle_page_input_a(char *page, int buttons)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_e(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -167,7 +168,7 @@ int menu_handle_page_input_b (char *page, int buttons)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_f(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -209,7 +210,7 @@ int menu_handle_page_input_c(char *page, int buttons)
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_g(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 

@@ -30,7 +30,7 @@ void ship_build_joint_pointers(Moby *moby)
     u8 tag;
     qcopy(saved, moby->position);
     qcopy(&saved[1], moby->rot);
-    index = vars->unk_C8;
+    index = vars->unk_0C8;
     records = g_shooter_mount_table;
     qcopy(moby->position, &records[index].position);
     qcopy(moby->rot, &records[index].rotation);

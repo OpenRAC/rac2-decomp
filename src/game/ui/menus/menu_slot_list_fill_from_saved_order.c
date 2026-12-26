@@ -12,7 +12,7 @@ extern short g_text_pair_table[][2];
 extern Slot g_menu_slot_list[];
 
 /* Fills the slot list from a saved order and ends the list with an id of 0. */
-int menu_slot_list_fill_from_saved_order(void)
+int help_log_list_enter(void)
 {
     int i;
 

@@ -1,5 +1,6 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "common.h"
+#include "pvars/homing_shot2.h"
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -18,11 +19,6 @@ extern int func_1163B0(void); /* rand */
 extern float IntToFloat(int value);
 extern int FloatToInt(float value);
 
-/* The own data of the shot, as far as it is read here. */
-typedef struct {
-    u8 unk_00[0x18];
-    /* 0x18 */ f32 trail_length; /* also its speed (assumed) */
-} ShotVars;
 
 typedef struct {
     u8 unk_00[0x5C];
@@ -49,7 +45,7 @@ void part_emit_shot_trail(Moby *moby, void *previous_position)
     Particle *particle;
 
     *(VecQuad *)start = *(VecQuad *)previous_position;
-    trail_length = ((ShotVars *)moby->pvars)->trail_length;
+    trail_length = ((HomingShot2Vars *)moby->pvars)->trail_length;
     clouds_left = FloatToInt(trail_length * 10.0f);
     place = position;
     qcopy(place, start);

@@ -4,16 +4,9 @@
  * qcopy(), which gives retail's frame (a, b, c, d, e, then the 0x30-byte matrix); one float
  * carries the cosine and then the turn, so it lives in $f20 as retail has it. */
 #include "common.h"
+#include "pvars/timed_ground_actor.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobySteerVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-} MobySteerVars;
-
 
 extern float g_vehicle_steer_damping;
 extern float g_vehicle_steer_damping_sda __attribute__((sda));
@@ -44,12 +37,12 @@ void moby_steer_heading_to_aim(Moby *obj)
     float turn_axis[4] __attribute__((aligned(16)));
     float turn_quat[4] __attribute__((aligned(16)));
     float turn_matrix[12] __attribute__((aligned(16)));
-    MobySteerVars *vars = obj->pvars;
+    TimedGroundActorVars *vars = obj->pvars;
     char *heading, *facing;
     float angle_cos;
 
-    aim[0] = vars->unk_50;
-    aim[1] = vars->unk_54;
+    aim[0] = vars->stick_y;
+    aim[1] = vars->stick_x;
     g_vehicle_steer_damping = g_vehicle_steer_damping * 0.7f;
     aim[2] = 0.0f;
     aim[3] = 0.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hoverbomb_projectile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -14,7 +15,7 @@ extern WeaponRow g_weapon_l00_table[];
 extern unsigned int g_area_hit_targets[];
 
 /* Damages everything near a projectile hit and starts the weapon's attached effect on each target. */
-void projectile_damage_nearby_on_hit_pal(Moby *moby, char *direction, char *position)
+void projectile_damage_nearby_on_hit_pal(Moby *moby, HoverbombProjectileVars *direction, char *position)
 {
     HitInfo damage;
     int count;
@@ -22,10 +23,10 @@ void projectile_damage_nearby_on_hit_pal(Moby *moby, char *direction, char *posi
     unsigned int *targets;
 
     damage.flags = 0x810000;
-    damage.damage = *(float *)(direction + 0x18);
+    damage.damage = direction->unk_18;
     damage.has_push = 1;
     *(unsigned int *)&damage.source = (unsigned int)moby;
-    *(VecQuad *)damage.push.f = *(VecQuad *)direction;
+    *(VecQuad *)damage.push.f = *(VecQuad *)direction->unk_00;
     vec_scale_to_length(&damage, &damage, 1.0f);
     damage.push.f[3] = HIT_PUSH_MARK;
     damage.kind = 3;

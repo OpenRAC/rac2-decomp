@@ -1,18 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spinning_object.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinningObjectVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x24];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-} SpinningObjectVars;
 
 typedef struct { VecQuad difference, local, previous, velocity, lateral; } MotionWorkspace;
 extern float g_spinning_move_length __attribute__((sda));

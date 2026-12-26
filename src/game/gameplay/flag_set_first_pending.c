@@ -28,8 +28,8 @@ s32 flag_set_second_pending(Moby *moby) {
 }
 
 /* Tells whether the third pending flag on the object is set. */
-s32 flag_is_third_pending_set(u8 *moby) {
-    return moby[0xBE] & 4;
+s32 flag_is_third_pending_set(Moby *moby) {
+    return moby->pending_flags & 4;
 }
 
 extern float vec_distance_xy(char *, float *);

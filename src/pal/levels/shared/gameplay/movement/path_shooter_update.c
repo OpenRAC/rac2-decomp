@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/path_enemy.h"
 #include "structs/moby.h"
 extern int g_robot_kill_counter MACRO_ADDR;
 extern int g_hero_l12_control_mode MACRO_ADDR;
@@ -31,7 +32,7 @@ extern void enemy_tick_timers_age(void *);
 
 /* Updates a path-walking enemy (moby class 4076): it waits, shoots at the hero in bursts, walks its route and comes back to its start spot. */
 void path_shooter_update_pal(Moby *obj) {
-    char *vars=obj->pvars;
+    PathEnemyVars *vars=obj->pvars;
     int attack_index;
     if(g_robot_kill_counter==13) {
         if(g_hero_l12_control_mode!=2) {
@@ -46,7 +47,7 @@ void path_shooter_update_pal(Moby *obj) {
     path_enemy_init_scale_pal(obj);
     switch(obj->behavior) {
     case 1:
-        { int flags=moby_dispatch_action_by_kind(obj,vars+0x60);
+        { int flags=moby_dispatch_action_by_kind(obj,&vars->reaction.fade.timer);
         if(flags&1) {DeleteMoby(obj);return;}
         if(flags&2) moby_set_state(obj,4,0); }
         break;
@@ -54,71 +55,71 @@ void path_shooter_update_pal(Moby *obj) {
     }
     switch(obj->state) {
     case 2:
-        if((obj->anim_flags&2) && enemy_claim_attack_turn(obj,*(int *)((u8 *)vars + 0x11C))) {
+        if((obj->anim_flags&2) && enemy_claim_attack_turn(obj,vars->slot)) {
             moby_set_state(obj,8,-1);
             attack_index=math_random_int_below(4);
-            if(attack_index==*(int *)((u8 *)vars + 0x258)) {if(attack_index!=3) attack_index++; else attack_index=0;}
+            if(attack_index==vars->anim_index) {if(attack_index!=3) attack_index++; else attack_index=0;}
             goto set_attack_animation;
         }
         break;
     case 8:
-        moby_step_at_own_position_factor_pal(obj,*(float *)((u8 *)vars + 0x228));
+        moby_step_at_own_position_factor_pal(obj,vars->unk_228);
         if(g_path_shooter_state.f72==3 && g_path_shooter_state.f6C<6000) {
             snd_resume_music_stream(); moby_set_state(obj,5,-1);
         }
         break;
     case 5:
         if(!g_path_shooter_state.f68 && g_path_shooter_state.f24==-1) {
-            tourist_increment_counters(*(int *)((u8 *)vars + 0x114));
+            tourist_increment_counters(vars->group_id);
             moby_set_state(obj,6,-1);
             if(obj->next_seq) anim_start_blended_pal(obj,0,0,17);
-            *(int *)((u8 *)vars + 0x220)=path_find_next_stop_point(obj,*(int *)((u8 *)vars + 0x224));
+            vars->unk_220=path_find_next_stop_point(obj,vars->cursor);
         } else if(obj->anim_flags&2) {
             attack_index=math_random_int_below(4);
-            if(attack_index==*(int *)((u8 *)vars + 0x258)) {if(attack_index!=3)attack_index++;else attack_index=0;}
+            if(attack_index==vars->anim_index) {if(attack_index!=3)attack_index++;else attack_index=0;}
             if(obj->next_seq!=attack_index+1) anim_start_blended_pal(obj,attack_index+1,0,17);
-            *(int *)((u8 *)vars + 0x258)=attack_index;
+            vars->anim_index=attack_index;
         }
         break;
     case 6:
         if(AimAtPathCursorAndAdvance_pal(obj)) {
-            if(*(int *)((u8 *)vars + 0x220)==*(int *)((u8 *)(g_path_zone_table[*(int *)((u8 *)vars + 0x110)]) + 0)-1) {
+            if(vars->unk_220==*(int *)((u8 *)(g_path_zone_table[vars->unk_110]) + 0)-1) {
                 moby_set_state(obj,3,-1);
                 if(obj->next_seq!=9)anim_start_blended_pal(obj,9,0,17);
             } else {
                 moby_set_state(obj,7,-1);
                 if(obj->next_seq)anim_start_blended_pal(obj,0,0,17);
-                *(int *)((u8 *)vars + 0x22C)=100;
-                *(float *)((u8 *)vars + 0x228)=FastAddRotations(obj->rot[2],3.141590118408203f);
+                vars->unk_22C=100;
+                vars->unk_228=FastAddRotations(obj->rot[2],3.141590118408203f);
             }
         }
         break;
     case 7:
-        moby_step_at_own_position_factor_pal(obj,*(float *)((u8 *)vars + 0x228));
-        if(fast_dec_word_timer(vars+0x22C) && enemy_claim_attack_turn(obj,*(int *)((u8 *)vars + 0x11C))) {
+        moby_step_at_own_position_factor_pal(obj,vars->unk_228);
+        if(fast_dec_word_timer(&vars->unk_22C) && enemy_claim_attack_turn(obj,vars->slot)) {
             moby_set_state(obj,8,-1);
             attack_index=math_random_int_below(4);
-            if(attack_index==*(int *)((u8 *)vars + 0x258)){if(attack_index!=3)attack_index++;else attack_index=0;}
+            if(attack_index==vars->anim_index){if(attack_index!=3)attack_index++;else attack_index=0;}
 set_attack_animation:
             if(obj->next_seq!=attack_index+1)anim_start_blended_pal(obj,attack_index+1,0,17);
-            *(int *)((u8 *)vars + 0x258)=attack_index;
-            (*(int *)((u8 *)vars + 0x11C))++;
+            vars->anim_index=attack_index;
+            (vars->slot)++;
         }
         break;
     case 3:
         if(obj->anim_flags&2) {
-            *(int *)((u8 *)vars + 0x220)=0; *(int *)((u8 *)vars + 0x224)=0; *(int *)((u8 *)vars + 0x11C)=0;
+            vars->unk_220=0; vars->cursor=0; vars->slot=0;
             moby_set_state(obj,10,-1);
         }
         break;
     case 10:
         if(flag_set_first_pending(obj)) {
-            *(int *)((u8 *)vars + 0x25C)=21; obj->collision=0;
+            vars->unk_25C=21; obj->collision=0;
             obj->flags=(obj->flags|0x41)&0xEFFF;
         }
-        if(fast_dec_word_timer(vars+0x25C)) {
+        if(fast_dec_word_timer(&vars->unk_25C)) {
             moby_set_state(obj,1,-1);
-            qcopy(obj->position,vars+0x210);
+            qcopy(obj->position,vars->unk_210);
         }
         spawn_effect_particle_ring_pal(obj);
         break;

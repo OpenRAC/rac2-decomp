@@ -1,24 +1,9 @@
 #include "common.h"
+#include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MothershipMarkVars {
-    /* 0x00 */ u8 pad_00[0x604];
-    /* 0x604 */ s32 unk_604;
-} MothershipMarkVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MothershipEaseVars {
-    /* 0x00 */ u8 pad_00[0x5C8];
-    /* 0x5C8 */ f32 unk_5C8;
-    /* 0x5CC */ s32 unk_5CC;
-    /* 0x5D0 */ f32 unk_5D0;
-    /* 0x5D4 */ u8 pad_5D4[0x8];
-    /* 0x5DC */ s32 unk_5DC;
-} MothershipEaseVars;
 
 /* Level 23 globals the retail code reaches through $gp. */
 extern char *g_mothership_boss_moby __attribute__((sda));
@@ -88,13 +73,11 @@ void mothership_turn_joints(char *moby, float deltaA, float deltaB) {
     *(float *)(vars + 0x584) = fast_subtract_rotations(*(float *)(vars + 0x584), deltaB * g_joint_turn_speed_b * 0.00029088825f);
 }
 
-
 extern void matrix_mul_vec3(char *, char *, char *);
 
 extern void FastVecAdd(char *, char *, char *);
 
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-
 
 /* Builds the measured vector when the state's first word names the argument, and lays out the call. */
 /* Spawns hit sparks on the thing that was hit (more if it is the hero) and plays a sound unless it is a shield. */
@@ -138,12 +121,10 @@ int mothership_is_attack_state(void) {
     return 0;
 }
 
-
-
 /* Stores one in the state at +0x68, after the measured shared call. */
 /* Marks the boss as held and plays its sound the first time. */
 void mothership_mark_held(Moby *moby) {
-    MothershipMarkVars *vars = moby->pvars;
+    MothershipVars *vars = moby->pvars;
 
     if (g_boss_part_was_active == 0 && g_mothership_boss_moby != 0)
         PlayMobySound(0x10, 0, g_mothership_boss_moby);
@@ -183,7 +164,6 @@ extern float g_mothership_beam_param_c __attribute__((sda));
 extern float g_mothership_beam_effect_size __attribute__((sda));
 
 extern void gfx_free_point_light(int);
-
 
 extern void FastVecAdd(char *, char *, char *);
 
@@ -308,7 +288,6 @@ extern int g_boss_part_age_counter __attribute__((sda));
 
 extern unsigned char g_game_flag_table[];
 
-
 extern void level_store_value_pair(int, int);
 
 extern void level_set_dependent_value(void);
@@ -400,7 +379,7 @@ extern float math_fabs(float);
  * it once it is within a tenth of the target. */
 /* Eases a boss value toward its target, and stops once it is close enough. */
 void mothership_ease_value_to_target(Moby *moby) {
-    MothershipEaseVars *vars = moby->pvars;
+    MothershipVars *vars = moby->pvars;
 
     if (vars->unk_5DC != 0)
         return;
@@ -435,7 +414,7 @@ extern void *g_mothership_effect_handles[2];
 /* Releases the measured handles, then every object handle of the three tables, and clears them. */
 /* Removes all the boss's effect objects and handles, and clears them. */
 void mothership_release_effect_handles(char *boss) {
-    char *vars = *(char **)(boss + 0x68);
+    MothershipVars *vars = ((Moby *)boss)->pvars;
     int i;
     int j;
 
@@ -447,8 +426,8 @@ void mothership_release_effect_handles(char *boss) {
         gfx_free_point_light(g_mothership_barrier_light);
         g_mothership_barrier_light = -1;
     }
-    if (*(int *)(vars + 0x5B0) != 0) {
-        *(int *)(vars + 0x5C4) = 0;
+    if (vars->unk_5B0 != 0) {
+        vars->timer_5C4 = 0;
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 3; j++) {
                 if (g_mothership_beam_handles[i][j] != 0) {
@@ -471,7 +450,7 @@ void mothership_release_effect_handles(char *boss) {
                 }
             }
         }
-        *(int *)(vars + 0x5B0) = 0;
+        vars->unk_5B0 = 0;
     }
 }
 
@@ -531,7 +510,6 @@ typedef struct {
     VecQuad pos;
     unsigned char state;
 } C0E8Moby;
-
 
 extern int g_charged_blast_saved_value __attribute__((sda));
 

@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/oozla_swamp_beast.h"
 #include "structs/moby.h"
-#include "pvars/swamp_beast.h"
 extern void swamp_beast_collect_nearby(void *, void **, int *);
 extern void swamp_beast_clear_collected_marks(char **, int *);
 extern void moby_follow_attached_target_pal(void *);
@@ -13,30 +13,30 @@ extern void enemy_update_wander_heading_pal(void *, void *, void *);
    The clamp needs -ffast-math (the retail's min.s): it is in a file of its own
    because the flag changes the other bodies of a shared unit. */
 void swamp_beast_move_pal(Moby *moby, void *input) {
-    SwampBeastVars *state = moby->pvars;
+    OozlaSwampBeastVars *state = moby->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;
 
-    if (((u8 *)state)[0x35D] != 0) {
+    if (state->unk_35D != 0) {
         swamp_beast_collect_nearby(moby, list, &count);
     }
-    saved_speed_a = state->speed_a;
-    saved_speed_b = state->speed_b;
+    saved_speed_a = state->move.accel;
+    saved_speed_b = state->move.max_speed;
     if (count > 0) {
-        state->speed_b = saved_speed_b + saved_speed_b;
-        state->speed_a = saved_speed_a + saved_speed_a;
+        state->move.max_speed = saved_speed_b + saved_speed_b;
+        state->move.accel = saved_speed_a + saved_speed_a;
     }
-    enemy_update_wander_heading_pal(moby, input, &state->unk_110);
+    enemy_update_wander_heading_pal(moby, input, &state->move.radius);
     moby_follow_attached_target_pal(moby);
-    if (state->unk_1B8 > 0.10000001f) {
-        f32 new_rate = state->unk_1B8 * 0.9f;
+    if (state->move.velocity[2] > 0.10000001f) {
+        f32 new_rate = state->move.velocity[2] * 0.9f;
 
-        state->unk_1B8 = (new_rate < 0.10000001f) ? new_rate : 0.10000001f;
+        state->move.velocity[2] = (new_rate < 0.10000001f) ? new_rate : 0.10000001f;
     }
-    state->speed_a = saved_speed_a;
-    state->speed_b = saved_speed_b;
-    if (((u8 *)state)[0x35D] != 0) {
+    state->move.accel = saved_speed_a;
+    state->move.max_speed = saved_speed_b;
+    if (state->unk_35D != 0) {
         swamp_beast_clear_collected_marks(list, &count);
     }
 }
@@ -45,31 +45,31 @@ extern int moby_turn_toward_target_and_step_pal(void *, void *, f32);
 
 /* The same as func_L01_003B49D8, with the extra helper call the object asks for. */
 int swamp_beast_move_with_speed_pal(Moby *moby, void *input, f32 *speed) {
-    SwampBeastVars *state = moby->pvars;
+    OozlaSwampBeastVars *state = moby->pvars;
     void *list[16];
     int count = 0;
     f32 saved_speed_a, saved_speed_b;
     int result;
 
-    if (((u8 *)state)[0x35D] != 0) {
+    if (state->unk_35D != 0) {
         swamp_beast_collect_nearby(moby, list, &count);
     }
-    saved_speed_a = state->speed_a;
-    saved_speed_b = state->speed_b;
+    saved_speed_a = state->move.accel;
+    saved_speed_b = state->move.max_speed;
     if (count > 0) {
-        state->speed_b = saved_speed_b + saved_speed_b;
-        state->speed_a = saved_speed_a + saved_speed_a;
+        state->move.max_speed = saved_speed_b + saved_speed_b;
+        state->move.accel = saved_speed_a + saved_speed_a;
     }
     result = moby_turn_toward_target_and_step_pal(moby, input, *speed);
     moby_follow_attached_target_pal(moby);
-    if (state->unk_1B8 > 0.10000001f) {
-        f32 new_rate = state->unk_1B8 * 0.9f;
+    if (state->move.velocity[2] > 0.10000001f) {
+        f32 new_rate = state->move.velocity[2] * 0.9f;
 
-        state->unk_1B8 = (new_rate < 0.10000001f) ? new_rate : 0.10000001f;
+        state->move.velocity[2] = (new_rate < 0.10000001f) ? new_rate : 0.10000001f;
     }
-    state->speed_a = saved_speed_a;
-    state->speed_b = saved_speed_b;
-    if (((u8 *)state)[0x35D] != 0) {
+    state->move.accel = saved_speed_a;
+    state->move.max_speed = saved_speed_b;
+    if (state->unk_35D != 0) {
         swamp_beast_clear_collected_marks(list, &count);
     }
     return result;

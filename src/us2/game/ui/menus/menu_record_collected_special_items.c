@@ -1,7 +1,7 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern int g_player_stats[] __attribute__((sda));
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -18,9 +18,9 @@ extern unsigned char g_special_item_collected_g[] __attribute__((sda));
 extern unsigned char g_special_item_collected_h[] __attribute__((sda));
 
 /* func_US2_002D2538, the v2.00 copy of func_002D1590: the same C, where the last test also needs D_001A79F0 > 0. */
-int menu_record_collected_special_items_us2(void)
+int short_cuts_page_enter_us2(void)
 {
-    if (g_resident_data_base[0] != 0 && ((unsigned char *)g_player_stats)[0xA] != 0) {
+    if (g_ui[0] != 0 && ((unsigned char *)g_player_stats)[0xA] != 0) {
         if (g_language_settings[0x3A] != 0 && g_special_items_flag != 0)
             g_special_item_collected_flags = 1;
         if (g_language_settings[0x3C] != 0 && (g_game_flag_table[0x4D] != 0 || g_game_flag_table[0x52] != 0))

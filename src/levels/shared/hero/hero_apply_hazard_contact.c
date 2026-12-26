@@ -49,7 +49,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
     VecQuad push_vec;
     PlayerContactEntry *contact_entry;
     Moby *hero_moby;
-    u8 *other_moby;
+    Moby *other_moby;
     s32 from_above;
 
     if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_HURT) {
@@ -105,7 +105,7 @@ s32 hero_l01_apply_hazard_contact(s32 apply_impulse) {
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET:
         other_moby = g_hero.damage_source_moby;
-        if (other_moby != 0 && (*(s16 *)(other_moby + 0xAA) == 0x4EB /* moby class 1259 */ || *(s16 *)(other_moby + 0xAA) == 0x558 /* moby class 1368 */)) {
+        if (other_moby != 0 && (other_moby->oclass == 0x4EB /* moby class 1259 */ || other_moby->oclass == 0x558 /* moby class 1368 */)) {
             func_002BEB90(0x7D, 1);
             return 1;
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
@@ -8,18 +9,6 @@ typedef struct {
 } PreviewChoice;
 extern PreviewChoice g_preview_choices[];
 typedef struct {
-    char pad0[0x14];
-    char *source;
-    int value;
-    char pad1c[0x118];
-    int fallback;
-    char pad138[0x94];
-    char *entries;
-    int count, timer;
-    char pad1d8[8];
-    float x, y, z;
-} PreviewState;
-typedef struct {
     char pad0[0x34];
     int choice;
     char pad38[4];
@@ -27,7 +16,7 @@ typedef struct {
 } PreviewDisplay;
 
 extern PadState g_pad_state;
-extern PreviewState g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern PreviewDisplay g_preview_display;
 typedef struct { int selection; } PreviewSelection;
 extern PreviewSelection g_preview_selection __attribute__((sda));
@@ -39,20 +28,15 @@ extern void gfx_pack_render_command_fields(void *, int, int, int, int);
 extern void func_002A0F48(void *);
 
 /* Lets the player move through the model preview list with left and right, turns the shown model toward a set angle (or by the stick) and highlights the matching part. */
-int UpdateModelPreviewMenu(void)
+int ship_page_update(void)
 {
     int result = 0, flags = (int)g_pad_state.pressed_unmasked, old_selection = g_preview_selection.selection;
     int i, color, type;
     float dx, dy;
     union { unsigned int q __attribute__((mode(TI))); float f[4]; } pos;
     Moby *preview_obj;
-    if (flags & 0x10) {
-        int callback_value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (callback_value) g_pause_menu_state.value = callback_value;
-        else if (!g_pause_menu_state.fallback) { callback_value = -1; goto callback_done; }
-        callback_value = 0;
-callback_done:
-        return callback_value;
+    if (flags & PAD_TRIANGLE) {
+        return menu_go_back();
     }
     if (flags & 0x900) { result = 1; goto done; }
     if (flags & 0x8000) {
@@ -87,29 +71,29 @@ next_done:
         int choice = g_preview_choices[g_preview_selection.selection].selectionMask;
         if (choice == 0xc00 || choice == 0x200 || choice == 0x40) goto default_rotation;
         else if (choice == 0x30 || choice == 0x2000) {
-            g_pause_menu_state.x = -0.01605300046503544f;
-            g_pause_menu_state.y = -0.028157999739050865f;
-            g_pause_menu_state.z = 0.07763200253248215f;
+            g_menu_system.preview_position[0] = -0.01605300046503544f;
+            g_menu_system.preview_position[1] = -0.028157999739050865f;
+            g_menu_system.preview_position[2] = 0.07763200253248215f;
         }
         else if (choice == 0x1000 || choice == 0x180) {
-            g_pause_menu_state.x = -0.5713149905204773f;
-            g_pause_menu_state.y = -0.007104999851435423f;
-            g_pause_menu_state.z = -0.6278929710388184f;
+            g_menu_system.preview_position[0] = -0.5713149905204773f;
+            g_menu_system.preview_position[1] = -0.007104999851435423f;
+            g_menu_system.preview_position[2] = -0.6278929710388184f;
         }
         else if (choice == 0xc000) {
-            g_pause_menu_state.x = -0.0807889997959137f;
-            g_pause_menu_state.y = -0.547631025314331f;
-            g_pause_menu_state.z = 0.4349989891052246f;
+            g_menu_system.preview_position[0] = -0.0807889997959137f;
+            g_menu_system.preview_position[1] = -0.547631025314331f;
+            g_menu_system.preview_position[2] = 0.4349989891052246f;
         }
         else {
 default_rotation:
-            g_pause_menu_state.x = 0.21184299886226654f;
-            g_pause_menu_state.y = 0.33421000838279724f;
-            g_pause_menu_state.z = -2.782352924346924f;
+            g_menu_system.preview_position[0] = 0.21184299886226654f;
+            g_menu_system.preview_position[1] = 0.33421000838279724f;
+            g_menu_system.preview_position[2] = -2.782352924346924f;
         }
     }
     if (old_selection != g_preview_selection.selection) {
-        g_pause_menu_state.timer = 0;
+        g_menu_system.preview_timer = 0;
         math_ping_pong_blend_values(-1, 0xff606060, 30, 1, 1);
         g_preview_display.timer = -580;
     }
@@ -121,14 +105,14 @@ default_rotation:
     pos.f[1] = 257.0f;
     pos.f[2] = 65.0f;
     color = math_ping_pong_blend_values(0xffffff, 0x606060, 30, 1, 0);
-    for (i = 0; i < g_pause_menu_state.count; i++) {
+    for (i = 0; i < g_menu_system.preview_part_count; i++) {
         float step = 0.0057142856530845165f;
-        preview_obj = g_pause_menu_state.entries + i * 0x100;
+        preview_obj = g_menu_system.preview_parts + i * 0x100;
         *(VecQuad *)preview_obj->position = pos.q;
-        if (g_pause_menu_state.timer <= 0) {
-            preview_obj->rot[0] = FastAddRotations(preview_obj->rot[0], (g_pause_menu_state.x - preview_obj->rot[0]) * step);
-            preview_obj->rot[1] = FastAddRotations(preview_obj->rot[1], (g_pause_menu_state.y - preview_obj->rot[1]) * step);
-            preview_obj->rot[2] = FastAddRotations(preview_obj->rot[2], (g_pause_menu_state.z - preview_obj->rot[2]) * step);
+        if (g_menu_system.preview_timer <= 0) {
+            preview_obj->rot[0] = FastAddRotations(preview_obj->rot[0], (g_menu_system.preview_position[0] - preview_obj->rot[0]) * step);
+            preview_obj->rot[1] = FastAddRotations(preview_obj->rot[1], (g_menu_system.preview_position[1] - preview_obj->rot[1]) * step);
+            preview_obj->rot[2] = FastAddRotations(preview_obj->rot[2], (g_menu_system.preview_position[2] - preview_obj->rot[2]) * step);
         } else {
             preview_obj->rot[2] = FastAddRotations(preview_obj->rot[2], dx);
             preview_obj->rot[1] = FastAddRotations(preview_obj->rot[1], dy);
@@ -149,8 +133,8 @@ default_rotation:
     }
     if (__builtin_fabs((double)dx) > 9.999999747378752e-05 ||
         __builtin_fabs((double)dy) > 9.999999747378752e-05)
-        g_pause_menu_state.timer = 180;
-    if (g_pause_menu_state.timer > 0) --g_pause_menu_state.timer;
+        g_menu_system.preview_timer = 180;
+    if (g_menu_system.preview_timer > 0) --g_menu_system.preview_timer;
 done:
     return result;
 }

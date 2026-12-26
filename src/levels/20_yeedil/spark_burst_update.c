@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/yeedil_particle_emitter.h"
 #include "structs/moby.h"
 
 typedef struct YeedilEffectState {
@@ -27,16 +28,16 @@ extern void euler_rotation_basis(void *, void *);
 
 /* Updates a spark-spraying effect (moby class 3882) during a Yeedil scene. At a set moment it fires a burst, then it keeps
  * shooting sparks from a scene object while the scene runs. */
-void spark_l20_burst_update(unsigned char *object)
+void spark_l20_burst_update(Moby *object)
 {
     float position[4], velocity[4];
     float speed, heading, tilt;
     YeedilEffectState *state;
 
-    switch (object[0x20]) {
+    switch (object->state) {
     case 0:
-        object[0x30] = 0xFF;
-        object[0x20] = 1;
+        object->update_dist = 0xFF;
+        object->state = 1;
         break;
     case 1:
         if (g_hero_vehicle_mode[0] != 2)
@@ -154,7 +155,7 @@ char *glow_effect_create(void *owner, void *position, int param1, int param2)
     Moby *effect;
     int pos_addr;
     int zero_addr;
-    char *owner_ref;
+    Moby *owner_ref;
 
     effect = (char *)CreateMoby(0x12C2 /* moby class 4802 */);
     if (effect) {
@@ -166,14 +167,14 @@ char *glow_effect_create(void *owner, void *position, int param1, int param2)
         effect->position[2] = effect->position[2] + 2.0f;
         effect->position[2] = coll_probe_ground_height_below((void *)pos_addr, 0, 0.5f);
         owner_ref = effect->parent;
-        *(int *)(owner_ref + 0x98) = *(int *)(*(int *)(owner_ref + 0x24) + 0x10);
+        owner_ref->collision = *(int *)((int)owner_ref->pclass + 0x10);
         zero_addr = (int)(char *)effect + 0xF0;
         qzero_nc((void *)zero_addr);
         euler_rotation_basis((void *)((int)(char *)effect + 0xC0), (void *)((int)(char *)effect + 0xF0));
         {
-            int *vars = effect->pvars;
-            vars[1] = param1;
-            vars[2] = param2;
+            YeedilParticleEmitterVars *vars = effect->pvars;
+            vars->unk_04 = param1;
+            vars->unk_08 = param2;
         }
     }
     return effect;

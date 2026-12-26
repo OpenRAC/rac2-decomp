@@ -6,83 +6,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct GuardInitCheckVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x3];
-    /* 0x29 */ u8 unk_29;
-    /* 0x2A */ u8 pad_2A[0x6];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 pad_34[0x14];
-    /* 0x48 */ u8 unk_48;
-    /* 0x49 */ u8 pad_49[0x1];
-    /* 0x4A */ u8 unk_4A;
-    /* 0x4B */ u8 pad_4B[0x5];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 pad_64[0x1C];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0xC4];
-    /* 0x150 */ u8 unk_150;
-    /* 0x151 */ u8 pad_151[0x4];
-    /* 0x155 */ u8 unk_155;
-    /* 0x156 */ u8 pad_156[0x1A];
-    /* 0x170 */ f32 unk_170;
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ u8 pad_178[0x4];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0x4];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ u8 pad_18C[0x30];
-    /* 0x1BC */ s32 unk_1BC;
-    /* 0x1C0 */ u8 pad_1C0[0x70];
-    /* 0x230 */ s32 unk_230;
-    /* 0x234 */ s32 unk_234;
-    /* 0x238 */ f32 unk_238;
-    /* 0x23C */ f32 unk_23C;
-    /* 0x240 */ u8 pad_240[0x10];
-    /* 0x250 */ s32 unk_250;
-    /* 0x254 */ s32 unk_254;
-    /* 0x258 */ u8 pad_258[0x8];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ u8 pad_268[0x4];
-    /* 0x26C */ s32 unk_26C;
-    /* 0x270 */ u8 pad_270[0x4];
-    /* 0x274 */ s32 unk_274;
-    /* 0x278 */ s32 unk_278;
-    /* 0x27C */ u8 pad_27C[0x8];
-    /* 0x284 */ s32 unk_284;
-    /* 0x288 */ s32 unk_288;
-    /* 0x28C */ s32 unk_28C;
-    /* 0x290 */ u8 pad_290[0x4];
-    /* 0x294 */ s32 unk_294;
-    /* 0x298 */ s32 unk_298;
-    /* 0x29C */ u8 pad_29C[0x4];
-    /* 0x2A0 */ s32 unk_2A0;
-    /* 0x2A4 */ u8 pad_2A4[0x4];
-    /* 0x2A8 */ s32 unk_2A8;
-    /* 0x2AC */ u8 pad_2AC[0x4];
-    /* 0x2B0 */ s32 unk_2B0;
-    /* 0x2B4 */ s32 unk_2B4;
-    /* 0x2B8 */ s32 unk_2B8;
-    /* 0x2BC */ u8 pad_2BC[0x8];
-    /* 0x2C4 */ s32 unk_2C4;
-    /* 0x2C8 */ u8 pad_2C8[0x8];
-    /* 0x2D0 */ s32 unk_2D0;
-    /* 0x2D4 */ u8 pad_2D4[0x98];
-    /* 0x36C */ s32 unk_36C;
-    /* 0x370 */ f32 unk_370[4];
-} GuardInitCheckVars;
-
 extern int math_random_int_below(int);
 extern void moby_set_controller_speed_limits(char *,float,float,float,float);
 extern void moby_set_state(char *,int,int);
@@ -1053,51 +976,51 @@ void guard_l13_update_pal(Moby *moby)
 /* Sets up a guard on its first frame from its path and settings, then keeps its ground check
  * and aim targets up to date; returns 1 when the guard is gone. (PAL) */
 int guard_init_check_pal(Moby *moby) {
-    GuardInitCheckVars *vars = moby->pvars;
+    GuardVars *vars = moby->pvars;
     if (!moby->state) {
-        qcopy(vars->unk_370,moby->position);
-        vars->unk_30=1.25f;
+        qcopy(vars->start_position,moby->position);
+        vars->info.aim_height=1.25f;
         if (math_random_int_below(2)) moby->flags|=MOBY_MIRRORED;
-        vars->unk_288=vars->unk_284+math_random_int_below(2);
-        vars->unk_150=0x1a; vars->unk_188=4;
-        vars->unk_17C=0.15f; vars->unk_155=12;
-        vars->unk_28C=0; vars->unk_26C=0;
-        vars->unk_174=vars->unk_170=0.5f;
-        if (vars->unk_36C!=-1) vars->unk_1BC=vars->unk_36C;
-        if (!vars->unk_24) { vars->unk_24=1; vars->unk_20=1.0f; }
-        vars->unk_84=0.5f; vars->unk_54=0.2f; vars->unk_50=0.825f;
-        vars->unk_5C=vars->unk_58=0.75f;
-        vars->unk_60=1.5707964897155762f; vars->unk_80=0.523598849773407f;
-        if (vars->unk_2A0) {
-            vars->unk_88|=4; vars->unk_5C=vars->unk_58=0.7f;
-            moby->flags|=MOBY_OWN_MATRIX; vars->unk_60=12.56637191772461f;
-            vars->unk_88|=1;
+        vars->shots_to_fire=vars->min_shots+math_random_int_below(2);
+        vars->reaction.state=0x1a; vars->reaction.behavior=4;
+        vars->reaction.bounce=0.15f; vars->reaction.air_anim=12;
+        vars->shots_fired=0; vars->has_noticed=0;
+        vars->reaction.height=vars->reaction.radius=0.5f;
+        if (vars->area_path!=-1) vars->reaction.area_path=vars->area_path;
+        if (!vars->info.max_health) { vars->info.max_health=1; vars->info.health=1.0f; }
+        vars->move.arrive_distance=0.5f; vars->move.clearance=0.2f; vars->move.radius=0.825f;
+        vars->move.max_step_down=vars->move.max_step_up=0.75f;
+        vars->move.max_slope=1.5707964897155762f; vars->move.walk_angle=0.523598849773407f;
+        if (vars->on_curved_ground) {
+            vars->move.flags|=4; vars->move.max_step_down=vars->move.max_step_up=0.7f;
+            moby->flags|=MOBY_OWN_MATRIX; vars->move.max_slope=12.56637191772461f;
+            vars->move.flags|=1;
         }
-        if (vars->unk_2A8) { vars->unk_88|=5; vars->unk_50=0; vars->unk_180=97.5f; }
+        if (vars->on_vehicle) { vars->move.flags|=5; vars->move.radius=0; vars->reaction.min_height=97.5f; }
         moby_set_controller_speed_limits(moby,0.0048f,0.120000005f,0.010053098f,1.0053098f);
         moby_set_state(moby,1,0);
         if (moby->next_seq!=21) anim_start_blended_pal(moby,21,0,0);
-        if (vars->unk_2B0!=-1) {
+        if (vars->walk_path!=-1) {
             moby_set_state(moby,3,0); if (moby->next_seq!=3) anim_start_blended_pal(moby,3,0,0);
             moby_set_controller_speed_limits(moby,0.0032000002f,0.080000006f,0.010053098f,1.0053098f);
         }
-        if (vars->unk_294 && vars->unk_298!=-1) moby_set_state(moby,27,5);
-        if (vars->unk_2C4) { moby_set_state(moby,5,0); if (moby->next_seq!=24) anim_start_blended_pal(moby,24,0,0); }
-        if (vars->unk_2D0) {
+        if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(moby,27,5);
+        if (vars->plays_rps) { moby_set_state(moby,5,0); if (moby->next_seq!=24) anim_start_blended_pal(moby,24,0,0); }
+        if (vars->starts_absent) {
             moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
             moby_set_state(moby,1,8);
         }
-        vars->unk_48=FloatToInt(17.0f); vars->unk_4A=FloatToInt(12.0f); vars->unk_29=1;
+        vars->info.look_range=FloatToInt(17.0f); vars->info.look_height=FloatToInt(12.0f); vars->info.unk_09=1;
     }
     if (moby->in_view && fast_vec_dist(moby->position,g_camera_l13_position)<24.0f) { moby_update_ground_check(moby); moby->shadow_range=22; }
-    if (moby_apply_damage_to_object_pal(moby,(char *)vars+0x140,0)) guard_alert_nearby((u8 *)moby);
-    vars->unk_264=weapon_select_aim_target(moby,vars->unk_260,0.0f,0.0f,0,0);
-    vars->unk_278=weapon_select_aim_target(moby,vars->unk_274,0.0f,0.0f,0,0);
-    vars->unk_2B8=weapon_select_aim_target(moby,vars->unk_2B4,0.0f,0.0f,0,0);
-    vars->unk_250=weapon_select_aim_target(moby,vars->unk_230,vars->unk_238,0.0f,0,0);
-    vars->unk_254=weapon_select_aim_target(moby,vars->unk_234,vars->unk_23C,0.0f,0,0);
-    if (moby->position[2]<89.0f || (vars->unk_2A8 && moby->position[2]<98.0f)) {
-        vars->unk_20=0; SetDeathBits_pal(moby,0,3); return 1;
+    if (moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0)) guard_alert_nearby((u8 *)moby);
+    vars->target_in_warn_area=weapon_select_aim_target(moby,vars->warn_area,0.0f,0.0f,0,0);
+    vars->target_in_patrol_area=weapon_select_aim_target(moby,vars->patrol_area,0.0f,0.0f,0,0);
+    vars->target_in_leave_area=weapon_select_aim_target(moby,vars->leave_area,0.0f,0.0f,0,0);
+    vars->target_near=weapon_select_aim_target(moby,vars->near_area,vars->near_range,0.0f,0,0);
+    vars->target_far=weapon_select_aim_target(moby,vars->far_area,vars->far_range,0.0f,0,0);
+    if (moby->position[2]<89.0f || (vars->on_vehicle && moby->position[2]<98.0f)) {
+        vars->info.health=0; SetDeathBits_pal(moby,0,3); return 1;
     }
     return 0;
 }

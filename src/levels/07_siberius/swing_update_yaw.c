@@ -23,15 +23,8 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/fuse.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwingVars {
-    /* 0x00 */ u8 pad_00[0x54];
-    /* 0x54 */ f32 swing_angle;
-    /* 0x58 */ u8 pad_58[0x8];
-    /* 0x60 */ f32 unk_60;
-} SwingVars;
 
 extern f32 g_swing_yaw_amplitude __attribute__((sda));
 extern f32 ref_L07_003F68F0_01(f32);
@@ -39,7 +32,7 @@ extern f32 ref_L07_003F68F0_02(f32, f32);
 
 /* Swings the object's yaw back and forth: adds the step to a swing angle and sets the yaw around its rest yaw. */
 void swing_update_yaw(Moby *moby, f32 turn_step) {
-    SwingVars *vars;
+    FuseVars *vars;
     f32 swing_angle;
     f32 yaw;
 

@@ -1,10 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/flying_enemy3987.h"
+#include "pvars/lightning_strip_call_ctor.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct LightningVars {
+typedef struct BlitzCannonVars {
     /* 0x00 */ u8 pad_00[0x14];
     /* 0x14 */ s32 inner_color;
     /* 0x18 */ s32 outer_color;
@@ -14,7 +16,7 @@ typedef struct LightningVars {
     /* 0x28 */ f32 extend;
     /* 0x2C */ u8 pad_2C[0x4];
     /* 0x30 */ s32 outer_alpha;
-} LightningVars;
+} BlitzCannonVars;
 
 extern short g_lightning_strip_timers[4];
 extern short g_lightning_strip_states[4];
@@ -55,7 +57,7 @@ void *CreateEnergyStrip(void *position, void *direction, s32 duration, s32 kind,
                        s32 first, s32 second, float jitter, s32 third, s32 texture,
                        float width, float height, float fade) {
     Moby *object = CreateMoby(0x133E /* moby class 4926 */);
-    char *state;
+    LightningStripCallCtorVars *state;
     int i;
     if (object) {
         state = object->pvars;
@@ -63,16 +65,16 @@ void *CreateEnergyStrip(void *position, void *direction, s32 duration, s32 kind,
         object->draw_dist = 255;
         object->in_view = 1;
         object->state = 0;
-        *(s32 *)(state + 0x2C) = kind;
-        *(s32 *)(state + 0x10) = duration;
-        *(s32 *)(state + 0x14) = first;
-        *(s32 *)(state + 0x18) = second;
-        *(s32 *)(state + 0x1C) = third;
-        *(float *)(state + 0x20) = width;
-        *(float *)(state + 0x24) = height;
-        *(float *)(state + 0x28) = fade;
-        *(s32 *)(state + 0x30) = texture;
-        *(float *)(state + 0x34) = jitter;
+        state->unk_2C = kind;
+        state->duration = duration;
+        state->unk_14 = first;
+        state->unk_18 = second;
+        state->third = third;
+        state->width = width;
+        state->height = height;
+        state->fade = fade;
+        state->texture = texture;
+        state->jitter = jitter;
         qcopy(state, direction);
         qcopy(object->position, position);
         for (i = 2; i >= 0; i--) g_lightning_strip_timers[i] = -1;
@@ -96,7 +98,7 @@ void RebuildTimedLightningStripPoints(void *object) {
     f32 direction[4];
     f32 result[4];
     Moby *self = object;
-    char *state = self->pvars;
+    LightningStripCallCtorVars *state = self->pvars;
     f32 t;
     int strip, i, j;
     for (strip = 0; strip < 4; strip++) {
@@ -118,9 +120,9 @@ void RebuildTimedLightningStripPoints(void *object) {
             }
             for (j = 1; j < 7; j++) {
                 qcopy(result, ((f32 (*)[8][4])g_lightning_l10_strip_points)[0][j]);
-                result[0] += math_random_signed_float_range(0.0f, *(f32 *)(state + 0x34));
-                result[1] += math_random_signed_float_range(0.0f, *(f32 *)(state + 0x34));
-                result[2] += math_random_signed_float_range(0.0f, *(f32 *)(state + 0x34));
+                result[0] += math_random_signed_float_range(0.0f, state->jitter);
+                result[1] += math_random_signed_float_range(0.0f, state->jitter);
+                result[2] += math_random_signed_float_range(0.0f, state->jitter);
                 qcopy(((f32 (*)[8][4])g_lightning_l10_strip_points)[0][j], result);
             }
         }
@@ -140,7 +142,7 @@ extern void DrawHrugisRibbon(void *, int, int, int, float, float, float, int, in
 /* Ticks the level's spawn counter down to zero, else spends the record through the effect
    constructor at 0x0039DA48 with the record's own vectors. */
 void lightning_build_strip_from_records(Moby *moby) {
-    LightningVars *vars = moby->pvars;
+    BlitzCannonVars *vars = moby->pvars;
 
     if (fast_dec_word_timer((char *)vars + 0x10) == 0) {
         DrawHrugisRibbon(g_lightning_l10_strip_points, vars->alpha, vars->outer_alpha, 8,
@@ -175,14 +177,14 @@ extern void SpawnSpaceProjectile(float, float, float, void *, int, int, int, flo
 void lightning_object_update_state(void *self)
 {
     Moby *moby = self;
-    void *state = moby->pvars;
+    FlyingEnemy3987Vars *state = moby->pvars;
     void *motion = moby_get_motion_data(moby);
 
     if (motion == 0)
         return;
     if (*(int *)((char *)motion + 0x120) == 0)
         return;
-    if (*(int *)((char *)state + 0x268) != 0)
+    if (state->unk_268 != 0)
         return;
     if (moby->state == 2) {
         SpawnSpaceProjectile(0.9f, 13.0f, 4.5f, moby, 0x60000080, 0, 1, 1.0f, 0, -1, 0);
@@ -194,7 +196,7 @@ void lightning_object_update_state(void *self)
     }
     if (math_random_int_below(3) == 0)
         PlayMobySound(0, 0, moby);
-    *(int *)((char *)state + 0x268) = 0x19;
+    state->unk_268 = 0x19;
 }
 
 

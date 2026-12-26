@@ -20,7 +20,7 @@ extern unsigned int stub_empty_26(void);
 extern unsigned int stub_empty_25(void);
 
 /* Handles menu button input and picks the right handler for the current screen. Plays a sound if input was used. */
-int menu_handle_button_input_us2(void)
+int start_page_update_us2(void)
 {
     unsigned int flags = g_menu_input_flags;
     int result = 0;

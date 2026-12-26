@@ -1,15 +1,10 @@
 #include "names.h"
 /* func_PAL_L20_004497B8, the PAL copy of func_L20_00443D58: the same C, where rename func_L20_00443B60 becomes func_PAL_L20_004495C0; rename func_L20_00449FD0 becomes func_PAL_L20_0044FC48; scale func_002A7820(0x12C, 0x258). */
 #include "common.h"
+#include "pvars/yeedil_boss.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilEnemyFireVars {
-    /* 0x00 */ u8 pad_00[0x36];
-    /* 0x36 */ u8 unk_36;
-} YeedilEnemyFireVars;
 
 /* func_L20_0043F318 defined in L20_0043F318-g8.c. */
 
@@ -80,7 +75,7 @@ extern char *yeedil_projectile_spawn_pal(char *, char *, char *, float, int, flo
 
 /* Fires a new projectile along the enemy aim with a random lifetime. (PAL: 50 Hz timings) */
 char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
-    YeedilEnemyFireVars *state = moby->pvars;
+    YeedilBossVars *state = moby->pvars;
     VecQuad position;
     VecQuad velocity;
     float aim_angle;
@@ -91,7 +86,7 @@ char *enemy_fire_projectile_along_aim_pal(Moby *moby) {
     yeedil_boss_compute_shot_launch_pal(moby, (char *)&position, (char *)&velocity, &aim_angle);
     spread = aim_angle;
     frames = (((int)(math_random_int_range(0x12C, 0x258)) * 5 + 2) / 6);
-    return yeedil_projectile_spawn_pal(moby, (char *)&position, (char *)&velocity, spread, frames, (float)state->unk_36);
+    return yeedil_projectile_spawn_pal(moby, (char *)&position, (char *)&velocity, spread, frames, (float)state->info.unk_15[1]);
 }
 
 /* func_L20_00443DF0 is defined in L20_00443DF0.c (it needs -frac2-hazard-labels). */

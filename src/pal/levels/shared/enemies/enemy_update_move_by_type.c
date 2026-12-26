@@ -5,49 +5,9 @@
  * selector switch's jump table is this unit's only .rodata.
  */
 #include "common.h"
+#include "pvars/protopet.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EnemyVars {
-    /* 0x00 */ u8 pad_00[0x100];
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ u8 pad_104[0x10];
-    /* 0x114 */ f32 accel;
-    /* 0x118 */ f32 brake;
-    /* 0x11C */ f32 max_speed;
-    /* 0x120 */ u8 pad_120[0xC];
-    /* 0x12C */ f32 unk_12C;
-    /* 0x130 */ u8 pad_130[0x8];
-    /* 0x138 */ s32 unk_138;
-    /* 0x13C */ u8 pad_13C[0x34];
-    /* 0x170 */ f32 unk_170[4];
-    /* 0x180 */ s32 unk_180;
-    /* 0x184 */ s32 unk_184;
-    /* 0x188 */ u8 pad_188[0x8];
-    /* 0x190 */ f32 unk_190;
-    /* 0x194 */ u32 unk_194;
-    /* 0x198 */ u8 pad_198[0x10];
-    /* 0x1A8 */ f32 unk_1A8;
-    /* 0x1AC */ u8 pad_1AC[0x16];
-    /* 0x1C2 */ s16 unk_1C2;
-    /* 0x1C4 */ u8 pad_1C4[0x6C];
-    /* 0x230 */ f32 target[4];
-    /* 0x240 */ u8 pad_240[0xC];
-    /* 0x24C */ f32 unk_24C;
-    /* 0x250 */ u8 pad_250[0x14];
-    /* 0x264 */ f32 unk_264;
-    /* 0x268 */ f32 unk_268;
-    /* 0x26C */ u8 pad_26C[0x8];
-    /* 0x274 */ f32 unk_274;
-    /* 0x278 */ u8 pad_278[0x18];
-    /* 0x290 */ s16 unk_290;
-    /* 0x292 */ u8 pad_292[0x2];
-    /* 0x294 */ s16 unk_294;
-    /* 0x296 */ u8 pad_296[0x10];
-    /* 0x2A6 */ s16 unk_2A6;
-} EnemyVars;
-
 
 extern float moby_get_anim_value(char *);
 extern int hero_set_control_motion_and_step(char *, void *);
@@ -70,11 +30,11 @@ extern VecQuad g_normalize_scratch_vec;
 void enemy_update_move_by_type_pal(Moby *object)
 {
     VecQuad local[1];
-    EnemyVars *state = object->pvars;
+    ProtopetVars *state = object->pvars;
     int mode;
     float scale, heading;
 
-    state->unk_138 &= ~2;
+    state->move.flags &= ~2;
     mode = object->seq;
     if (mode == -1) mode = object->next_seq;
     switch (mode) {
@@ -82,8 +42,8 @@ void enemy_update_move_by_type_pal(Moby *object)
         if (object->state == 16 && object->seq == 2) {
             float phase = moby_get_anim_value(object);
             if (phase > 4.0f && phase < 22.0f) {
-                hero_set_control_motion_and_step(object, (char *)state + 0x1a0);
-                state->unk_1A8 -= state->unk_12C;
+                hero_set_control_motion_and_step(object, state->move.velocity);
+                state->move.velocity[2] -= state->move.gravity;
                 return;
             }
             if (!(object->anim_speed == -1.0f && phase <= 4.0f)) return;
@@ -93,13 +53,13 @@ void enemy_update_move_by_type_pal(Moby *object)
         if (object->state == 14) {
             float *rotation;
             if (object->unk_BC == 0) return;
-            FastVecSub(local, state->target, object->position);
+            FastVecSub(local, state->point, object->position);
             rotation = &object->rot[2];
             vec_scale_to_length(local, local, state->unk_274 * 0.020000001f);
-            heading = fast_arc_tan(state->target[0] - object->position[0],
-                                    state->target[1] - object->position[1]);
-            math_approach_target_with_direction_mode(rotation, (float *)((char *)state + 0x1b4), 0, heading, state->accel,
-                          state->brake, state->max_speed);
+            heading = fast_arc_tan(state->point[0] - object->position[0],
+                                    state->point[1] - object->position[1]);
+            math_approach_target_with_direction_mode(rotation, (float *)&state->move.turn_velocity, 0, heading, state->move.turn_accel,
+                          state->move.turn_braking, state->move.max_turn_speed);
             hero_set_control_motion_and_step(object, local);
             return;
         }
@@ -109,13 +69,13 @@ void enemy_update_move_by_type_pal(Moby *object)
         return;
     case 5: {
         float phase = moby_get_anim_value(object);
-        if (phase > 10.0f && phase < 17.0f && (state->unk_194 & 15) == 0 &&
-            state->unk_180 == 0 && state->unk_1C2 == 0) {
+        if (phase > 10.0f && phase < 17.0f && ((u32)state->move.result & 15) == 0 &&
+            state->move.blocked_frames == 0 && state->move.air_frames == 0) {
             FastVecScale(local, object->rot_rows, 10.0f);
             FastVecAdd(local, object->position, local);
             moby_l01_turn_toward_target_pal(object, (char *)local);
-            if (!(state->unk_190 <= object->position[2])) return;
-            if (state->unk_1A8 > 0.004f) state->unk_1A8 = 0.004f;
+            if (!(state->move.ground_height <= object->position[2])) return;
+            if (state->move.velocity[2] > 0.004f) state->move.velocity[2] = 0.004f;
             return;
         }
         if (state->unk_290 != 0) moby_step_at_own_position_factor_pal((unsigned char *)object, state->unk_264);
@@ -123,44 +83,44 @@ void enemy_update_move_by_type_pal(Moby *object)
         return;
     }
     case 4:
-        moby_turn_toward_target_and_step_pal(object, state->target, state->unk_24C);
-        if (object->position[2] >= state->unk_190 && state->unk_1A8 > 0.004f)
-            state->unk_1A8 = 0.004f;
+        moby_turn_toward_target_and_step_pal(object, state->point, state->unk_24C);
+        if (object->position[2] >= state->move.ground_height && state->move.velocity[2] > 0.004f)
+            state->move.velocity[2] = 0.004f;
         if ((unsigned int)(object->state - 11) > 1) return;
-        if (state->unk_180 < 16) return;
-        if (state->unk_1A8 < 0.001f && state->unk_184 == 0)
+        if (state->move.blocked_frames < 16) return;
+        if (state->move.velocity[2] < 0.001f && (s32)state->move.wall_moby == 0)
             moby_set_state((unsigned char *)object, 16, -1);
         return;
     case 9: {
         char *velocity;
         char *position;
         if (object->state == 2) return;
-        scale = state->unk_100;
-        local[0] = *(VecQuad *)((char *)state + 0x1A0);
+        scale = state->move.radius;
+        local[0] = *(VecQuad *)state->move.velocity;
         if (state->unk_2A6 == 0) {
-            state->unk_138 |= 2;
-            state->unk_100 = (scale * object->scale) / state->unk_268;
+            state->move.flags |= 2;
+            state->move.radius = (scale * object->scale) / state->unk_268;
         } else {
-            state->unk_100 = (scale * object->scale) / state->unk_268;
+            state->move.radius = (scale * object->scale) / state->unk_268;
         }
-        velocity = (char *)state + 0x1a0;
+        velocity = ((char *)state->move.velocity);
         hero_set_control_motion_and_step(object, velocity);
-        state->unk_100 = scale;
-        if (func_L00_002EE290((char *)state + 0x170) > 0.0f && state->unk_184 == 0) {
+        state->move.radius = scale;
+        if (func_L00_002EE290(state->move.last_step) > 0.0f && (s32)state->move.wall_moby == 0) {
             (state->unk_294)++;
             position = object->position;
-            FastVecAdd(position, position, state->unk_170);
+            FastVecAdd(position, position, state->move.last_step);
             reflect_vector(velocity, local, &g_normalize_scratch_vec);
             FastVecScale(velocity, velocity, 0.8f);
             FastVecAdd(position, position, velocity);
         }
-        state->unk_1A8 -= state->unk_12C;
+        state->move.velocity[2] -= state->move.gravity;
         return;
     }
     case 13:
         if (object->state != 15) return;
-        state->unk_1A8 -= state->unk_12C;
-        hero_set_control_motion_and_step(object, (char *)state + 0x1a0);
+        state->move.velocity[2] -= state->move.gravity;
+        hero_set_control_motion_and_step(object, state->move.velocity);
         return;
     }
 }

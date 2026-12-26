@@ -1,25 +1,8 @@
 #include "common.h"
+#include "pvars/todano_hero_tracking.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TodanoHeroTrackingVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 pad_64[0x4];
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x74];
-    /* 0xE0 */ f32 unk_E0;
-    /* 0xE4 */ u8 pad_E4[0x4];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ f32 unk_104;
-    /* 0x108 */ u8 pad_108[0x8];
-    /* 0x110 */ s32 unk_110;
-    /* 0x114 */ s32 effect_id;
-} TodanoHeroTrackingVars;
 
 extern SoundVoices g_sound_state;
 extern float g_tracking_head_value __attribute__((sda));
@@ -119,10 +102,10 @@ void hero_tracking_head_update(Moby *moby) {
     math_approach_target_with_direction_mode(&vars->unk_104, pitch, (u8 *)vars + 0x10C, 0, 0.0017453295f, 0.0017453295f, 0.10471977f);
     half_pitch = vars->unk_104 * 0.5f;
     half_yaw = vars->unk_100 * 0.5f;
-    vars->unk_68 = half_yaw;
-    vars->unk_60 = half_pitch;
-    vars->unk_E0 = half_pitch;
-    vars->unk_E8 = half_yaw;
+    vars->unk_068 = half_yaw;
+    vars->unk_060 = half_pitch;
+    vars->unk_0E0 = half_pitch;
+    vars->unk_0E8 = half_yaw;
     moby_update_eased_node(moby, vars, 0, acceleration, damping);
     moby_update_eased_node(moby, (u8 *)vars + 0x80, 1, acceleration, damping);
     func_002A0F48(moby);

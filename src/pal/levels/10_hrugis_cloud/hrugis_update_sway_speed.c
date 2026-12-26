@@ -1,15 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/hrugis_cloud_boss.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HrugisUpdateSwaySpeedVars {
-    /* 0x00 */ u8 pad_00[0x2CC];
-    /* 0x2CC */ f32 unk_2CC;
-    /* 0x2D0 */ f32 unk_2D0;
-} HrugisUpdateSwaySpeedVars;
 
 extern u8 *moby_get_motion_data(u8 *);
 extern f32 FastSin(f32);
@@ -44,7 +38,7 @@ extern u8 func_L10_00423780(void);
 
 /* Raises the boss sway speeds in state 1 and lowers them in state 2, within limits (PAL copy of hrugis_update_sway_speed). */
 void hrugis_update_sway_speed_pal(Moby *moby) {
-    HrugisUpdateSwaySpeedVars *vars = moby->pvars;
+    HrugisCloudBossVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 1:

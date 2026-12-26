@@ -1,15 +1,8 @@
 #include "common.h"
+#include "pvars/aimed_projectile_launcher.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateAimedProjectileLauncherVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ s32 timer;
-    /* 0x24 */ s32 unk_24;
-} UpdateAimedProjectileLauncherVars;
 
 typedef struct AnalysisOwner {
     unsigned char prefix_00[0x68];
@@ -34,13 +27,12 @@ extern void bomb_glove_draw_projectile_pal(AnalysisOwner *);
 
 /* func_L00_00396078 is defined in L00_00396078-g64.c. */
 
-
 /* func_L00_003973E8 is defined in L00_003973E8-g8.c. */
 
 /* Selects an aim target before advancing the projectile launcher state. */
 void UpdateAimedProjectileLauncher_pal(Moby *actor)
 {
-    UpdateAimedProjectileLauncherVars *state = actor->pvars;
+    AimedProjectileLauncherVars *state = actor->pvars;
     char position[16];
     QuerySettings settings;
     char direction[16];
@@ -86,7 +78,6 @@ void UpdateAimedProjectileLauncher_pal(Moby *actor)
     ref_L00_00397E60_00(bomb_glove_draw_projectile_pal, actor);
 }
 
-
 typedef struct AnalysisConditionalContext {
     unsigned char prefix_00[0x10];
     float vector_10[4];
@@ -105,5 +96,4 @@ void bomb_glove_draw_projectile_pal(AnalysisOwner *owner)
         part_draw_spinning_billboard_pair_pal(1.0f, context, context->vector_10, 0);
     }
 }
-
 

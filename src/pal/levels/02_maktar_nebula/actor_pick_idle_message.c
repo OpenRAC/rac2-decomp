@@ -1,36 +1,11 @@
 #include "common.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarActorPickVars {
-    /* 0x00 */ u8 pad_00[0xD0];
-    /* 0xD0 */ s32 unk_D0;
-    /* 0xD4 */ u8 pad_D4[0x10];
-    /* 0xE4 */ s32 unk_E4;
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ s32 unk_EC;
-    /* 0xF0 */ u8 pad_F0[0x10];
-    /* 0x100 */ s32 timer;
-    /* 0x104 */ u8 pad_104[0x1C];
-    /* 0x120 */ s16 unk_120;
-    /* 0x122 */ s16 unk_122;
-    /* 0x124 */ u8 pad_124[0xD0];
-    /* 0x1F4 */ s16 unk_1F4;
-    /* 0x1F6 */ s16 unk_1F6;
-    /* 0x1F8 */ u8 pad_1F8[0x8];
-    /* 0x200 */ s16 unk_200;
-    /* 0x202 */ s16 unk_202;
-    /* 0x204 */ u8 pad_204[0x12];
-    /* 0x216 */ s16 unk_216;
-    /* 0x218 */ s16 unk_218;
-} MaktarActorPickVars;
-
 /* func_PAL_L02_00405040, the PAL copy of func_L02_00400720: the same C, where scale D_L02_001B1530 + func_002A77E0(D_L02_001B1530). */
-
-
 
 /* Watches the hero block's height (+0x88) against 420.0 and the copy of it the actor kept at
    +0x98. Crossing it downwards clears the byte at +0x24F0 and the global flag; crossing it upwards
@@ -45,7 +20,6 @@ extern char *g_arena_challenge_table_2[] __attribute__((sda));
 
 /* Whether the pair of table entries the object names still agree with its own four words. */
 /* func_L02_003FCBF0 is defined in L02_003FCBF0-g8.c. */
-
 
 extern char *g_arena_challenge_table_2[2] __attribute__((sda));
 extern s32 math_random_int_below(s32);
@@ -130,7 +104,7 @@ extern s32 fast_dec_word_timer(void *);
 /* Picks an idle announcer message for the actor: timers and counters accumulate, and when they
    run out, one of the messages not yet played is chosen at random and started (PAL: 50 Hz timings). */
 void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, float threshold) {
-    MaktarActorPickVars *state = moby->pvars;
+    MaktarNebulaArenaVars *state = moby->pvars;
     MusicStreamState *music = &g_music_state;
     Hero *hero;
     Hero *hero_again;
@@ -148,31 +122,31 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
         return;
     if (music->queued_secondary_track != -1)
         return;
-    if (state->unk_E4 != 0)
+    if (state->unk_0E4 != 0)
         return;
     candidate_count = 0;
-    time_total = state->unk_E8 + time_step;
-    count = state->unk_EC + count_step;
-    state->unk_EC = count;
-    state->unk_E8 = time_total;
+    time_total = state->time_total + time_step;
+    count = state->unk_0EC + count_step;
+    state->unk_0EC = count;
+    state->time_total = time_total;
     if (g_actor_idle_message_time_limit < time_total || g_actor_idle_message_count_limit < count) {
         list_ptr = list;
         for (i = 0; i < 6; i++) {
             s32 id;
 
-            if (i == 0 && state->unk_D0 != 0)
+            if (i == 0 && state->boss != 0)
                 continue;
             id = i + 0x1D;
             if (*(s16 *)((char *)state + 0x1D0 + id * 2) == 0)
                 list_ptr[candidate_count++] = id;
         }
-        state->unk_EC = 0;
-        state->unk_E8 = 0;
+        state->unk_0EC = 0;
+        state->time_total = 0;
     }
-    if (fast_dec_word_timer((char *)state + 0x100) != 0) {
-        state->unk_EC = 0;
-        state->timer = 250;
-        state->unk_E8 = 0;
+    if (fast_dec_word_timer(&state->timer_100) != 0) {
+        state->unk_0EC = 0;
+        state->timer_100 = 250;
+        state->time_total = 0;
     }
     if (g_actor_message_threshold < threshold) {
         list_ptr = list;
@@ -197,7 +171,7 @@ void actor_pick_idle_message_pal(Moby *moby, s32 count_step, float time_step, fl
     }
     if (candidate_count != 0) {
         arena_start_announcer_message(moby, list[math_random_int_below(candidate_count)]);
-        state->unk_E4 = (((int)(g_actor_message_delay_base + math_random_int_below(g_actor_message_delay_base)) * 5 + 2) / 6);
+        state->unk_0E4 = (((int)(g_actor_message_delay_base + math_random_int_below(g_actor_message_delay_base)) * 5 + 2) / 6);
     }
 }
 

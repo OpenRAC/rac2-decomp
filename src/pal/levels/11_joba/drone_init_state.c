@@ -5,16 +5,6 @@
 #include "structs/moby.h"
 #include "pvars/joba_drone.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaDronePalVars {
-    /* 0x00 */ u8 pad_00[0x1C4];
-    /* 0x1C4 */ s32 unk_1C4;
-    /* 0x1C8 */ u8 pad_1C8[0x14];
-    /* 0x1DC */ s32 slot;
-    /* 0x1E0 */ u8 pad_1E0[0xC];
-    /* 0x1EC */ s16 unk_1EC;
-} JobaDronePalVars;
-
 extern void moby_set_state(void *a0, int a1, int a2);
 extern void set_moby_color(void *a0, int a1, int a2, int a3);
 extern float math_random_float_range(float a, float b);
@@ -31,11 +21,11 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
     int anim_flags;
     float value;
 
-    value = (float)vars->unk_24;
+    value = (float)vars->info.max_health;
     vars->mode = is_arena_mode;
     vars->unk_1EC = 0;
-    vars->unk_2E = 1;
-    vars->unk_20 = value;
+    vars->info.morph = 1;
+    vars->info.health = value;
     if (moby->next_seq != 0)
         anim_start_blended(moby, 0, 0, 8);
     flags = moby->flags;
@@ -56,11 +46,11 @@ void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
     vec_clear_128(vars->unk_1B0);
     value = math_random_float_range(20.0f, 30.0f) * 0.017453294f;
     vars->delay = delay;
-    vars->unk_1CC = value;
-    if (vars->unk_50 != 0) {
-        vars->unk_50 = 0;
+    *(f32 *)((u8 *)vars + 0x1CC) = value;
+    if (vars->unk_050 != 0) {
+        vars->unk_050 = 0;
         set_moby_color(moby, vars->unk_1F0, vars->unk_1F4, vars->unk_1F8);
-        vars->unk_52 = 1;
+        *(s16 *)((u8 *)vars + 0x52) = 1;
     }
 }
 
@@ -75,7 +65,7 @@ extern SoundVoices g_sound_state;
 /* Releases the object's slot in the shared table and drops it to the idle flag block. */
 void drone_reset_to_idle_pal(Moby *moby)
 {
-    JobaDronePalVars *vars = moby->pvars;
+    JobaDroneVars *vars = moby->pvars;
     int voice_index = vars->slot;
     VoicePoolRow *voice;
 
@@ -100,9 +90,8 @@ void drone_reset_to_idle_pal(Moby *moby)
     moby->collision = 0;
     moby->in_view = 0;
     vars->unk_1EC = 0;
-    vars->unk_1C4 = 0;
+    *(s32 *)&vars->unk_1C4 = 0;
 }
-
 
 typedef struct {
     u8 pad00[0x20];

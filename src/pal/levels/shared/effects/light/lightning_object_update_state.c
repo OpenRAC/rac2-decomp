@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/flying_enemy3987.h"
 #include "structs/moby.h"
 extern char *moby_get_motion_data(void *);
 extern int math_random_int_below(int);
@@ -12,14 +13,14 @@ extern void SpawnSpaceProjectile(float, float, float, void *, int, int, int, flo
 void lightning_object_update_state_pal(void *moby)
 {
     Moby *self = moby;
-    void *vars = self->pvars;
+    FlyingEnemy3987Vars *vars = self->pvars;
     void *motion = moby_get_motion_data(self);
 
     if (motion == 0)
         return;
     if (*(int *)((char *)motion + 0x120) == 0)
         return;
-    if (*(int *)((char *)vars + 0x268) != 0)
+    if (vars->unk_268 != 0)
         return;
     if (self->state == 2) {
         SpawnSpaceProjectile(0.9f, 13.0f, 4.5f, self, 0x60000080, 0, 1, 1.0f, 0, -1, 0);
@@ -31,5 +32,5 @@ void lightning_object_update_state_pal(void *moby)
     }
     if (math_random_int_below(3) == 0)
         PlayMobySound(0, 0, self);
-    *(int *)((char *)vars + 0x268) = 0x15;
+    vars->unk_268 = 0x15;
 }

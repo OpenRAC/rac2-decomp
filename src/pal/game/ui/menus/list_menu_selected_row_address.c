@@ -1,28 +1,28 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
 
-extern int list_menu_get_selection(char *);
+extern int small_list_menu_get_selected(char *);
 
-int list_menu_selected_row_address_pal(char *object) { int index = list_menu_get_selection(object); return *(int *)(object + 0xE8) + index * 20; }
+int list_menu_selected_row_address_pal(char *object) { int index = small_list_menu_get_selected(object); return *(int *)(object + 0xE8) + index * 20; }
 
-extern void menu_set_entry_table(unsigned char *owner, float *records);
+extern void option_list_set_rows(unsigned char *owner, float *records);
 
 /* Gives the list menu a new table of records and keeps it (PAL). */
-void list_menu_set_records_pal(unsigned char *owner, float *records)
+void small_list_menu_set_rows_pal(UiSmallListMenu *owner, float *records)
 {
-    menu_set_entry_table(owner + 0x10, records);
-    *(float **)(owner + 0xE8) = records;
+    option_list_set_rows(&owner->list, records);
+    owner->rows = records;
 }
 
-extern void *UpdateMenuListSelection(char *, int);
-extern void menu_set_position(char *, float, float);
+extern void *option_list_update(char *, int);
+extern void option_list_set_position(char *, float, float);
 
 /* Selects an entry of the list menu and moves the list to the menu position (PAL). */
-int list_menu_set_selection_pal(char *object, int selection)
+int small_list_menu_set_selected_pal(UiSmallListMenu *object, int selection)
 {
-    char *child = object + 0x10;
-    UpdateMenuListSelection(child, selection);
-    menu_set_position(child, (*(float **)object)[0], (*(float **)object)[1]);
+    UiOptionList *child = &object->list;
+    option_list_update(child, selection);
+    option_list_set_position(child, (object->position)[0], (object->position)[1]);
     return 0;
 }
 

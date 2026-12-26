@@ -1,13 +1,12 @@
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 
 /* func_US2_002D1F28, the v2.00 copy of func_002D0FA0: the same C, where entry 7 also sets D_001A7904 and
  * saves D_001A79F0 in a word v2.00 added, unless it is already 21. */
 
-typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 
 
-extern SelectionCallback g_pause_menu_state;
 extern PadState g_pad_state;
 extern int snd_play_from_global_bank(int, unsigned int, void *);
 
@@ -25,27 +24,16 @@ extern FlagTarget *g_eight_entry_flag_targets[];
 extern MenuFields g_eight_entry_menu_fields;
 extern int g_eight_entry_jump_table[];
 
-int menu_handle_eight_entry_input_us2(void)
+int short_cuts_page_update_us2(void)
 {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
     int flags = (int)g_pad_state.pressed_unmasked;
     int old = g_eight_entry_cursor;
     int result = 0;
 
-    if (flags & 0x10) {
-        int value;
-        int status;
+    if (flags & PAD_TRIANGLE) {
         g_eight_entry_cursor = 0;
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            status = -1;
-            goto finish;
-        }
-        status = 0;
-finish:
-        return status;
+        return menu_go_back();
     }
     if (flags & 0x900) {
         g_eight_entry_cursor = 0;

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/siberius_ship.h"
 #include "structs/moby.h"
 #include "pvars/siberius_boss.h"
 
@@ -478,10 +479,10 @@ extern void moby_update_attached_transforms(u8 *a, u8 *b);
 /* Builds the object's matrix from its angles, then updates its attached record. */
 void moby_build_matrix(Moby *moby)
 {
-    u8 *vars = moby->pvars;
+    SiberiusShipVars *vars = moby->pvars;
 
     euler_rotation_basis(moby->rot_rows, moby->rot);
-    moby_update_attached_transforms(moby, vars + 0x1B0);
+    moby_update_attached_transforms(moby, (u8 *)vars + 0x1B0);
 }
 
 /* func_L07_00410700 is defined in L07_00410700-g8.c. */

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/megacorp_vendor11.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern int g_frame_counter_4;
@@ -29,8 +30,9 @@ extern int request_begin_slot(int, int, void *, int, char *);
 
 /* Runs a MegaCorp vendor pad: glows, spins its ring effect and lets Ratchet open the vendor menu when he stands close and presses the button (USA v2.00). */
 void megacorp_vendor_update_us2(Moby *moby) {
-    unsigned char *vars=moby->pvars;
-    unsigned char *hero, *hero_near, *child;
+    MegacorpVendor11Vars *vars=moby->pvars;
+    unsigned char *hero, *hero_near;
+    Moby *child;
     int color,other;
     int i,can_use,show,accepted;
     float distance,height;
@@ -38,68 +40,68 @@ void megacorp_vendor_update_us2(Moby *moby) {
     g_vendor_glow_phase+=0.05f;
     if(g_vendor_glow_phase>3.14f) g_vendor_glow_phase=-3.14f;
     color=0x20100;other=0x80F0F0B0;
-    if(*(int *)(vars + 0x94)==2) {color=0x101;other=0x8080;}
+    if(vars->bit==2) {color=0x101;other=0x8080;}
     moby->glow_color=color*((int)(FastSin(g_vendor_glow_phase)*24.0f)+96)|0x80000000;
-    if(*(unsigned char **)(vars + 0xC)) *(int *)(*(unsigned char **)(vars + 0xC) + 0x78)=other|0x80000000;
-    if(*(int *)(vars + 0x94)==3) {
+    if((unsigned char *)vars->child) *(int *)((unsigned char *)vars->child + 0x78)=other|0x80000000;
+    if(vars->bit==3) {
         moby->flags|=1;moby->in_view=0;moby->collision=0;
-        if(*(unsigned char **)(vars + 0xC)) {*(unsigned short *)(*(unsigned char **)(vars + 0xC) + 0x34)|=1;(*(unsigned char **)(vars + 0xC))[0x31]=0;}
+        if((unsigned char *)vars->child) {*(unsigned short *)((unsigned char *)vars->child + 0x34)|=1;((unsigned char *)vars->child)[0x31]=0;}
     }
     switch(moby->state) {
 case 0:
-        if(*(int *)(vars + 0x98) && !flag_is_byte_set()) {DeleteMoby(moby);return;}
-        moby->state=1;*(int *)(vars + 0)=0;*(int *)(vars + 4)=0;
-        *(unsigned char **)(vars + 0xC)=CreateMoby(MOBY_CLASS_MEGACORP_VENDOR_LOGO);
-        *(unsigned short *)(*(unsigned char **)(vars + 0xC) + 0x34)|=2;
-        *(short *)(*(unsigned char **)(vars + 0xC) + 0x32)=0x40;
-        *(float *)(*(unsigned char **)(vars + 0xC) + 0x10)=moby->position[0];
-        *(float *)(*(unsigned char **)(vars + 0xC) + 0x14)=moby->position[1];
-        *(float *)(*(unsigned char **)(vars + 0xC) + 0x18)=moby->position[2]+1.95f;
-        if(*(int *)(vars + 0x94)==3) *(float *)(*(unsigned char **)(vars + 0xC) + 0x18)-=30.0f;
-        (*(unsigned char **)(vars + 0xC))[0x63]=0x20;*(float *)(vars + 0x90)=0;
-        for(i=0;i<2;i++) AttachManipulator(*(unsigned char **)(vars + 0xC),i,vars+0x10+i*0x40);
-        func_002A0F48(*(unsigned char **)(vars + 0xC));
+        if(vars->unk_98 && !flag_is_byte_set()) {DeleteMoby(moby);return;}
+        moby->state=1;vars->unk_00=0;vars->unk_04=0;
+        vars->child=CreateMoby(MOBY_CLASS_MEGACORP_VENDOR_LOGO);
+        *(unsigned short *)((unsigned char *)vars->child + 0x34)|=2;
+        *(short *)((unsigned char *)vars->child + 0x32)=0x40;
+        *(float *)((unsigned char *)vars->child + 0x10)=moby->position[0];
+        *(float *)((unsigned char *)vars->child + 0x14)=moby->position[1];
+        *(float *)((unsigned char *)vars->child + 0x18)=moby->position[2]+1.95f;
+        if(vars->bit==3) *(float *)((unsigned char *)vars->child + 0x18)-=30.0f;
+        ((unsigned char *)vars->child)[0x63]=0x20;vars->unk_90=0;
+        for(i=0;i<2;i++) AttachManipulator((unsigned char *)vars->child,i,(unsigned char *)vars+0x10+i*0x40);
+        func_002A0F48((unsigned char *)vars->child);
         break;
 case 1:
-        if(*(float *)(vars + 0x90)>0) *(float *)(vars + 0x90)-=0.1f;
-        if(*(float *)(vars + 0x90)<=0) *(unsigned short *)(*(unsigned char **)(vars + 0xC) + 0x34)|=1;
+        if(vars->unk_90>0) vars->unk_90-=0.1f;
+        if(vars->unk_90<=0) *(unsigned short *)((unsigned char *)vars->child + 0x34)|=1;
         if(!(g_frame_counter_4&7)) {
             hero=(unsigned char *)&g_hero.motion;
             if(vec_distance_xy(moby->position,hero)<=16.0f && math_fabs(moby->position[2]-*(float *)(hero + 8))<=8.0f) {
-                moby->state=2;*(unsigned short *)(*(unsigned char **)(vars + 0xC) + 0x34)&=0xFFFE;
-                if(*(int *)(vars + 0x94)==2) save_mark_matching_level_slots();
-                level_set_bit_in_flag_table(g_current_map_index,*(int *)(vars + 0x94));
+                moby->state=2;*(unsigned short *)((unsigned char *)vars->child + 0x34)&=0xFFFE;
+                if(vars->bit==2) save_mark_matching_level_slots();
+                level_set_bit_in_flag_table(g_current_map_index,vars->bit);
             }
         }
-        if(*(int *)(vars + 0x94)==3) break;
+        if(vars->bit==3) break;
         ref_L01_003808C0_00(DrawVendorEffects,moby);
-        build_axis_rotation_quaternion(vars+0x20,2,g_vendor_rotation_a);
-        build_axis_rotation_quaternion(vars+0x60,2,g_vendor_rotation_b);
+        build_axis_rotation_quaternion((unsigned char *)vars+0x20,2,g_vendor_rotation_a);
+        build_axis_rotation_quaternion((unsigned char *)vars+0x60,2,g_vendor_rotation_b);
         g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
         phase=FastAddRotations(g_vendor_rotation_b,-0.02f);
-        child=*(unsigned char **)(vars + 0xC);
-        amplitude=*(float *)(vars + 0x90)**(float *)(*(unsigned char **)(child + 0x24) + 0x24)*2.5f;
+        child=(unsigned char *)vars->child;
+        amplitude=vars->unk_90**(float *)((unsigned char *)child->pclass + 0x24)*2.5f;
         g_vendor_rotation_b=phase;
-        *(float *)(child + 0x2C)=amplitude;
-        func_002A0F48(*(unsigned char **)(vars + 0xC));
+        child->scale=amplitude;
+        func_002A0F48((unsigned char *)vars->child);
         break;
 case 2:
-        if(*(float *)(vars + 0x90)<1) *(float *)(vars + 0x90)+=0.1f;
+        if(vars->unk_90<1) vars->unk_90+=0.1f;
         hero_near=(unsigned char *)&g_hero.motion;
         distance=vec_distance_xy(moby->position,hero_near);
         height=math_fabs(moby->position[2]-*(float *)(hero_near + 8));
         if(!(g_frame_counter_4&7) && (distance>18.0f || height>10.0f)) {moby->state=1;return;}
-        if(*(int *)(vars + 0x94)!=3) {
+        if(vars->bit!=3) {
             ref_L01_003808C0_00(DrawVendorEffects,moby);
-            build_axis_rotation_quaternion(vars+0x20,2,g_vendor_rotation_a);
-            build_axis_rotation_quaternion(vars+0x60,2,g_vendor_rotation_b);
+            build_axis_rotation_quaternion((unsigned char *)vars+0x20,2,g_vendor_rotation_a);
+            build_axis_rotation_quaternion((unsigned char *)vars+0x60,2,g_vendor_rotation_b);
             g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
             phase=FastAddRotations(g_vendor_rotation_b,-0.02f);
-            child=*(unsigned char **)(vars + 0xC);
-            amplitude=*(float *)(vars + 0x90)**(float *)(*(unsigned char **)(child + 0x24) + 0x24)*2.5f;
+            child=(unsigned char *)vars->child;
+            amplitude=vars->unk_90**(float *)((unsigned char *)child->pclass + 0x24)*2.5f;
             g_vendor_rotation_b=phase;
-            *(float *)(child + 0x2C)=amplitude;
-            func_002A0F48(*(unsigned char **)(vars + 0xC));
+            child->scale=amplitude;
+            func_002A0F48((unsigned char *)vars->child);
         }
         can_use=1;show=1;
         if(g_hero.state.control_mode!=HERO_MODE_IDLE && g_hero.state.current!=HERO_STATE_STOP && g_hero.state.control_mode!=HERO_MODE_RUN) {can_use=0;show=0;}
@@ -110,8 +112,8 @@ case 2:
         accepted=0;
         if(show) {
             int text=0x12EB;
-            if(*(int *)(vars + 0x94)==2) text=0x1350;
-            else if(*(int *)(vars + 0x94)==4) text=0x1351;
+            if(vars->bit==2) text=0x1350;
+            else if(vars->bit==4) text=0x1351;
             accepted=TryClaimNotice(1,text,1)!=0;
         }
         if((*(int *)(g_pad_held_flags + 0)&16) && can_use && accepted) moby->state=4;
@@ -119,21 +121,21 @@ case 2:
 case 3:
         break;
 case 4:
-        if(*(float *)(vars + 0x90)>0) *(float *)(vars + 0x90)-=0.1f;
-        if(*(float *)(vars + 0x90)<=0) {
-            *(unsigned short *)(*(unsigned char **)(vars + 0xC) + 0x34)|=1;request_begin_slot(5,1,moby,0,0);moby->state=3;break;
+        if(vars->unk_90>0) vars->unk_90-=0.1f;
+        if(vars->unk_90<=0) {
+            *(unsigned short *)((unsigned char *)vars->child + 0x34)|=1;request_begin_slot(5,1,moby,0,0);moby->state=3;break;
         }
-        if(*(int *)(vars + 0x94)==3) break;
+        if(vars->bit==3) break;
         ref_L01_003808C0_00(DrawVendorEffects,moby);
-        build_axis_rotation_quaternion(vars+0x20,2,g_vendor_rotation_a);
-        build_axis_rotation_quaternion(vars+0x60,2,g_vendor_rotation_b);
+        build_axis_rotation_quaternion((unsigned char *)vars+0x20,2,g_vendor_rotation_a);
+        build_axis_rotation_quaternion((unsigned char *)vars+0x60,2,g_vendor_rotation_b);
         g_vendor_rotation_a=FastAddRotations(g_vendor_rotation_a,0.01f);
         phase=FastAddRotations(g_vendor_rotation_b,-0.02f);
-        child=*(unsigned char **)(vars + 0xC);
-        amplitude=*(float *)(vars + 0x90)**(float *)(*(unsigned char **)(child + 0x24) + 0x24)*2.5f;
+        child=(unsigned char *)vars->child;
+        amplitude=vars->unk_90**(float *)((unsigned char *)child->pclass + 0x24)*2.5f;
         g_vendor_rotation_b=phase;
-        *(float *)(child + 0x2C)=amplitude;
-        func_002A0F48(*(unsigned char **)(vars + 0xC));
+        child->scale=amplitude;
+        func_002A0F48((unsigned char *)vars->child);
         break;
     }
 }

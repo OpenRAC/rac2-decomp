@@ -1,8 +1,9 @@
 #include "include_asm.h"
 
-
-
 #include "common.h"
+#include "pvars/breakable_object4050.h"
+#include "pvars/breakable_object_alt.h"
+#include "pvars/wake_actors.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -10,12 +11,6 @@ typedef struct NotakObjectStartVars {
     /* 0x00 */ u8 pad_00[0x8];
     /* 0x08 */ f32 unk_08;
 } NotakObjectStartVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WakeActorsVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} WakeActorsVars;
 
 extern void FastVecAdd(char *, char *, char *);
 extern int FloatToInt(float);
@@ -45,7 +40,6 @@ void object_start_tumble_pal(Moby *moby)
     }
 }
 
-
 extern void moby_set_state(char *, int, int);
 extern void *moby_get_hit(char *, int, int);
 extern int PlayMobySound(int, int, char *);
@@ -57,7 +51,7 @@ extern void part_spawn_debris_mask_pal(char *, int, void *, int, float, float, f
 /* A breakable object: waits to be hit, then bursts into particles and disappears. */
 void breakable_l06_object_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    BreakableObject4050Vars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -66,7 +60,7 @@ void breakable_l06_object_update_pal(Moby *moby)
         break;
     case 1:
         if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
-            if (*(int *)vars == 0) {
+            if (vars->unk_00 == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
         }
@@ -84,13 +78,11 @@ void breakable_l06_object_update_pal(Moby *moby)
     }
     }
 }
-
-
 
 /* Same breakable object behaviour as breakable_l06_object_update_pal, used by another object type. */
 void breakable_object_alt_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    BreakableObjectAltVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -99,7 +91,7 @@ void breakable_object_alt_update_pal(Moby *moby)
         break;
     case 1:
         if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
-            if (*(int *)vars == 0) {
+            if (vars->unk_00 == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
         }
@@ -117,7 +109,6 @@ void breakable_object_alt_update_pal(Moby *moby)
     }
     }
 }
-
 
 extern short *g_group_l06_id_lists[];
 extern char *g_moby_l06_table[] __attribute__((sda));
@@ -140,9 +131,9 @@ void wake_actors_trigger_update_pal(Moby *obj)
     data = obj->pvars;
     hit = (char *)moby_get_hit((char *)obj, 0x10000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
-        if (*(int *)data == 255) { part_emit_spark_burst_remove_pal((char *)obj); return; }
+        if (data->unk_00 == 255) { part_emit_spark_burst_remove_pal((char *)obj); return; }
         {
-            list = g_group_l06_id_lists[*(int *)data];
+            list = g_group_l06_id_lists[data->unk_00];
             if (list == 0) { part_emit_spark_burst_remove_pal((char *)obj); return; }
             {
                 cursor = list;
@@ -191,5 +182,4 @@ void wake_actors_trigger_update_pal(Moby *obj)
     }
     obj->hit_slot = MOBY_NO_HIT;
 }
-
 

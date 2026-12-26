@@ -1,27 +1,10 @@
 /* Updates an ammo pickup: tests collection, awards ammo, then homes in and fades out. */
 #include "common.h"
+#include "pvars/ammo_pickup2784.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AmmoPickupUpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x28];
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ u8 pad_4C[0x10];
-    /* 0x5C */ u8 unk_5C;
-    /* 0x5D */ u8 pad_5D[0x3];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ u8 pad_64[0x4];
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x8];
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ f32 unk_78;
-    /* 0x7C */ s32 timer;
-} AmmoPickupUpdateVars;
 
 extern u8 g_item_slot_to_record[];
 extern int g_item_ammo_counts[];
@@ -65,7 +48,7 @@ extern int spheres_intersect(void *,void *);
 /* Per-frame update of a dropped pickup (ammo and similar). It picks up its item when the player is close and not full, plays the pickup sound, and while collected flies toward the player before disappearing. */
 void AmmoPickupUpdate(Moby *moby)
 {
-    AmmoPickupUpdateVars *vars=moby->pvars;
+    AmmoPickup2784Vars *vars=moby->pvars;
     PickupResource *resource;
     int j,i,can_pick_up,changed,old_count,delta,sound;
     float speed,time_left,target_speed;

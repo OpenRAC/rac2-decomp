@@ -1,18 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyGroundSnappedUpdateVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ void *target;
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x30];
-    /* 0x50 */ f32 gravity;
-    /* 0x54 */ u8 pad_54[0x1C];
-    /* 0x70 */ f32 unk_70[4];
-} MobyGroundSnappedUpdateVars;
 
 extern int moby_is_in_selected_zone(void *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
@@ -31,7 +21,7 @@ void moby_ground_snapped_update_pal(Moby *object)
     float start[4] __attribute__((aligned(16)));
     float end[4] __attribute__((aligned(16)));
     char scratch[16] __attribute__((aligned(16)));
-    MobyGroundSnappedUpdateVars *data = object->pvars;
+    NanotechBallVars *data = object->pvars;
     float height;
     float gravity;
     int hit = 0;
@@ -40,9 +30,9 @@ void moby_ground_snapped_update_pal(Moby *object)
         moby_set_state(object, 5, -1);
         return;
     }
-    if (data->target) {
+    if ((void *)data->target) {
         qzero_nc(scratch);
-        coll_apply_push_to_object(object, data->target, data->unk_70,
+        coll_apply_push_to_object(object, (void *)data->target, data->unk_70,
                        scratch, object->position, scratch);
     }
     qcopy(start, object->position);
@@ -69,7 +59,7 @@ void moby_ground_snapped_update_pal(Moby *object)
                 object->position[2] = contact->height;
                 qcopy(data->unk_10, object->position);
                 gravity_offset_position(object->position, data->unk_10, data->unk_10, -0.5f);
-            } else if (!data->target && moby_get_private_value_2(contact->target)) {
+            } else if (!(void *)data->target && moby_get_private_value_2(contact->target)) {
                 char *target = contact->target;
                 data->target = target;
                 moby_get_attachment_rotation_angles((char *)object, target, object->position,
@@ -83,7 +73,7 @@ void moby_ground_snapped_update_pal(Moby *object)
         data->gravity = 0;
     } else {
         object->unk_BC = 1;
-        if (data->target)
+        if ((void *)data->target)
             data->unk_70[2] -= data->gravity;
         else
             object->position[2] -= data->gravity;

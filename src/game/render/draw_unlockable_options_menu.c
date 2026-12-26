@@ -1,15 +1,16 @@
 #include "common.h"
+#include "structs/ui.h"
 #include "enums/item_id.h"
 
 extern void SetupGifPaging(long);
 extern void DoGifPaging(void);
-extern void *table_find_by_id(char *, int);
+extern void *image_table_find(char *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, int, float, float, float, float, float);
 extern char *GetLocalizedString(int);
 extern int text_draw_centered_small(int, int, u64, char *, int);
 extern int text_draw_centered_medium(int, int, u64, char *, int);
 extern int func_001157AC(char *);
-extern char *g_resident_data_base;
+extern UiState *g_ui;
 extern int g_screen_width;
 extern float g_menu_alpha_scale;
 
@@ -32,7 +33,7 @@ typedef struct {
 extern MenuOption g_unlockable_shop_table[] MACRO_ADDR;
 
 /* Draws the unlockable options menu: twelve options with on or off, or the skill points still needed to unlock them. */
-int DrawUnlockableOptionsMenu(void)
+int cheats_page_draw(void)
 {
     char buf[64];
     int r, i, y, color, limit, available;
@@ -42,11 +43,11 @@ int DrawUnlockableOptionsMenu(void)
     available = save_count_nonzero_flags();
     z = 0.84f;
     SetupGifPaging(0);
-    r = table_find_by_id(g_resident_data_base + 0x8710, 0x8B);
+    r = image_table_find(g_ui->images, 0x8B);
     gfx_draw_scaled_object_two_axes((char *)r, 0x60442D00, (float)(g_screen_width / 2), (float)g_menu_title_y_b, 1.0f, g_menu_alpha_scale, z);
-    r = table_find_by_id(g_resident_data_base + 0x8710, 0x8C);
+    r = image_table_find(g_ui->images, 0x8C);
     gfx_draw_scaled_object_two_axes((char *)r, 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_b, 1.0f, g_menu_alpha_scale, z);
-    r = table_find_by_id(g_resident_data_base + 0x8710, 0x8D);
+    r = image_table_find(g_ui->images, 0x8D);
     gfx_draw_scaled_object_two_axes((char *)r, 0x55F0C070, (float)(g_screen_width / 2), (float)g_menu_title_y_b, 1.0f, g_menu_alpha_scale, z);
     text_draw_centered_small(g_screen_width / 2, 0x41, 0x80F0F0F0ULL, GetLocalizedString(0x2E12), -1);
     text_draw_centered_small(g_screen_width / 2, 0x141, 0x80F0F0F0ULL, GetLocalizedString(0x2D4E), -1);

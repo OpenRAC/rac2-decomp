@@ -13,7 +13,7 @@
 extern f32 IntToFloat(s32);
 extern s32 FloatToInt(f32);
 extern s32 FastTweenColor(s32, s32, f32);
-extern void *table_find_by_id(u8 *, s32);
+extern void *image_table_find(u8 *, s32);
 extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, f32, f32, f32, f32, f32);
 extern char *GetLocalizedString(s32);
@@ -113,20 +113,20 @@ s32 menu_draw_feltzin_mission_result(void) {
     if (g_game_mode_a) return 1;
     if (g_feltzin_mission_data) {
     g_ship_fade_level_b = 0;
-    sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x45);
+    sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x45);
     gfx_draw_scaled_object((void *)sprite, center, (f32)label_y((void *)sprite, 200.0f, g_screen_l05_scale, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-    sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x44);
+    sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x44);
     gfx_draw_scaled_object((void *)sprite, center, (f32)label_y((void *)sprite, 200.0f, g_screen_l05_scale, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
     pulse_phase = g_feltzin_mission_index % 50;
     if (pulse_phase >= 25) pulse = 1.0f - (pulse_phase - 25) * 0.04f;
     else pulse = pulse_phase * 0.04f;
     blink = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
     color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink;
-    sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x4A);
+    sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x4A);
     image_y = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, color, 259.0f, image_y, 1.0f, 1.0f, 0.0f);
     color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blink;
-    sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x4B);
+    sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x4B);
     image_y = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, color, 251.0f, image_y, 1.0f, 1.0f, 0.0f);
     sprintf(buf, GetLocalizedString(0x2F72), g_feltzin_selected_entry + 1);

@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/arachnoid.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
@@ -24,7 +25,7 @@ extern u32 g_joba_child_offset_step __attribute__((sda));
    the object when the timed effect is over. */
 void joba_enemy_apply_damage_pal(u8 *moby) {
     Moby *enemy = moby;
-    u8 *vars;
+    ArachnoidVars *vars;
     u8 *hit_slot;
     u8 *color_ptr;
     u32 table_offset;
@@ -38,15 +39,15 @@ void joba_enemy_apply_damage_pal(u8 *moby) {
     damage = moby_update_aim_target_strength(enemy, hit_slot);
     if (hit_slot != 0) {
         if (enemy->state >= 3) {
-            *(f32 *)(vars + 0x20) = *(f32 *)(vars + 0x20) - damage;
+            vars->info.health = vars->info.health - damage;
             /* The index is a byte offset into the table: keeping it in a variable leaves
                the constant out of the symbol's address, as the retail has it. */
-            table_offset = *(u8 *)(vars + 0x37) * 4 + 0xE0;
+            table_offset = vars->info.hit_kind * 4 + 0xE0;
             *(s32 *)((u8 *)g_enemy_damage_accum + table_offset) += (s32)(damage * 32.0f);
             if (*(f32 *)(hit_slot + 0x2C) != 0.0f) {
-                color_ptr = vars + 0x70;
+                color_ptr = ((u8 *)&vars->unk_070);
                 gfx_start_color_fade(enemy, color_ptr);
-                if (*(f32 *)(hit_slot + 0x2C) >= g_joba_damage_threshold || *(f32 *)(vars + 0x20) <= 0.0f) {
+                if (*(f32 *)(hit_slot + 0x2C) >= g_joba_damage_threshold || vars->info.health <= 0.0f) {
                     gfx_start_color_fade(enemy, color_ptr);
                     moby_set_state(enemy, 8, -1);
                 }
@@ -54,10 +55,10 @@ void joba_enemy_apply_damage_pal(u8 *moby) {
         }
     }
     enemy->hit_slot = MOBY_NO_HIT;
-    part_spawn_damage_debris(enemy, vars + 0x50, vars + 0x20);
-    if (enemy->state >= 2 && *(u8 *)(vars + 0x2E) == 2) {
-        *(s32 *)(vars + 0x20) = 0;
+    part_spawn_damage_debris(enemy, vars->parts.thresholds, &vars->info.health);
+    if (enemy->state >= 2 && vars->info.morph == 2) {
+        *(s32 *)&vars->info.health = 0;
         joba_enemy_reset(enemy);
     }
-    *(s32 *)(vars + 0x258) = weapon_select_aim_target(enemy, *(s32 *)(vars + 0x25C), 0, 0, 200.0f, 200.0f);
+    vars->unk_258 = weapon_select_aim_target(enemy, vars->unk_25C, 0, 0, 200.0f, 200.0f);
 }

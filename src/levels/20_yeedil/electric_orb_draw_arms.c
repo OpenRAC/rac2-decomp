@@ -48,7 +48,7 @@ void electric_orb_draw_arms(Moby *object) {
             if (g_orb_arm_numerators[i] > 0) {
                 numerator = IntToFloat(g_orb_arm_numerators[i]);
                 denominator = IntToFloat(g_orb_arm_denominators[i]);
-                g_orb_arm_alphas[i] = FloatToInt(g_electric_arm_alpha * state->unk_14 * (numerator / denominator));
+                g_orb_arm_alphas[i] = FloatToInt(g_electric_arm_alpha * *(f32 *)&state->unk_14 * (numerator / denominator));
             } else g_orb_arm_alphas[i] = 0;
         }
     }

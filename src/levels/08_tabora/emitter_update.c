@@ -3,14 +3,8 @@
    the level counter (D_L08_001B3AA0) is below 10. */
 
 #include "common.h"
+#include "pvars/emitter.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct EmitterVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 child_index;
-    /* 0x08 */ s32 timer;
-} EmitterVars;
 
 extern s32 g_moby_array __attribute__((sda));
 extern f32 g_emitter_spawn_fraction __attribute__((sda));
@@ -41,7 +35,7 @@ void emitter_update(Moby *spawner) {
         return;
     case 1:
         hit = moby_get_hit((s32)spawner, 0x04010000, 0);
-        if (hit != 0 && *(s32 *)vars == 0) {
+        if (hit != 0 && vars->unk_00 == 0) {
             moby_set_state(spawner, 2, -1);
             return;
         }
@@ -80,7 +74,7 @@ void emitter_update(Moby *spawner) {
             g_active_emitter_count = count + 1;
             vars->timer = 0x78;
         }
-        if (fast_dec_word_timer((char *)vars + 8) != 0) {
+        if (fast_dec_word_timer(&vars->timer) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
             DeleteMoby(spawner);
         }

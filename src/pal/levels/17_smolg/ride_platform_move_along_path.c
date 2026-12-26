@@ -1,31 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/ride_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RidePlatformVars {
-    /* 0x00 */ u8 pad_00[0x90];
-    /* 0x90 */ f32 speed_squared;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ f32 unk_98;
-} RidePlatformVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmolgPlatformMove2Vars {
-    /* 0x00 */ u8 pad_00[0x90];
-    /* 0x90 */ f32 speed_squared;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ f32 unk_98;
-} SmolgPlatformMove2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmolgPlatformVars {
-    /* 0x00 */ u8 pad_00[0x12C];
-    /* 0x12C */ f32 base_height;
-} SmolgPlatformVars;
 
 extern char *g_path_l17_table[];
 extern float g_platform_move_speed __attribute__((sda));
@@ -58,11 +37,11 @@ int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
     char **path=&g_path_l17_table[path_index];
     int complete=0;
     float speed_squared,deceleration,distance,pitch;
-    qcopy(&target,*path+16+state->unk_94*16);
+    qcopy(&target,*path+16+state->unk_094*16);
     FastVecSub(&delta,&target,object->position);
     if(FastVecLength(&delta)<(g_platform_move_speed*0.020000001f)*2.0f) {
-        (state->unk_94)++;
-        complete=state->unk_94==*(int *)*path;
+        (state->unk_094)++;
+        complete=state->unk_094==*(int *)*path;
     }
     distance=fast_vec_dist(object->position,*path+*(int *)*path*16);
     deceleration=g_platform_deceleration*0.00040000002f;
@@ -76,8 +55,8 @@ int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
     if(pitch>0.261799425f) pitch=0.261799425f;
     else if(pitch< -0.261799425f) pitch= -0.261799425f;
     math_approach_target_with_direction_mode(&object->rot[1],pitch,(char *)state+0x9c,0,g_platform_stop_angle_rate*6.981318e-06f,g_platform_stop_angle_rate*6.981318e-06f,0.25132746f);
-    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->unk_98,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
-    math_approach_target_with_direction_mode(object->rot,state->unk_98* state->speed_squared*g_platform_turn_scale,(char *)state+0xa0,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
+    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->unk_098,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
+    math_approach_target_with_direction_mode(object->rot,state->unk_098* state->speed_squared*g_platform_turn_scale,(char *)state+0xa0,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)
             *sound=snd_play_from_class_bank(0,4,object,0x922);
@@ -95,15 +74,15 @@ int ride_platform_move_along_path_pal(Moby *object,int path_index,int *sound)
 int platform_move_along_path_with_sound_pal(Moby *object,int path_index,int *sound)
 {
     Vec4 target,delta;
-    SmolgPlatformMove2Vars *state=object->pvars;
+    RidePlatformVars *state=object->pvars;
     char **path=&g_path_l17_table[path_index];
     int complete=0;
     float speed_squared,deceleration,distance,pitch;
-    qcopy(&target,*path+16+state->unk_94*16);
+    qcopy(&target,*path+16+state->unk_094*16);
     FastVecSub(&delta,&target,object->position);
     if(FastVecLength(&delta)<(g_platform_move_speed*0.020000001f)*2.0f) {
-        (state->unk_94)--;
-        complete=state->unk_94==-1;
+        (state->unk_094)--;
+        complete=state->unk_094==-1;
     }
     distance=fast_vec_dist(object->position,*path+16);
     deceleration=g_platform_deceleration*0.00040000002f;
@@ -117,8 +96,8 @@ int platform_move_along_path_with_sound_pal(Moby *object,int path_index,int *sou
     if(pitch>0.261799425f) pitch=0.261799425f;
     else if(pitch< -0.261799425f) pitch= -0.261799425f;
     math_approach_target_with_direction_mode(&object->rot[1],pitch,(char *)state+0x9c,0,g_platform_stop_angle_rate*6.981318e-06f,g_platform_stop_angle_rate*6.981318e-06f,0.25132746f);
-    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->unk_98,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
-    math_approach_target_with_direction_mode(object->rot,state->unk_98* state->speed_squared*g_platform_turn_scale,(char *)state+0xa0,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
+    func_002AAA00_yaw(&object->rot[2],fast_arc_tan(target.f[0]-object->position[0],target.f[1]-object->position[1]),&state->unk_098,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
+    math_approach_target_with_direction_mode(object->rot,state->unk_098* state->speed_squared*g_platform_turn_scale,(char *)state+0xa0,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)
             *sound=snd_play_from_class_bank(0,4,object,0x922);
@@ -146,7 +125,7 @@ extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, floa
    0x120/0x124 pair then takes the other two scaled words. */
 void platform_update_bob_sway_pal(Moby *self)
 {
-    SmolgPlatformVars *state = self->pvars;
+    RidePlatformVars *state = self->pvars;
 
     if (self->state == 3) {
         math_update_wrapped_angle_offset(self, (char *)state + 0x11C, (char *)state + 0x118, g_platform_bob_amplitude,

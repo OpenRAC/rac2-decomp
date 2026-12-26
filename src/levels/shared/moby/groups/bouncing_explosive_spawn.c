@@ -2,8 +2,9 @@
 /* Reconstructed from retail; standalone all-placement checks pass in all three releases.
  * The lead must still verify strict linked builds. */
 #include "common.h"
+#include "structs/moby.h"
+#include "pvars/bouncing_explosive.h"
 #include "structs/vector.h"
-extern char *CreateMoby(int);
 extern void vec_add_transformed_or_copy(char *,char *,char *);
 extern float fast_arc_tan(float,float);
 extern void func_002A0F48(char *);
@@ -14,30 +15,30 @@ extern float g_bouncing_explosive_speed_scale __attribute__((sda));
    velocity, owner and timer. */
 char *bouncing_explosive_spawn(int owner, char *position, char *velocity, int value, float scale)
 {
-    char *object = CreateMoby(0xcf3 /* moby class 3315 */);
-    char *state;
+    Moby *object = CreateMoby(0xcf3 /* moby class 3315 */);
+    BouncingExplosiveVars *state;
     float angle;
     unsigned short timer;
     if (object != 0) {
-        state = *(char **)(object + 0x68);
-        *(unsigned char *)(object + 0x30) = 0xff;
-        *(short *)(object + 0x32) = 0xff;
-        object[0x31] = 1;
-        object[0x20] = 0;
-        *(int *)(state + 0x24) = owner;
-        *(VecQuad *)(object + 0x10) = *(VecQuad *)position;
-        *(VecQuad *)(state + 0x10) = *(VecQuad *)velocity;
-        vec_add_transformed_or_copy(state + 0x10, state + 0x10, position);
+        state = object->pvars;
+        object->update_dist = 0xff;
+        object->draw_dist = 0xff;
+        object->in_view = 1;
+        object->state = 0;
+        state->owner = owner;
+        *(VecQuad *)object->position = *(VecQuad *)position;
+        *(VecQuad *)state->unk_10 = *(VecQuad *)velocity;
+        vec_add_transformed_or_copy(state->unk_10, state->unk_10, position);
         timer = g_bouncing_explosive_timer;
-        *(float *)(state + 0x1c) = scale;
-        *(int *)(state + 0x20) = value;
-        *(short *)(state + 0x28) = timer;
-        *(short *)(state + 0x2a) = 0;
-        *(int *)(object + 0xf0) = 0;
-        *(int *)(object + 0xf4) = 0;
+        state->unk_10[3] = scale;
+        state->unk_20 = value;
+        state->timer = timer;
+        state->unk_2A = 0;
+        *(int *)object->rot = 0;
+        *(int *)&object->rot[1] = 0;
         angle = fast_arc_tan(*(float *)velocity, *(float *)(velocity+4));
-        *(float *)(object + 0x2c) *= g_bouncing_explosive_speed_scale;
-        *(float *)(object + 0xf8) = angle;
+        object->scale *= g_bouncing_explosive_speed_scale;
+        object->rot[2] = angle;
         func_002A0F48(object);
     }
     return object;

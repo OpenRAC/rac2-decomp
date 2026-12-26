@@ -83,7 +83,7 @@ void gravity_bomb_projectile_update(Moby *object) {
         collision = CollideSweptSphere(&work.query);
         qcopy(object->position, &work.query.position);
         qcopy(state, &work.query.velocity);
-        qcopy(&state->timer, &work.query.previous);
+        qcopy(state->timer, &work.query.previous);
         if (collision == 2)
             object->state = 2;
         if (work.query.hit) {
@@ -100,26 +100,26 @@ void gravity_bomb_projectile_update(Moby *object) {
                 FastVecAdd(&work.normal, &work.normal, &work.point);
                 object->state = 2;
                 qcopy(object->position, g_hero_l00_position);
-                qcopy(&state->timer, g_hero_l00_position + 0x20);
-                vec_scale_to_length(&state->timer, &state->timer, 1.0f);
+                qcopy(state->timer, g_hero_l00_position + 0x20);
+                vec_scale_to_length(state->timer, state->timer, 1.0f);
                 if (CollLine(&work.point, &work.normal, 6, work.query.hit, 0)) {
                     qcopy(object->position, g_hero_l00_position);
-                    qcopy(&state->timer, g_hero_l00_position + 0x20);
-                    vec_scale_to_length(&state->timer, &state->timer, 1.0f);
+                    qcopy(state->timer, g_hero_l00_position + 0x20);
+                    vec_scale_to_length(state->timer, state->timer, 1.0f);
                 }
             }
         }
         break;
     case 2:
         PlayMobySound(0, 0, (char *)object);
-        spawn = blast_spawn((VecQuad *)object->position, (VecQuad *)&state->timer);
-        *(int *)(spawn + 0xB8) = state->unk_30;
+        spawn = blast_spawn((VecQuad *)object->position, (VecQuad *)state->timer);
+        *(int *)(spawn + 0xB8) = state->owner;
         table_clear_entry_flag(state->unk_34);
         DeleteMoby(object);
         return;
     }
-    object->rot[0] = FastAddRotations(object->rot[0], state->normal[0]);
-    object->rot[1] = FastAddRotations(object->rot[1], state->normal[1]);
+    object->rot[0] = FastAddRotations(object->rot[0], state->unk_10);
+    object->rot[1] = FastAddRotations(object->rot[1], state->unk_14);
     part_queue_ground_shadow(object, 0.2f);
     if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
         object->position[1] < 2.0f || object->position[1] > 1021.0f ||

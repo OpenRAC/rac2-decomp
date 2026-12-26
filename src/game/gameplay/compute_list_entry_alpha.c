@@ -1,4 +1,6 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
+
 /* List-entry alpha falls off with scaled distance from the upper bound. */
 extern double __extendsfdf2(float);
 extern int __cmpdf2(double, double);
@@ -8,7 +10,7 @@ extern float __truncdfsf2(double);
 
 /* Returns the alpha (0 to 255) of a list entry, fading with its scaled vertical distance from
    the full-strength position towards the fade edge, and capped at the given maximum. */
-int ComputeListEntryAlpha(void *unused, int max_alpha, float fade_edge, float entry_y, float full_y, float distance_scale)
+int item_list_get_alpha(UiItemList *unused, int max_alpha, float fade_edge, float entry_y, float full_y, float distance_scale)
 {
     double distance = __extendsfdf2(full_y - entry_y);
     float scaled;

@@ -1,0 +1,25 @@
+#ifndef PVARS_POP_TARGET_H
+#define PVARS_POP_TARGET_H
+
+#include "structs/moby_blocks.h"
+
+/*
+ * Class 4819.
+ * Its update: pop_target_update.
+ */
+typedef struct PopTargetVars {
+    /* 0x00 */ MobyBlocks blocks;
+    /* 0x20 */ TargetInfo info;
+    /* 0x50 */ u8 pad_50[0x10];
+    /* 0x60 */ f32 unk_60[4];
+    /* 0x70 */ u8 pad_70[0x30];
+    /* 0xA0 */ s32 unk_A0;
+    /* 0xA4 */ void *unk_A4;
+    /* 0xA8 */ u8 pad_A8[0x4];
+    /* 0xAC */ s32 unk_AC;
+    /* 0xB0 */ u8 pad_B0[0x10];
+} PopTargetVars;
+
+typedef char PopTargetVarsSizeCheck[(sizeof(PopTargetVars) == 0xC0) ? 1 : -1];
+
+#endif /* PVARS_POP_TARGET_H */

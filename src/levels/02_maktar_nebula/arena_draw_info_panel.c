@@ -83,7 +83,7 @@ void arena_draw_info_panel(Moby *actor) {
     } else {
         text = (char *)GetLocalizedString(0x2F62);
         msg = (char *)GetLocalizedString(0x2F5E);
-        sprintf(lineBuf, g_str_arena_panel_format, text, state->unk_110, msg);
+        sprintf(lineBuf, g_str_arena_panel_format, text, state->score, msg);
         text_draw_window_large(rect, g_arena_info_large_window_id, lineBuf, func_001157AC(lineBuf));
     }
     text = (char *)GetLocalizedString(0x2F47);

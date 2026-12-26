@@ -21,14 +21,14 @@ void endako_boss_start_area_objects_pal(Moby *entity) {
     u16 *id_ptr;
     u8 *record;
 
-    part_start_record_effect_by_index(state->unk_58, state->unk_5C);
+    part_start_record_effect_by_index(*(s32 *)&state->aim.position[2], *(s32 *)&state->aim.position[3]);
     g_status_flag_b[0x04] = 1;
     g_status_flag_b[0x3C] = 1;
     help_unlock_entry(13);
     moby_handle_request_slot_state(13);
-    for (id_ptr = (u16 *)g_entity_id_lists[state->unk_80];
-         (state->unk_80 & 0xFF) != 0xFF && state->unk_80 <= g_object_group_count[0] &&
-         id_ptr != 0 && ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == (u16 *)g_entity_id_lists[state->unk_80]);
+    for (id_ptr = (u16 *)g_entity_id_lists[*(s32 *)((u8 *)state + 0x80)];
+         (*(s32 *)((u8 *)state + 0x80) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0x80) <= g_object_group_count[0] &&
+         id_ptr != 0 && ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == (u16 *)g_entity_id_lists[*(s32 *)((u8 *)state + 0x80)]);
          id_ptr++) {
         record = g_moby_record_base + ((*id_ptr & 0x7FFF) << 8);
         if (record == 0)
@@ -67,7 +67,7 @@ void endako_boss_update_helpers_pal(Moby *entity) {
     endako_wake_objects_low_counters(entity);
     endako_boss_update_attachment(entity);
     if (entity->behavior >= 2)
-        func_2FD088(5, 0, state->ratio / func_2F0148(state->unk_24));
+        func_2FD088(5, 0, state->info.health / func_2F0148(state->info.max_health));
     if (state->unk_3BC != 0)
         func_2E77F0(endako_boss_draw_target_markers, entity);
     if (entity->in_view != 0)

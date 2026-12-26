@@ -1,34 +1,10 @@
 #include "names.h"
 /* func_PAL_L11_00450AA8, the PAL copy of func_L11_0044AFC8: the same C, where rename func_L11_0044BD68 becomes func_PAL_L11_00451848; rename func_002A7470 becomes func_PAL_002A7E68; rename func_L02_00333438 becomes func_PAL_L02_00335630; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002B5278 becomes func_PAL_002B5E30; rename func_L11_0044C850 becomes func_PAL_L11_00452330; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L02_00333480 becomes func_PAL_L02_00335678; rename func_002B50E0 becomes func_PAL_002B5C98; rename func_L11_00340500 becomes func_PAL_L11_00342578; rename func_L02_003FC248 becomes func_PAL_L02_004009A0; rename func_L11_0044C4F0 becomes func_PAL_L11_00451FD0. */
 #include "common.h"
+#include "pvars/smasher_robot.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmasherRobotPalVars {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ u8 unk_34;
-    /* 0x35 */ u8 pad_35[0xF7];
-    /* 0x12C */ f32 unk_12C;
-    /* 0x130 */ u8 pad_130[0x78];
-    /* 0x1A8 */ s32 unk_1A8;
-    /* 0x1AC */ u8 pad_1AC[0x84];
-    /* 0x230 */ f32 unk_230[4];
-    /* 0x240 */ u8 pad_240[0x240];
-    /* 0x480 */ f32 unk_480[4];
-    /* 0x490 */ void *unk_490;
-    /* 0x494 */ f32 speed;
-    /* 0x498 */ u8 pad_498[0x14];
-    /* 0x4AC */ f32 unk_4AC;
-    /* 0x4B0 */ s32 unk_4B0;
-    /* 0x4B4 */ u8 pad_4B4[0x16];
-    /* 0x4CA */ s16 unk_4CA;
-    /* 0x4CC */ s16 unk_4CC;
-    /* 0x4CE */ s16 sub_state;
-    /* 0x4D0 */ s16 unk_4D0;
-    /* 0x4D2 */ s16 unk_4D2;
-} SmasherRobotPalVars;
 
 extern int g_enemy_ai_frozen;
 extern void smasher_robot_update_aim_and_init_pal(char *);
@@ -80,7 +56,7 @@ void smasher_robot_update_pal(Moby *object)
 {
     float target[4], direction[4], matrix[16];
     int collision_flags;
-    SmasherRobotPalVars *state = object->pvars;
+    SmasherRobotVars *state = object->pvars;
     char *position, *waypoint;
     float angle, difference, distance, frame, scale;
     int result, i;
@@ -92,7 +68,7 @@ void smasher_robot_update_pal(Moby *object)
     if (object->state == 1) return;
     if (state->unk_4D2 && !g_enemy_ai_frozen) return;
     if (state->unk_4CA == 0) {
-        *(int *)&state->unk_490 = 0;
+        state->unk_490 = 0;
         if (object->behavior == 4) {
             moby_set_state(object, 4, 2);
             if (math_random_int_below(2)) {
@@ -100,7 +76,7 @@ void smasher_robot_update_pal(Moby *object)
             } else if (object->next_seq != 3) anim_start_blended_pal(object, 3, 0, 8);
         }
     }
-    if (state->unk_490) *(VecQuad *)target = *(VecQuad *)(((char *)state->unk_490) + 0x10);
+    if ((void *)state->unk_490) *(VecQuad *)target = *(VecQuad *)(((char *)(void *)state->unk_490) + 0x10);
     else *(VecQuad *)target = *(VecQuad *)&g_hero.motion;
     if (state->unk_4D2) {
         FastVecSub(direction, target, object->position);
@@ -138,7 +114,7 @@ void smasher_robot_update_pal(Moby *object)
             } else if (object->next_seq != 5) anim_start_blended_pal(object,5,0,8);
         }
         if (difference > 2.792527198791504f) smasher_robot_start_turn_around(object);
-        waypoint = (char *)state + 0x470;
+        waypoint = ((char *)state->unk_470);
         if (object->unk_BC == 0 && vec_distance_xy(position, waypoint) < 0.5f) object->unk_BC = 1;
         else if (state->unk_4D2) moby_aim_at_target_offset_pal(object,waypoint);
         else moby_l01_turn_toward_target_pal(object,waypoint);
@@ -206,9 +182,9 @@ void smasher_robot_update_pal(Moby *object)
         frame=moby_get_anim_value(object);
         if (object->seq==11) {
             if (19.0f<=frame && frame<=25.0f) {
-                coll_test_hit_at_bone(object,0,0.35f,(float)state->unk_34,0x10001,1.0f,0,1,0);
-                coll_test_hit_at_bone(object,1,0.15f,(float)state->unk_34,0x10001,1.0f,0,1,0);
-                coll_test_hit_at_bone(object,2,0.15f,(float)state->unk_34,0x10001,1.0f,0,1,0);
+                coll_test_hit_at_bone(object,0,0.35f,(float)state->info.damage,0x10001,1.0f,0,1,0);
+                coll_test_hit_at_bone(object,1,0.15f,(float)state->info.damage,0x10001,1.0f,0,1,0);
+                coll_test_hit_at_bone(object,2,0.15f,(float)state->info.damage,0x10001,1.0f,0,1,0);
             }
         }
         if (object->seq==11 && 17.0f<=frame && frame<=25.0f) {
@@ -223,7 +199,7 @@ void smasher_robot_update_pal(Moby *object)
         if (object->anim_flags&MOBY_ANIM_ENDED) moby_set_state(object,7,-1);
         break;
     case 10:
-        result=moby_dispatch_action_by_kind(object,(char *)state+0x50);
+        result=moby_dispatch_action_by_kind(object,&state->reaction.fade.timer);
         if (object->seq==15) {
             if (!math_random_int_below(30) || (result&1)) {
                 if (moby_get_anim_value(object)<15.0f && state->unk_4D2 && !math_random_int_below(2)) moby_set_state(object,11,-1);
@@ -233,10 +209,10 @@ void smasher_robot_update_pal(Moby *object)
         break;
     case 11:
         if (flag_set_first_pending(object)) {
-            FastVecSub((char *)state+0x1A0,arena_get_center_point((int)object->parent),position);
-            state->unk_1A8=0;
+            FastVecSub(state->move.velocity,arena_get_center_point((int)object->parent),position);
+            *(s32 *)&state->move.velocity[2]=0;
             scale=math_random_float_range(3.0f,5.0f);
-            vec_scale_to_length((char *)state+0x1A0,(char *)state+0x1A0,scale*0.020000001f);
+            vec_scale_to_length(state->move.velocity,state->move.velocity,scale*0.020000001f);
             if (object->next_seq!=17) anim_start_blended_pal(object,17,0,25);
             state->unk_4D2=0;
             rotation = state->unk_480;
@@ -247,8 +223,8 @@ void smasher_robot_update_pal(Moby *object)
             mat_get_euler_angles(matrix,object->rot);
             object->flags&=~MOBY_IS_TARGET;
         }
-        *(float *)&state->unk_1A8-=state->unk_12C;
-        hero_set_control_motion_and_step(object,(char *)state+0x1A0);
+        state->move.velocity[2]-=state->move.gravity;
+        hero_set_control_motion_and_step(object,state->move.velocity);
         FastVecScale(state->unk_480,state->unk_480,0.98f);
         scale=object->scale*0.0009765625f;
         collision_flags=6;

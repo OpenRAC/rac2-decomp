@@ -3,18 +3,9 @@
    spin becomes 37 frames (46 becomes 38, 1/45 becomes 1/37), the rotation rates scale by 6/5 and
    ref_L22_003FC870_01 by 1.2. */
 #include "common.h"
+#include "pvars/spin_shrink.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinShrinkUpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0xA];
-    /* 0x2A */ s16 unk_2A;
-    /* 0x2C */ u8 pad_2C[0x18];
-    /* 0x44 */ f32 dist;
-} SpinShrinkUpdateVars;
 
 extern f32 fast_vec_dist(void *, void *);
 extern void gravity_get_up_direction(void *, void *, int);
@@ -46,7 +37,7 @@ extern void part_emit_spray_burst_pal(void *, void *, int, int);
 
 /* Updates a spinning-and-shrinking effect moby: spins and scales its matrix, sprays sparks, follows the hero or its target, and occasionally nudges itself out of walls (PAL: 50 Hz timings). */
 void spin_shrink_update_pal(Moby *obj) {
-    SpinShrinkUpdateVars *ctl = obj->pvars;
+    SpinShrinkVars *ctl = obj->pvars;
     f32 dist;
     int i;
     u8 *basis;
@@ -135,7 +126,7 @@ void spin_shrink_update_pal(Moby *obj) {
     }
     if (obj->state_time < 65535) (obj->state_time)++;
     else obj->state_time = 0;
-    if (ctl->unk_2A != 0 && (obj->state_time & 31) == 0) {
+    if (ctl->staggered != 0 && (obj->state_time & 31) == 0) {
         FastVecScale(rot, ctl->unk_10, 6.0f);
         FastVecScale(scratch.collision.mat, ctl->unk_10, -3.0f);
         FastVecAdd(rot, rot, obj->position);
@@ -152,7 +143,7 @@ void spin_shrink_update_pal(Moby *obj) {
             FastVecAdd(scratch.collision.start, scratch.collision.start, obj->position);
             FastVecAdd(scratch.collision.end, scratch.collision.end, obj->position);
             if (CollLine(scratch.collision.end, scratch.collision.start, 0x12, 0, 0)) qcopy(obj->position, ref_L22_003FC870_08);
-            ctl->unk_2A = 0;
+            ctl->staggered = 0;
         }
     }
 }

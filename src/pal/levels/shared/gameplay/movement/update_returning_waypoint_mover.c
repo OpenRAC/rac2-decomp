@@ -1,20 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/returning_waypoint_mover.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateReturningWaypointMoverVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ u8 pad_68[0x4];
-    /* 0x6C */ s32 sound;
-    /* 0x70 */ u8 pad_70[0x10];
-    /* 0x80 */ f32 unk_80[4];
-} UpdateReturningWaypointMoverVars;
 
 extern char g_sound_state[];
 extern char g_str_object_debug_state[];
@@ -45,7 +35,7 @@ void UpdateReturningWaypointMover_pal(Moby *object)
     float old_rotation[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     char *slot;
-    UpdateReturningWaypointMoverVars *state = object->pvars;
+    ReturningWaypointMoverVars *state = object->pvars;
     qcopy(old_position, object->position);
     qcopy(old_rotation, object->rot);
     switch (*(u8 *)((u8 *)object + 0x20)) {

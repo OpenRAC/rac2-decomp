@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pvars/ant_ring.h"
+#include "pvars/attached_effect.h"
+#include "pvars/projectile3.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -16,12 +19,6 @@ typedef struct EndakoObjectStoreVars {
     /* 0x00 */ u8 pad_00[0xA0];
     /* 0xA0 */ s32 mode;
 } EndakoObjectStoreVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct AttachedEffectVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-} AttachedEffectVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BreakOnVars {
@@ -71,11 +68,6 @@ extern void func_2B8510(s32 a0);
 extern void func_313378(s32 a0);
 extern void func_359FD0(char *a0, char *a1);
 extern void func_30D710(s32 a0, s32 a1);
-
-
-
-
-
 
 /* func_L03_003C6208 is defined in L03_003C6208-g8.c. */
 
@@ -136,7 +128,6 @@ void object_store_mode_release(Moby *moby, s32 mode)
 
 /* func_L03_003CA938 lives in the -G8 sibling L03_00399230-g8.c. */
 
-
 /* func_L03_003CAD78 is defined in L03_003CAD78-g8.c. */
 
 /* func_L03_003CB398 is defined in L03_003CB398-g8.c. */
@@ -149,25 +140,25 @@ void object_store_mode_release(Moby *moby, s32 mode)
 void ant_ring_update(char *moby)
 {
     Moby *self = moby;
-    char *vars = self->pvars;
+    AntRingVars *vars = self->pvars;
 
     switch (self->state) {
     case 0:
         func_31B920(self, 1, -1);
-        *(f32 *)(vars + 4) = func_31BAE8(60.0f, 90.0f) * 0.000290888245f;
-        *(s32 *)(vars + 8) = -1;
+        vars->unk_04 = func_31BAE8(60.0f, 90.0f) * 0.000290888245f;
+        vars->sound = -1;
         break;
     case 1: {
-        s32 active = *(s32 *)vars;
+        s32 active = vars->active;
 
         if (active != 0) {
-            char *sound_slot = g_sound_l03_slot_table + *(s32 *)(vars + 8) * 0x70;
+            char *sound_slot = g_sound_l03_slot_table + vars->sound * 0x70;
 
             if (*(char **)(sound_slot + 0x88) != self || *(u8 *)(sound_slot + 0x74) == 0)
-                *(s32 *)(vars + 8) = func_360A80(0, 4, self);
+                vars->sound = func_360A80(0, 4, self);
         }
         self->rot[2] = func_2F0000(self->rot[2],
-            *(f32 *)(vars + 4));
+            vars->unk_04);
         break;
     }
     }
@@ -192,7 +183,7 @@ void attached_effect_update(Moby *moby)
 
     switch (moby->state) {
     case 0:
-        vars->unk_5C |= 1;
+        vars->unk_05C |= 1;
         func_32C010(moby, (char *)vars + 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         moby_set_state(moby, 1, -1);
         break;
@@ -237,7 +228,6 @@ void break_on_hit_update(Moby *moby)
 /* func_L03_003D1548 is in L03_003D1548-g8.c. */
 
 /* func_L03_003D19C8 is in L03_003D19C8-g8.c. */
-
 
 /* Ends a scripted scene: restores the linked object so it shows and can be hit again. */
 void object_restore_linked_after_scene(Moby *moby)
@@ -293,7 +283,6 @@ void console_remote_view_cleanup(char *moby)
 
 /* func_L03_003D2518 is defined in L03_003D2518.c. */
 
-
 /* Spawns object class 0xB1B owned by `owner` and fills its 0x10E state record. */
 extern void func_002A0F48(void *);
 
@@ -305,7 +294,7 @@ u8 *object_spawn_and_init(char *owner, void *position, void *velocity, void *sec
                         u8 a, u8 b, u8 c, f32 x, f32 y, f32 z)
 {
     Moby *object;
-    u8 *pvars;
+    Projectile3Vars *pvars;
 
     object = CreateMoby(0xB1B /* moby class 2843 */);
     if (object != 0) {
@@ -316,15 +305,15 @@ u8 *object_spawn_and_init(char *owner, void *position, void *velocity, void *sec
         object->state = 0;
         pvars = object->pvars;
         qcopy(pvars, velocity);
-        qcopy(pvars + 0x10, second_velocity);
-        *(f32 *)(pvars + 0x64) = z;
-        pvars[0x75] = a;
-        pvars[0x76] = b;
-        pvars[0x77] = c;
-        pvars[0x78] = c;
-        *(f32 *)(pvars + 0x68) = y;
-        *(f32 *)(pvars + 0x6C) = x;
-        *(s32 *)(pvars + 0x70) = 0x10E;
+        qcopy(pvars->unk_10, second_velocity);
+        pvars->approach_rate = z;
+        pvars->count_min = a;
+        pvars->count_max = b;
+        pvars->interval = c;
+        pvars->unk_78 = c;
+        pvars->unk_68 = y;
+        pvars->damage = x;
+        pvars->unk_70 = 0x10E;
         func_002A0F48(object);
     }
     return object;

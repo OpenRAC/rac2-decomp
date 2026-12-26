@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/in.h"
 #include "structs/moby.h"
 
 extern double g_fade_in_param_c __attribute__((sda));
@@ -11,14 +12,14 @@ extern void func_333240(void *, void *, void *, void *, int, int, int, int, int,
 
 /* Updates a simple object that waits, then fades in and out while it is active (PAL). */
 void fade_in_update_pal(Moby *obj) {
-    unsigned char *vars = obj->pvars;
+    InVars *vars = obj->pvars;
 
     switch (obj->state) {
     case 0:
         func_3248E0(obj, 1, -1);
         break;
     case 1:
-        if (func_326C70(obj, 0x04010000, 0) != 0 && *(int *)vars == 0)
+        if (func_326C70(obj, 0x04010000, 0) != 0 && vars->unk_00 == 0)
             func_3248E0(obj, 2, -1);
         obj->hit_slot = MOBY_NO_HIT;
         break;

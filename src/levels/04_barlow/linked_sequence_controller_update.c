@@ -1,22 +1,8 @@
 #include "common.h"
+#include "pvars/barlow_linked_sequence.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowLinkedSequenceVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x48];
-    /* 0x70 */ s32 cuboid_index;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-} BarlowLinkedSequenceVars;
 
 typedef struct {
     char pad[0x284];
@@ -112,7 +98,7 @@ void linked_sequence_controller_update(Moby *moby)
                 for (i = 0; i < 14; i++) {
                     Moby *part_a;
                     char *part_vars;
-                    int part_id = *(int *)((char *)vars + 0x20 + i * 4);
+                    int part_id = *(int *)(((char *)&vars->unk_20) + i * 4);
 
                     if (part_id != -1) {
                         part_a = moby_table + (part_id << 8);

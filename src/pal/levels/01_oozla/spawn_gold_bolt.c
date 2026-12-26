@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/gold_bolt4688.h"
 #include "structs/moby.h"
 extern f32 math_random_angle(void);
 extern u32 g_pHeroMoby[];
@@ -13,7 +14,7 @@ extern void gold_bolt_glow_init_pal(void *a0);
  * Adapted from the state 0 of RAC1's gold_bolt_update (GPL-3.0). */
 void *SpawnGoldBolt_pal(void *position, void *owner_a, void *owner_b, void *owner_c) {
     Moby *moby;
-    u8 *vars;
+    GoldBolt4688Vars *vars;
     f32 value, spin_x, spin_y, spin_z;
 
     moby = (u8 *)CreateMoby(0x1250);
@@ -24,10 +25,10 @@ void *SpawnGoldBolt_pal(void *position, void *owner_a, void *owner_b, void *owne
         moby->draw_dist = 0x5A;
         moby->update_dist = 0x40;
         moby->in_view = 1;
-        *(u32 *)vars = (u32)owner_a;
-        qcopy(vars + 0x10, moby->position);
+        vars->owner_a = (u32)owner_a;
+        qcopy(vars->unk_10, moby->position);
         value = moby->rot[2];
-        *(f32 *)(vars + 0x1C) = value;
+        vars->unk_10[3] = value;
         value = math_random_angle();
         moby->rot[0] = value;
         value = math_random_angle();
@@ -39,11 +40,11 @@ void *SpawnGoldBolt_pal(void *position, void *owner_a, void *owner_b, void *owne
         spin_y = g_spin_rate_y;
         spin_z = g_spin_rate_z;
         moby->rot[3] = value;
-        *(u32 *)(vars + 8) = (u32)owner_c;
-        *(u32 *)(vars + 4) = (u32)owner_b;
-        *(f32 *)(vars + 0x68) = spin_x * 0.0003490659f;
-        *(f32 *)(vars + 0x64) = spin_y * 0.0003490659f;
-        *(f32 *)(vars + 0x60) = spin_z * 0.0003490659f;
+        vars->owner_c = (u32)owner_c;
+        vars->owner_b = (u32)owner_b;
+        vars->unk_68 = spin_x * 0.0003490659f;
+        vars->unk_64 = spin_y * 0.0003490659f;
+        vars->unk_60 = spin_z * 0.0003490659f;
         moby->state = 1;
         gold_bolt_glow_init_pal(moby);
     }

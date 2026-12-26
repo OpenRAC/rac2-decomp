@@ -29,14 +29,14 @@ void flying_enemy_update_states(Moby *obj) {
     FlyingEnemyVars *ctx = obj->pvars;
     if (state == 0) {
         obj->draw_dist=80; obj->update_dist=255; obj->flags|=MOBY_OWN_MATRIX;
-        ctx->unk_150=5; ctx->unk_188=3;
-        ctx->unk_17C=0.15f; ctx->unk_170=0.5f; ctx->unk_174=0.5f;
-        if (ctx->unk_24==0) { ctx->unk_24=1; ctx->unk_20=1.0f; }
-        ctx->unk_88|=5;
-        ctx->unk_84=0.5f; ctx->unk_54=-7.0f; ctx->unk_50=7.0f;
-        ctx->unk_58=0.4f; ctx->unk_5C=0.4f;
-        ctx->unk_60=1.5707964897155762f;
-        ctx->unk_80=1.5533431768417358f;
+        ctx->reaction.state=5; ctx->reaction.behavior=3;
+        ctx->reaction.bounce=0.15f; ctx->reaction.radius=0.5f; ctx->reaction.height=0.5f;
+        if (ctx->info.max_health==0) { ctx->info.max_health=1; ctx->info.health=1.0f; }
+        ctx->move.flags|=5;
+        ctx->move.arrive_distance=0.5f; ctx->move.clearance=-7.0f; ctx->move.radius=7.0f;
+        ctx->move.max_step_up=0.4f; ctx->move.max_step_down=0.4f;
+        ctx->move.max_slope=1.5707964897155762f;
+        ctx->move.walk_angle=1.5533431768417358f;
         moby_set_controller_speed_limits(obj,0.006666666828095913f,0.20000001788139343f,0.0017453294713050127f,0.20943954586982727f);
         ctx->unk_288=0; ctx->unk_28C=1; obj->collision=0;
         obj->flags=(obj->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;
@@ -45,7 +45,7 @@ void flying_enemy_update_states(Moby *obj) {
         if (!g_space_ship_owner_moby) goto finish;
         moby_set_state(obj,6,4);
         if (math_random_int_below(2)) {
-            ctx->unk_178=0;
+            ctx->reaction.flags=0;
             obj->flags=(obj->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
             obj->collision=*(int *)((u8 *)((char *)obj->pclass) + 0x10);
             lane_pick_random_point_away_from_ship(obj->position,1,7.2f);
@@ -75,7 +75,7 @@ void flying_enemy_update_states(Moby *obj) {
 respawn:
                 if (g_flying_enemy_spawn_count<16 && !g_flying_enemy_spawn_blocked) {
                     g_flying_enemy_spawn_count++;
-                    ctx->unk_178=0;
+                    ctx->reaction.flags=0;
                     obj->flags=(obj->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
                     obj->collision=*(int *)((u8 *)((char *)obj->pclass) + 0x10);
                     qcopy(obj->position,g_flying_enemy_home_point);
@@ -89,7 +89,7 @@ respawn:
 finish:
     if (obj->state!=6) {
         obj->scale=*(float *)((u8 *)((char *)obj->pclass) + 0x24)*0.4f;
-        moby_apply_damage_to_object(obj,(char *)ctx+0x140,0);
+        moby_apply_damage_to_object(obj,&ctx->reaction.fade.timer,0);
         gravity_get_up_direction(obj->position,ctx->unk_290,0);
         vec_negate_and_forward(obj->rot_rows,ctx->unk_290,0);
     }

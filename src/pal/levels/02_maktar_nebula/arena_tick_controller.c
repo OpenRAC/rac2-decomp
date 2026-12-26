@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
 
 
@@ -11,12 +12,12 @@ extern u8 g_game_flag_table[];
 /* Ticks the arena controller's frame counter and timer and, once it is past state 1, registers the stage draw callback (PAL). */
 void arena_tick_controller_pal(char *moby) {
     Moby *self = moby;
-    char *vars = self->pvars;
+    MaktarNebulaArenaVars *vars = self->pvars;
     u16 timer = self->state_time;
 
     if (timer <= 0xFFFE)
         self->state_time = timer + 1;
-    fast_dec_word_timer(vars + 0xE4);
+    fast_dec_word_timer(&vars->unk_0E4);
     if (self->state > 1)
         gfx_add_draw_callback_third(g_stage_draw_callback, self);
     module_l00_call_handler_2();

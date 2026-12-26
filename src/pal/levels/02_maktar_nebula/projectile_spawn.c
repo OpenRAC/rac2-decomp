@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/beam_endpoint_and_particles.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -24,7 +25,7 @@ extern float g_projectile_range __attribute__((sda));
 /* Creates a projectile moby at the given position, flying along the direction, and plays its launch sound. (PAL: 50 Hz speed scale) */
 u8 *projectile_l02_spawn_pal(u8 *position, int target_id, u8 *direction, float damage) {
     Moby *projectile = CreateMoby(0xD08);
-    u8 *vars;
+    BeamEndpointAndParticlesVars *vars;
     int frame_count;
     float step;
 
@@ -33,20 +34,20 @@ u8 *projectile_l02_spawn_pal(u8 *position, int target_id, u8 *direction, float d
         projectile->update_dist = 0xFF;
         step = g_projectile_l02_speed * 0.020000001f;
         vars = projectile->pvars;
-        *(float *)(vars + 0x64) = damage;
-        vec_scale_to_length(vars + 0x40, direction, step);
+        vars->speed = damage;
+        vec_scale_to_length(vars->unk_40, direction, step);
         *(VecQuad *)projectile->position = *(VecQuad *)position;
-        *(VecQuad *)projectile->rot_rows = *(VecQuad *)(vars + 0x40);
+        *(VecQuad *)projectile->rot_rows = *(VecQuad *)vars->unk_40;
         FastVecCross(projectile->rot_rows[1], projectile->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(projectile->rot_rows[1], projectile->rot_rows[1], -1.0f);
         FastVecCross(projectile->rot_rows[2], projectile->rot_rows[1], projectile->rot_rows);
         step = g_projectile_l02_speed * 0.020000001f;
         frame_count = (((int)(FloatToInt(g_projectile_range / step)) * 5 + 2) / 6);
-        *(int *)(vars + 0x58) = frame_count;
-        *(float *)(vars + 0x5C) = 1.0f / IntToFloat(frame_count);
-        *(int *)(vars + 0x50) = target_id;
+        vars->timer = frame_count;
+        vars->unk_5C = 1.0f / IntToFloat(frame_count);
+        *(int *)&vars->owner = target_id;
         projectile->state = 0;
-        *(float *)(vars + 0x60) = g_projectile_start_value;
+        vars->unk_60 = g_projectile_start_value;
         moby_rebuild_frame_from_transform(projectile);
         PlayMobySound(1, 0, projectile);
     }

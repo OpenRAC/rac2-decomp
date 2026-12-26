@@ -66,7 +66,7 @@ int mothership_fire_weapon_pal(Moby *boss, char *target_pos) {
         return 1;
     mothership_turn_joints_pal(boss, 2.0f, 2.0f);
     if (boss->state == 0x10) {
-        int blink_level = state->unk_336;
+        int blink_level = state->blink_level_336;
         if ((boss->state_time & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
             return 1;
         FastVecSub((char *)shot_vel, target_pos, g_mothership_shot_origin);
@@ -75,7 +75,7 @@ int mothership_fire_weapon_pal(Moby *boss, char *target_pos) {
         SpawnExplosion_pal(g_mothership_shot_origin, 0, 2, 3, 2, 2, 0xA, 0, 0.5f, 20.0f, 1, 1, 0, 0);
         snd_start_in_slot(0x1A, 0, 0);
     } else {
-        int blink_level = state->unk_334;
+        int blink_level = state->blink_level_334;
         if ((boss->state_time & ((1 << (9 - blink_level)) - 1)) != ((1 << (9 - blink_level)) - 1))
             return 1;
         FastVecSub((char *)shot_vel, target_pos, g_mothership_aim_direction);

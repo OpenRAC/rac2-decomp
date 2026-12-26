@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/swinging_glow.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwingingGlowUs2Vars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 cuboid_index;
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 glow;
-    /* 0x1C */ f32 unk_1C;
-} SwingingGlowUs2Vars;
 
 /* func_US2_L14_003DFE88, the USA v2.00 copy of func_L14_003DE9B0: case 0 also records the
  * current angle at vars + 0x1C, and case 2 fades the colour by the angle left to turn instead
@@ -37,13 +26,13 @@ extern void euler_rotation_basis(void *, void *);
    pulsing its colour. */
 void swinging_glow_update_us2(Moby *moby) {
     float pivot[4] __attribute__((aligned(16)));
-    SwingingGlowUs2Vars *vars = moby->pvars;
+    SwingingGlowVars *vars = moby->pvars;
     int brightness, fade;
 
     switch ((unsigned char)(s8)moby->state) {
     case 0:
-        if (*(int *)vars >= 0) {
-            vars->unk_10 = g_moby_l14_pool + (*(int *)vars << 8);
+        if (vars->unk_00 >= 0) {
+            vars->unk_10 = g_moby_l14_pool + (vars->unk_00 << 8);
             moby->glow_color = 0x80404040;
             moby->flags |= MOBY_GLOWS;
             vars->unk_14 = 0;
@@ -51,9 +40,9 @@ void swinging_glow_update_us2(Moby *moby) {
             *(int *)&vars->unk_10 = 0;
         }
         if (vars->unk_08) {
-            vars->unk_1C = moby->rot[1];
+            *(f32 *)&vars->unk_1C = moby->rot[1];
         } else {
-            vars->unk_1C = moby->rot[2];
+            *(f32 *)&vars->unk_1C = moby->rot[2];
         }
         moby_set_state(moby, 1, -1);
         break;

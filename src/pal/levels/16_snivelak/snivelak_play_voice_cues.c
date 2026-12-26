@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/snivelak.h"
 #include "structs/moby.h"
 
 extern s32 g_snivelak_attach_rotation __attribute__((sda));
@@ -22,7 +23,7 @@ extern s32 math_random_int_range(s32, s32);
    its tail record. */
 void snivelak_play_voice_cues_pal(Moby *moby)
 {
-    u8 *state;
+    SnivelakVars *state;
     u8 *hero;
     u8 *cues;
 
@@ -40,5 +41,5 @@ void snivelak_play_voice_cues_pal(Moby *moby)
         STUB_printf(g_str_snivelak_voice_debug_b);
         snd_resume_music_stream();
     }
-    fast_dec_word_timer(state + 0x350);
+    fast_dec_word_timer(&state->unk_350);
 }

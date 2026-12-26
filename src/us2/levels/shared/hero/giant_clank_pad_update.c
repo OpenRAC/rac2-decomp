@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_US2_L09_004116E0, the USA v2.00 copy of func_L09_00410200: the same C. */
 #include "common.h"
+#include "pvars/giant_clank_pad.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -59,7 +60,7 @@ void giant_clank_pad_update_us2(Moby *moby)
     float pos[4];
     float vel[4];
     float world_pos[4];
-    int *vars = moby->pvars;
+    GiantClankPadVars *vars = moby->pvars;
     float radius;
     float spin;
     float size;
@@ -89,12 +90,12 @@ void giant_clank_pad_update_us2(Moby *moby)
     switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
-        vars[2] = -1;
+        vars->sound = -1;
         break;
     case 1:
-        sound_slot = VOICE_ROW(vars[2]);
+        sound_slot = VOICE_ROW(vars->sound);
         if ((u8 *)sound_slot->voice.moby != moby || sound_slot->voice.state == VOICE_FREE)
-            vars[2] = PlayMobySound(0, 4, moby);
+            vars->sound = PlayMobySound(0, 4, moby);
         if (g_hero.ground_moby != moby || g_hero.air_frames != 0)
             break;
         if (g_hero.vehicle_mode == HERO_AS_RATCHET) {
@@ -144,7 +145,7 @@ void giant_clank_pad_update_us2(Moby *moby)
             g_game_flag_table[0x87] = 1;
             g_game_flag_table[0x9F] = 1;
         }
-        data_set_small_value_and_refresh(vars[0], 1);
+        data_set_small_value_and_refresh(vars->unk_00, 1);
         break;
     }
     case 5:

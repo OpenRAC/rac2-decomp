@@ -1,33 +1,8 @@
 #include "common.h"
+#include "pvars/rise_fall_moby.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SurfaceGridVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ u8 pad_08[0x2C];
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ u8 pad_38[0x8];
-    /* 0x40 */ s32 surface;
-    /* 0x44 */ s32 cuboid;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ u32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x1C];
-    /* 0x90 */ s32 unk_90;
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ s32 unk_98;
-} SurfaceGridVars;
 
 extern s32 log2dim(s32 value);
 extern char g_default_effect_vector[] __attribute__((sda));
@@ -51,12 +26,10 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
 
 /* func_00302A88 uses the debug profile in 00300618-state.c. */
 
-
-
 /* Resolve the player onto the surface grid and blend their height into it. */
 void surface_grid_update_us2(Moby *object)
 {
-    SurfaceGridVars *state=object->pvars;
+    RiseFallMobyVars *state=object->pvars;
     float center, ceiling, blend;
     int index;
     if (state->unk_98==-1) {

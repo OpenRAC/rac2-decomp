@@ -1,27 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/barlow_hint_npc.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowHintNpcUpdateVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ s32 timer_11C;
-    /* 0x120 */ s32 unk_120;
-} BarlowHintNpcUpdateVars;
 
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 g_request_l04_queue[];
@@ -65,7 +48,7 @@ extern int request_begin_slot(int, int, int, int, unsigned char *);
 /* Per-frame update of Barlow's hint NPC: advances its conversation states and turns toward the hero or a periodically chosen idle target. */
 void barlow_hint_npc_update_us2(Moby *moby) {
     Vec4 target, origin, delta;
-    BarlowHintNpcUpdateVars *vars = moby->pvars;
+    BarlowHintNpcVars *vars = moby->pvars;
     Moby *linked;
     int message;
     f32 rate;
@@ -172,11 +155,11 @@ void barlow_hint_npc_update_us2(Moby *moby) {
         else if (pitch < -0.174532949924469f)
             pitch = -0.174532949924469f;
         vars->pitch = pitch;
-        vars->unk_68 = yaw * 0.6f;
-        vars->unk_E8 = yaw * 0.4f;
+        vars->unk_068 = yaw * 0.6f;
+        vars->unk_0E8 = yaw * 0.4f;
     }
     if (g_unlocked_item_flags)
-        vars->unk_70 = 2.75f;
+        vars->unk_070 = 2.75f;
     moby_update_eased_node(moby, vars, 0, rate, blend);
     moby_update_eased_node(moby, (u8 *)vars + 0x80, 1, rate, blend);
 }

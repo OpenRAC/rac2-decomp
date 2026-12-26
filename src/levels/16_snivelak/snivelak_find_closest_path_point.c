@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/snivelak.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -19,7 +20,7 @@ void snivelak_find_closest_path_point(Moby *moby, u8 *point)
 {
     VecQuad best_point;
     VecQuad work;
-    u32 *vars;
+    SnivelakVars *vars;
     u8 *path;
     s32 next;
     u8 *best_out;
@@ -33,9 +34,9 @@ void snivelak_find_closest_path_point(Moby *moby, u8 *point)
 
     vars = moby->pvars;
     best = 2001.0f;
-    path = *(u8 **)(g_path_l16_table + vars[92]);
+    path = *(u8 **)(g_path_l16_table + (u32)vars->unk_170);
     qcopy(&best_point, point);
-    best_out = (u8 *)vars + 0x200;
+    best_out = ((u8 *)vars->point);
     for (row = 0; row < 8; row = next) {
         count = 0;
         neighbor = g_snivelak_path_neighbor_table.row[row][0];
@@ -49,9 +50,9 @@ void snivelak_find_closest_path_point(Moby *moby, u8 *point)
                 dist = vec_distance_xy(point, &work);
                 if (dist < best) {
                     best = dist;
-                    vars[0x7E] = neighbor;
-                    *(f32 *)((u8 *)vars + 0x1FC) = along;
-                    vars[0x7D] = row;
+                    vars->neighbor_1F8 = neighbor;
+                    vars->along = along;
+                    vars->unk_1F4 = row;
                     qcopy(&best_point, &work);
                 }
             }
@@ -68,7 +69,7 @@ void snivelak_find_closest_path_point(Moby *moby, u8 *point)
 /* Picks which two path points the boss should walk between next when it has moved onto a different part of the path. */
 void snivelak_pick_next_path_segment(Moby *moby)
 {
-    s32 *vars;
+    SnivelakVars *vars;
     s32 mask;
     s32 acc;
     s32 i;
@@ -76,31 +77,31 @@ void snivelak_pick_next_path_segment(Moby *moby)
     s32 neighbor;
 
     vars = moby->pvars;
-    if (vars[0x7D] == vars[0x88] || vars[0x7D] == vars[0x89]) {
-        vars[0x8A] = vars[0x7D];
-        vars[0x8B] = vars[0x7E];
+    if (vars->unk_1F4 == vars->previous_220 || vars->unk_1F4 == vars->previous_224) {
+        vars->neighbor_228 = vars->unk_1F4;
+        vars->previous_22C = vars->neighbor_1F8;
         return;
     }
-    if (vars[0x7E] == vars[0x88] || vars[0x7E] == vars[0x89]) {
-        vars[0x8A] = vars[0x7E];
-        vars[0x8B] = vars[0x7D];
+    if (vars->neighbor_1F8 == vars->previous_220 || vars->neighbor_1F8 == vars->previous_224) {
+        vars->neighbor_228 = vars->neighbor_1F8;
+        vars->previous_22C = vars->unk_1F4;
         return;
     }
-    mask = (1 << vars[0x7D]) | (1 << vars[0x7E]);
+    mask = (1 << vars->unk_1F4) | (1 << vars->neighbor_1F8);
     acc = 0;
     for (;;) {
         for (i = 0; i < 8; i++) {
             if ((mask >> i) & 1) {
                 for (j = 0; j < 4 && (neighbor = g_snivelak_path_neighbor_table.row[i][j]) != -1; j++) {
                     acc |= 1 << neighbor;
-                    if (neighbor == vars[0x88]) {
-                        vars[0x8A] = neighbor;
-                        vars[0x8B] = i;
+                    if (neighbor == vars->previous_220) {
+                        vars->neighbor_228 = neighbor;
+                        vars->previous_22C = i;
                         return;
                     }
-                    if (neighbor == vars[0x89]) {
-                        vars[0x8A] = neighbor;
-                        vars[0x8B] = i;
+                    if (neighbor == vars->previous_224) {
+                        vars->neighbor_228 = neighbor;
+                        vars->previous_22C = i;
                         return;
                     }
                 }

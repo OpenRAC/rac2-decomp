@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/tumbling_fighter.h"
 #include "structs/moby.h"
-#include "pvars/joba_drone.h"
 #include "structs/vector.h"
 typedef struct { s8 b00[0x10]; Vec3f v10; s32 p1c; Vec4f v20; Vec4f v30; } Fr;
 extern f32 g_drone_head_sway_limit __attribute__((sda));
@@ -24,7 +24,7 @@ extern void ref_L11_0043A810_14(s32, void *, f32);
 /* Turns the drone's head to aim at the hero, with a small left-right sway while it fires. */
 void drone_aim_head_at_hero_pal(Moby *moby) {
     Fr joint;
-    JobaDroneVars *vars;
+    TumblingFighterVars *vars;
     s8 *target;
     f32 horiz_dist;
     f32 pitch, heading, heading_diff, heading_clamped, sway_step, new_sway, sway_limit, sway;
@@ -32,7 +32,7 @@ void drone_aim_head_at_hero_pal(Moby *moby) {
 
     vars = moby->pvars;
     ref_L11_0043A810_12(moby, 3, joint.b00);
-    target = &vars->unk_50;
+    target = ((s16 *)vars->aim.position);
     ref_L11_0043A810_06(&joint.v10.x, (s32)target, joint.b00);
     horiz_dist = ref_L11_0043A810_07((s32)target, joint.b00);
     ref_L11_0043A810_05(&joint.v20);

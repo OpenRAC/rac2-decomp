@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spinning_marker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -31,17 +32,17 @@ extern float g_marker_value_speed __attribute__((sda));
 void targetable_marker_update_pal(Moby *object)
 {
     MarkerWorkspace local;
-    float *state=object->pvars;
+    SpinningMarkerVars *state=object->pvars;
     float value;
     int i;
     switch (object->state) { case 1: goto active; case 0: break; case 2: default: goto common; }
 
-        state[0]=1.0f;
-        state[8]=math_random_angle();
-        state[2]=0.5f;
-        state[1]=0.0f;
-        state[0]=1.0f;
-        for(i=3;i>=0;i--) state[i+4]=1.0f;
+        state->unk_00=1.0f;
+        state->unk_20=math_random_angle();
+        state->unk_08=0.5f;
+        state->unk_04=0.0f;
+        state->unk_00=1.0f;
+        for(i=3;i>=0;i--) ((float *)state)[i+4]=1.0f;
         object->update_dist=0xff;
         moby_set_state((unsigned char *)object,1,-1);
         object->in_view=0;
@@ -70,15 +71,15 @@ active:
         }
     }
 common:
-    if (state[0]!=0.0f) {
+    if (state->unk_00!=0.0f) {
         scale_vector(&local.position,object,0.0009765625f);
-        state[8]=FastAddRotations(state[8],g_marker_rotation_speed*0.0003490659f);
-        state[3]+=(g_marker_l13_rise_speed+math_random_signed_float_range(0.25f,0.5f))*0.020000001f;
-        if (state[3]>1.0f) state[3]-=1.0f;
+        state->unk_20=FastAddRotations(state->unk_20,g_marker_rotation_speed*0.0003490659f);
+        state->unk_0C+=(g_marker_l13_rise_speed+math_random_signed_float_range(0.25f,0.5f))*0.020000001f;
+        if (state->unk_0C>1.0f) state->unk_0C-=1.0f;
         for(i=1;i<=2;i++) {
-            value=state[i]+g_marker_value_speed*0.020000001f;
-            state[i]=value;
-            if(value>1.0f) state[i]=value-1.0f;
+            value=((float *)state)[i]+g_marker_value_speed*0.020000001f;
+            ((float *)state)[i]=value;
+            if(value>1.0f) ((float *)state)[i]=value-1.0f;
         }
         gfx_add_draw_callback_first(gfx_draw_pulsing_glow_strip,object);
         ApproachValue(state,1.0f,0.010000001f);

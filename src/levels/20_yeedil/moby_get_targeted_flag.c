@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/yeedil_turret.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -7,13 +8,6 @@ typedef struct YeedilMobyGetVars {
     /* 0x00 */ u8 pad_00[0xAC];
     /* 0xAC */ u32 unk_AC;
 } YeedilMobyGetVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilTurretDeathVars {
-    /* 0x00 */ u8 pad_00[0x1B8];
-    /* 0x1B8 */ s32 voice_index;
-} YeedilTurretDeathVars;
-
 
 extern void moby_set_state(char *, int, int);
 
@@ -85,7 +79,7 @@ void turret_death_burst(Moby *moby) {
         VecQuad q;
         float f[4];
     } offset;
-    YeedilTurretDeathVars *state;
+    YeedilTurretVars *state;
 
     offset.q = 0;
     offset.f[2] = 0.3f;

@@ -70,9 +70,9 @@ void DrawShrinkingMobyRings(Moby *moby)
         half_height=t+0.1f;
         if(moby->state!=7 && moby->state!=8) {
             if(ring_radius<0.65f) {
-                float stretch=ring_radius*1.5384615659713745f;
+                float frame=ring_radius*1.5384615659713745f;
                 *(short *)(g+0x2500)=1;
-                *(float *)((u8 *)g + 0x2024)=stretch;*(float *)((u8 *)g + 0x2020)=stretch;*(float *)((u8 *)g + 0x2028)=2-stretch;
+                *(float *)((u8 *)g + 0x2024)=frame;*(float *)((u8 *)g + 0x2020)=frame;*(float *)((u8 *)g + 0x2028)=2-frame;
             } else *(short *)(g+0x2500)=0;
         }
     }

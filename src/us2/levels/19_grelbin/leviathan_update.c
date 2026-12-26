@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/homing_collectible.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/leviathan.h"
@@ -78,13 +79,13 @@ void leviathan_update_us2(Moby *obj)
     }
     vars=obj->pvars;
     if (obj->flags&0x80) {
-        Moby *child=vars->child;
+        Moby *child=(void *)vars->child;
         if (child) child->flags|=0x80;
     } else {
-        Moby *child=vars->child;
+        Moby *child=(void *)vars->child;
         if (child) child->flags&=0xFF7F;
     }
-    if ((unsigned)(obj->behavior-2)>=2 || g_hero.state.current==HERO_STATE_RIDE || vars->unk_20<=0.0f) {
+    if ((unsigned)(obj->behavior-2)>=2 || g_hero.state.current==HERO_STATE_RIDE || vars->info.health<=0.0f) {
         if (vars->unk_310) { cam_end_override(vars->unk_314); vars->unk_310=0; }
     }
     if (leviathan_update_helper(obj)) {
@@ -114,7 +115,7 @@ void leviathan_update_us2(Moby *obj)
                 if (vars->unk_218<300) vars->unk_218=math_random_int_range(480,600);
             }
         }
-        idle_target=vars->idle_target;
+        idle_target=(void *)vars->aim.moby;
         moby_start_effect_from_entry(obj,fast_arc_tan(*(float *)((u8 *)idle_target + 0x10)-obj->position[0],*(float *)((u8 *)idle_target + 0x14)-obj->position[1]));
         break;
     }
@@ -126,7 +127,7 @@ void leviathan_update_us2(Moby *obj)
         break;
     case 2:
     {
-        char *attack_target;
+        Moby *attack_target;
         if (!vars->unk_310 && g_hero.state.current!=HERO_STATE_RIDE) {
             vars->unk_314=cam_alloc_override_slot(5);
             *(float *)((u8 *)((char *)vars->unk_314) + 0)=10.0f;
@@ -134,8 +135,8 @@ void leviathan_update_us2(Moby *obj)
             *(s32 *)((u8 *)((char *)vars->unk_314) + 0xC)=0;
             vars->unk_310=1;
         }
-        attack_target=vars->idle_target;
-        moby_start_effect_from_entry(obj,fast_arc_tan(*(float *)((u8 *)attack_target + 0x10)-obj->position[0],*(float *)((u8 *)attack_target + 0x14)-obj->position[1]));
+        attack_target=(void *)vars->aim.moby;
+        moby_start_effect_from_entry(obj,fast_arc_tan(attack_target->position[0]-obj->position[0],attack_target->position[1]-obj->position[1]));
         if (obj->state!=4) math_step_value_toward_target(&obj->position[2],(char *)vars+0x2D4,vars->unk_2D0,0.003888888983f,0.003888888983f,0.7000000477f);
         if (obj->state!=4 && obj->state!=11) {
             if (vec_distance_xy(obj->position,(&g_hero.motion))<12.0f) vars->unk_2D0=vars->unk_2D8-10.0f;
@@ -150,17 +151,17 @@ void leviathan_update_us2(Moby *obj)
     }
     case 4:
     {
-        char *dying_target;
-        dying_target=vars->idle_target;
-        moby_start_effect_from_entry(obj,fast_arc_tan(*(float *)((u8 *)dying_target + 0x10)-obj->position[0],*(float *)((u8 *)dying_target + 0x14)-obj->position[1]));
+        Moby *dying_target;
+        dying_target=(void *)vars->aim.moby;
+        moby_start_effect_from_entry(obj,fast_arc_tan(dying_target->position[0]-obj->position[0],dying_target->position[1]-obj->position[1]));
         if (obj->state!=4) math_step_value_toward_target(&obj->position[2],(char *)vars+0x2D4,vars->unk_2D0,0.3888888955f,0.3888888955f,0.7000000477f);
         /* fall through */
     }
     case 3:
         if (obj->anim_flags&2) {SetDeathBits_us2(obj,0,3);DeleteMoby(obj);return;}
     {
-    char *child_state;
-    if (vars->unk_20<=0.0f && math_is_value_within_step_us2(obj,45.0f) && !(g_trigger_active_table.entries[(s16)(flags=(u16)obj->uid)])) {
+    HomingCollectibleVars *child_state;
+    if (vars->info.health<=0.0f && math_is_value_within_step_us2(obj,45.0f) && !(g_trigger_active_table.entries[(s16)(flags=(u16)obj->uid)])) {
         int counts=g_moby_nibble_table[((s16)flags>>1)+(g_current_map_index<<10)];
         if (!((flags&1) ? (counts>>4)&7 : counts&7)) {
             spawned_actor=CreateMoby(0x1266);
@@ -177,12 +178,12 @@ void leviathan_update_us2(Moby *obj)
                 spawned_actor->flags|=0x800;
                 spawned_actor->update_dist=0xFF; spawned_actor->draw_dist=0xFF; spawned_actor->in_view=1;
                 spawned_actor->state=0; spawned_actor->unk_BC=0;
-                qcopy(spawned_actor->position,((char *)vars->child)+0x10);
+                qcopy(spawned_actor->position,((char *)(void *)vars->child)+0x10);
                 spawned_actor->position[2]+=1.0f;
                 func_002A0F48(spawned_actor);hero_copy_field_to_moby(spawned_actor);
-                child_state=spawned_actor->pvars; *(float *)((u8 *)child_state + 0)=0.1f;
+                child_state=spawned_actor->pvars; child_state->unk_00=0.1f;
                 anim_start_blended(spawned_actor,1,0,20);
-                spawned_actor->anim_speed=*(float *)((u8 *)child_state + 0)+*(float *)((u8 *)child_state + 0);spawned_actor->state=2;
+                spawned_actor->anim_speed=child_state->unk_00+child_state->unk_00;spawned_actor->state=2;
             }
         }
     }
@@ -192,7 +193,7 @@ void leviathan_update_us2(Moby *obj)
     switch (obj->state) {
     case 4:
     {
-        char *new_actor;
+        Moby *new_actor;
         if (moby_get_anim_value(obj)>=4.0f && !vars->unk_304 && !obj->seq) {
             char *shake=g_hero_l19_state_block;
             int j;
@@ -201,25 +202,26 @@ void leviathan_update_us2(Moby *obj)
             obj->flags=(obj->flags&0xFFBE)|0x1000;
             obj->collision=obj->pclass->collision;vars->unk_304=1;
             for (j=0;j<5;j++) {
-                char *effect,*src;
+                char *effect;
+                Moby *src;
                 vec_random_direction(vec,0.2833333611f,0.3500000238f);
                 vec[2]=math_fabs(vec[2])*6.5f;
                 if (vec[2]>1.2500001192f) vec[2]=1.2500001192f;
                 FastVecAdd(vec,vec,g_particle_effect_template);
-                src=vars->child;
-                effect=cam_moby_create(src,1,*(s16 *)((u8 *)src + 0xAA),j,src+0x10,src+0xF0,vec,0xFF,180.0f,45.0f);
+                src=(void *)vars->child;
+                effect=cam_moby_create(src,1,src->oclass,j,src->position,src->rot,vec,0xFF,180.0f,45.0f);
                 *(char **)((u8 *)effect + 0x64)=(char *)moby_fade_out_update;
             }
             new_actor=CreateMoby(0x1208);
             if (new_actor) {
-                moby_init_child_from_parent(new_actor,vars->child);
-                *(u16 *)((u8 *)new_actor + 0x32)=(u16)obj->draw_dist;*(u8 *)((u8 *)new_actor + 0x30)=obj->update_dist;
-                other_moby=vars->child;
+                moby_init_child_from_parent(new_actor,(void *)vars->child);
+                new_actor->draw_dist=(u16)obj->draw_dist;new_actor->update_dist=obj->update_dist;
+                other_moby=(void *)vars->child;
                 {
                     int row;
-                    for (row=0;row<4;row++) qcopy_nc(new_actor+0xC0+row*16,other_moby+0xC0+row*16);
+                    for (row=0;row<4;row++) qcopy_nc(((char *)new_actor->rot_rows)+row*16,other_moby+0xC0+row*16);
                 }
-                DeleteMoby(vars->child);vars->child=new_actor;
+                DeleteMoby((void *)vars->child);vars->child=new_actor;
             }
         }
         if (obj->anim_flags&2) {
@@ -253,7 +255,7 @@ void leviathan_update_us2(Moby *obj)
         if (moby_get_anim_value(obj)>17.0f && obj->seq==2) {
             obj->anim_speed=0.5f;gfx_add_draw_callback_first(leviathan_draw_charge_flash,obj);
             if (obj->anim_flags&2) {
-                qcopy(vars->unk_2E0,vars->unk_1F0);
+                qcopy(vars->unk_2E0,vars->aim.position);
                 moby_set_state(obj,8,-1);
                 if (obj->next_seq!=4) anim_start_blended(obj,4,20,20);
             }
@@ -282,7 +284,7 @@ void leviathan_update_us2(Moby *obj)
                 *(u8 *)((u8 *)particle + 2)=*(u8 *)((u8 *)*(char **)((u8 *)g + 0xD4) + 0);
             }
         }
-        make_hit_descriptor(matrix_1,obj,0x10001,g_particle_effect_template,(float)vars->unk_34);
+        make_hit_descriptor(matrix_1,obj,0x10001,g_particle_effect_template,(float)vars->info.damage);
         moby_transform_joint_point(obj,0,matrix_2);
         qcopy(vel,matrix_2+0x30);
         vec_scale_to_length(scratch_vec,matrix_2,0.25f);
@@ -313,8 +315,8 @@ void leviathan_update_us2(Moby *obj)
     case 11:
     {
         Moby *final_target;
-        final_target=vars->idle_target;
-        if (final_target && final_target->oclass== MOBY_CLASS_YETI) moby_start_effect_from_entry(vars->idle_target,fast_arc_tan(obj->position[0]-final_target->position[0],obj->position[1]-final_target->position[1]));
+        final_target=(void *)vars->aim.moby;
+        if (final_target && final_target->oclass== MOBY_CLASS_YETI) moby_start_effect_from_entry((void *)vars->aim.moby,fast_arc_tan(obj->position[0]-final_target->position[0],obj->position[1]-final_target->position[1]));
         if (obj->anim_flags&2) {
             vars->unk_2D0=vars->unk_2D8-4.0f;
             if (vars->unk_2FC!=1 && vars->unk_2F8!=1) {
@@ -328,14 +330,14 @@ void leviathan_update_us2(Moby *obj)
         if (math_is_value_within_step_us2(obj,11.0f) && obj->seq==6) {
             Hero *ctx;
             char *next;
-            char *dead=vars->idle_target;
+            char *dead=(void *)vars->aim.moby;
             --g_active_yeti_count;
             DeleteMoby(dead);
             ctx=&g_hero;
             next=ctx->moby;
-            vars->unk_204=1;
-            vars->idle_target=next;
-            qcopy(vars->unk_1F0,(ctx->motion.near_ground_point));
+            vars->aim.found=1;
+            vars->aim.moby=next;
+            qcopy(vars->aim.position,(ctx->motion.near_ground_point));
         }
         break;
     }

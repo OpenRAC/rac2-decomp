@@ -3,6 +3,7 @@
    becomes 400, D_L00_001AF82C and D_L00_001AF830 are read as ints, and both spawn values take the
    50 Hz scale. */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 
 extern unsigned char g_trail_slot_head __attribute__((sda));
@@ -29,7 +30,7 @@ extern void ref_L00_003B1270_0(int,int,int,void *,int);
    state 2 spawns a particle at the hero when the hero's button word has a bit of D_00138320 set
    (recording it in a new slot when func_L00_003B0DA0 gives one); then hands both slot cursors to
    ref_L00_003B1270_0. */
-void fireboot_weapon_update_pal(char *m)
+void fireboot_weapon_update_pal(Moby *m)
 {
     int stop = 0, result;
     short random;
@@ -43,12 +44,12 @@ void fireboot_weapon_update_pal(char *m)
         else
             node_free_slot(g_trail_slot_tail);
     }
-    switch ((unsigned char)m[0x20]) {
+    switch ((unsigned char)(char)m->state) {
     case 0:
-        m[0x20] = 1;
+        m->state = 1;
         break;
     case 1:
-        m[0x20] = 2;
+        m->state = 2;
         break;
     case 2:
         if (g_pad_pressed_flags & g_hero.items[0].button_mask) {

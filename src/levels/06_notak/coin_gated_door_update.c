@@ -1,27 +1,7 @@
 #include "common.h"
+#include "pvars/coin_gated.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CoinGatedVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 unk_114;
-    /* 0x118 */ s32 unk_118;
-    /* 0x11C */ u8 pad_11C[0x2];
-    /* 0x11E */ u16 unk_11E;
-    /* 0x120 */ s32 unk_120;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ s32 unk_128;
-} CoinGatedVars;
 
 extern char g_request_l06_queue[];
 extern char g_str_coin_door_message[];
@@ -65,7 +45,7 @@ void coin_gated_door_update(Moby *moby)
         else func_35A550(moby,1,-1);
         break;
     case 1:
-        if(func_360F58(((char *)&g_hero.motion),vars->unk_128)) {
+        if(func_360F58(((char *)&g_hero.motion),vars->cuboid_index)) {
             func_36F678(moby);
             func_3335E0(g_request_l06_queue,0x4a);
             func_333728(g_request_l06_queue);
@@ -186,8 +166,8 @@ void coin_gated_door_update(Moby *moby)
         else if(yaw< -1.5707964897155762f) yaw= -1.5707964897155762f;
         if(pitch>0.523598849773407f) pitch=0.523598849773407f;
         else if(pitch< -0.523598849773407f) pitch= -0.523598849773407f;
-        vars->pitch=pitch;vars->unk_68=yaw*0.6f;vars->unk_E8=yaw*0.4f;
+        vars->pitch=pitch;vars->unk_068=yaw*0.6f;vars->unk_0E8=yaw*0.4f;
     }
-    if(g_unlocked_item_flags) vars->unk_70=2.75f;
+    if(g_unlocked_item_flags) vars->unk_070=2.75f;
     joint_step(moby,vars,0,speed,0.3f);joint_step(moby,(char *)vars+0x80,1,speed,0.3f);
 }

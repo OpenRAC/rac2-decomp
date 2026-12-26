@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/barlow_effect_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BarlowEffectEmitterUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ void *child;
-} BarlowEffectEmitterUpdateVars;
 
 extern void FastVecScale(void *, void *, float);
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, int, float, float);
@@ -28,7 +23,7 @@ extern int g_barlow_emitter_pieces_param SDATA(D_L04_001B1850);
 void barlow_effect_emitter_update_pal(Moby *moby)
 {
     Vec4 velocity, lower, upper, min_offset, max_offset;
-    BarlowEffectEmitterUpdateVars *vars = moby->pvars;
+    BarlowEffectEmitterVars *vars = moby->pvars;
     velocity.q = 0;
     velocity.f[0] = -21.5f;
     switch (moby->state) {
@@ -39,7 +34,7 @@ void barlow_effect_emitter_update_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)vars) moby_set_state(moby, 2, -1);
+        if (moby_get_hit(moby, 0x4010000, 0) && !vars->unk_00) moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:

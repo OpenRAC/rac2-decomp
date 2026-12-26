@@ -1,25 +1,8 @@
 #include "common.h"
+#include "pvars/projectile3.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct Projectile3Vars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0x30];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ u8 pad_68[0x4];
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ u8 pad_70[0xC];
-    /* 0x7C */ s32 sound_id;
-} Projectile3Vars;
-
 
 extern void moby_set_state(void *, int, int);
 extern float fast_arc_tan(float, float);
@@ -73,8 +56,8 @@ void projectile_l02_update(Moby *moby)
         random = func_001163B0();
         pvars->unk_60 = 0;
         pvars->sound_id = -1;
-        ((unsigned char *)pvars)[0x74] = random & 1;
-        moby->rot[2] = fast_arc_tan(*(float *)pvars, pvars->unk_04);
+        pvars->unk_74 = random & 1;
+        moby->rot[2] = fast_arc_tan(pvars->unk_00, pvars->unk_04);
         moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), pvars->unk_08);
         euler_rotation_basis(moby->rot_rows, moby->rot);
         matrix_mul_vec3(&tail_point, &tail_point, moby->rot_rows);
@@ -82,15 +65,15 @@ void projectile_l02_update(Moby *moby)
         vec_scale_to_length((char *)&step, (char *)&tail_point, 0.01f);
         qcopy(pvars->unk_20, &tail_point);
         for (i = 0; i < 3; i++) {
-            FastVecAdd((unsigned char *)pvars + 0x30 + i * 16, (unsigned char *)pvars + 0x20 + i * 16, &step);
+            FastVecAdd((unsigned char *)pvars + 0x30 + i * 16, ((unsigned char *)pvars->unk_20) + i * 16, &step);
         }
-        ((unsigned char *)pvars)[0x79] = 2;
+        pvars->unk_79 = 2;
     }
     /* Fall through to the first movement update. */
     case 1: {
         VoicePoolRow *sound_slot;
         int sound_id;
-        moby->rot[2] = fast_arc_tan(*(float *)pvars, pvars->unk_04);
+        moby->rot[2] = fast_arc_tan(pvars->unk_00, pvars->unk_04);
         moby->rot[1] = -fast_arc_tan(vec_length_xy(pvars), pvars->unk_08);
         pvars->unk_60 -= 0.1f;
         if (pvars->unk_60 <= -8.0f) {
@@ -108,7 +91,7 @@ void projectile_l02_update(Moby *moby)
         if (CollLine(&old_position, moby->position, 0, (int)moby->parent, 0)) {
             hit_moby = g_hit_l02_result;
             if (hit_moby) {
-                make_hit_descriptor(hit_packet, moby, 0x10001, pvars, pvars->unk_6C);
+                make_hit_descriptor(hit_packet, moby, 0x10001, pvars, pvars->damage);
                 hit_packet[0x18] = 5;
                 hit_packet[0x19] = 3;
                 *(unsigned short *)(hit_packet + 0x1a) = (u16)moby->oclass;
@@ -127,7 +110,7 @@ void projectile_l02_update(Moby *moby)
             moby->state = 2;
             moby->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
         }
-        if (fast_dec_word_timer((unsigned char *)pvars + 0x70) ||
+        if (fast_dec_word_timer(&pvars->unk_70) ||
             moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
             moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
             moby->position[2] < 2.0f || moby->position[2] > 1021.0f) {
@@ -136,29 +119,29 @@ void projectile_l02_update(Moby *moby)
             qcopy(moby->position, &old_position);
             break;
         }
-        if (!((unsigned char *)pvars)[0x7a]) {
+        if (!pvars->unk_7A) {
             FastVecSub((float *)&step, pvars->unk_10, (float *)pvars);
-            if (pvars->unk_64 < FastVecLength(&step)) {
-                vec_scale_to_length((char *)&step, (char *)&step, pvars->unk_64);
+            if (pvars->approach_rate < FastVecLength(&step)) {
+                vec_scale_to_length((char *)&step, (char *)&step, pvars->approach_rate);
             } else {
-                ((unsigned char *)pvars)[0x7a] = 1;
+                pvars->unk_7A = 1;
             }
             FastVecAdd(pvars, pvars, &step);
         }
-        if (!(unsigned char)((unsigned char *)pvars)[0x77]) {
+        if (!(unsigned char)pvars->interval) {
             SpawnActorPuff(moby);
-            ((unsigned char *)pvars)[0x77] = ((unsigned char *)pvars)[0x78];
+            pvars->interval = pvars->unk_78;
         } else {
-            ((unsigned char *)pvars)[0x77]--;
+            pvars->interval--;
         }
-        if (!(unsigned char)((unsigned char *)pvars)[0x79]) {
+        if (!(unsigned char)pvars->unk_79) {
             for (i = 3; i > 0; i--) {
-                qcopy((unsigned char *)pvars + 0x20 + i * 16, (unsigned char *)pvars + 0x10 + i * 16);
+                qcopy(((unsigned char *)pvars->unk_20) + i * 16, ((unsigned char *)pvars->unk_10) + i * 16);
             }
             qcopy(pvars->unk_20, &tail_point);
-            ((unsigned char *)pvars)[0x79] = 2;
+            pvars->unk_79 = 2;
         } else {
-            ((unsigned char *)pvars)[0x79]--;
+            pvars->unk_79--;
         }
         break;
     }

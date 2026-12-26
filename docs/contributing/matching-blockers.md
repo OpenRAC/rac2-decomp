@@ -1993,7 +1993,7 @@ cse2 or combine loses the integer register. The spelling is the write-side pun,
 `f32 f; *(s32 *)&f = K;`, with the opt-in `-frac2-keep-float-pun-source` (docs/build/compiler-notes.md,
 "Integer words stored into floats"; no GCC release has this rule, and the switch was designed from
 retail's form, so these matches do not show its origin). Results: func_00349D58 28 of 28 places in
-us, pal and us2 in `src/game/ui/display/hud_fade_widget_init.c`; func_0034B2C8 stays a near miss, 6,048 of 6,048 bytes, 12
+us, pal and us2 in `src/game/ui/display/meter_init.c`; func_0034B2C8 stays a near miss, 6,048 of 6,048 bytes, 12
 words differing, 0 of 28: all 16 colours are right, two jal-slot orders remain (its draft header).
 Known issue: the default compiler miscompiles this pun when the reads win FP_REGS (three reads,
 two in a loop, reads across a branch): `lui; mtc1`, no `ori`. The unmodified SDK compiler and the
@@ -4784,7 +4784,7 @@ compiler rejects `-mno-branch-likely`; no compiler change was made.
 
 **Update, 29 October 2026 (pending review):** matched by the tiered-wave series; `func_L07_003F7968` is C in `src/levels/07_siberius/boss_start_move_tier.c` (`-O2 -G32 -Wa,-G32 -ffunction-sections`), placed at 1 US, 1 PAL, 1 US2 places. The measurements above are kept as history.
 
-**Update, 29 October 2026 (pending review):** matched by the tiered-wave series; `func_00133580` is C in `src/core/sound/snd_check_load_in_progress.c` (`-O2 -G8 -ffunction-sections -mno-split-addresses -fno-gcse`), placed at 1 US, 1 PAL, 1 US2 places; `func_00290B48` is C in `src/game/render/gfx_run_filter_over_all_slots.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_00291640` is C in `src/game/render/gfx_run_filter_over_all_slots.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_00291CA8` is C in `src/game/render/gfx_refresh_light_parts.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_0029EFD0` is C in `src/game/ui/menus/menu_are_both_status_flags_set.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_0029FDF0` is C in `src/game/render/dma_moby_textures.c` (`-O2 -G8 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_002B6480` is C in `src/game/gameplay/path_follow_nodes.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US places (PAL and US2 catalogues have no function of this name); `func_002CA790` is C in `src/game/ui/menus/restore_menu_display_state.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US places (PAL and US2 catalogues have no function of this name); `func_002CB510` is C in `src/game/gameplay/rebuild_level_select_availability.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_002FE8D8` is C in `src/game/render/gfx_copy_image_to_gs_blocks.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_003427C0` is C in `src/game/gameplay/compute_list_entry_alpha.c` (`-O2 -G0 -ffunction-sections -frac2-hazard-labels`), placed at 28 US, 28 PAL, 28 US2 places; `func_003462A8` is C in `src/game/gameplay/item_grid_draw_page.c` (`-O2 -G8 -ffunction-sections`), placed at 28 US places (PAL and US2 catalogues have no function of this name); `func_0034AC10` is C in `src/game/ui/display/menu_screen_draw_parts.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places. The measurements above are kept as history.
+**Update, 29 October 2026 (pending review):** matched by the tiered-wave series; `func_00133580` is C in `src/core/sound/snd_check_load_in_progress.c` (`-O2 -G8 -ffunction-sections -mno-split-addresses -fno-gcse`), placed at 1 US, 1 PAL, 1 US2 places; `func_00290B48` is C in `src/game/render/gfx_run_filter_over_all_slots.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_00291640` is C in `src/game/render/gfx_run_filter_over_all_slots.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_00291CA8` is C in `src/game/render/gfx_refresh_light_parts.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_0029EFD0` is C in `src/game/ui/menus/menu_are_both_status_flags_set.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_0029FDF0` is C in `src/game/render/dma_moby_textures.c` (`-O2 -G8 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_002B6480` is C in `src/game/gameplay/path_follow_nodes.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US places (PAL and US2 catalogues have no function of this name); `func_002CA790` is C in `src/game/ui/menus/restore_menu_display_state.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US places (PAL and US2 catalogues have no function of this name); `func_002CB510` is C in `src/game/gameplay/rebuild_level_select_availability.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_002FE8D8` is C in `src/game/render/gfx_copy_image_to_gs_blocks.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places; `func_003427C0` is C in `src/game/gameplay/compute_list_entry_alpha.c` (`-O2 -G0 -ffunction-sections -frac2-hazard-labels`), placed at 28 US, 28 PAL, 28 US2 places; `func_003462A8` is C in `src/game/gameplay/gadget_screen_draw_page.c` (`-O2 -G8 -ffunction-sections`), placed at 28 US places (PAL and US2 catalogues have no function of this name); `func_0034AC10` is C in `src/game/ui/display/item_screen_draw.c` (`-O2 -G0 -ffunction-sections`), placed at 28 US, 28 PAL, 28 US2 places. The measurements above are kept as history.
 
 ## F4, the lock-on tether: closing a slot rotation
 
@@ -5219,7 +5219,7 @@ copied user variables (544), keeping a user-variable source for argument registe
 ### func_002B44C0, func_002859C8 and func_003478F0: matched with opt-in switches (13 November 2026)
 
 All 28 of 28 USA v1.01 places, in `src/game/moby/moby_update_sway.c`, `src/game/ui/display/menu_draw_message_panel.c` and
-`src/game/gameplay/item_grid_menu_draw.c`; switches in compiler-notes.
+`src/game/gameplay/weapon_screen_draw.c`; switches in compiler-notes.
 - `func_002B44C0`: `qcopy_nc` for the offset copy although work[2] is read after it (owner
   ruling, 13 November 2026).
 - `func_002859C8`: the retained draft unchanged.
@@ -5301,7 +5301,7 @@ Other releases were not built.
 
 ### func_0034B2C8: matched with an opt-in sched2 switch (12 November 2026)
 
-28 of 28 USA v1.01 places, `src/game/ui/display/hud_ammo_bolt_init.c` with
+28 of 28 USA v1.01 places, `src/game/ui/display/hud_init.c` with
 `-frac2-keep-float-pun-source -frac2-sched-store-clobbered-first`; the C is the retained draft
 unchanged. The last three words were the order of two PRE copy stores before a call
 (`sw $v1,0x30($sp)` before `sw $s5,0x48($sp)`); the switch puts the call-clobbered source first

@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/space_enemy_and.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobySpawnVars {
-    /* 0x00 */ u8 pad_00[0x1B8];
-    /* 0x1B8 */ s32 unk_1B8;
-} MobySpawnVars;
 
 extern int g_current_map_index;
 extern char *moby_get_motion_data(char *object);
@@ -18,7 +13,7 @@ extern int snd_play_from_class_bank(int, int, char *, int);
  * loads the constant once and copies it into the two argument registers. */
 void moby_spawn_effect_once_pal(Moby *obj)
 {
-    MobySpawnVars *s1 = obj->pvars;
+    SpaceEnemyAndVars *s1 = obj->pvars;
     char *r;
 
     r = moby_get_motion_data(obj);

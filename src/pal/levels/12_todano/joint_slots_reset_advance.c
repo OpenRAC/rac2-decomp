@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "pvars/mutant_squirrel.h"
 #include "structs/moby.h"
 extern u8 g_hero_prev_position[];
 extern u8 g_hero_l12_state_records[];
@@ -29,16 +30,16 @@ extern s32 point_in_path_xy(void *, void *, s32);
 
 /* Resets the measured slot state and re-arms the primitive. */
 void joint_slots_reset_advance_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    MutantSquirrelVars *vars = moby->pvars;
     u16 counter;
 
-    gfx_update_color_fade_pal(moby, vars + 0x50);
-    FastDecTimer(vars + 0x360);
-    FastDecTimer(vars + 0x362);
+    gfx_update_color_fade_pal(moby, (u8 *)vars + 0x50);
+    FastDecTimer(&vars->unk_360);
+    FastDecTimer(&vars->unk_362);
     counter = moby->state_time;
     if (counter <= 0xFFFE)
         moby->state_time = counter + 1;
-    moby_update_eased_node(moby, vars + 0x240, 1, 0.0432f, 0.43200004f);
-    moby_update_eased_node(moby, vars + 0x2C0, 0, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, (u8 *)vars + 0x240, 1, 0.0432f, 0.43200004f);
+    moby_update_eased_node(moby, (u8 *)vars + 0x2C0, 0, 0.0432f, 0.43200004f);
 }
 

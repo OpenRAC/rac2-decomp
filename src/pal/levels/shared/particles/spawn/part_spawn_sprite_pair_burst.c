@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L05_0041EC50, the PAL copy of func_L05_00419F10: the same C, where the speed scale becomes 0.02, the sprite lifetime 50 and the sprite gravity is scaled by 1.44. */
 #include "common.h"
+#include "pvars/feltzin_projectile.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -35,7 +36,7 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, Moby *ow
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
     up[3] = 1.0f;
-    if (*(int *)(owner->pvars + 0x30)) {
+    if (((FeltzinProjectileVars *)owner->pvars)->unk_30) {
         g_sprite_burst_speed_min = 0.1f;
         g_sprite_burst_speed_max = 6.0f;
         g_sprite_burst_lift_min = 2.0f;

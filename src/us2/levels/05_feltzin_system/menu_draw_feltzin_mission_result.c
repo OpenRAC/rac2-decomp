@@ -34,7 +34,7 @@ extern s32 D_L05_001B13F8_gp[][3] SDATA(D_L05_001B13F8);
 extern f32 IntToFloat(s32);
 extern s32 FloatToInt(f32);
 extern u32 FastTweenColor(u32, u32, f32);
-extern void *table_find_by_id(void *, s32);
+extern void *image_table_find(void *, s32);
 extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
 extern char *GetLocalizedString(s32);
@@ -131,9 +131,9 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
         return 1;
     if (g_feltzin_mission_data != 0) {
         g_ship_fade_level_b = 0;
-        sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x45);
+        sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x45);
         gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_screen_l05_scale, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-        sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x44);
+        sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x44);
         gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_screen_l05_scale, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
         t = g_feltzin_mission_index % 50;
         if (t >= 25)
@@ -142,11 +142,11 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
             fade = (f32)t * 0.04f;
         blend = FastTweenColor(0x80FFDE8D, 0x60442D00, fade);
         color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blend;
-        sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x4A);
+        sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x4A);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 259.0f, image_y, 1.0f, 1.0f, 0.0f);
         color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blend;
-        sprite = table_find_by_id(g_feltzin_mission_data + 0x8710, 0x4B);
+        sprite = image_table_find(g_feltzin_mission_data + 0x8710, 0x4B);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 251.0f, image_y, 1.0f, 1.0f, 0.0f);
         sprintf(buf, GetLocalizedString(0x2E08), g_feltzin_selected_entry + 1);

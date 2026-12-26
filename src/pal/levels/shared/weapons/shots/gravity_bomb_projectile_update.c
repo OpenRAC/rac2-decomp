@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/gravity_bomb.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 typedef struct {
@@ -44,7 +45,7 @@ typedef struct {
 
 /* Updates a flying Gravity Bomb: it moves and bounces, sticks or explodes on a hit, and removes itself when it leaves the level (PAL: 50 Hz). */
 void gravity_bomb_projectile_update_pal(Moby *object) {
-    char *state = object->pvars;
+    GravityBombVars *state = object->pvars;
     BounceWorkspace work;
     int collision;
     char *info, *spawn;
@@ -58,7 +59,7 @@ void gravity_bomb_projectile_update_pal(Moby *object) {
         FastVecAdd(object->position, object->position, state);
         vec_transform_or_copy(object->position, object->position);
         shop_trigger_current_state_effect((int)state, (int)state);
-        part_steer_effect_direction(*(int *)(state + 0x34), state, 0);
+        part_steer_effect_direction(state->unk_34, state, 0);
         vec_add_object_direction_scaled(object->position, (float *)state, g_gravity_bomb_speed * 0.00040000002f);
         work.excluded[0] = 0;
         work.excluded[1] = 0xCE3;
@@ -77,7 +78,7 @@ void gravity_bomb_projectile_update_pal(Moby *object) {
         collision = CollideSweptSphere(&work.query);
         qcopy(object->position, &work.query.position);
         qcopy(state, &work.query.velocity);
-        qcopy(state + 0x20, &work.query.previous);
+        qcopy(state->timer, &work.query.previous);
         if (collision == 2)
             object->state = 2;
         if (work.query.hit) {
@@ -94,31 +95,31 @@ void gravity_bomb_projectile_update_pal(Moby *object) {
                 FastVecAdd(&work.normal, &work.normal, &work.point);
                 object->state = 2;
                 qcopy(object->position, g_hero_l00_position);
-                qcopy(state + 0x20, g_hero_l00_position + 0x20);
-                vec_scale_to_length(state + 0x20, state + 0x20, 1.0f);
+                qcopy(state->timer, g_hero_l00_position + 0x20);
+                vec_scale_to_length(state->timer, state->timer, 1.0f);
                 if (CollLine(&work.point, &work.normal, 6, work.query.hit, 0)) {
                     qcopy(object->position, g_hero_l00_position);
-                    qcopy(state + 0x20, g_hero_l00_position + 0x20);
-                    vec_scale_to_length(state + 0x20, state + 0x20, 1.0f);
+                    qcopy(state->timer, g_hero_l00_position + 0x20);
+                    vec_scale_to_length(state->timer, state->timer, 1.0f);
                 }
             }
         }
         break;
     case 2:
         PlayMobySound(0, 0, (char *)object);
-        spawn = blast_spawn((VecQuad *)object->position, (VecQuad *)(state + 0x20));
-        *(int *)(spawn + 0xB8) = *(int *)(state + 0x30);
-        table_clear_entry_flag(*(int *)(state + 0x34));
+        spawn = blast_spawn((VecQuad *)object->position, (VecQuad *)state->timer);
+        *(int *)(spawn + 0xB8) = state->owner;
+        table_clear_entry_flag(state->unk_34);
         DeleteMoby(object);
         return;
     }
-    object->rot[0] = FastAddRotations(object->rot[0], *(float *)(state + 0x10));
-    object->rot[1] = FastAddRotations(object->rot[1], *(float *)(state + 0x14));
+    object->rot[0] = FastAddRotations(object->rot[0], state->unk_10);
+    object->rot[1] = FastAddRotations(object->rot[1], state->unk_14);
     part_queue_ground_shadow(object, 0.2f);
     if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||
         object->position[1] < 2.0f || object->position[1] > 1021.0f ||
         object->position[2] < 2.0f || object->position[2] > 1021.0f) {
-        table_clear_entry_flag(*(int *)(state + 0x34));
+        table_clear_entry_flag(state->unk_34);
         DeleteMoby(object);
     }
 }

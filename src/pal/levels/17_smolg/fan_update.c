@@ -3,6 +3,7 @@
    0.020000001f; 0.0011111112544313073f becomes 0.0015584417f; 0.0005555556272156537f becomes
    0.0007894737f. */
 #include "common.h"
+#include "pvars/fan.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -21,11 +22,11 @@ extern void add_vectors(void *, void *, void *);
 extern s32 coll_is_point_inside_bounds(u8 *obj, VecQuad *a1, f32 f1, f32 f2);
 void fan_l17_update_pal(Moby *obj)
 {
-    f32 *vars = obj->pvars;
+    FanVars *vars = obj->pvars;
     VecQuad here __attribute__((aligned(16)));
     f32 dir[4] __attribute__((aligned(16)));
 
-    vars[2] = g_fan_var_value;
+    vars->unk_08 = g_fan_var_value;
     switch (obj->state) {
     case 0:
         obj->position[2] = obj->position[2] - 0.05f;
@@ -47,7 +48,7 @@ void fan_l17_update_pal(Moby *obj)
             break;
         }
         obj->state = 3;
-        vars[3] = 0;
+        vars->unk_0C = 0;
         /* fall through */
     case 3:
         if (g_hero.grounded_frames != 0) {
@@ -56,12 +57,12 @@ void fan_l17_update_pal(Moby *obj)
         }
         here = *(VecQuad *)&g_hero.motion;
         if (coll_is_point_inside_bounds(obj, &here, 60.0f, 2.5f)) {
-            ApproachValue(vars + 3, vars[2] * (0.020000001f), vars[2] * 0.0015584417f);
+            ApproachValue(&vars->unk_0C, vars->unk_08 * (0.020000001f), vars->unk_08 * 0.0015584417f);
         } else {
-            ApproachValue(vars + 3, 0.0f, vars[2] * 0.0007894737f);
+            ApproachValue(&vars->unk_0C, 0.0f, vars->unk_08 * 0.0007894737f);
         }
-        dir[0] = FastCos(obj->rot[2]) * vars[3];
-        dir[1] = FastSin(obj->rot[2]) * vars[3];
+        dir[0] = FastCos(obj->rot[2]) * vars->unk_0C;
+        dir[1] = FastSin(obj->rot[2]) * vars->unk_0C;
         dir[2] = 0;
         add_vectors(&here, g_hero.motion.platform_delta, dir);
         break;
@@ -69,7 +70,7 @@ void fan_l17_update_pal(Moby *obj)
     if (obj->state != 3) {
         if (obj->position[2] <= g_hero.motion.pos[2]) {
             *(VecQuad *)dir = *(VecQuad *)&g_hero.motion;
-            if (coll_is_point_inside_bounds(obj, (VecQuad *)dir, vars[0], vars[1])) {
+            if (coll_is_point_inside_bounds(obj, (VecQuad *)dir, vars->limit_y, vars->limit_x)) {
                 obj->state = 2;
                 return;
             }

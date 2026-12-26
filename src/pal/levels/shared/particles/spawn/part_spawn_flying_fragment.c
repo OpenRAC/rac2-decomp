@@ -16,7 +16,7 @@ extern void FastVecScale(void *, void *, float);
 extern void func_002A0F48(void *);
 
 /* Spawns one flying fragment copied from a source object. It sets size, lifetime, speed, spin and bounds, picking random values when the caller passes zeros (PAL: 50 Hz scaling). */
-char *part_spawn_flying_fragment_pal(char *source, int kind, VecQuad *position, void *rotation,
+char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, void *rotation,
                       int lifetime, int flags, VecQuad *velocity, VecQuad *spin,
                       VecQuad *bounds, float speed) {
     Vec4 temporary;
@@ -24,12 +24,12 @@ char *part_spawn_flying_fragment_pal(char *source, int kind, VecQuad *position, 
     char *state;
     float scale, angle, radial;
     if (object) {
-    scale = *(float *)(source + 0x2C) / *(float *)(*(char **)(source + 0x24) + 0x24);
+    scale = source->scale / *(float *)((char *)source->pclass + 0x24);
     object->scale = *(float *)((char *)object->pclass + 0x24) * scale;
     object->in_view = 1;
     object->flags |= 0x100;
     state = object->pvars;
-    object->light = *(long long *)(source + 0x38);
+    object->light = (long long)source->light;
     object->state = 1;
     qcopy(object->position, position);
     euler_rotation_basis(object->rot_rows, rotation);

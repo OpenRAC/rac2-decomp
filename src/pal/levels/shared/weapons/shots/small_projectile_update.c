@@ -2,19 +2,8 @@
    becomes func_PAL_002AC718. */
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/small_projectile.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmallProjectileVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 owner;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 platform;
-} SmallProjectileVars;
-
 
 extern struct BFPlayer { char pad[0xbf8]; char *target; } g_hero NOT_SDA;
 

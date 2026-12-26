@@ -119,13 +119,13 @@ int setup_l00_run_three_return_zero_3_pal(void)
     return 0;
 }
 
-extern void *tab_menu_get_selected_value(int x);
+extern void *tab_screen_get_selected_value(int x);
 
 /* When a global flag is set, derives a pointer from that global plus a fixed offset, runs it through one callee and stores the callee result into a field of the argument. */
 int table_store_entry_in_object_pal(int *obj)
 {
     if (D_L00_001A904C_3 != 0)
-        obj[13] = tab_menu_get_selected_value(D_L00_001A904C_3 + 0x3C210);
+        obj[13] = tab_screen_get_selected_value(D_L00_001A904C_3 + 0x3C210);
     return 0;
 }
 

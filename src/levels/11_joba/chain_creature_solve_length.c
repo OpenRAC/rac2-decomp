@@ -22,6 +22,7 @@
  *   counter decrement. -g (config/cflags.txt) gives the line-label nop before div.s.
  */
 #include "common.h"
+#include "pvars/chain_creature.h"
 #include "structs/moby.h"
 extern float *arena_get_center_point(void *);
 extern void FastVecSub(void *, void *, void *);
@@ -32,20 +33,20 @@ extern void FastVecScale(void *, void *, float);
 /* Pulls the chain points back to their set spacing in four passes, keeping them above the ground. */
 void chain_creature_solve_length(Moby *object)
 {
-    u8 *state = object->pvars;
+    ChainCreatureVars *state = object->pvars;
     float delta[4] __attribute__((aligned(16)));
     float *current, *next, *previous;
     float distance;
     int pass, forward = 1, i;
     int npass, nforward;
-    qcopy(state + 0x100, object->position);
+    qcopy(state->unk_100, object->position);
     pass = 0;
     do {
         if (forward) {
             nforward = forward ^ 1;
             npass = pass + 1;
-            current = (float *)(state + 0x100);
-            previous = (float *)(state + 0x1D0);
+            current = (float *)state->unk_100;
+            previous = (float *)((u8 *)state + 0x1D0);
             for (i = 0; i < 12; i++) {
                 float length;
                 if (object->state >= 3 && current[2] < arena_get_center_point(((void *)object->parent))[2]) {
@@ -56,7 +57,7 @@ void chain_creature_solve_length(Moby *object)
                 FastVecSub(delta, next, current);
                 previous += 4;
                 distance = FastVecLength(delta);
-                length = ((float *)(state + 0x2F0))[i];
+                length = ((float *)((u8 *)state + 0x2F0))[i];
                 FastVecScale(delta, delta, length / (distance + length) - 0.5f);
                 FastVecSub(current, current, delta);
                 FastVecAdd(next, next, delta);
@@ -65,8 +66,8 @@ void chain_creature_solve_length(Moby *object)
         } else {
             npass = pass + 1;
             nforward = 1;
-            current = (float *)(state + 0x1C0);
-            previous = (float *)(state + 0x290);
+            current = (float *)((u8 *)state + 0x1C0);
+            previous = (float *)((u8 *)state + 0x290);
             for (i = 11; i >= 0; i--) {
                 float length;
                 if (object->state >= 3 && current[2] < arena_get_center_point(((void *)object->parent))[2]) {
@@ -77,7 +78,7 @@ void chain_creature_solve_length(Moby *object)
                 FastVecSub(delta, next, current);
                 previous -= 4;
                 distance = FastVecLength(delta);
-                length = ((float *)(state + 0x2F0))[i];
+                length = ((float *)((u8 *)state + 0x2F0))[i];
                 FastVecScale(delta, delta, length / (distance + length) - 0.5f);
                 FastVecSub(current, current, delta);
                 FastVecAdd(next, next, delta);
@@ -85,7 +86,7 @@ void chain_creature_solve_length(Moby *object)
             }
         }
         forward = nforward;
-        qcopy(state + 0x100, object->position);
+        qcopy(state->unk_100, object->position);
         pass = npass;
     } while (pass < 4);
 }

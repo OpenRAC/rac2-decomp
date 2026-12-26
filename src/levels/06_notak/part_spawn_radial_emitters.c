@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/destructible_machine.h"
 #include "structs/moby.h"
 
 extern f32 g_radial_emitter_angles __attribute__((sda));
@@ -39,14 +40,14 @@ void part_spawn_radial_emitters(Moby *moby) {
     f32 yaw;
     s32 *handles;
     s8 *dirs;
-    s8 *vars;
+    DestructibleMachineVars *vars;
     s32 remaining;
 
     angles = &g_radial_emitter_angles;
     remaining = 7;
     vars = (moby->pvars);
-    handles = (s32 *)(vars + 0x80);
-    dirs = vars + 0xA0;
+    handles = (s32 *)((s8 *)vars + 0x80);
+    dirs = (s8 *)vars + 0xA0;
     do {
         remaining -= 1;
         yaw = ref_L06_004576C8_03(angles[0] * 0.017453294f);

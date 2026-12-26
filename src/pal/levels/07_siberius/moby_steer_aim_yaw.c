@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/siberius_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusMobySteerVars {
-    /* 0x00 */ u8 pad_00[0x1A8];
-    /* 0x1A8 */ f32 unk_1A8;
-} SiberiusMobySteerVars;
 
 extern f32 FastAddRotations(f32 a, f32 b);
 extern f32 func_2E4918(f32 a, f32 b);
@@ -51,7 +46,7 @@ extern u8 *g_hit_object_list[];
 void moby_steer_aim_yaw_pal(Moby *moby)
 {
     u8 *world_state;
-    SiberiusMobySteerVars *vars;
+    SiberiusShipVars *vars;
     u8 *cam_state;
     u8 *world;
     u8 *target_moby;

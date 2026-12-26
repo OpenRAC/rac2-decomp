@@ -76,7 +76,7 @@ void feltzin_challenge_controller_update_us2(Moby *moby)
     State05 *vars = moby->pvars;
     int on;
     Hero *hero_data;
-    char  *held_moby;
+    Moby *held_moby;
     switch ((unsigned char)(s8)moby->state) {
     case 0:
         moby->draw_dist = 0x1FF;
@@ -138,7 +138,7 @@ void feltzin_challenge_controller_update_us2(Moby *moby)
         g_feltzin_challenge_state.settings[3] = vars->a10;
         held_moby = hero_data->moby;
         if (held_moby)
-            *(short *)(held_moby+0x34) |= 0x41;
+            *(short *)&held_moby->flags |= 0x41;
         /* fall through */
     case 1:
         on = 1;

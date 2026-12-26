@@ -5,19 +5,10 @@
  * holds the rider index here, live after the loop, and reorg annuls the slot of the first
  * player-mode test (bnel where retail has bne, docs/build/compiler-notes.md). */
 #include "common.h"
+#include "pvars/siberius_ship.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusSiberiusShipVars {
-    /* 0x00 */ u8 pad_00[0x90];
-    /* 0x90 */ s32 pathid;
-    /* 0x94 */ u8 pad_94[0x88];
-    /* 0x11C */ f32 unk_11C;
-    /* 0x120 */ u8 pad_120[0x8C];
-    /* 0x1AC */ s32 sound;
-} SiberiusSiberiusShipVars;
 
 extern f32 ApproachValue(void *,f32,f32);
 extern s32 PlayMobySound(s32,s32,void *);
@@ -52,7 +43,7 @@ void ship_move_riders_along_path_pal(Moby *moby)
  f32 step,target,speed,bend;
  Moby *child;
  u8 *child_vars;
- SiberiusSiberiusShipVars *vars=moby->pvars;
+ SiberiusShipVars *vars=moby->pvars;
  VoicePoolRow *sound_slot;
  s32 path_id=vars->pathid;
  s32 *path;

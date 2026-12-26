@@ -18,7 +18,7 @@ void chainblade_pick_idle_anim_pal(Moby *self, int previous) {
     float fraction;
     float choice;
     if (phase == 1) {
-        fraction = ((float)state->unk_24 - state->unk_20) / (float)state->unk_24;
+        fraction = ((float)state->info.max_health - state->info.health) / (float)state->info.max_health;
         elapsed = (float)((g_player_stats - g_hero.health.hp) / g_player_stats);
         choice = elapsed - fraction + math_random_float_range(-0.2f, 0.2f);
         {

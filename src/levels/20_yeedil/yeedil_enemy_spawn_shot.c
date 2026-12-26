@@ -6,6 +6,7 @@
  * Reopen with an independently qualified loop-padding/compiler profile or meaningful loop source change. Indexed helpers and the grouped TI/barrier profile retain this extra NOP; no dummy padding is added.
  */
 #include "common.h"
+#include "pvars/orbiting_shard.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -19,9 +20,9 @@ extern float g_yeedil_shot_base_timer __attribute__((sda));
 
 
 /* Spawns a projectile next to its owner and points it at the hero. It also sets the speed, the delay before it moves, its lifetime and its damage. */
-char *yeedil_enemy_spawn_shot(char *owner, char *spawn_pos, int lifetime, int side, int counter_ptr, float damage) {
+char *yeedil_enemy_spawn_shot(Moby *owner, char *spawn_pos, int lifetime, int side, int counter_ptr, float damage) {
     Moby *obj = (char *)CreateMoby(0x119D /* moby class 4509 */);
-    char *state;
+    OrbitingShardVars *state;
     float v[4] __attribute__((aligned(16)));
     float random_value;
     float timer;
@@ -32,22 +33,22 @@ char *yeedil_enemy_spawn_shot(char *owner, char *spawn_pos, int lifetime, int si
     }
     moby_init_child_from_parent(obj, owner);
     qcopy(obj->position, spawn_pos);
-    FastVecSub(v, (void *)obj->position, owner + 0x10);
+    FastVecSub(v, (void *)obj->position, owner->position);
     state = obj->pvars;
-    *(float *)(state + 0x40) = vec_length_xy(v);
-    *(float *)(state + 0x44) = fast_arc_tan(v[0], v[1]);
-    *(float *)(state + 0x5C) = *(float *)(owner + 0x18);
+    state->unk_40 = vec_length_xy(v);
+    state->unk_44 = fast_arc_tan(v[0], v[1]);
+    state->unk_5C = owner->position[2];
     random_value = math_random_float_range(1.0f, 4.0f);
-    *(float *)(state + 0x4C) = *(float *)(state + 0x5C) + random_value;
+    state->unk_4C = state->unk_5C + random_value;
     random_value = math_random_float_range(0.0f, 1.0f);
     timer = g_yeedil_shot_base_timer + random_value;
-    *(int *)(state + 0x64) = lifetime;
-    *(int *)(state + 0x68) = side;
-    *(int *)(state + 0x6C) = counter_ptr;
-    *(float *)(state + 0x70) = damage;
-    *(float *)(state + 0x48) = timer;
+    state->lifetime = lifetime;
+    state->side = side;
+    state->counter = counter_ptr;
+    state->damage = damage;
+    state->timer = timer;
     for (i = 0; i < 3; i++) {
-        qcopy(state + 0x10 + i * 0x10, spawn_pos);
+        qcopy((char *)state + 0x10 + i * 0x10, spawn_pos);
     }
 out:
     return obj;

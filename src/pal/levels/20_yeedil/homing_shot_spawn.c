@@ -4,6 +4,7 @@
 /* Creates the child, copies both full vectors and initializes its motion.
  * Returns the created object or null; the fifth integer slot and float input are preserved. */
 #include "common.h"
+#include "pvars/yeedil_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -26,7 +27,7 @@ extern int snd_play_from_class_bank(int, int, char *, int);
 char *homing_l20_shot_spawn_pal(char *template, char *position, char *direction, char *target_pos, int travel_frames,
                         float speed) {
     Moby *homing_shot;
-    char *state;
+    YeedilHomingShotVars *state;
     char *dst;
     VecQuad buf;
     float r;
@@ -40,17 +41,17 @@ char *homing_l20_shot_spawn_pal(char *template, char *position, char *direction,
             *(float *)((u32)((u8 *)homing_shot->pclass) + 0x24) * g_homing_shot_speed_scale;
         state = homing_shot->pvars;
         qcopy(state, direction);
-        *(float *)(state + 0x20) = speed;
-        *(float *)(state + 0x24) = math_random_angle();
-        *(float *)(state + 0x28) = math_random_float_range(0.062831864f, 0.12566373f);
-        *(int *)(state + 0x30) = 0;
+        state->power = speed;
+        state->unk_24 = math_random_angle();
+        state->speed = math_random_float_range(0.062831864f, 0.12566373f);
+        *(int *)&state->unk_30 = 0;
         r = IntToFloat(travel_frames);
-        *(float *)(state + 0x34) = 1.0f / ((r * 5.0f + 2.0f) * 0.16666667f);
+        state->unk_34 = 1.0f / ((r * 5.0f + 2.0f) * 0.16666667f);
         FastVecScale(&buf, direction, (float)(travel_frames >> 1));
         FastVecAdd(&buf, &buf, position);
-        FastVecSub(state + 0x10, target_pos, &buf);
+        FastVecSub(state->unk_10, target_pos, &buf);
         r = FastVecLength(state);
-        vec_scale_to_length(state + 0x10, state + 0x10, r);
+        vec_scale_to_length(state->unk_10, state->unk_10, r);
         part_l11_spawn_spark_ring_pal(dst, g_homing_shot_spark_count);
         snd_play_from_class_bank(0, 0, homing_shot, 0x12F7);
     }

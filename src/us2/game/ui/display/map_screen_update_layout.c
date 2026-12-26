@@ -1,8 +1,9 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
+
 extern int map_screen_update_layout(char *, int);
-extern void object_set_first_float4(char *, float, float, float, float);
-extern float *object_get_first_field(char *);
+extern void widget_set_position(char *, float, float, float, float);
+extern float *widget_get_position(char *);
 extern float g_map_screen_offset_x_first __attribute__((sda));
 extern float g_map_screen_offset_y_first;
 extern float g_map_screen_offset_x_second;
@@ -26,25 +27,25 @@ extern Entry g_map_spot_table[];
    +0x130 (horizontal, 5 at most per call) and of the one at +0x17C (vertical, 3 at most) is eased
    toward a cell of the 16-byte table D_00265140. g and g2 are two loads of the same base: the
    second branch rebuilds the address, as retail does. The second argument is not read. */
-int map_screen_update_layout_us2(char *self, int unused)
+int map_screen_update_layout_us2(UiMapScreen *self, int unused)
 {
     float dx, dy;
     float *anchor;
     char *g;
 
-    anchor = *(float **)(self + 0x1C8);
-    object_set_first_float4(self, anchor[0], anchor[1], 0.0f, 0.0f);
-    anchor = *(float **)(self + 0x1C8);
-    object_set_first_float4(self + 0x4C, anchor[0], anchor[1], 0.0f, 0.0f);
-    anchor = *(float **)(self + 0x1C8);
-    object_set_first_float4(self + 0x98, anchor[0], anchor[1], 0.0f, 0.0f);
+    anchor = self->position;
+    widget_set_position(&self->back, anchor[0], anchor[1], 0.0f, 0.0f);
+    anchor = self->position;
+    widget_set_position(&self->inner, anchor[0], anchor[1], 0.0f, 0.0f);
+    anchor = self->position;
+    widget_set_position(&self->frame, anchor[0], anchor[1], 0.0f, 0.0f);
     dx = dy = 0.0f;
     g = g_map_overlay_state;
     if (*(int *)(g + 0x230) < 0x15) {
         float t;
 
-        dx = object_get_first_field(self + 0xE4)[0] - (g_map_screen_offset_x_first + (*(float **)(self + 0x1C8))[0]);
-        if (object_get_first_field(self + 0xE4)[0] == 0.0f) {
+        dx = widget_get_position(self->marks)[0] - (g_map_screen_offset_x_first + (self->position)[0]);
+        if (widget_get_position(self->marks)[0] == 0.0f) {
             dx = 56.0f;
         } else {
             t = (float)g_map_spot_table[*(int *)(g + 0x230)].first + g_map_spot_table[*(int *)(g + 0x230)].scale * 0.5f - dx;
@@ -54,8 +55,8 @@ int map_screen_update_layout_us2(char *self, int unused)
                 t = -5.0f;
             dx += t;
         }
-        dy = object_get_first_field(self + 0x17C)[1] - (g_map_screen_offset_y_third + (*(float **)(self + 0x1C8))[1]);
-        if (object_get_first_field(self + 0x17C)[1] == 0.0f) {
+        dy = widget_get_position(&self->marks[2])[1] - (g_map_screen_offset_y_third + (self->position)[1]);
+        if (widget_get_position(&self->marks[2])[1] == 0.0f) {
             dy = -50.0f;
         } else {
             char *g2 = g_map_overlay_state;
@@ -67,18 +68,18 @@ int map_screen_update_layout_us2(char *self, int unused)
             dy += t;
         }
     }
-    anchor = *(float **)(self + 0x1C8);
-    object_set_first_float4(self + 0xE4, g_map_screen_offset_x_first + anchor[0] + dx, g_map_screen_offset_y_first + anchor[1], 0.0f, 0.0f);
-    anchor = *(float **)(self + 0x1C8);
-    object_set_first_float4(self + 0x130, g_map_screen_offset_x_second + anchor[0] + dx, g_map_screen_offset_y_second + anchor[1], 0.0f, 0.0f);
-    object_set_first_float4(self + 0x17C, g_map_screen_offset_x_third + (*(float **)(self + 0x1C8))[0], g_map_screen_offset_y_third + (*(float **)(self + 0x1C8))[1] + dy, 0.0f, 0.0f);
-    anchor = *(float **)(self + 0x1C8);
-    object_set_first_float4(self + 0x1D8, g_map_screen_offset_x_fourth + anchor[0], g_map_screen_offset_y_fourth + anchor[1], 0.0f, 0.0f);
-    anchor = *(float **)(self + 0x1C8);
-    object_set_first_float4(self + 0x230, g_map_screen_offset_x_fifth + anchor[0], g_map_screen_offset_y_fifth + anchor[1], 0.0f, 0.0f);
-    anchor = *(float **)(self + 0x1C8);
-    object_set_first_float4(self + 0x288, g_map_screen_offset_x_sixth + anchor[0], g_map_screen_offset_y_sixth + anchor[1], 0.0f, 0.0f);
-    anchor = *(float **)(self + 0x1C8);
-    object_set_first_float4(self + 0x2E0, g_map_screen_offset_x_seventh + anchor[0], g_map_screen_offset_y_seventh + anchor[1], 0.0f, 0.0f);
+    anchor = self->position;
+    widget_set_position(self->marks, g_map_screen_offset_x_first + anchor[0] + dx, g_map_screen_offset_y_first + anchor[1], 0.0f, 0.0f);
+    anchor = self->position;
+    widget_set_position(&self->marks[1], g_map_screen_offset_x_second + anchor[0] + dx, g_map_screen_offset_y_second + anchor[1], 0.0f, 0.0f);
+    widget_set_position(&self->marks[2], g_map_screen_offset_x_third + (self->position)[0], g_map_screen_offset_y_third + (self->position)[1] + dy, 0.0f, 0.0f);
+    anchor = self->position;
+    widget_set_position(&self->title, g_map_screen_offset_x_fourth + anchor[0], g_map_screen_offset_y_fourth + anchor[1], 0.0f, 0.0f);
+    anchor = self->position;
+    widget_set_position(&self->left_hint, g_map_screen_offset_x_fifth + anchor[0], g_map_screen_offset_y_fifth + anchor[1], 0.0f, 0.0f);
+    anchor = self->position;
+    widget_set_position(&self->right_hint, g_map_screen_offset_x_sixth + anchor[0], g_map_screen_offset_y_sixth + anchor[1], 0.0f, 0.0f);
+    anchor = self->position;
+    widget_set_position(&self->map, g_map_screen_offset_x_seventh + anchor[0], g_map_screen_offset_y_seventh + anchor[1], 0.0f, 0.0f);
     return 0;
 }

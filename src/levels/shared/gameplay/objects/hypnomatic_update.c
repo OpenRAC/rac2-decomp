@@ -1,41 +1,17 @@
 #include "common.h"
+#include "pvars/hoverbomb_gun.h"
+#include "pvars/moving_effect.h"
+#include "pvars/tracked.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SparkMoveVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ u8 pad_30[0x1C];
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ u8 pad_54[0x4];
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 light_index;
-} SparkMoveVars;
-
-/* The private data of the object, as far as this file uses it. */
 typedef struct SparkDrawVars {
     /* 0x00 */ u8 pad_00[0x4C];
     /* 0x4C */ f32 unk_4C;
 } SparkDrawVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SparkSpawn2Vars {
-    /* 0x00 */ u8 pad_00[0x54];
-    /* 0x54 */ s32 unk_54;
-} SparkSpawn2Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyInit2Vars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 pad_04[0x4];
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x2];
-    /* 0x0E */ s16 unk_0E;
-} MobyInit2Vars;
 
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
@@ -56,7 +32,6 @@ extern void reflect_vector(void *, void *, void *);
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern void spark_spawn_orbit(Moby *, char *);
-
 
 extern float func_802EE7A8_1(float x, float y);
 
@@ -83,8 +58,6 @@ typedef struct {
 } L00AimVector;
 
 extern L00AimVector g_camera_l00_state;
-
-
 
 /* The 128-bit unit four of these bodies copy whole. */
 
@@ -141,7 +114,6 @@ extern void vec_random_direction(char *p, float a, float b);
 extern char *SpawnSpinningSparkParticle(float fa, float fb, float fc, float fd, char *p, int z,
                      char *local, unsigned int v, int one);
 
-
 /* Pass the owner and its pointer at offset 0x68 to the explicitly bound helper; original game role is unknown. */
 /* Updates the Hypnomatic moby by passing it and its private data to a helper. */
 void hypnomatic_update(AnalysisOwner *owner)
@@ -168,7 +140,7 @@ char *spark_move_projectile(Moby *moby)
     float normal[4] __attribute__((aligned(16)));
     float projection[4] __attribute__((aligned(16)));
     float remainder[4] __attribute__((aligned(16)));
-    SparkMoveVars *ctx = moby->pvars;
+    MovingEffectVars *ctx = moby->pvars;
     char *hit = 0;
     Moby *hit_object;
     EffectLightRecord *light;
@@ -183,7 +155,7 @@ char *spark_move_projectile(Moby *moby)
     part_steer_effect_direction(ctx->unk_50, ctx, 0);
     vec_transform_or_copy(moby->position, moby->position);
     shop_trigger_current_state_effect(ctx, ctx);
-    if (FastVecLength(ctx) != 0.0f && FastVecLength((char *)ctx + 0x20) != 0.0f)
+    if (FastVecLength(ctx) != 0.0f && FastVecLength(ctx->unk_20) != 0.0f)
         mat_build_rotation_toward_vector(ctx, ctx, ctx->unk_20, 0, 0.075f);
     if (coll_test_point(moby->position, 0, moby, ctx->unk_4C)) {
         hit_object = g_hit_l00_result;
@@ -227,7 +199,6 @@ char *spark_move_projectile(Moby *moby)
         spark_spawn_orbit(moby, (char *)func_002A7820_1(8, 20));
     return hit;
 }
-
 
 extern void VU1_addGSregister(unsigned int reg, unsigned long value);
 
@@ -289,7 +260,7 @@ void spark_spawn_orbiting_record(Moby *self, char *target, int count)
     char *pool = (char *)g_spark_slot_records;
     char *position = self->position;
     char *target_position = target + 0x10;
-    SparkSpawn2Vars *data = self->pvars;
+    MovingEffectVars *data = self->pvars;
     char *p;
     char *info;
     float v[4];
@@ -435,7 +406,7 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
     Slot *base = g_orbit_spark_records;
     Slot *slot;
     float *out;
-    SparkMoveVars *ctx;
+    MovingEffectVars *ctx;
     int i;
     float r1;
     float r2;
@@ -476,7 +447,6 @@ void spark_spawn_orbit(Moby *moby, char *linked_value)
         break;
     }
 }
-
 
 extern void lightning_build_and_draw_ribbon(char *a0, char *a1);
 
@@ -746,28 +716,27 @@ extern float func_2EF0F8(float, float);
    arcminutes per frame) and steps the track. */
 void tracked_state_update(unsigned char *moby) {
     Moby *self = moby;
-    unsigned char *vars = self->pvars;
+    TrackedVars *vars = self->pvars;
     switch (self->state) {
     case 0:
-        if (*(long long *)vars == -1) {
+        if (vars->tie_group == -1) {
             break;
         }
         {
             unsigned char stamp = 0xFF;
             self->update_dist = stamp;
         }
-        func_323448(self, vars + 0x30, 0x64, *(int *)(vars + 4), *(int *)vars, -1, 7, 0);
-        vars[0xC5A] = 1;
+        func_323448(self, (unsigned char *)vars + 0x30, 0x64, *(int *)((u8 *)vars + 0x4), *(int *)&vars->tie_group, -1, 7, 0);
+        vars->unk_C5A = 1;
         self->state = 1;
         break;
     case 1:
         self->rot[1] = func_2EF0F8(
-            self->rot[1], *(float *)(vars + 8) * 0.000290888245f);
-        func_323958(self, vars + 0x30);
+            self->rot[1], vars->unk_008 * 0.000290888245f);
+        func_323958(self, (unsigned char *)vars + 0x30);
         break;
     }
 }
-
 
 /* When the context flag at offset 0x24 is nonzero, pass scale 1.0, the context, its vector at offset 0x10 and mode zero to the bound helper; original game role is unknown. */
 /* Calls a helper for this moby only when its active flag is set. */
@@ -779,17 +748,16 @@ void moby_apply_active_effect(ActiveEffectOwner *owner)
     }
 }
 
-
 /* The 0x68 context block starts with two words and a halfword that this body clears. */
 /* On the first frame, clears the moby private data and moves it to state 1. */
 void moby_init_vars_once(Moby *moby)
 {
-    MobyInit2Vars *vars = moby->pvars;
+    HoverbombGunVars *vars = moby->pvars;
 
     if (moby->state == 0) {
         vars->unk_08 = 0;
         vars->unk_0E = 0;
-        vars->unk_00 = 0;
+        vars->shot = 0;
         moby->state = 1;
     }
 }
@@ -831,7 +799,6 @@ void part_l00_spawn_spark_shower(char *unused, char *position)
 }
 
 /* func_L00_003C48D0 is defined in L00_003C48D0-g8.c. */
-
 
 /* func_L00_003C5310 is defined in L00_003C5310.c. */
 

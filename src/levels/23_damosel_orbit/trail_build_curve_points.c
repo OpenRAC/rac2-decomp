@@ -1,19 +1,10 @@
 #include "common.h"
+#include "pvars/ribbon_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselTrailBuildVars {
-    /* 0x00 */ u8 pad_00[0x1C];
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ void *unk_20;
-} DamoselTrailBuildVars;
-
 /* func_L23_00425568 is a unit of its own: it needs the opt-in quadword-copy profile
    (-frac2-qcopy, #262), which gives retail's grouped `lq`/`sq` with register addresses. */
-
-
-
 
 extern void FastVecSub(float *, float *, float *);
 
@@ -39,7 +30,7 @@ void trail_build_curve_points(Moby *obj) {
     VecQuad vd;
     VecQuad *out;
     VecQuad *p;
-    DamoselTrailBuildVars *vars;
+    RibbonTrailVars *vars;
     float spread;
     s32 i;
     s32 j;
@@ -53,7 +44,7 @@ void trail_build_curve_points(Moby *obj) {
         next = i + 1;
         j = 0;
         p = (VecQuad *)((u8 *)vars + 0x30);
-        spread = FastVecLength((float *)loc) * vars->unk_1C;
+        spread = FastVecLength((float *)loc) * vars->curve_scale;
         vb = *(VecQuad *)obj->position;
         va = *((VecQuad *)vars->unk_20);
         loc[4] = vb;

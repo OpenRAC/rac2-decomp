@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spinning_marker.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -29,17 +30,17 @@ extern float g_marker_value_speed __attribute__((sda));
 void targetable_marker_update(Moby *moby)
 {
     MarkerWorkspace work;
-    float *vars=moby->pvars;
+    SpinningMarkerVars *vars=moby->pvars;
     float value;
     int i;
     switch (moby->state) { case 1: goto active; case 0: break; case 2: default: goto common; }
 
-        vars[0]=1.0f;
-        vars[8]=math_random_angle();
-        vars[2]=0.5f;
-        vars[1]=0.0f;
-        vars[0]=1.0f;
-        for(i=3;i>=0;i--) vars[i+4]=1.0f;
+        vars->unk_00=1.0f;
+        vars->unk_20=math_random_angle();
+        vars->unk_08=0.5f;
+        vars->unk_04=0.0f;
+        vars->unk_00=1.0f;
+        for(i=3;i>=0;i--) ((float *)vars)[i+4]=1.0f;
         moby->update_dist=0xff;
         moby_set_state((unsigned char *)moby,1,-1);
         moby->in_view=0;
@@ -68,15 +69,15 @@ active:
         }
     }
 common:
-    if (vars[0]!=0.0f) {
+    if (vars->unk_00!=0.0f) {
         scale_vector(&work.position,moby,0.0009765625f);
-        vars[8]=FastAddRotations(vars[8],g_marker_rotation_speed*0.0002908882452f);
-        vars[3]+=(g_marker_l13_rise_speed+math_random_signed_float_range(0.25f,0.5f))*0.016666668f;
-        if (vars[3]>1.0f) vars[3]-=1.0f;
+        vars->unk_20=FastAddRotations(vars->unk_20,g_marker_rotation_speed*0.0002908882452f);
+        vars->unk_0C+=(g_marker_l13_rise_speed+math_random_signed_float_range(0.25f,0.5f))*0.016666668f;
+        if (vars->unk_0C>1.0f) vars->unk_0C-=1.0f;
         for(i=1;i<=2;i++) {
-            value=vars[i]+g_marker_value_speed*0.016666668f;
-            vars[i]=value;
-            if(value>1.0f) vars[i]=value-1.0f;
+            value=((float *)vars)[i]+g_marker_value_speed*0.016666668f;
+            ((float *)vars)[i]=value;
+            if(value>1.0f) ((float *)vars)[i]=value-1.0f;
         }
         gfx_add_draw_callback_first(gfx_draw_pulsing_glow_strip,moby);
         ApproachValue(vars,1.0f,0.008333333768f);

@@ -1,18 +1,7 @@
 #include "common.h"
+#include "pvars/swinging_glow.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SwingingGlowVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 cuboid_index;
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 glow;
-    /* 0x1C */ s32 unk_1C;
-} SwingingGlowVars;
 
 /* Widen the packed high channels before combining the low channel, retaining
  * the original color-expression grouping with the pinned compiler. */
@@ -37,8 +26,8 @@ void swinging_glow_update(Moby *self) {
 
     switch ((unsigned char)(s8)self->state) {
     case 0:
-        if (*(int *)vars >= 0) {
-            vars->unk_10 = g_moby_l14_pool + (*(int *)vars << 8);
+        if (vars->unk_00 >= 0) {
+            vars->unk_10 = g_moby_l14_pool + (vars->unk_00 << 8);
             self->glow_color = 0x80404040;
             self->flags |= MOBY_GLOWS;
             vars->unk_14 = 0;

@@ -1,12 +1,6 @@
 #include "common.h"
+#include "pvars/shot_spawn.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ShotSpawnVars {
-    /* 0x00 */ u8 pad_00[0x2C];
-    /* 0x2C */ s32 mode;
-    /* 0x30 */ s32 unk_30;
-} ShotSpawnVars;
 
 extern int PlayMobySound(int, int, char *);
 /* Observed eight GPR arguments, two FP arguments and four stack words. */

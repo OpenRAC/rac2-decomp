@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 
-extern char g_pause_menu_state[];
+extern char g_menu_system[];
 extern int g_menu_input_flags;
 extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
@@ -21,7 +21,7 @@ extern int ref_US2_002D65D8_00(void);
 extern int ref_US2_002D65D8_01(void);
 
 /* Reads the buttons on the page-select menu: cancel closes, confirm picks the highlighted page and plays a sound or starts the change. */
-int menu_page_select_handle_input_us2(void)
+int planet_info_update_us2(void)
 {
     int result = 0;
     int flags = g_menu_input_flags;
@@ -30,7 +30,7 @@ int menu_page_select_handle_input_us2(void)
         int value;
         FadeToBlack(4);
         menu_set_pause_scale_inverse(4.0f);
-        root = g_pause_menu_state;
+        root = g_menu_system;
         value = *(int *)(*(char **)(root + 0x14) + 0xE0);
         if (value != 0) {
             *(int *)(root + 0x18) = value;

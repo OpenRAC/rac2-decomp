@@ -30,12 +30,12 @@ void arena_update_loss_history(Moby *object)
     u8 *energies;
     u8 *motions;
     Hero *player;
-    if (state->unk_C0 == 255) return;
-    groupList = (short *)g_group_id_lists[state->unk_C0];
+    if (state->unk_0C0 == 255) return;
+    groupList = (short *)g_group_id_lists[state->unk_0C0];
     if (groupList == 0) return;
     list = groupList;
     if (object->state == 9 && object->unk_BC == 0) return;
-    ((struct StateClassCount *)state)->count = 0;
+    state->unk_200 = 0;
     active=0; total=0.0f;
     members=g_moby_l11_table;
     do {
@@ -108,11 +108,11 @@ void arena_update_loss_history(Moby *object)
         weights += countTerm;
     }
     state->unk_14C = energy*0.2f + weights + motion * -2.0f;
-    if (FastDecTimer((short *)&state->timer)) {
+    if (FastDecTimer((short *)&state->timer_1EE)) {
         state->unk_1EC = (short)((unsigned short)state->unk_1EC+1)%4;
         ((struct StateHistory *)state)->history[state->unk_1EC].count=0;
         ((struct StateHistory *)state)->history[state->unk_1EC].energy=0;
         ((struct StateHistory *)state)->history[state->unk_1EC].motion=0;
-        state->timer=600;
+        state->timer_1EE=600;
     }
 }

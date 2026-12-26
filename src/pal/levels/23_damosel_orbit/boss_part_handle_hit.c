@@ -36,9 +36,9 @@ void boss_part_handle_hit_pal(Moby *moby) {
 
     hit = moby_get_hit(moby, 0x30000, 1);
     moby->hit_slot = MOBY_NO_HIT;
-    FastDecTimer(&vars->timer);
+    FastDecTimer(&vars->info.hit_timer);
     if (hit != 0) {
-        if (mothership_is_attack_state() == 0 || vars->timer != 0 ||
+        if (mothership_is_attack_state() == 0 || vars->info.hit_timer != 0 ||
             (g_mothership_boss_moby != 0 && mothership_is_held() != 0) ||
             (*(s32 *)(hit + 0x20) == (s32)g_hero.moby && g_charged_l23_blast_timer < 0)) {
             if (mothership_is_held() != 0)
@@ -47,17 +47,17 @@ void boss_part_handle_hit_pal(Moby *moby) {
         }
     }
     if (hit != 0) {
-        vars->health_ratio = vars->health_ratio - *(float *)(hit + 0x2C);
-        if (vars->health_ratio > 0.0f) {
-            ((u8 *)vars)[0x147] = 0xFF;
-            gfx_start_color_fade_pal(moby, (u8 *)vars + 0x140);
+        vars->info.health = vars->info.health - *(float *)(hit + 0x2C);
+        if (vars->info.health > 0.0f) {
+            vars->reaction.fade.color[0] = 0xFF;
+            gfx_start_color_fade_pal(moby, &vars->reaction.fade.timer);
             part_l23_spawn_hit_sparks_pal(*(u8 **)(hit + 0x20));
             if (*(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) != 0x118F)
-                vars->timer = 0x11;
+                vars->info.hit_timer = 0x11;
             if (moby->parts_left != 0) {
                 float health_ratio;
 
-                health_ratio = vars->health_ratio / g_mothership_max_health;
+                health_ratio = vars->info.health / g_mothership_max_health;
                 spark_count = 10 - (s32)(health_ratio * 10.0f);
                 for (i = 0; i < spark_count; i++) {
                     s32 mask = moby->parts_left;
@@ -87,5 +87,5 @@ void boss_part_handle_hit_pal(Moby *moby) {
             }
         }
     }
-    gfx_update_color_fade_pal(moby, (u8 *)vars + 0x140);
+    gfx_update_color_fade_pal(moby, &vars->reaction.fade.timer);
 }

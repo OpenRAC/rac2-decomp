@@ -13,7 +13,7 @@
 extern f32 IntToFloat(s32);
 extern s32 FloatToInt(f32);
 extern s32 FastTweenColor(s32, s32, f32);
-extern void *table_find_by_id(u8 *, s32);
+extern void *image_table_find(u8 *, s32);
 extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern void gfx_draw_scaled_object_two_axes(char *, s32, f32, f32, f32, f32, f32);
 extern char *GetLocalizedString(s32);
@@ -112,20 +112,20 @@ s32 menu_draw_mission_reward(void) {
     if (g_mission_reward_state) return 1;
     if (g_hud_sprite_table_base) {
     g_reward_menu_flag = 0;
-    sprite = table_find_by_id(g_hud_sprite_table_base + 0x8710, 0x45);
+    sprite = image_table_find(g_hud_sprite_table_base + 0x8710, 0x45);
     gfx_draw_scaled_object((void *)sprite, screen_center_x, (f32)label_y((void *)sprite, 200.0f, g_screen_l10_scale, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-    sprite = table_find_by_id(g_hud_sprite_table_base + 0x8710, 0x44);
+    sprite = image_table_find(g_hud_sprite_table_base + 0x8710, 0x44);
     gfx_draw_scaled_object((void *)sprite, screen_center_x, (f32)label_y((void *)sprite, 200.0f, g_screen_l10_scale, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
     blink_frame = g_mission_reward_level % 50;
     if (blink_frame >= 25) pulse = 1.0f - (blink_frame - 25) * 0.04f;
     else pulse = blink_frame * 0.04f;
     blink_color = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
     icon_color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink_color;
-    sprite = table_find_by_id(g_hud_sprite_table_base + 0x8710, 0x4A);
+    sprite = image_table_find(g_hud_sprite_table_base + 0x8710, 0x4A);
     icon_y = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, icon_color, 259.0f, icon_y, 1.0f, 1.0f, 0.0f);
     icon_color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blink_color;
-    sprite = table_find_by_id(g_hud_sprite_table_base + 0x8710, 0x4B);
+    sprite = image_table_find(g_hud_sprite_table_base + 0x8710, 0x4B);
     icon_y = (f32)MenuSpriteY((void *)sprite, 291.0f, 2.0f);
     gfx_draw_scaled_object_two_axes((char *)sprite, icon_color, 251.0f, icon_y, 1.0f, 1.0f, 0.0f);
     sprintf(text_buf, GetLocalizedString(0x2F72), g_selected_mission_index + 1);

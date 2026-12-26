@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/two.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -45,15 +46,6 @@ typedef struct DamoselRobotVars {
     /* 0x76C */ s16 unk_76C;
 } DamoselRobotVars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct TwoVars {
-    /* 0x00 */ u32 cuboid_index_00;
-    /* 0x04 */ u32 cuboid_index_04;
-    /* 0x08 */ u32 unk_08;
-    /* 0x0C */ u16 unk_0C;
-    /* 0x0E */ u16 timer;
-} TwoVars;
-
 extern s32 FastDecTimer(s16 *timer);
 extern s32 subtitle_request_voice_line(s32 key, s32 selection);
 extern s32 IsPointInCuboid(void *point, s32 index);
@@ -64,7 +56,6 @@ extern u16 g_two_step_trigger_flag;
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern u32 g_two_step_trigger_step[] __attribute__((sda));
-
 
 extern char *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object(char *, char *, int);
@@ -98,7 +89,6 @@ extern u8 *g_orbiting_effect_type_table;
 /* func_L18_002E68B0 is in the sibling file L18_002E68B0-decider.c (its own profile). */
 
 /* func_L18_003170F8 is in the sibling file L18_002E68B0-movables.c (its own profile). */
-
 
 /* Fills the record with the requested fields and derived coordinates. */
 /* Creates a short-lived effect that circles a point, at a set distance and angle from it. */
@@ -173,20 +163,20 @@ after:
     state_byte = moby->state;
     if (state_byte != 1)
         goto end;
-    step = vars->unk_08;
+    step = vars->substate;
     switch (step) {
     case 0: {
         u8 *hero = &g_hero.motion;
         if (IsPointInCuboid(hero, vars->cuboid_index_00) != 0) {
             if (*(u32 *)(hero + 0x221C) == 15)
-                vars->unk_08 = state_byte;
+                vars->substate = state_byte;
         }
         break;
     }
     case 1: {
         Hero *hero = &g_hero;
         if ((u32)hero->state.current == 0x3E) {
-            vars->unk_08 = 0;
+            vars->substate = 0;
         } else if (IsPointInCuboid(hero->motion.pos, vars->cuboid_index_04) != 0) {
             if (g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] == 0) {
                 g_item_enabled_flags[ITEM_ARMOR_MAGNETIZER] = step;
@@ -201,7 +191,6 @@ after:
 end:
     return;
 }
-
 
 /* Per-frame update of a small flying robot enemy: sets it up on the first frame, then runs its movement, attack and hit checks. */
 void robot_l18_update(Moby *moby)

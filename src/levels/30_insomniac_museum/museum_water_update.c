@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/museum_random_look.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/museum_info.h"
@@ -65,15 +66,15 @@ extern void hero_reset_position_and_direction(void *, void *, int, int);
 extern void museum_info_stand_advance_state(char *);
 
 /* Updates the museum water pool (moby class 4504). It sets up the water surface, then ripples it, adds drops and draws it every frame. */
-void museum_water_update(char *object) {
-    int state = *(unsigned char *)(object + 0x20);
+void museum_water_update(Moby *object) {
+    int state = object->state;
 
     switch (state) {
     case 0:
-        *(unsigned char *)(object + 0x20) = 1;
-        *(float *)(object + 0x18) += g_museum_water_offset;
+        object->state = 1;
+        object->position[2] += g_museum_water_offset;
         museum_water_init_grid();
-        *(unsigned char *)(object + 0x30) = 0xFF;
+        object->update_dist = 0xFF;
         break;
     case 1:
         if (!(g_pad_state.held & PAD_SQUARE))
@@ -110,14 +111,14 @@ void museum_water_update(char *object) {
    counts the frame in the record's halfword at 0x96. */
 /* Updates a museum object (moby class 4942) that picks a random look out of thirteen, turns a little each frame and counts frames. */
 void museum_random_look_update(Moby *object) {
-    u8 *state = object->pvars;
+    MuseumRandomLookVars *state = object->pvars;
     u16 counter;
 
     if (object->state == 0) {
         float height = object->position[2];
-        unsigned int index = *(unsigned int *)state;
+        unsigned int index = (unsigned int)state->unk_00;
 
-        *(float *)(state + 0xC) = height;
+        state->height = height;
         if (index >= 13) {
             short class_id = object->oclass;
             short extra_id = object->uid;
@@ -125,15 +126,15 @@ void museum_random_look_update(Moby *object) {
 
             STUB_printf(g_str_museum_look_debug, class_id, extra_id);
             func_001163A0(ticks);
-            *(int *)state = math_random_int_below(13);
+            state->unk_00 = math_random_int_below(13);
         }
-        object->parts_left = 1 << *(int *)state;
+        object->parts_left = 1 << state->unk_00;
         moby_set_state(object, 1, -1);
     } else {
         float f0 = g_museum_look_param;
 
-        math_update_wrapped_angle_offset(object, state + 4, state + 8, g_museum_look_angle_rate,
-                      f0 * 0.000290888245f, *(float *)(state + 0xC));
+        math_update_wrapped_angle_offset(object, (u8 *)state + 4, (u8 *)state + 8, g_museum_look_angle_rate,
+                      f0 * 0.000290888245f, state->height);
         object->rot[2] =
             FastAddRotations(object->rot[2], 0.01745329424738884f);
         object->state_time = 0;
@@ -150,7 +151,7 @@ void museum_info_stand_update(Moby *object) {
 
     switch (object->state) {
     case 0:
-        if (state->unk_04 != 0) {
+        if (state->unk_004 != 0) {
             object->state = 1;
             if (object->next_seq != 0)
                 anim_start_blended(object, 0, 0, 5);
@@ -167,14 +168,14 @@ void museum_info_stand_update(Moby *object) {
             object->state = 5;
             if (object->next_seq != 2)
                 anim_start_blended(object, 2, 0, 5);
-            if (state->unk_0C != -1)
-                cam_reset_entry(state->unk_0C);
+            if (state->unk_00C != -1)
+                cam_reset_entry(state->unk_00C);
         }
         break;
     case 3:
         id = -1;
         if (g_current_map_index != 0x15 && g_current_map_index != 0x1E) {
-            switch (state->unk_08) {
+            switch (state->unk_008) {
             case 0:
                 id = 0x279C;
                 break;
@@ -189,7 +190,7 @@ void museum_info_stand_update(Moby *object) {
         if (hero->ground_moby == object && hero->grounded_frames != 0) {
             TryClaimNotice(8, id, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                char *entry = g_museum_entries + (*(int *)state << 8);
+                char *entry = g_museum_entries + (state->unk_000 << 8);
 
                 museum_info_stand_advance_state(entry);
                 hero_reset_position_and_direction(entry + 0x10, entry + 0xF0, 0x6F, 1);

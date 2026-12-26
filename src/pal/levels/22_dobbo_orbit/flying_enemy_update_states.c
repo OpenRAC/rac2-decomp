@@ -1,40 +1,8 @@
 #include "names.h"
 /* func_PAL_L22_004123B0, the PAL copy of func_L22_0040D638: the same C, where rename func_002A7470 becomes func_PAL_002A7E68; rename func_002B0ED8 becomes func_PAL_002B1A50; scale D_L22_001B119C. */
 #include "common.h"
+#include "pvars/flying_enemy.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlyingEnemyUpdateStatesVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2A];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ u8 pad_64[0x1C];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0xC4];
-    /* 0x150 */ u8 unk_150;
-    /* 0x151 */ u8 pad_151[0x1F];
-    /* 0x170 */ f32 unk_170;
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ s16 unk_178;
-    /* 0x17A */ u8 pad_17A[0x2];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ u8 pad_180[0x8];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ u8 pad_18C[0xF8];
-    /* 0x284 */ s32 unk_284;
-    /* 0x288 */ s32 unk_288;
-    /* 0x28C */ s32 unk_28C;
-    /* 0x290 */ f32 unk_290[4];
-    /* 0x2A0 */ f32 unk_2A0[4];
-} FlyingEnemyUpdateStatesVars;
 
 typedef union { unsigned int q __attribute__((mode(TI))); float f[4]; } Vec;
 extern void FastVecScale(void *,void *,float);
@@ -61,17 +29,17 @@ extern char *g_collision_l22_hit __attribute__((section(".data")));
 void flying_enemy_update_states_pal(Moby *moby) {
     Vec offset;
     int state = moby->state;
-    FlyingEnemyUpdateStatesVars *vars = moby->pvars;
+    FlyingEnemyVars *vars = moby->pvars;
     if (state == 0) {
         moby->draw_dist=80; moby->update_dist=255; moby->flags|=0x100;
-        vars->unk_150=5; vars->unk_188=3;
-        vars->unk_17C=0.15f; vars->unk_170=0.5f; vars->unk_174=0.5f;
-        if (vars->unk_24==0) { vars->unk_24=1; vars->unk_20=1.0f; }
-        vars->unk_88|=5;
-        vars->unk_84=0.5f; vars->unk_54=-7.0f; vars->unk_50=7.0f;
-        vars->unk_58=0.4f; vars->unk_5C=0.4f;
-        vars->unk_60=1.5707964897155762f;
-        vars->unk_80=1.5533431768417358f;
+        vars->reaction.state=5; vars->reaction.behavior=3;
+        vars->reaction.bounce=0.15f; vars->reaction.radius=0.5f; vars->reaction.height=0.5f;
+        if (vars->info.max_health==0) { vars->info.max_health=1; vars->info.health=1.0f; }
+        vars->move.flags|=5;
+        vars->move.arrive_distance=0.5f; vars->move.clearance=-7.0f; vars->move.radius=7.0f;
+        vars->move.max_step_up=0.4f; vars->move.max_step_down=0.4f;
+        vars->move.max_slope=1.5707964897155762f;
+        vars->move.walk_angle=1.5533431768417358f;
         moby_set_controller_speed_limits(moby,0.0096f,0.24000001f,0.0025132746f,0.25132746f);
         vars->unk_288=0; vars->unk_28C=1; moby->collision=0;
         moby->flags=(moby->flags|0x41)&0xefff;
@@ -80,7 +48,7 @@ void flying_enemy_update_states_pal(Moby *moby) {
         if (!g_space_ship_owner_moby) goto finish;
         moby_set_state(moby,6,4);
         if (math_random_int_below(2)) {
-            vars->unk_178=0;
+            vars->reaction.flags=0;
             moby->flags=(moby->flags&0xffbe)|0x1000;
             moby->collision=moby->pclass->collision;
             lane_pick_random_point_away_from_ship(moby->position,1,7.2f);
@@ -93,7 +61,7 @@ void flying_enemy_update_states_pal(Moby *moby) {
                 FastVecAdd(moby->position,moby->position,&offset);
                 arena_push_point_out(moby->position,7.2f);
             }
-            qcopy(vars->unk_2A0,moby->position);
+            qcopy(vars->target,moby->position);
             vars->unk_284=0;
             moby_set_state(moby,2,0);
             if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,0);
@@ -110,7 +78,7 @@ void flying_enemy_update_states_pal(Moby *moby) {
 respawn:
                 if (g_flying_enemy_spawn_count<16 && !g_flying_enemy_spawn_blocked) {
                     g_flying_enemy_spawn_count++;
-                    vars->unk_178=0;
+                    vars->reaction.flags=0;
                     moby->flags=(moby->flags&0xffbe)|0x1000;
                     moby->collision=moby->pclass->collision;
                     qcopy(moby->position,g_flying_enemy_home_point);
@@ -124,7 +92,7 @@ respawn:
 finish:
     if (moby->state!=6) {
         moby->scale=moby->pclass->scale*0.4f;
-        moby_apply_damage_to_object_pal(moby,(char *)vars+0x140,0);
+        moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0);
         gravity_get_up_direction(moby->position,vars->unk_290,0);
         vec_negate_and_forward(moby->rot_rows,vars->unk_290,0);
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/effect.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -39,7 +40,7 @@ extern s32 g_trail_ribbon_halo_value __attribute__((sda));
 
 /* releases the measured handles and seeds the frame */
 void effect_controller_update_pal(Moby *moby) {
-    s32 *payload = moby->pvars;
+    EffectVars *payload = moby->pvars;
 
     effect_controller_init_link_table(moby);
     if (D_L23_001B1484_2 != 0) {
@@ -50,7 +51,7 @@ void effect_controller_update_pal(Moby *moby) {
         } else if (mothership_is_blast_cooling_down() != 0) {
             hero_spawn_trail_effect(moby);
         } else {
-            payload[1] = 0;
+            payload->unk_04 = 0;
         }
         if (mothership_is_blast_timer_running() == 0) {
             s16 handle = g_effect_sound_handle_a;

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/burst4372.h"
 #include "structs/moby.h"
 extern f32 g_burst_piece_params_a[] SDATA(D_L12_001B1F50);
 extern f32 g_burst_piece_params_b[] SDATA(D_L12_001B1F58);
@@ -29,7 +30,7 @@ extern f32 g_explosion_piece_offsets[] SDATA(D_L12_001B22B0);
 /* Waits until the hero hits it, then shows a flash, a burst of sparks and a sound before removing itself (PAL: 50 Hz timings). */
 void hit_l12_burst_update_pal(Moby *moby)
 {
-    s32 *vars = moby->pvars;
+    Burst4372Vars *vars = moby->pvars;
     f32 pos[4];
 
     switch (moby->state) {
@@ -37,7 +38,7 @@ void hit_l12_burst_update_pal(Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
             moby_set_state(moby, 2, -1);
             PlayMobySound(0, 0, (s32)moby);
         }

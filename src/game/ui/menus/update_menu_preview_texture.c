@@ -95,7 +95,7 @@ typedef struct {
     u8 pixels[1];
 } StreamImage;
 
-extern MenuSystem g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern LevelMap g_map_overlay_state;
 extern MemoryCardState g_memcard_state;
 extern int g_stream_sector_base, g_stream_sector_base_alt;
@@ -128,7 +128,7 @@ static inline int startRead(MenuStream *stream, int index, int buffer)
 }
 
 /* Selects a preview, starts its disc read, and uploads the completed image. */
-int UpdateMenuPreviewTexture(MenuStream *stream)
+int menu_faded_picture_update(MenuStream *stream)
 {
     int index;
     int flags = stream->flags;
@@ -140,14 +140,14 @@ int UpdateMenuPreviewTexture(MenuStream *stream)
     } else if (flags & 2) {
         index = g_map_overlay_state.page;
     } else if (flags & 4) {
-        index = g_pause_menu_state.current->focus->data.grid.cell;
+        index = g_menu_system.current->focus->data.grid.cell;
     } else if (flags & 0x100) {
-        index = g_pause_menu_state.current->focus->data.save.slot;
+        index = g_menu_system.current->focus->data.save.slot;
         if (index < 0)
             index = 0;
         if (index > 4)
             index = 4;
-        if (g_memcard_state.state < 3 && g_memcard_state.pendingState < 0 && g_pause_menu_state.age > 10) {
+        if (g_memcard_state.state < 3 && g_memcard_state.pendingState < 0 && g_menu_system.age > 10) {
             if (stream->state == -1)
                 stream->state = 0;
             index = g_memcard_state.slots[index].resource;
@@ -155,7 +155,7 @@ int UpdateMenuPreviewTexture(MenuStream *stream)
             stream->state = -1;
         }
     } else {
-        index = g_pause_menu_state.current->focus->data.list.selected;
+        index = g_menu_system.current->focus->data.list.selected;
         if (index < 0)
             index = 0;
     }

@@ -1,29 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/flying_vehicle.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FlyingVehicleVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ u8 pad_1C[0x164];
-    /* 0x180 */ s32 unk_180;
-    /* 0x184 */ s32 unk_184;
-    /* 0x188 */ f32 unk_188;
-    /* 0x18C */ u8 pad_18C[0x4];
-    /* 0x190 */ s32 unk_190;
-    /* 0x194 */ s32 unk_194;
-    /* 0x198 */ u8 pad_198[0x10];
-    /* 0x1A8 */ f32 unk_1A8;
-    /* 0x1AC */ f32 unk_1AC;
-    /* 0x1B0 */ f32 unk_1B0[4];
-    /* 0x1C0 */ f32 unk_1C0;
-    /* 0x1C4 */ u8 pad_1C4[0x18];
-    /* 0x1DC */ s32 sound;
-} FlyingVehicleVars;
 
 extern void DeleteMoby(void *);
 extern int IsPointInCuboid(void *, int);
@@ -50,16 +31,6 @@ extern void vec_scale_to_length(void *, void *, float);
 extern int math_random_int_below(int);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, unsigned int, int);
 extern int FloatToInt(float);
-typedef struct Motion {
- float f50, f54, f58, f5c, f60;
- int i64;
- float f68;
- int i6c;
- float f70, f74, f78;
- int i7c;
- float f80;
-} Motion;
-typedef struct State { char pad[0x50]; Motion motion; } State;
 
 /* Moves a flying vehicle back and forth between two stops, turning to face each one, with sparks trailing behind and a linked rider carried along (PAL build). */
 void flying_vehicle_update_pal(Moby *moby)
@@ -76,25 +47,25 @@ void flying_vehicle_update_pal(Moby *moby)
  entry = (char *)&g_moby_l04_pool[state->unk_180];
  switch (moby->state) {
  case 0: {
-  state->unk_18 = (char *)state + 0x50;
-  if (state->unk_190 == -1) {DeleteMoby(moby); return;}
-  ((State *)state)->motion.f50 = 0.05f;
-  ((State *)state)->motion.f54 = 0.5f;
-  ((State *)state)->motion.f58 = 100.0f;
-  ((State *)state)->motion.f5c = 100.0f;
-  ((State *)state)->motion.f60 = 1.6580629348754883f;
-  ((State *)state)->motion.f80 = 6.283185958862305f;
-  ((State *)state)->motion.f70 = (state->unk_188 + state->unk_188) * 0.00040000002f;
-  ((State *)state)->motion.f78 = state->unk_188 * (0.020000001f);
-  ((State *)state)->motion.f68 = 0.00027925274f;
+  state->blocks.move = ((char *)&state->move.radius);
+  if (state->cuboid_index_190 == -1) {DeleteMoby(moby); return;}
+  state->move.radius = 0.05f;
+  state->move.clearance = 0.5f;
+  state->move.max_step_up = 100.0f;
+  state->move.max_step_down = 100.0f;
+  state->move.max_slope = 1.6580629348754883f;
+  state->move.walk_angle = 6.283185958862305f;
+  state->move.accel = (state->unk_188 + state->unk_188) * 0.00040000002f;
+  state->move.max_speed = state->unk_188 * (0.020000001f);
+  state->move.turn_braking = 0.00027925274f;
   state->sound = -1;
-  ((State *)state)->motion.i7c = 0;
-  ((State *)state)->motion.i64 = 0;
-  ((State *)state)->motion.i6c = 0;
+  *(int *)&state->move.gravity = 0;
+  *(int *)&state->move.turn_accel = 0;
+  *(int *)&state->move.max_turn_speed = 0;
   moby->rot[2] = fast_arc_tan(*(float *)(g_route_path_table[state->unk_184] + 0x20) - moby->position[0], *(float *)(g_route_path_table[state->unk_184] + 0x24) - moby->position[1]);
-  state->unk_1A8 = math_random_angle();
-  state->unk_1AC = math_random_angle();
-  state->unk_1C0 = math_random_angle();
+  state->angle_1A8 = math_random_angle();
+  state->angle_1AC = math_random_angle();
+  state->angle_1C0 = math_random_angle();
   qcopy(state->unk_1B0, moby->position);
   if (state->unk_180 != -1) moby_set_state(moby, 3, -1);
   else moby_set_state(moby, 1, -1);
@@ -106,12 +77,12 @@ void flying_vehicle_update_pal(Moby *moby)
   break;
  case 4:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 5, -1);}
-  else if (IsPointInCuboid(&g_hero.motion, state->unk_194)) moby_set_state(moby, 5, -1);
+  else if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_194)) moby_set_state(moby, 5, -1);
   else {float heading = fast_arc_tan(*(float *)(g_route_path_table[state->unk_184] + 0x10) - moby->position[0], *(float *)(g_route_path_table[state->unk_184] + 0x14) - moby->position[1]); MobySpringTurn(moby, heading, 0.0016755164f, 0.0016755164f, 0.12566373f, (char *)state + 0x18C);}
   break;
  case 3:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
-  else if (IsPointInCuboid(&g_hero.motion, state->unk_190)) moby_set_state(moby, 6, -1);
+  else if (IsPointInCuboid(&g_hero.motion, state->cuboid_index_190)) moby_set_state(moby, 6, -1);
   else {float heading = fast_arc_tan(*(float *)(g_route_path_table[state->unk_184] + 0x20) - moby->position[0], *(float *)(g_route_path_table[state->unk_184] + 0x24) - moby->position[1]); MobySpringTurn(moby, heading, 0.0016755164f, 0.0016755164f, 0.12566373f, (char *)state + 0x18C);}
   break;
  case 6:

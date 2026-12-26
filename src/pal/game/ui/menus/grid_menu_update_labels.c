@@ -1,20 +1,21 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
+
 /* func_PAL_003469E8, the PAL copy of func_00344938: the same C with the PAL field offsets and string ids, where
  * the language byte D_PAL_001A7C3C picks string 0xAD3 for language 2, func_00336A78 is PAL's own func_PAL_00338770,
  * and cases 1 to 3 lose the 16.0f and pass an int local holding 0 instead of 0.0f. */
-#include "include_asm.h"
 
 extern char *GetLocalizedString(int);
-extern void hud_set_widget_field_b(void *, char *);
+extern void label_set_text(void *, char *);
 extern int sprintf(char *, const char *, ...);
-extern void hud_set_widget_field_a(void *, int);
-extern void text_label_draw_pal(void *);
+extern void label_set_alignment(void *, int);
+extern void label_draw_pal(void *);
 extern int save_count_filled_slots(void);
 extern int save_get_baseline_count(void);
 extern int save_count_items_above_baseline(void);
-extern float *object_get_first_field(void *);
-extern void object_set_first_float4(void *, float, float, float, float);
-extern void object_set_flag_value(void *, int);
+extern float *widget_get_position(void *);
+extern void widget_set_position(void *, float, float, float, float);
+extern void widget_set_visible(void *, int);
 extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
 extern char g_str_string_format[], g_str_count_format[], g_str_grid_label_format[];
 extern unsigned char g_pal_region_mode;
@@ -27,98 +28,98 @@ extern int g_grid_label_rect_top;
 extern int g_grid_label_rect_right __attribute__((sda));
 extern int g_grid_label_rect_bottom;
 
-void grid_menu_update_labels_pal(char *self)
+void item_screen_update_labels_pal(UiItemScreen *self)
 {
     int sel = 0;
     float zero;
     int off;
 
-    if (*(int *)(self + 0x4B8) == 3)
-        sel = *(int *)(self + 0x4AC) + *(int *)(self + 0x4B0) * 2;
-    self[0x480] = 0;
-    self[0x490] = 0;
+    if (self->group == 3)
+        sel = self->column + self->row * 2;
+    self->counter_texts[1][0] = 0;
+    self->counter_texts[2][0] = 0;
     if (g_pal_region_mode == 2)
-        hud_set_widget_field_b(self + 0x310, GetLocalizedString(0xAD3));
+        label_set_text(&self->status, GetLocalizedString(0xAD3));
     else
-        hud_set_widget_field_b(self + 0x310, GetLocalizedString(0xAD2));
+        label_set_text(&self->status, GetLocalizedString(0xAD2));
     off = 0;
     switch (sel) {
     case 0:
-        hud_set_widget_field_b(self + 0x220, GetLocalizedString(0xAD2));
+        label_set_text(&self->name_label, GetLocalizedString(0xAD2));
         zero = 0.0f;
-        sprintf(self + 0x470, g_str_string_format, GetLocalizedString(0xBCC));
-        hud_set_widget_field_a(self + 0x368, 0);
-        text_label_draw_pal(self + 0x368);
-        sprintf(self + 0x470, g_str_count_format, save_count_filled_slots());
-        object_set_first_float4(self + 0x368, object_get_first_field(self + 0x368)[0] + (float)g_grid_label_x_shift,
-                      object_get_first_field(self + 0x368)[1], zero, zero);
-        hud_set_widget_field_a(self + 0x368, 2);
-        text_label_draw_pal(self + 0x368);
-        sprintf(self + 0x480, g_str_string_format, GetLocalizedString(0xBCD));
-        hud_set_widget_field_a(self + 0x3C0, 0);
-        text_label_draw_pal(self + 0x3C0);
-        sprintf(self + 0x480, g_str_count_format, save_get_baseline_count());
-        object_set_first_float4(self + 0x3C0, object_get_first_field(self + 0x3C0)[0] + (float)g_grid_label_x_shift,
-                      object_get_first_field(self + 0x3C0)[1], zero, zero);
-        hud_set_widget_field_a(self + 0x3C0, 2);
-        text_label_draw_pal(self + 0x3C0);
-        sprintf(self + 0x490, g_str_string_format, GetLocalizedString(0xBCE));
-        hud_set_widget_field_a(self + 0x418, 0);
-        text_label_draw_pal(self + 0x418);
-        sprintf(self + 0x490, g_str_count_format, save_count_items_above_baseline());
-        object_set_first_float4(self + 0x418, object_get_first_field(self + 0x418)[0] + (float)g_grid_label_x_shift,
-                      object_get_first_field(self + 0x418)[1], zero, zero);
-        hud_set_widget_field_a(self + 0x418, 2);
-        text_label_draw_pal(self + 0x418);
+        sprintf(self->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
+        label_set_alignment(self->counters, 0);
+        label_draw_pal(self->counters);
+        sprintf(self->counter_texts, g_str_count_format, save_count_filled_slots());
+        widget_set_position(self->counters, widget_get_position(self->counters)[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(self->counters)[1], zero, zero);
+        label_set_alignment(self->counters, 2);
+        label_draw_pal(self->counters);
+        sprintf(self->counter_texts[1], g_str_string_format, GetLocalizedString(0xBCD));
+        label_set_alignment(&self->counters[1], 0);
+        label_draw_pal(&self->counters[1]);
+        sprintf(self->counter_texts[1], g_str_count_format, save_get_baseline_count());
+        widget_set_position(&self->counters[1], widget_get_position(&self->counters[1])[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(&self->counters[1])[1], zero, zero);
+        label_set_alignment(&self->counters[1], 2);
+        label_draw_pal(&self->counters[1]);
+        sprintf(self->counter_texts[2], g_str_string_format, GetLocalizedString(0xBCE));
+        label_set_alignment(&self->counters[2], 0);
+        label_draw_pal(&self->counters[2]);
+        sprintf(self->counter_texts[2], g_str_count_format, save_count_items_above_baseline());
+        widget_set_position(&self->counters[2], widget_get_position(&self->counters[2])[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(&self->counters[2])[1], zero, zero);
+        label_set_alignment(&self->counters[2], 2);
+        label_draw_pal(&self->counters[2]);
         break;
     case 1:
-        sprintf(self + 0x470, g_str_string_format, GetLocalizedString(0xBCC));
-        hud_set_widget_field_a(self + 0x368, 0);
-        text_label_draw_pal(self + 0x368);
-        sprintf(self + 0x470, g_str_count_format, g_orb_counter);
-        object_set_first_float4(self + 0x368, object_get_first_field(self + 0x368)[0] + (float)g_grid_label_x_shift,
-                      object_get_first_field(self + 0x368)[1], off, off);
-        hud_set_widget_field_a(self + 0x368, 2);
-        text_label_draw_pal(self + 0x368);
-        hud_set_widget_field_b(self + 0x310, GetLocalizedString(0xAD1));
-        hud_set_widget_field_b(self + 0x220, GetLocalizedString(0xAD1));
+        sprintf(self->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
+        label_set_alignment(self->counters, 0);
+        label_draw_pal(self->counters);
+        sprintf(self->counter_texts, g_str_count_format, g_orb_counter);
+        widget_set_position(self->counters, widget_get_position(self->counters)[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(self->counters)[1], off, off);
+        label_set_alignment(self->counters, 2);
+        label_draw_pal(self->counters);
+        label_set_text(&self->status, GetLocalizedString(0xAD1));
+        label_set_text(&self->name_label, GetLocalizedString(0xAD1));
         break;
     case 2:
-        sprintf(self + 0x470, g_str_string_format, GetLocalizedString(0xBCC));
-        hud_set_widget_field_a(self + 0x368, 0);
-        text_label_draw_pal(self + 0x368);
-        sprintf(self + 0x470, g_str_count_format, g_mode_setting_value);
-        object_set_first_float4(self + 0x368, object_get_first_field(self + 0x368)[0] + (float)g_grid_label_x_shift,
-                      object_get_first_field(self + 0x368)[1], off, off);
-        hud_set_widget_field_a(self + 0x368, 2);
-        text_label_draw_pal(self + 0x368);
-        hud_set_widget_field_b(self + 0x310, GetLocalizedString(0xAD0));
-        hud_set_widget_field_b(self + 0x220, GetLocalizedString(0xAD0));
+        sprintf(self->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
+        label_set_alignment(self->counters, 0);
+        label_draw_pal(self->counters);
+        sprintf(self->counter_texts, g_str_count_format, g_mode_setting_value);
+        widget_set_position(self->counters, widget_get_position(self->counters)[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(self->counters)[1], off, off);
+        label_set_alignment(self->counters, 2);
+        label_draw_pal(self->counters);
+        label_set_text(&self->status, GetLocalizedString(0xAD0));
+        label_set_text(&self->name_label, GetLocalizedString(0xAD0));
         break;
     case 3:
-        sprintf(self + 0x470, g_str_string_format, GetLocalizedString(0xBCC));
-        hud_set_widget_field_a(self + 0x368, 0);
-        text_label_draw_pal(self + 0x368);
-        sprintf(self + 0x470, g_str_count_format, g_bolt_count);
-        object_set_first_float4(self + 0x368, object_get_first_field(self + 0x368)[0] + (float)g_grid_label_x_shift,
-                      object_get_first_field(self + 0x368)[1], off, off);
-        hud_set_widget_field_a(self + 0x368, 2);
-        text_label_draw_pal(self + 0x368);
-        sprintf(self + 0x470, g_str_grid_label_format, GetLocalizedString(0xBCC), g_bolt_count);
-        hud_set_widget_field_b(self + 0x310, GetLocalizedString(0xACF));
-        hud_set_widget_field_b(self + 0x220, GetLocalizedString(0xACF));
+        sprintf(self->counter_texts, g_str_string_format, GetLocalizedString(0xBCC));
+        label_set_alignment(self->counters, 0);
+        label_draw_pal(self->counters);
+        sprintf(self->counter_texts, g_str_count_format, g_bolt_count);
+        widget_set_position(self->counters, widget_get_position(self->counters)[0] + (float)g_grid_label_x_shift,
+                      widget_get_position(self->counters)[1], off, off);
+        label_set_alignment(self->counters, 2);
+        label_draw_pal(self->counters);
+        sprintf(self->counter_texts, g_str_grid_label_format, GetLocalizedString(0xBCC), g_bolt_count);
+        label_set_text(&self->status, GetLocalizedString(0xACF));
+        label_set_text(&self->name_label, GetLocalizedString(0xACF));
         break;
     }
-    text_label_draw_pal(self + 0x310);
-    if (*(int *)(self + 0x4B4) == sel) {
-        object_set_flag_value(self + 0x220, 1);
-        object_set_first_float4(self + 0x220, (*(float **)(self + 0x4A0))[0] + -117.0f,
-                      (*(float **)(self + 0x4A0))[1] + 3.0f, 0.0f, 0.0f);
-        text_label_draw_pal(self + 0x220);
+    label_draw_pal(&self->status);
+    if (self->selected == sel) {
+        widget_set_visible(&self->name_label, 1);
+        widget_set_position(&self->name_label, (self->position)[0] + -117.0f,
+                      (self->position)[1] + 3.0f, 0.0f, 0.0f);
+        label_draw_pal(&self->name_label);
     }
     if (sel == 0) {
-        int x = (*(float **)(self + 0x4A0))[0];
-        int y = (*(float **)(self + 0x4A0))[1];
+        int x = (self->position)[0];
+        int y = (self->position)[1];
         AppendScreenRectPacket(x + g_grid_label_rect_left, y + g_grid_label_rect_top, x + g_grid_label_rect_right, y + g_grid_label_rect_bottom,
                       0x55F0C070, 0);
     }

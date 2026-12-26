@@ -17,30 +17,10 @@
  *   low-bit test in control flow; the compound OR spelling adds a 32-bit normalization.
  */
 #include "common.h"
+#include "pvars/joba_turret_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaFlamethrowerRobotPalVars {
-    /* 0x00 */ u8 pad_00[0x12C];
-    /* 0x12C */ f32 unk_12C;
-    /* 0x130 */ u8 pad_130[0x78];
-    /* 0x1A8 */ f32 unk_1A8;
-    /* 0x1AC */ u8 pad_1AC[0x84];
-    /* 0x230 */ f32 unk_230[4];
-    /* 0x240 */ u8 pad_240[0x70];
-    /* 0x2B0 */ f32 unk_2B0[4];
-    /* 0x2C0 */ u8 pad_2C0[0x4];
-    /* 0x2C4 */ void *unk_2C4;
-    /* 0x2C8 */ f32 unk_2C8;
-    /* 0x2CC */ u8 pad_2CC[0x6];
-    /* 0x2D2 */ s16 unk_2D2;
-    /* 0x2D4 */ s16 mode;
-    /* 0x2D6 */ u16 timer;
-    /* 0x2D8 */ s16 active;
-    /* 0x2DA */ s16 unk_2DA;
-} JobaFlamethrowerRobotPalVars;
 
 typedef struct { u8 pad00[0x5C]; u8 *ids; } L11_Palette;
 extern L11_Palette g_flamethrower_palette;
@@ -129,7 +109,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
     Vec4 particle;
     s32 count;
     Vec4 *tmpl;
-    JobaFlamethrowerRobotPalVars *state;
+    JobaTurretEnemyVars *state;
     u8 *pos;
     float heading;
     float angle;
@@ -191,7 +171,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
         }
         if (angle > 2.7925272f)
             flamethrower_robot_start_turn_around(object);
-        goal = (u8 *)state + 0x2A0;
+        goal = ((u8 *)state->unk_2A0);
         if (!object->unk_BC && vec_distance_xy(pos, goal) < 0.5f)
             object->unk_BC = 1;
         else if (state->active)
@@ -242,7 +222,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
         } else if (object->seq == 12 && g_flamethrower_far_range < range) {
             if (object->next_seq != 9) anim_start_blended_pal(object, 9, 0, 12);
         } else if (object->seq != 12 && g_flamethrower_range_min < range && range < g_flamethrower_range_max && !math_random_int_below(g_flamethrower_fire_chance)) {
-            if (FastDecTimer((u8 *)state + 0x2D6) && object->in_view) {
+            if (FastDecTimer(&state->timer) && object->in_view) {
                 Moby *other;
                 s16 id;
                 if (!CollLine(pos, &target, 1, object, 0) ||
@@ -295,9 +275,9 @@ void flamethrower_l11_robot_update_pal(Moby *object)
                     third = math_random_signed_float_range(0.0f, 0.01f);
                     part_spawn_gravity_fade(&effect, &velocity, 7, 0x808080, 30, 127, 32, first, second, third, 0);
                     if (range < 3.0f) {
-                        coll_sweep_from_object(object, &effect, 0.3f, 0x4000001, (float)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
-                        coll_sweep_from_object(object, &near_point, 0.3f, 0x4000001, (float)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
-                        coll_sweep_from_object(object, &far_point, 0.3f, 0x4000001, (float)((u8 *)state)[0x34], 1.0f, 0, 1, 0);
+                        coll_sweep_from_object(object, &effect, 0.3f, 0x4000001, (float)state->info.damage, 1.0f, 0, 1, 0);
+                        coll_sweep_from_object(object, &near_point, 0.3f, 0x4000001, (float)state->info.damage, 1.0f, 0, 1, 0);
+                        coll_sweep_from_object(object, &far_point, 0.3f, 0x4000001, (float)state->info.damage, 1.0f, 0, 1, 0);
                     }
                 }
                 tmpl = &particle;
@@ -355,7 +335,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
                 FastVecAdd(&work[2], &work[2], &target);
                 FastVecSub(&work[1], &work[2], work);
                 vec_scale_to_length(&work[1], &work[1], 0.40000004f);
-                part_spawn_spinning_effect_moby_pal((float)((u8 *)state)[0x35], object, &work[1], work, 0, 0);
+                part_spawn_spinning_effect_moby_pal((float)state->info.unk_15[0], object, &work[1], work, 0, 0);
             } else if (dist < 17.0f && object->next_seq == 17) {
                 float first;
                 float second;
@@ -379,7 +359,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
             moby_set_state(object, 7, -1);
         break;
     case 11: {
-        unsigned long flags = moby_dispatch_action_by_kind(object, (u8 *)state + 0x50);
+        unsigned long flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if (object->seq == 15) {
             if (math_random_int_below(30) && (flags & 1UL) == 0)
                 break;
@@ -394,13 +374,13 @@ void flamethrower_l11_robot_update_pal(Moby *object)
         break;
     }
     case 12: {
-        u8 *launch = (u8 *)state + 0x1A0;
+        u8 *launch = (u8 *)state->move.velocity;
         s32 started = flag_set_first_pending(object);
         if (started) {
             s32 k;
             float *spin;
             FastVecSub(launch, arena_get_center_point(object->parent), pos);
-            state->unk_1A8 = 0.0f;
+            state->move.velocity[2] = 0.0f;
             vec_scale_to_length(launch, launch, math_random_float_range(3.0f, 5.0f) * 0.020000001f);
             state->active = 0;
             spin = state->unk_2B0;
@@ -412,7 +392,7 @@ void flamethrower_l11_robot_update_pal(Moby *object)
             if (object->next_seq != 18) anim_start_blended_pal(object, 18, 0, 25);
             object->flags &= 0xEFFF;
         }
-        state->unk_1A8 -= state->unk_12C;
+        state->move.velocity[2] -= state->move.gravity;
         hero_set_control_motion_and_step(object, launch);
         FastVecScale(state->unk_2B0, state->unk_2B0, 0.98f);
         {

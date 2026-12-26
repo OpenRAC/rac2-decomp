@@ -1,11 +1,7 @@
 #include "common.h"
+#include "pvars/beam_link.h"
+#include "pvars/patrol_drone.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DobboGroupFlagVars {
-    /* 0x00 */ u8 pad_00[0x310];
-    /* 0x310 */ s32 unk_310;
-} DobboGroupFlagVars;
 
 /* This file holds the bodies of L09_002F8BA0.c that address a global through
    $gp: the level's small-data area. It is compiled with -G8 (tools/build.py
@@ -27,8 +23,8 @@ extern void FastVecAdd(char *, char *, char *);
    sub-object itself is left alone. */
 void moby_rescale_vector(unsigned char *moby) {
     Moby *self = moby;
-    unsigned char *point_a = self->pvars;
-    unsigned char *point_b = point_a + 0x10;
+    BeamLinkVars *point_a = self->pvars;
+    unsigned char *point_b = (unsigned char *)point_a + 0x10;
     char buf[16];
     FastVecSub((f32 *)buf, (const f32 *)point_a, (const f32 *)point_b);
     FastVecScale(buf, buf, g_rescale_vector_factor);
@@ -47,8 +43,8 @@ extern int FloatToInt(float);
    A phase above 0x90 falls back by 0x80; the phase, folded back above 0x50, becomes the alpha byte of
    the matching D_L09_002A2658 colour. */
 void gfx_update_color_pulse_table(Moby *moby) {
-    unsigned char *state = moby->pvars;
-    float *timer = (float *)(state + 0x384);
+    PatrolDroneVars *state = moby->pvars;
+    float *timer = (float *)&state->unk_384;
     float t = *timer + 0.5f;
     int step;
     int i;
@@ -84,7 +80,7 @@ extern unsigned short *g_track_entry_table[];
    object's group byte (+0x21) or the word at +0x310 of its state is 0xFF. The state pointer is
    loaded ahead of the first test, as retail does. */
 void group_flag_peers(Moby *moby) {
-    DobboGroupFlagVars *state;
+    PatrolDroneVars *state;
     unsigned short *track_entry;
     unsigned char *peer;
     unsigned char *peer_state;
@@ -123,19 +119,19 @@ extern f32 math_fabs(f32);
    frame leaves unused, which its 0x90 frame size records. */
 void moby_blend_pos_toward_target(unsigned char *moby, f32 blend) {
     Moby *self = moby;
-    unsigned char *vars = self->pvars;
+    BeamLinkVars *vars = self->pvars;
     f32 v[4];
     f32 w[4];
     f32 x[4];
     f32 y[4];
     f32 z[4];
-    FastVecSub(v, self->position, (f32 *)(*(int *)(vars + 0x20) + 0x10));
-    matrix_from_basis_rows(w, (f32 *)(*(int *)(vars + 0x20) + 0xC0));
+    FastVecSub(v, self->position, (f32 *)(vars->unk_20 + 0x10));
+    matrix_from_basis_rows(w, (f32 *)(vars->unk_20 + 0xC0));
     transform_vector(v, v, w);
     v[1] = v[1] + (v[1] / math_fabs(v[1])) *
-        (*(f32 *)(vars + 0x28) - math_fabs(v[1])) * blend;
-    matrix_mul_vec3(v, v, (f32 *)(*(int *)(vars + 0x20) + 0xC0));
-    FastVecAdd((char *)self->position, (char *)v, (char *)(*(int *)(vars + 0x20) + 0x10));
+        (vars->unk_28 - math_fabs(v[1])) * blend;
+    matrix_mul_vec3(v, v, (f32 *)(vars->unk_20 + 0xC0));
+    FastVecAdd((char *)self->position, (char *)v, (char *)(vars->unk_20 + 0x10));
     self->position[2] = self->position[2] +
-        (*(f32 *)(*(int *)(vars + 0x20) + 0x18) + g_blend_target_height_offset - self->position[2]) * blend;
+        (*(f32 *)(vars->unk_20 + 0x18) + g_blend_target_height_offset - self->position[2]) * blend;
 }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/in.h"
+#include "pvars/in_spark.h"
 #include "structs/moby.h"
 
 extern double g_fade_in_param_c __attribute__((sda));
@@ -16,14 +18,14 @@ extern void func_3F8C68(void *, int, int, int, int, int, int, int, float, float,
 
 /* Updates a simple object that waits, then fades in and out while it is active. */
 void fade_in_update(Moby *a0) {
-    unsigned char *s1 = a0->pvars;
+    InVars *s1 = a0->pvars;
 
     switch (a0->state) {
     case 0:
         func_3248E0(a0, 1, -1);
         break;
     case 1:
-        if (func_326C70(a0, 0x04010000, 0) != 0 && *(int *)s1 == 0)
+        if (func_326C70(a0, 0x04010000, 0) != 0 && s1->unk_00 == 0)
             func_3248E0(a0, 2, -1);
         a0->hit_slot = MOBY_NO_HIT;
         break;
@@ -37,14 +39,14 @@ void fade_in_update(Moby *a0) {
 
 /* Updates a simple object like the one before it, and also throws sparks while it is active. */
 void fade_in_spark_update(Moby *a0) {
-    unsigned char *s1 = a0->pvars;
+    InSparkVars *s1 = a0->pvars;
 
     switch (a0->state) {
     case 0:
         func_3248E0(a0, 1, -1);
         break;
     case 1:
-        if (func_326C70(a0, 0x04010000, 0) != 0 && *(int *)s1 == 0)
+        if (func_326C70(a0, 0x04010000, 0) != 0 && s1->unk_00 == 0)
             func_3248E0(a0, 2, -1);
         a0->hit_slot = MOBY_NO_HIT;
         break;

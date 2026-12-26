@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/three_scroll_offsets.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateThreeScrollOffsetsVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s32 unk_0C;
-} UpdateThreeScrollOffsetsVars;
 
 extern f32  g_fan_rotation_rate __attribute__((sda));
 extern s32  func_31BA30(s32 moby, s32 a1);
@@ -39,13 +34,13 @@ extern f32 math_approach_target_with_direction_mode(char *moby, f32 *a1, f32 a3,
 void UpdateThreeScrollOffsets_pal(Moby *moby)
 {
     s32 state = moby->state;
-    UpdateThreeScrollOffsetsVars *vars = moby->pvars;
+    ThreeScrollOffsetsVars *vars = moby->pvars;
 
     switch (state) {
     case 0:
         moby->update_dist = 0xFF;
         moby_set_state(moby, 1, -1);
-        vars->unk_0C = 1;
+        vars->unk_00C = 1;
         break;
     case 1: {
         f32 *dst = (f32 *)vars;

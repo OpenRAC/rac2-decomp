@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/collectable.h"
+#include "pvars/yeedil_enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/electric_orb.h"
@@ -9,25 +11,9 @@ typedef struct YeedilMobySet2Vars {
     /* 0x0C */ f32 scaled_speed;
 } YeedilMobySet2Vars;
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct YeedilEnemyVars {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ u8 unk_34;
-} YeedilEnemyVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CollectableVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 next_state;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 cuboid_index;
-    /* 0x2C */ s32 group_id;
-} CollectableVars;
-
 /* This unit is built with -G8: every body here reaches a global through $gp.
    The markers below are the functions of L20_0039C448.c whose retail bodies access
    data through $gp; they are written in this file, which the build compiles with -G8. */
-
 
 /* 0x1AEFF0 + 0x39F0 : this symbol is written through $gp (gas emits the
  * gp-relative form because the store sits in the bc1f delay slot), so the
@@ -105,7 +91,7 @@ void yeedil_enemy_update(Moby *moby)
             moby_transform_joint_to_world(moby, 2, bufA);
             moby_transform_joint_point(moby, 2, bufB);
             vec_scale_to_length(bufC, bufB, g_yeedil_enemy_speed * 0.016666668f);
-            projectile_l09_spawn(bufA, moby, bufC, 1, 1, (float)state->unk_34,
+            projectile_l09_spawn(bufA, moby, bufC, 1, 1, (float)state->info.damage,
                               g_yeedil_enemy_scale, 1.0f, 1.0f);
         }
         if (moby->in_view == 0 || moby->state_time >= 0xB5)
@@ -241,12 +227,12 @@ void electric_orb_update(Moby *moby) {
             wave = FastSin(newAngle);
             blendColour = FastTweenColor(wave * wave * 0.5f + 0.5f, g_electric_orb_color_c, g_electric_orb_color_d);
         }
-        mixedColour = FastTweenColor(0.15f, state->unk_10 | state->unk_04, blendColour);
+        mixedColour = FastTweenColor(0.15f, state->alpha_bits | state->rgb, blendColour);
         rgbPart = mixedColour & 0xFFFFFF;
         alphaPart = mixedColour & 0xFF000000;
-        state->unk_10 = alphaPart;
-        state->unk_04 = rgbPart;
-        state->unk_14 = IntToFloat(alphaPart >> 24) * 0.00390625f;
+        state->alpha_bits = alphaPart;
+        state->rgb = rgbPart;
+        *(f32 *)&state->unk_14 = IntToFloat(alphaPart >> 24) * 0.00390625f;
         gfx_add_draw_callback_first(electric_orb_draw, moby);
     }
 }

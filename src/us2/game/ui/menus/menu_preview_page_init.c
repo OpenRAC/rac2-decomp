@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ui_us2.h"
 #include "structs/memcard.h"
 
 extern void menu_stream_chunk_table_init(int);
@@ -7,23 +8,23 @@ extern void menu_clear_block_fields(void);
 extern void menu_clear_counter(void);
 extern void popup_set_flag_on(void *);
 extern volatile int g_menu_panel_active;
-extern char *g_resident_data_base __attribute__((sda));
+extern UiState *g_ui __attribute__((sda));
 
 /* Prepares a menu page when it opens and clears its two image slots. */
-int menu_preview_page_init_us2(char *menu)
+int save_slot_list_enter_us2(char *menu)
 {
     menu_stream_chunk_table_init(1);
     *(int *)(menu + 0x48) = menu_stream_chunk_claim_free(0);
     *(int *)(menu + 0x4C) = 0;
     menu_clear_block_fields();
     menu_clear_counter();
-    if (g_menu_panel_active != 0 && g_resident_data_base != 0)
-        popup_set_flag_on(g_resident_data_base + 0x3CEA0);
+    if (g_menu_panel_active != 0 && g_ui != 0)
+        popup_set_flag_on(&g_ui->popup);
     return 0;
 }
 
 extern MemoryCardState g_memcard_state;
-extern char g_pause_menu_state[];
+extern char g_menu_system[];
 extern int g_menu_text_id_table[];
 extern int g_save_location_line_height __attribute__((sda));
 extern void SetupGifPaging(long);
@@ -37,7 +38,7 @@ extern int text_draw_centered_small(int, int, unsigned long, char *, int);
 int save_slot_location_text_draw_us2(int *box)
 {
     char name_buffer[64];
-    char *menu_state = g_pause_menu_state;
+    char *menu_state = g_menu_system;
     MemoryCardState *slots = &g_memcard_state;
     int location_index;
     int second_line_id;

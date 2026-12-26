@@ -1,11 +1,12 @@
 #include "common.h"
+#include "pvars/museum_exhibit_selector.h"
+#include "pvars/museum_trigger.h"
 #include "structs/music.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "include_asm.h"
 #include "common.h"
 #include "structs/hero.h"
-#include "pvars/museum.h"
 #include "pvars/museum_info.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
@@ -142,24 +143,24 @@ void museum_water_init_grid(void) {
 
 /* Updates a museum trigger object (moby class 4839). It starts up, then watches a value and switches between its two waiting states as the value turns on and off. */
 void museum_trigger_update(Moby *obj) {
-    char *vars = obj->pvars;
+    MuseumTriggerVars *vars = obj->pvars;
 
     switch (obj->state) {
     case 0:
-        if (*(int *)vars == -1) {
+        if (vars->unk_00 == -1) {
             func_316DB8(obj);
         } else {
             func_320FD0(obj, 1, -1);
         }
         break;
     case 1:
-        if (func_32C0D0(g_museum_trigger_table, *(int *)vars) != 0) {
+        if (func_32C0D0(g_museum_trigger_table, vars->unk_00) != 0) {
             g_hero.item_use_locked = 1;
             func_320FD0(obj, 2, -1);
         }
         break;
     case 2:
-        if (func_32C0D0(g_museum_trigger_table, *(int *)vars) != 0) {
+        if (func_32C0D0(g_museum_trigger_table, vars->unk_00) != 0) {
             g_hero.item_use_locked = 1;
         } else {
             g_hero.item_use_locked = 0;
@@ -175,15 +176,15 @@ void museum_trigger_update(Moby *obj) {
    accepts, stamping its index at +0x144 and the handle at +0x140; -1 when none is live. */
 /* Looks through the object's list of entries for the first one that is still active and remembers it. */
 int museum_find_active_exhibit_entry(Moby *obj) {
-    MuseumVars *vars = obj->pvars;
+    MuseumExhibitSelectorVars *vars = obj->pvars;
     int i;
 
     for (i = 0; i < 27; i++) {
         int handle = *(int *)((char *)vars + i * 4);
 
         if (handle != -1 && IsPointInCuboid(&g_hero.motion, handle) != 0) {
-            vars->unk_140 = *(int *)((char *)vars + i * 4);
-            vars->unk_144 = i;
+            vars->cuboid_index = *(int *)((char *)vars + i * 4);
+            vars->slot = i;
             return *(int *)((char *)vars + i * 4);
         }
     }
@@ -192,28 +193,28 @@ int museum_find_active_exhibit_entry(Moby *obj) {
 
 /* Draws the currently picked entry on the screen with a fixed color. */
 void museum_draw_selected_exhibit_entry(Moby *obj) {
-    MuseumVars *vars = obj->pvars;
+    MuseumExhibitSelectorVars *vars = obj->pvars;
     Vec6 buf;
     int model;
 
     g_hero.move_lock_timer = 5;
     g_hero.item_use_locked = 1;
     buf = *(Vec6 *)g_museum_entry_vec;
-    model = func_2FB3C8(*(int *)(g_museum_exhibit_models + vars->unk_144 * 4));
+    model = func_2FB3C8(*(int *)(g_museum_exhibit_models + vars->slot * 4));
     func_3132D8(&buf, 0x80F0F0F0, model, 1, 0, -1, 0, 0, 0, 0);
 }
 
 
 /* Starts the countdown for the picked entry if nothing else is running; returns 1 if it did, 0 if not. */
 int museum_start_exhibit_entry_timer(Moby *obj) {
-    MuseumVars *vars = obj->pvars;
+    MuseumExhibitSelectorVars *vars = obj->pvars;
     MusicStreamState *game_state = &g_music_state;
     int idx;
 
     if (game_state->secondary.handle == 0 && game_state->queued_secondary_track == -1) {
         char *entry;
 
-        idx = vars->unk_144;
+        idx = vars->slot;
         if (idx != -1) {
             entry = (char *)vars + idx * 4;
             game_state->queued_secondary_track = (*(int *)(entry + 0x70) & 0x3FFF) + 0xBB8;
@@ -450,8 +451,8 @@ void museum_info_stand_advance_state(Moby *obj) {
             anim_start_blended(obj, 2, 0, 5);
         }
         obj->state = 5;
-        if (vars->unk_0C != -1) {
-            cam_reset_entry(vars->unk_0C);
+        if (vars->unk_00C != -1) {
+            cam_reset_entry(vars->unk_00C);
         }
     }
 }

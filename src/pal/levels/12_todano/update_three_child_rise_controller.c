@@ -1,16 +1,9 @@
 #include "names.h"
 /* func_PAL_L12_004226C8, the PAL copy of func_L12_0041D3B0: the same C, where rename func_0032C700 becomes func_PAL_L00_003FB330; rename func_002B0A68 becomes func_PAL_002B15D8; rename func_L12_0041E8F8 becomes func_PAL_L12_00423C50; scale D_L12_001B1DC0 / 2; wrap D_L12_001B1DC0 (((int)({e}) * 5 + 2) / 6). */
 #include "common.h"
+#include "pvars/three_child_rise.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateThreeChildRiseControllerVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ s32 timer;
-} UpdateThreeChildRiseControllerVars;
 
 extern struct { u8 pad[0x464]; u8 flags[0]; } g_object_flags;
 extern u8 g_moby_nibble_table[];
@@ -37,7 +30,7 @@ extern void part_spawn_masked_debris_pal(void *, s32, void *, u8, f32, f32, f32,
 /* Waits for three linked mobys to be ready, lifts them, then blows up and leaves a burst of effects (PAL: 50 Hz timings). */
 void UpdateThreeChildRiseController_pal(Moby *self)
 {
-    UpdateThreeChildRiseControllerVars *vars = self->pvars;
+    ThreeChildRiseVars *vars = self->pvars;
     s32 ready;
     f32 push_vec[4] __attribute__((aligned(16)));
 

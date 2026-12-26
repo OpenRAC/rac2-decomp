@@ -9,7 +9,7 @@ extern Base g_page_preview;
 extern int g_level_page_entry_value[];
 
 /* Sets up a preview of the selected entry by loading its two data words from the tables. */
-int menu_preview_entry_init_us2(int *menu)
+int mission_list_enter_us2(int *menu)
 {
     menu_update_entry_states(menu);
     *(int *)((char *)menu + 0xA0) = menu_list_active_entries(0x70000000, 0, 0x70000100, 1);

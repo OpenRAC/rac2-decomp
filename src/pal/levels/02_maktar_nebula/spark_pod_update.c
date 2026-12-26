@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spark_pod.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -34,7 +35,7 @@ extern int g_current_map_index __attribute__((sda));
 
 /* Updates a spark pod: spawns its glow effects, then on destruction explodes into pieces, bolts and sparks. */
 void spark_pod_update_pal(Moby *moby) {
-    u8 *vars = moby->pvars;
+    SparkPodVars *vars = moby->pvars;
     Pair size_a = g_spark_pod_sizes_a;
     Pair size_b = g_spark_pod_sizes_b;
     VecQuad colors[2];
@@ -50,12 +51,12 @@ void spark_pod_update_pal(Moby *moby) {
         offset[2] = 4.0f;
         part_spawn_object_following_effect(offset, moby, 0x28208080, -1, 0, -1, 0, 0x60, 409500.0f, 0.0f);
         part_spawn_object_following_effect(offset, moby, 0x20208080, -1, 1, -1, 0, 0x60, 367500.0f, 0.75f);
-        if (*(s32 *)vars != 0)
+        if (vars->unk_00 != 0)
             g_hovering_object_count = g_hovering_object_count - 1;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *(s32 *)vars == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0) {
             g_hovering_object_count = g_hovering_object_count - 1;
             moby_set_state(moby, 2, -1);
         }

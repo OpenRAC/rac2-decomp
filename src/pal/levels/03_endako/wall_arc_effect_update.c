@@ -1,15 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/wall_arc.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WallArcEffectUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-} WallArcEffectUpdateVars;
 
 extern int g_arc_effect_count;
 extern int g_wall_arc_flag_bit __attribute__((sda));
@@ -29,7 +23,7 @@ extern void part_spawn_glow_fade_effects_pal(void *,void *,int,int,float,float,f
 
 /* Wall arc effect: spawns the arcs, waits for the owned effect to finish, then explodes into pieces (PAL). */
 void wall_arc_effect_update_pal(Moby *moby) {
-    WallArcEffectUpdateVars *state=moby->pvars;
+    WallArcVars *state=moby->pvars;
     Vec4 p,a,b,c,d,f,g;
     switch(moby->state) {
     case 0:
@@ -42,11 +36,11 @@ void wall_arc_effect_update_pal(Moby *moby) {
             vec_local_offset_to_world(moby,&b,-12,-25,20);
             moby_create_configured(&a,&b,0x50285050,moby,5,state->unk_08!=0);
         }
-        if(*(int *)state) g_arc_effect_count--;
+        if(state->unk_00) g_arc_effect_count--;
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(moby_get_hit(moby,0x4010000,0) && !*(int *)state) {
+        if(moby_get_hit(moby,0x4010000,0) && !state->unk_00) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
         moby->hit_slot=MOBY_NO_HIT;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/breakable_piece.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -23,7 +24,7 @@ extern void part_throw_spark_burst_pal(u8 *, float, float);
 
 /* Updates a breakable piece: when it breaks it throws pieces, bolts and a spark burst, then goes to its final state. */
 void breakable_piece_update_pal(Moby *moby) {
-    u8 *state = moby->pvars;
+    BreakablePieceVars *state = moby->pvars;
     float pos[4];
     float back[4];
     int anim_count, anim_unused, piece_mask, piece_unused;
@@ -45,7 +46,7 @@ void breakable_piece_update_pal(Moby *moby) {
         break;
     case 2:
         moby->parts_left = 0;
-        *(int *)state = 0x64;
+        state->unk_00 = 0x64;
         moby->collision = 0;
         part_spawn_scaled_bolts_pal(moby, 1, 1.0f);
         moby_get_anim_entry_count(moby, &piece_mask, &piece_unused);

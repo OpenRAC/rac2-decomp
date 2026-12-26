@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/path_enemy.h"
 #include "structs/moby.h"
 #include "pvars/hopping_enemy.h"
 #include "pvars/robot_guard.h"
@@ -223,7 +224,7 @@ void trigger_apply_settings_to_group(s32 a0, s32 settings, s32 groupId, s32 enab
 
 /* Updates the enemy's timers and counts up its age, stopping at the maximum. */
 void enemy_tick_timers_age(Moby *moby) {
-    func_L12_00322AF8(moby, (u8 *)moby->pvars + 0x50);
+    func_L12_00322AF8(moby, ((u8 *)((PathEnemyVars *)moby->pvars) + 0x50));
     if (moby->state_time <= 0xFFFE)
         moby->state_time = moby->state_time + 1;
 }
@@ -301,7 +302,7 @@ void hopping_enemy_play_death_blast(Moby *obj) {
     union { VecQuad q; float f[4]; } offset;
     char dir[16];
     int color;
-    if (*(short *)(obj->pvars + 0x358))
+    if (((HoppingEnemyVars *)obj->pvars)->on_sphere)
         mat_get_euler_angles(obj->rot_rows, obj->rot);
     SetDeathBits(obj, 0, 3);
     PlayMobySound(1, 0, obj);

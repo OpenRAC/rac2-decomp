@@ -1,8 +1,8 @@
 #include "common.h"
+#include "pvars/gravity_bomb_launcher.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/gravity_bomb.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
 
@@ -45,7 +45,7 @@ extern void ref_L00_003EE4C0_00(void (*)(void *), void *);
 
 /* Updates the Gravity Bomb launcher held by the hero: it picks an aim target, and when fire is pressed it launches a bomb and starts the cooldown (PAL: 50 Hz). */
 void gravity_bomb_launcher_update_pal(Moby *object) {
-    GravityBombVars *state = object->pvars;
+    GravityBombLauncherVars *state = object->pvars;
     unsigned char *target;
     char *info;
     Vec4 position;

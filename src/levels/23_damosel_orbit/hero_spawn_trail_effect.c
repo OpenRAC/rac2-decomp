@@ -5,6 +5,7 @@
    flow would merge through one name. */
 
 #include "common.h"
+#include "pvars/effect.h"
 #include "structs/moby.h"
 
 typedef struct Edge {
@@ -92,7 +93,7 @@ extern void *ribbon_trail_create(void *, u8 *, void *, u8, u8, s16, s16, float, 
 /* Refreshes the sound handle, builds a rotation from the state's matrix rows and the roll angle, picks the next slot of the 15-entry ring, rewrites the slot's
    two edge vectors from the edge table and starts the effect object with them. */
 void hero_spawn_trail_effect(Moby *moby) {
-    u8 *pvars;
+    EffectVars *pvars;
     float m[16] __attribute__((aligned(16)));
     float light_position[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
@@ -143,7 +144,7 @@ void hero_spawn_trail_effect(Moby *moby) {
         m[15] = 1.0f;
         rot = m;
         qzero_nc(angles);
-        angles[2] = *(float *)pvars;
+        angles[2] = pvars->unk_00;
         euler_rotation_basis(roll_matrix, angles);
         multiply_matrix3x3(rot, rot, roll_matrix);
         g_trail_spawn_index = g_trail_spawn_index + 1;

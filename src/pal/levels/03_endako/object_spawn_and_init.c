@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/projectile3.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern s32  func_32AB10(char *a0);
@@ -27,7 +28,7 @@ u8 *object_spawn_and_init_pal(char *owner, void *position, void *first, void *se
                         u8 a, u8 b, u8 c, f32 x, f32 y, f32 z)
 {
     Moby *object;
-    u8 *state;
+    Projectile3Vars *state;
 
     object = CreateMoby(0xB1B);
     if (object != 0) {
@@ -38,15 +39,15 @@ u8 *object_spawn_and_init_pal(char *owner, void *position, void *first, void *se
         object->state = 0;
         state = object->pvars;
         qcopy(state, first);
-        qcopy(state + 0x10, second);
-        *(f32 *)(state + 0x64) = z;
-        state[0x75] = a;
-        state[0x76] = b;
-        state[0x77] = c;
-        state[0x78] = c;
-        *(f32 *)(state + 0x68) = y;
-        *(f32 *)(state + 0x6C) = x;
-        *(s32 *)(state + 0x70) = 0xE1;
+        qcopy(state->unk_10, second);
+        state->approach_rate = z;
+        state->count_min = a;
+        state->count_max = b;
+        state->interval = c;
+        state->unk_78 = c;
+        state->unk_68 = y;
+        state->damage = x;
+        state->unk_70 = 0xE1;
         func_002A0F48(object);
     }
     return object;

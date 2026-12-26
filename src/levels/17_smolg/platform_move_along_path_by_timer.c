@@ -1,16 +1,7 @@
 #include "common.h"
+#include "pvars/two_trigger_platform.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SmolgPlatformMoveVars {
-    /* 0x00 */ u8 pad_00[0x9C];
-    /* 0x9C */ f32 phase;
-    /* 0xA0 */ u8 pad_A0[0xC];
-    /* 0xAC */ s32 unk_AC;
-    /* 0xB0 */ u8 pad_B0[0x1C];
-    /* 0xCC */ s32 unk_CC;
-} SmolgPlatformMoveVars;
 
 extern char *g_linked_moby_base;
 extern float g_platform_path_reach_dist __attribute__((sda));
@@ -25,14 +16,14 @@ extern void func_002EEEB8(void *, void *, void *);
 /* Puts a platform on its path at the spot that matches its travel timer, easing in and out. If
    the player is blocking it, the timer winds back by one frame instead. */
 void platform_move_along_path_by_timer(Moby *moby, int *path, float duration) {
-    SmolgPlatformMoveVars *vars = moby->pvars;
+    TwoTriggerPlatformVars *vars = moby->pvars;
     float eased, fraction, phase;
     int index;
     float delta[4];
-    if (vars->unk_CC != -1 && vars->unk_AC == 1 &&
-        func_003221C8(&g_hero.motion, vars->unk_CC) &&
+    if (vars->unk_0CC != -1 && vars->unk_0AC == 1 &&
+        func_003221C8(&g_hero.motion, vars->unk_0CC) &&
         g_hero.motion.pos[2] <= moby->position[2] + 0.05f &&
-        func_002EF0B0(moby->position, g_linked_moby_base + vars->unk_CC * 128 + 0x30) <= g_platform_path_reach_dist) {
+        func_002EF0B0(moby->position, g_linked_moby_base + vars->unk_0CC * 128 + 0x30) <= g_platform_path_reach_dist) {
         vars->phase -= 1.0f;
         goto done;
     }

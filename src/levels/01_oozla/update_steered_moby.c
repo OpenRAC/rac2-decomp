@@ -6,24 +6,12 @@
  * for the timer, then calls func_003355A8 and func_L01_002BEB90 and deletes the moby, as state 1
  * does when the moby leaves the 2..1021 box. */
 #include "common.h"
+#include "pvars/steered.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateSteeredMobyVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x24];
-    /* 0x40 */ s32 timer;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ u8 pad_48[0x4];
-    /* 0x4C */ f32 speed;
-    /* 0x50 */ u8 pad_50[0x4];
-    /* 0x54 */ f32 unk_54;
-} UpdateSteeredMobyVars;
 
 extern float g_hover_turn_rate_scale __attribute__((sda));
 extern float g_hover_collision_radius __attribute__((sda));
@@ -87,7 +75,7 @@ void UpdateSteeredMoby(Moby *object)
     float previous[4], velocity[4], position[4];
     float horizontal, vertical;
     float maximum, speed, progress, sign, angle, half;
-    UpdateSteeredMobyVars *state = object->pvars;
+    SteeredVars *state = object->pvars;
     int collision, count;
     /* Arguments named for the callees' parameters. They are set before the switch and read
        in its cases, so gcse folds them; they bring the RTL count to the 536 insns (269 hash

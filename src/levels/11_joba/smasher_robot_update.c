@@ -178,9 +178,9 @@ void smasher_robot_update(Moby *object)
         frame=moby_get_anim_value(object);
         if (object->seq==11) {
             if (19.0f<=frame && frame<=25.0f) {
-                coll_test_hit_at_bone(object,0,0.35f,(float)state->unk_34,0x10001,1.0f,0,1,0);
-                coll_test_hit_at_bone(object,1,0.15f,(float)state->unk_34,0x10001,1.0f,0,1,0);
-                coll_test_hit_at_bone(object,2,0.15f,(float)state->unk_34,0x10001,1.0f,0,1,0);
+                coll_test_hit_at_bone(object,0,0.35f,(float)state->info.damage,0x10001,1.0f,0,1,0);
+                coll_test_hit_at_bone(object,1,0.15f,(float)state->info.damage,0x10001,1.0f,0,1,0);
+                coll_test_hit_at_bone(object,2,0.15f,(float)state->info.damage,0x10001,1.0f,0,1,0);
             }
         }
         if (object->seq==11 && 17.0f<=frame && frame<=25.0f) {
@@ -195,7 +195,7 @@ void smasher_robot_update(Moby *object)
         if (object->anim_flags&MOBY_ANIM_ENDED) moby_set_state(object,7,-1);
         break;
     case 10:
-        result=moby_dispatch_action_by_kind(object,(char *)state+0x50);
+        result=moby_dispatch_action_by_kind(object,&state->reaction.fade.timer);
         if (object->seq==15) {
             if (!math_random_int_below(30) || (result&1)) {
                 if (moby_get_anim_value(object)<15.0f && state->unk_4D2 && !math_random_int_below(2)) moby_set_state(object,11,-1);
@@ -205,10 +205,10 @@ void smasher_robot_update(Moby *object)
         break;
     case 11:
         if (flag_set_first_pending(object)) {
-            FastVecSub((char *)state+0x1A0,arena_get_center_point((int)object->parent),position);
-            state->unk_1A8=0;
+            FastVecSub(state->move.velocity,arena_get_center_point((int)object->parent),position);
+            *(s32 *)&state->move.velocity[2]=0;
             scale=math_random_float_range(3.0f,5.0f);
-            vec_scale_to_length((char *)state+0x1A0,(char *)state+0x1A0,scale*0.01666666753590107f);
+            vec_scale_to_length(state->move.velocity,state->move.velocity,scale*0.01666666753590107f);
             if (object->next_seq!=17) anim_start_blended(object,17,0,30);
             state->unk_4D2=0;
             rotation = state->unk_480;
@@ -219,8 +219,8 @@ void smasher_robot_update(Moby *object)
             mat_get_euler_angles(matrix,object->rot);
             object->flags&=~MOBY_IS_TARGET;
         }
-        *(float *)&state->unk_1A8-=state->unk_12C;
-        hero_set_control_motion_and_step(object,(char *)state+0x1A0);
+        state->move.velocity[2]-=state->move.gravity;
+        hero_set_control_motion_and_step(object,state->move.velocity);
         FastVecScale(state->unk_480,state->unk_480,0.98f);
         scale=object->scale*0.0009765625f;
         collision_flags=6;

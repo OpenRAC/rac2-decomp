@@ -1,36 +1,17 @@
 #include "common.h"
+#include "pvars/dobbo_paid_offer_npc.h"
+#include "pvars/dobbo_path_enemy.h"
+#include "pvars/dobbo_switch_controller.h"
+#include "pvars/part_periodic_emitter.h"
+#include "pvars/sliding_door.h"
+#include "pvars/wandering.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct RestoreSavedVars {
-    /* 0x00 */ u8 pad_00[0x288];
-    /* 0x288 */ f32 unk_288;
-} RestoreSavedVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TowardPointVars {
-    /* 0x00 */ u8 pad_00[0x33C];
-    /* 0x33C */ f32 unk_33C;
-} TowardPointVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DobboReleaseLinkedVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 link_index;
-} DobboReleaseLinkedVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateDobboPaidOfferNpcVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-} UpdateDobboPaidOfferNpcVars;
-
 extern float math_random_float_range(float, float);
 extern float IntToFloat(int);
 extern char *part_spawn_scaling(void *, void *, int, int, int, int, int, int);
-
 
 extern void moby_set_group_flags();
 
@@ -135,15 +116,15 @@ void part_spawn_joint_sparkles(Moby *obj) {
 
 /* Level 09 helpers. */
 /* Tells every moby of class 3415 in the object's group to raise its alert flag. */
-void dobbo_alert_path_enemies(char *obj) {
+void dobbo_alert_path_enemies(Moby *obj) {
     s16 *list;
     s32 list_ptr;
     Moby *member;
     char *moby_table;
-    if (*(u8 *)(obj + 0x21) == 0xFF) {
+    if (obj->group == 0xFF) {
         return;
     }
-    list_ptr = (s32)D_L09_001FFFB560[*(u8 *)(obj + 0x21)];
+    list_ptr = (s32)D_L09_001FFFB560[obj->group];
     if (list_ptr == 0) {
         return;
     }
@@ -198,7 +179,7 @@ void dobbo_alert_group_wake_first(char *obj, s32 mode) {
 
 /* Puts the object back at its saved height unless it is in state 9. */
 void dobbo_restore_saved_height(Moby *obj) {
-    RestoreSavedVars *vars = obj->pvars;
+    DobboPathEnemyVars *vars = obj->pvars;
     if (obj->state == 9) {
         return;
     }
@@ -207,7 +188,6 @@ void dobbo_restore_saved_height(Moby *obj) {
 
 /* func_L09_00403270 reads small data through $gp, so it is defined in
    L09_003FEA48-g8.c. */
-
 
 /* func_L09_00403700: 152 bytes, one register off - the loop's trip test compares
    into $v0 where retail compares into $v1.  Deposited in
@@ -219,7 +199,7 @@ void dobbo_restore_saved_height(Moby *obj) {
 
 /* Moves the object toward a point, using one of two movement helpers depending on the mode. */
 int dobbo_move_toward_point(Moby *obj, char *dest, s32 mode) {
-    TowardPointVars *vars = obj->pvars;
+    WanderingVars *vars = obj->pvars;
     int result;
     if (mode == 0) {
         result = moby_l01_turn_toward_target(obj, dest);
@@ -231,28 +211,28 @@ int dobbo_move_toward_point(Moby *obj, char *dest, s32 mode) {
 
 /* Counts down the object's two timers, bumps its frame counter and updates its two effects. */
 void dobbo_tick_timers_effects(Moby *obj) {
-    char *vars = obj->pvars;
+    WanderingVars *vars = obj->pvars;
     u16 frames;
-    func_2EA110(vars + 0x330);
-    func_2EA110(vars + 0x332);
+    func_2EA110(&vars->unk_330);
+    func_2EA110(&vars->unk_332);
     frames = obj->state_time;
     if (frames < 0xFFFF) {
         obj->state_time = frames + 1;
     }
-    func_31F500(obj, vars + 0x280, 0, 0.03f, 0.3f);
-    func_322578(obj, vars + 0x360, 0, 1, 1.5f);
+    func_31F500(obj, (char *)vars + 0x280, 0, 0.03f, 0.3f);
+    func_322578(obj, (char *)vars + 0x360, 0, 1, 1.5f);
 }
 
 /* Tells every moby of class 3472 in the object's group to raise its alert flag. */
-void dobbo_alert_wandering_group(char *obj) {
+void dobbo_alert_wandering_group(Moby *obj) {
     s16 *list;
     s32 list_ptr;
     Moby *member;
     char *moby_table;
-    if (*(u8 *)(obj + 0x21) == 0xFF) {
+    if (obj->group == 0xFF) {
         return;
     }
-    list_ptr = (s32)D_L09_001FFFB560[*(u8 *)(obj + 0x21)];
+    list_ptr = (s32)D_L09_001FFFB560[obj->group];
     if (list_ptr == 0) {
         return;
     }
@@ -311,7 +291,7 @@ void dobbo_activate_linked_if_valid(s32 moby_index) {
 
 /* Marks the linked object as finished and clears the link. */
 void dobbo_release_linked(Moby *obj) {
-    DobboReleaseLinkedVars *vars = obj->pvars;
+    DobboSwitchControllerVars *vars = obj->pvars;
     s32 link_index = vars->link_index;
     if (link_index == -1) {
         return;
@@ -361,7 +341,7 @@ void dobbo_apply_setting_linked(char *controller, Moby *target, s32 enable, s32 
         return;
     }
     if (cls == 0xDE0 /* moby class 3552 */) {
-        target->behavior = *(u8 *)(controller + 0x95);
+        target->behavior = ((Moby *)controller)->behavior;
         return;
     }
     dobbo_set_mode_flags(target, enable, active_mode, model_mode);
@@ -439,7 +419,7 @@ extern int MemcardSave(int, int);
 /* Per-frame update of the bolt-trading character (moby class 3600): it talks to the hero, offers a deal for bolts, and takes the payment when he accepts. */
 void UpdateDobboPaidOfferNpc(Moby *obj)
 {
-    UpdateDobboPaidOfferNpcVars *vars = obj->pvars;
+    DobboPaidOfferNpcVars *vars = obj->pvars;
     char *entry;
     int startCurrency;
     int offerCurrency;
@@ -486,7 +466,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         moby_reset_vars_defaults(obj);
         break;
     case 1:
-        if (IsPointInCuboid(&g_hero.motion, *(int *)vars)) {
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
             STUB_printf(g_str_dobbo_setting_f);
             if (req_push_queue(g_request_l09_queue, 0x5f)) {
                 level_apply_index_for_key(obj);
@@ -522,7 +502,7 @@ void UpdateDobboPaidOfferNpc(Moby *obj)
         break;
     case 4:
         obj->update_dist = 0xff;
-        if (IsPointInCuboid(&g_hero.motion, *(int *)vars)) {
+        if (IsPointInCuboid(&g_hero.motion, vars->cuboid_index)) {
             STUB_printf(g_str_dobbo_setting_g);
             if (req_push_queue(g_request_l09_queue, 0x60)) {
                 req_launch_queued(g_request_l09_queue);
@@ -664,28 +644,28 @@ void part_spawn_death_sparks(char *obj)
 void door_init_slide_motion(char *obj) {
     Moby *self = obj;
     char *rotation = self->rot_rows;
-    char *vars = self->pvars;
+    SlidingDoorVars *vars = self->pvars;
     f32 angle_a, angle_b;
-    *(s32 *)(vars + 0x8) = 0;
-    *(s32 *)(vars + 0xC) = 0;
-    *(f32 *)(vars + 0x0) = 0.2f;
-    *(f32 *)(vars + 0x4) = 0.2f;
+    vars->unk_08 = 0;
+    vars->unk_0C = 0;
+    vars->unk_00 = 0.2f;
+    vars->unk_04 = 0.2f;
     func_2EACD0(rotation, self->rot);
     angle_a = func_2EA3E0(func_2EA578(rotation, g_camera_matrix));
     angle_b = func_2EA3E0(func_2EA578(self->rot_rows[1], g_camera_matrix));
     if (angle_b < angle_a) {
-        *(s32 *)(vars + 0x14) = 1;
+        vars->unk_14 = 1;
     } else {
-        *(s32 *)(vars + 0x14) = 0;
+        vars->unk_14 = 0;
     }
 }
 
 /* Every so often puffs out a burst of particles, using a random timer between bursts. */
 void part_update_periodic_emitter(Moby *obj) {
-    char *vars = obj->pvars;
+    PartPeriodicEmitterVars *vars = obj->pvars;
     switch (obj->state) {
     case 0:
-        *(int *)vars = func_316A68(0, 0xF0);
+        vars->unk_00 = func_316A68(0, 0xF0);
         func_316958(obj, 1, -1);
         break;
     case 1:
@@ -700,7 +680,7 @@ void part_update_periodic_emitter(Moby *obj) {
                 b.f[2] = 2.0f;
                 func_2E8450(obj, b.f, a.f, func_316A68(3, 7), 0, 0.0f, 0.033333335f, 0.7f, 15.0f, 1.0f);
             }
-            *(int *)vars = func_316A68(0x78, 0xF0);
+            vars->unk_00 = func_316A68(0x78, 0xF0);
         }
         break;
     }

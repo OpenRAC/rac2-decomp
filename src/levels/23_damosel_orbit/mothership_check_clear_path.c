@@ -27,12 +27,12 @@ int mothership_check_clear_path(Moby *obj, VecQuad *startPos, VecQuad *endPos) {
     if (fast_vec_dist((float *)startPos, (float *)endPos) > 70.0f)
         return 0;
     points[0] = *endPos;
-    mothership_project_point_onto_surface((char *)points, state->unk_54 + state->unk_50);
+    mothership_project_point_onto_surface((char *)points, state->move.clearance + state->move.radius);
     FastVecSub((float *)&points[1], (float *)points, (float *)startPos);
     vec_scale_to_length((float *)&points[1], (float *)&points[1], g_clear_path_check_length);
     points[4] = *startPos;
     points[2] = *startPos;
-    mothership_project_point_onto_surface((char *)&points[2], state->unk_54 + state->unk_50);
+    mothership_project_point_onto_surface((char *)&points[2], state->move.clearance + state->move.radius);
     found = 0;
     do {
         float d = fast_vec_dist((float *)&points[4], (float *)points);
@@ -43,10 +43,10 @@ int mothership_check_clear_path(Moby *obj, VecQuad *startPos, VecQuad *endPos) {
             vec_scale_to_length((float *)&points[5], (float *)&points[1], d);
             found = 1;
             FastVecAdd((float *)&points[3], (float *)&points[4], (float *)&points[5]);
-            mothership_project_point_onto_surface((char *)&points[3], state->unk_54 + state->unk_50);
+            mothership_project_point_onto_surface((char *)&points[3], state->move.clearance + state->move.radius);
         } else {
             FastVecAdd((float *)&points[3], (float *)&points[4], (float *)&points[1]);
-            mothership_project_point_onto_surface((char *)&points[3], state->unk_54 + state->unk_50);
+            mothership_project_point_onto_surface((char *)&points[3], state->move.clearance + state->move.radius);
         }
         if (CollLine((char *)&points[2], (char *)&points[3], 0x12, 0, 0) != 0)
             return 0;

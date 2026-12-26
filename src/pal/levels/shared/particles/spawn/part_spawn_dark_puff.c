@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/colliding_trail_projectile.h"
 #include "structs/vector.h"
 
 extern unsigned char *part_alloc(int);
@@ -45,7 +46,7 @@ unsigned char *part_spawn_dark_puff_pal(VecQuad *position, float *velocity, int 
 extern unsigned char *g_accelerated_puff_byte;
 
 /* Spawns a puff particle that is also pushed by an acceleration (PAL). */
-unsigned char *part_spawn_accelerated_puff_pal(VecQuad *position, float *velocity, float *acceleration,
+unsigned char *part_spawn_accelerated_puff_pal(VecQuad *position, CollidingTrailProjectileVars *velocity, float *acceleration,
                               int flags, int lifetime, float scale) {
     unsigned char *particle = part_alloc(0x6C);
     unsigned char *motion;
@@ -60,9 +61,9 @@ unsigned char *part_spawn_accelerated_puff_pal(VecQuad *position, float *velocit
         particle[8] = math_random_int_below(255);
         particle[2] = *g_accelerated_puff_byte;
         *(short *)(particle + 0xA) = lifetime;
-        *(float *)motion = velocity[0];
-        *(float *)(motion + 4) = velocity[1];
-        *(float *)(motion + 8) = velocity[2];
+        *(float *)motion = velocity->unk_00;
+        *(float *)(motion + 4) = velocity->unk_04;
+        *(float *)(motion + 8) = velocity->unk_08;
         force = (float *)(particle + 0x30);
         force[0] = acceleration[0];
         force[1] = acceleration[1];

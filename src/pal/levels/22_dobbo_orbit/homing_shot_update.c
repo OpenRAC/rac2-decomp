@@ -1,21 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/dobbo_orbit_homing_shot.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DobboOrbitHomingShotVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 timer;
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ u8 pad_20[0xC];
-    /* 0x2C */ void *target;
-    /* 0x30 */ f32 unk_30[4];
-} DobboOrbitHomingShotVars;
 
 extern int PlayMobySound(int, int, u8 *);
 extern void DeleteMoby(u8 *object);
@@ -93,19 +82,19 @@ void homing_l22_shot_update_pal(Moby *moby) {
     quat[3] = -square_root(1.0f - length * length);
     quaternion_to_rotation_basis(quat, mtx);
     multiply_matrix3x3(moby->rot_rows, mtx, moby->rot_rows);
-    if (vars->unk_18 != 0) {
-        if (((u8 *)vars)[0x28] != 0) {
-            FastVecScale(vec_c, ((u8 *)vars->unk_18) + 0xE0, g_homing_shot_offset_scale);
-            FastVecAdd(vec_b, ((u8 *)vars->unk_18) + 0x10, vec_c);
-            vec_turn_toward_target(moby->position, moby->rot_rows, vec_b, (u8 *)vars + 0x20, up, vec_a,
+    if ((void *)vars->target_18 != 0) {
+        if (vars->track_flag != 0) {
+            FastVecScale(vec_c, ((u8 *)(void *)vars->target_18) + 0xE0, g_homing_shot_offset_scale);
+            FastVecAdd(vec_b, ((u8 *)(void *)vars->target_18) + 0x10, vec_c);
+            vec_turn_toward_target(moby->position, moby->rot_rows, vec_b, &vars->unk_20, up, vec_a,
                               g_homing_shot_turn_a, g_homing_shot_turn_b, 0.0f, g_homing_shot_limit_b);
             vec_scale_to_length(moby->rot_rows, moby->rot_rows, 1.0f);
             FastVecScale(vel, moby->rot_rows, vars->unk_1C);
-        } else if (((u8 *)vars)[0x29] != 0) {
+        } else if (vars->chase_flag != 0) {
             if (vars->timer < 0x79) {
-                FastVecSub(vec_a, moby->position, vars->target);
+                FastVecSub(vec_a, moby->position, (void *)vars->target_2C);
                 if (FastVecDot(vec_a, vel) < 0.0f) {
-                    vec_turn_toward_target(moby->position, moby->rot_rows, vars->target, (u8 *)vars + 0x20, up, vec_b,
+                    vec_turn_toward_target(moby->position, moby->rot_rows, (void *)vars->target_2C, &vars->unk_20, up, vec_b,
                                       g_homing_shot_turn_a, g_homing_shot_turn_b, 0.0f, g_homing_shot_limit_a);
                     vec_scale_to_length(moby->rot_rows, moby->rot_rows, 1.0f);
                     FastVecScale(vel, moby->rot_rows, vars->unk_1C);
@@ -161,7 +150,7 @@ void homing_l22_shot_update_pal(Moby *moby) {
         if (flag == 0) {
             PlayMobySound(0, 0, moby);
         }
-    } else if (fast_dec_word_timer((u8 *)vars + 0x14) != 0) {
+    } else if (fast_dec_word_timer(&vars->timer) != 0) {
         DeleteMoby(moby);
         return;
     }

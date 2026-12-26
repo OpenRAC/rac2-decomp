@@ -1,18 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/water_patch.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct WaterPatchVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x4];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 pad_1C[0xC];
-    /* 0x28 */ f32 unk_28;
-} WaterPatchVars;
 
 extern int g_water_patch_slot_counts[] SDATA(D_L20_001B2330);
 extern u16 g_water_patch_masks[] SDATA(D_L20_001B2338);
@@ -51,14 +42,14 @@ void water_patch_update_pal(Moby *object)
 {
     WaterContext context;
     WaterPatchVars *state;
-    u8 *controller = g_hero.ship_moby;
+    Moby *controller = g_hero.ship_moby;
     int count;
     int remaining;
     int *child;
     int absent;
 
-    if (controller != 0 && *(s16 *)(controller + 0xAA) == 0x45 &&
-        controller[0x20] != 0xFE && controller[0x20] != 0xFD &&
+    if (controller != 0 && controller->oclass == 0x45 &&
+        controller->state != 0xFE && controller->state != 0xFD &&
         g_hero.state.current == HERO_STATE_RIDE)
         return;
     state = object->pvars;
@@ -94,7 +85,7 @@ void water_patch_update_pal(Moby *object)
         child = (int *)((u8 *)state + 0x30);
         for (remaining = 3; remaining >= 0; --remaining, ++child) {
             if (*child != absent)
-                moby_set_flag_bit(g_group_l20_member_table + (*child << 8), ((u8 *)state)[0x14]);
+                moby_set_flag_bit(g_group_l20_member_table + (*child << 8), state->enable);
         }
         break;
     }

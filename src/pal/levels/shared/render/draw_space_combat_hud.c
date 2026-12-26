@@ -72,7 +72,7 @@ extern u8 g_hud_sprite_gradient[] SDATA(ref_L22_003A5018_42);
 extern int g_space_hud_draw_counter __attribute__((sda));
 extern int g_space_hud_pickup_icon_spacing __attribute__((sda));
 
-extern void *table_find_by_id(void *, int);
+extern void *image_table_find(void *, int);
 extern void gfx_draw_scaled_object_two_axes(void *, unsigned int, float, float, float, float, float);
 extern int GetIconFrame(int, int);
 extern void hud_draw_sprite_gradient(void *, int, int, int, int, void *);
@@ -130,32 +130,32 @@ int DrawSpaceCombatHud_pal(void) {
     char *label, *hint;
 
     {
-        void *sprite = (void *)(u32)table_find_by_id(g_hud_l22_sprite_base + 0x8710, 0xC3);
+        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC3);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, g_space_hud_frame_x, sy, 1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)table_find_by_id(g_hud_l22_sprite_base + 0x8710, 0xC4);
+        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC4);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x60241700, g_space_hud_frame_x, sy, 1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)table_find_by_id(g_hud_l22_sprite_base + 0x8710, 0xC5);
+        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC5);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, g_space_hud_frame_x, sy, 1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)table_find_by_id(g_hud_l22_sprite_base + 0x8710, 0xC3);
+        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC3);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x60442D00, g_space_hud_frame_x, sy, -1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)table_find_by_id(g_hud_l22_sprite_base + 0x8710, 0xC4);
+        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC4);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x60241700, g_space_hud_frame_x, sy, -1.0f, 1.0f, 0.0f);
     }
     {
-        void *sprite = (void *)(u32)table_find_by_id(g_hud_l22_sprite_base + 0x8710, 0xC5);
+        void *sprite = (void *)(u32)image_table_find(g_hud_l22_sprite_base + 0x8710, 0xC5);
         float sy = (float)screen_coord(g_hud_label_mode, g_space_hud_frame_y, 3.0f);
         gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, g_space_hud_frame_x, sy, -1.0f, 1.0f, 0.0f);
     }

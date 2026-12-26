@@ -16,7 +16,7 @@ unsigned char *bike_find_aim_target(unsigned char *shooter, VecQuad *origin, Vec
 {
     float start[4], dir[4], delta[4], unit[4], target[4];
     float *startp=start, *dirp=dir;
-    unsigned char *best_target=0;
+    Moby *best_target=0;
     Moby *candidate;
     float distance, dot;
     *(VecQuad *)startp=*origin;
@@ -35,7 +35,7 @@ unsigned char *bike_find_aim_target(unsigned char *shooter, VecQuad *origin, Vec
         FastVecSub(delta,target,startp);
         distance=FastVecLength(delta);
         FastVecScale(unit,delta,1.0f/distance);
-        if((candidate->oclass!=MOBY_CLASS_ENEMY_HOVERBIKE || (best_target && *(short *)(best_target+0xaa)==candidate->oclass)) && distance>range)continue;
+        if((candidate->oclass!=MOBY_CLASS_ENEMY_HOVERBIKE || (best_target && best_target->oclass==candidate->oclass)) && distance>range)continue;
         dot=FastVecDot(unit,shooter+0xc0);
         if(dot>0.707f || (dot>0.0f && distance<3.0f)) {
             if(CollLine(startp,target,2,shooter,0))continue;

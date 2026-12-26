@@ -1,119 +1,119 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui.h"
 
 extern void *pool_alloc_cell(void *);
-extern int *ui_return_second_arg(int, int);
-extern void object_init_derived_arrays(void *, void *, void *);
-extern void hud_init_widget_defaults(void *, void *, void *);
-extern void hud_set_widget_field_a(void *, int);
-extern int *object_get_fourth_field(void *);
-extern void object_set_helper_result(void *, void *, int);
+extern int *ui_use_cell(int, int);
+extern void sprite_init(void *, void *, void *);
+extern void label_init(void *, void *, void *);
+extern void label_set_alignment(void *, int);
+extern int *widget_get_colors(void *);
+extern void sprite_set_image(void *, void *, int);
 extern char *GetLocalizedString(int);
-extern void hud_set_widget_field_b(void *, int);
+extern void label_set_text(void *, int);
 extern int list_screen_layout(void *, int);
 extern char g_menu_widget_desc_first[], g_menu_widget_desc_second[], g_menu_widget_desc_third[], g_menu_widget_desc_fourth[], g_menu_hud_label_desc[];
 extern char g_list_screen_hud_desc_first[], g_list_screen_hud_desc_second[], g_list_screen_hud_desc_third[];
 extern char g_list_screen_hud_desc_a[], g_list_screen_hud_desc_b[], g_list_screen_hud_desc_c[], g_list_screen_hud_desc_d[], g_list_screen_hud_desc_e[];
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern char g_list_screen_flag_bytes[8] __attribute__((sda));
 
 /* Binds the screen to its owner: allocates the 16-byte position block, initialises the four
    76-byte and nine 72-byte widgets by name ("0".."3", "title", "missions", ...), sets their
    colours, fonts and labels, marks the "  Exit" label with glyph 0x12 and lays them out.
    The block's four zero stores are written 1, 2, 3, 0 for retail's 0, 4, 8, C order. */
-void list_screen_init(char *obj, void *arg)
+void list_screen_init(UiListScreen *obj, UiPool *arg)
 {
-    *(void **)obj = arg;
-    *(int *)(obj + 0x400) = 1;
+    obj->pool = arg;
+    obj->enabled = 1;
     if (arg) {
-        int *position = ui_return_second_arg(16, pool_alloc_cell(arg));
-        *(int **)(obj + 4) = position;
+        int *position = ui_use_cell(16, pool_alloc_cell(arg));
+        obj->position = position;
         position[1] = 0;
         position[2] = 0;
         position[3] = 0;
         position[0] = 0;
     }
-    (*(float **)(obj + 4))[0] = 256.0f;
-    (*(float **)(obj + 4))[1] = 198.0f;
-    object_init_derived_arrays(obj + 0x8, g_menu_widget_desc_first, arg);
-    object_init_derived_arrays(obj + 0x54, g_menu_widget_desc_second, arg);
-    object_init_derived_arrays(obj + 0xA0, g_menu_widget_desc_third, arg);
-    object_init_derived_arrays(obj + 0xEC, g_menu_widget_desc_fourth, arg);
-    hud_init_widget_defaults(obj + 0x138, g_menu_hud_label_desc, arg);
-    hud_init_widget_defaults(obj + 0x180, g_list_screen_hud_desc_a, arg);
-    hud_init_widget_defaults(obj + 0x1C8, g_list_screen_hud_desc_b, arg);
-    hud_init_widget_defaults(obj + 0x210, g_list_screen_hud_desc_c, arg);
-    hud_init_widget_defaults(obj + 0x258, g_list_screen_hud_desc_d, arg);
-    hud_init_widget_defaults(obj + 0x2A0, g_list_screen_hud_desc_e, arg);
-    hud_init_widget_defaults(obj + 0x2E8, g_list_screen_hud_desc_first, arg);
-    hud_init_widget_defaults(obj + 0x330, g_list_screen_hud_desc_second, arg);
-    hud_init_widget_defaults(obj + 0x378, g_list_screen_hud_desc_third, arg);
-    hud_set_widget_field_a(obj + 0x180, 0);
-    hud_set_widget_field_a(obj + 0x1C8, 0);
-    hud_set_widget_field_a(obj + 0x210, 0);
-    hud_set_widget_field_a(obj + 0x258, 0);
-    hud_set_widget_field_a(obj + 0x2A0, 0);
-    hud_set_widget_field_a(obj + 0x2E8, 0);
-    hud_set_widget_field_a(obj + 0x330, 0);
-    hud_set_widget_field_a(obj + 0x378, 2);
-    *object_get_fourth_field(obj + 0x8) = 0x60442D00;
-    *object_get_fourth_field(obj + 0x54) = 0x60241700;
-    *object_get_fourth_field(obj + 0xA0) = 0x55F0C070;
-    *object_get_fourth_field(obj + 0xEC) = 0x55F0C070;
-    *object_get_fourth_field(obj + 0x138) = 0x80F0F0F0;
-    *object_get_fourth_field(obj + 0x180) = 0x80F0F0F0;
-    *object_get_fourth_field(obj + 0x1C8) = 0x80F0F0F0;
-    *object_get_fourth_field(obj + 0x210) = 0x80F0F0F0;
-    *object_get_fourth_field(obj + 0x258) = 0x80F0F0F0;
-    *object_get_fourth_field(obj + 0x2A0) = 0x80F0F0F0;
-    *object_get_fourth_field(obj + 0x2E8) = 0x80F0F0F0;
-    *object_get_fourth_field(obj + 0x330) = 0x80F0F0F0;
-    *object_get_fourth_field(obj + 0x378) = 0x80F0F0F0;
-    object_set_helper_result(obj + 0x8, g_resident_data_base[0] + 0x8710, 0x5F);
-    object_set_helper_result(obj + 0x54, g_resident_data_base[0] + 0x8710, 0x60);
-    object_set_helper_result(obj + 0xA0, g_resident_data_base[0] + 0x8710, 0x61);
-    object_set_helper_result(obj + 0xEC, g_resident_data_base[0] + 0x8710, 0x62);
+    (obj->position)[0] = 256.0f;
+    (obj->position)[1] = 198.0f;
+    sprite_init(obj->sprites, g_menu_widget_desc_first, arg);
+    sprite_init(&obj->sprites[1], g_menu_widget_desc_second, arg);
+    sprite_init(&obj->sprites[2], g_menu_widget_desc_third, arg);
+    sprite_init(&obj->sprites[3], g_menu_widget_desc_fourth, arg);
+    label_init(obj->labels, g_menu_hud_label_desc, arg);
+    label_init(&obj->labels[1], g_list_screen_hud_desc_a, arg);
+    label_init(&obj->labels[2], g_list_screen_hud_desc_b, arg);
+    label_init(&obj->labels[3], g_list_screen_hud_desc_c, arg);
+    label_init(&obj->labels[4], g_list_screen_hud_desc_d, arg);
+    label_init(&obj->labels[5], g_list_screen_hud_desc_e, arg);
+    label_init(&obj->labels[6], g_list_screen_hud_desc_first, arg);
+    label_init(&obj->labels[7], g_list_screen_hud_desc_second, arg);
+    label_init(&obj->labels[8], g_list_screen_hud_desc_third, arg);
+    label_set_alignment(&obj->labels[1], 0);
+    label_set_alignment(&obj->labels[2], 0);
+    label_set_alignment(&obj->labels[3], 0);
+    label_set_alignment(&obj->labels[4], 0);
+    label_set_alignment(&obj->labels[5], 0);
+    label_set_alignment(&obj->labels[6], 0);
+    label_set_alignment(&obj->labels[7], 0);
+    label_set_alignment(&obj->labels[8], 2);
+    *widget_get_colors(obj->sprites) = 0x60442D00;
+    *widget_get_colors(&obj->sprites[1]) = 0x60241700;
+    *widget_get_colors(&obj->sprites[2]) = 0x55F0C070;
+    *widget_get_colors(&obj->sprites[3]) = 0x55F0C070;
+    *widget_get_colors(obj->labels) = 0x80F0F0F0;
+    *widget_get_colors(&obj->labels[1]) = 0x80F0F0F0;
+    *widget_get_colors(&obj->labels[2]) = 0x80F0F0F0;
+    *widget_get_colors(&obj->labels[3]) = 0x80F0F0F0;
+    *widget_get_colors(&obj->labels[4]) = 0x80F0F0F0;
+    *widget_get_colors(&obj->labels[5]) = 0x80F0F0F0;
+    *widget_get_colors(&obj->labels[6]) = 0x80F0F0F0;
+    *widget_get_colors(&obj->labels[7]) = 0x80F0F0F0;
+    *widget_get_colors(&obj->labels[8]) = 0x80F0F0F0;
+    sprite_set_image(obj->sprites, g_ui[0]->images, 0x5F);
+    sprite_set_image(&obj->sprites[1], g_ui[0]->images, 0x60);
+    sprite_set_image(&obj->sprites[2], g_ui[0]->images, 0x61);
+    sprite_set_image(&obj->sprites[3], g_ui[0]->images, 0x62);
     g_list_screen_flag_bytes[0] = 0x12;
-    hud_set_widget_field_b(obj + 0x138, GetLocalizedString(0x2D65));
-    hud_set_widget_field_b(obj + 0x180, GetLocalizedString(0x2D5D));
-    hud_set_widget_field_b(obj + 0x1C8, GetLocalizedString(0x3293));
-    hud_set_widget_field_b(obj + 0x210, GetLocalizedString(0x2D69));
-    hud_set_widget_field_b(obj + 0x258, GetLocalizedString(0x2D6A));
-    hud_set_widget_field_b(obj + 0x2A0, GetLocalizedString(0x2D6B));
-    hud_set_widget_field_b(obj + 0x2E8, GetLocalizedString(0x2D4F));
-    hud_set_widget_field_b(obj + 0x330, (int)(obj + 0x3C0));
+    label_set_text(obj->labels, GetLocalizedString(0x2D65));
+    label_set_text(&obj->labels[1], GetLocalizedString(0x2D5D));
+    label_set_text(&obj->labels[2], GetLocalizedString(0x3293));
+    label_set_text(&obj->labels[3], GetLocalizedString(0x2D69));
+    label_set_text(&obj->labels[4], GetLocalizedString(0x2D6A));
+    label_set_text(&obj->labels[5], GetLocalizedString(0x2D6B));
+    label_set_text(&obj->labels[6], GetLocalizedString(0x2D4F));
+    label_set_text(&obj->labels[7], obj->text);
     list_screen_layout(obj, 0);
 }
 
 /* The X bias lives in small data, so this file is built with -G8. */
 extern float g_circle_menu_label_offset_x __attribute__((sda));
 extern float g_circle_menu_label_offset_y;
-extern void object_set_first_float4(char *, float, float, float, float);
+extern void widget_set_position(char *, float, float, float, float);
 
 /* Offsets the record position by the two resident biases and hands it to the
    shared spawn helper with no rotation. */
 /* Moves the circle menu label to sit next to the menu centre. */
-void circle_menu_position_label(char *menu)
+void circle_menu_position_label(UiCircleMenu *menu)
 {
-    if (*(int *)(menu + 0x20C) != 0) {
-        float *position = *(float **)(menu + 0x1FC);
+    if (menu->enabled != 0) {
+        float *position = menu->position;
 
-        object_set_first_float4(menu + 0x170, position[0] + g_circle_menu_label_offset_x,
+        widget_set_position(&menu->label, position[0] + g_circle_menu_label_offset_x,
                       position[1] + g_circle_menu_label_offset_y, 0.0f, 0.0f);
     }
 }
 
 /* The table of four resident ints is reached through $gp and the resident
    pointer through the small-data unit, so this body needs -G8. */
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern char g_circle_menu_icon_data[];
 extern int g_circle_menu_icon_colors __attribute__((sda));
-extern void object_set_flag_value(char *, int);
+extern void widget_set_visible(char *, int);
 
 /* Sets up the four button icons of the circle menu and counts how many entries its table has. */
-void circle_menu_init_entries(char *obj, int *iconIds, char *table)
+void circle_menu_init_entries(UiCircleMenu *obj, int *iconIds, char *table)
 {
-    char *icon = obj + 4;
+    char *icon = (char *)obj->sprites;
     int *iconColor = (int *)&g_circle_menu_icon_colors;
     int i;
     int entryCount;
@@ -122,32 +122,32 @@ void circle_menu_init_entries(char *obj, int *iconIds, char *table)
 
     for (i = 3; i >= 0; i--) {
         if (*iconIds != 0) {
-            object_init_derived_arrays(icon, g_circle_menu_icon_data, *(int *)(obj + 0x200));
-            *(int *)object_get_fourth_field(icon) = *iconColor;
-            object_set_helper_result(icon, g_resident_data_base[0] + 0x8710, *iconIds);
+            sprite_init(icon, g_circle_menu_icon_data, (int)obj->pool);
+            *(int *)widget_get_colors(icon) = *iconColor;
+            sprite_set_image(icon, g_ui[0]->images, *iconIds);
         } else {
-            object_set_helper_result(icon, g_resident_data_base[0] + 0x8710, 0);
-            object_set_flag_value(icon, 0);
+            sprite_set_image(icon, g_ui[0]->images, 0);
+            widget_set_visible(icon, 0);
         }
         icon += 76;
         iconColor += 1;
         iconIds += 1;
     }
-    *(int *)(obj + 0x1F8) = 0;
-    *(int *)obj = (int)table;
+    obj->count = 0;
+    *(int *)&obj->entries = (int)table;
     entryCount = 0;
     if (*(int *)(table + 4) != -1) {
         /* The named -1 makes the compiler keep the loop's comparison constant
            in the preheader, where the retail body has it. */
         int minus = -1;
         tableOffset = 0;
-        entryMode = (int *)(obj + 0x1B8);
+        entryMode = (int *)obj->modes;
         do {
             *entryMode++ = 0;
             tableOffset += 0x18;
-            *(int *)(obj + 0x1F8) = *(int *)(obj + 0x1F8) + 1;
+            obj->count = obj->count + 1;
             entryCount++;
-            if (*(int *)(tableOffset + (int)*(int *)obj + 4) == minus)
+            if (*(int *)(tableOffset + (int)(int)obj->entries + 4) == minus)
                 break;
         } while (entryCount < 16);
     }
@@ -155,12 +155,12 @@ void circle_menu_init_entries(char *obj, int *iconIds, char *table)
 
 extern float FastCos(float);
 extern float FastSin(float);
-extern void object_set_second_float4(char *, float, float, float, float);
-extern int *object_get_fourth_field(void *);
-extern void hud_draw_colored_quad_widget(char *);
-extern void hud_set_widget_value_pair(char *, int, int);
+extern void widget_set_scale(char *, float, float, float, float);
+extern int *widget_get_colors(void *);
+extern void icon_draw(char *);
+extern void icon_set(char *, int, int);
 extern char *GetLocalizedString(int);
-extern void text_label_draw(char *);
+extern void label_draw(char *);
 extern float g_circle_menu_second_value_x __attribute__((sda));
 extern float g_circle_menu_second_value_y;
 extern int g_circle_menu_icon_offset_x __attribute__((sda));
@@ -171,7 +171,6 @@ extern float g_circle_menu_self_offset_y;
 
 typedef struct { int first, second, color; float angle; short id; short pad; int text; } Entry;
 typedef struct { char pad[8]; short n; void (*fn)(char *); } Vtable;
-#define ENTRY_0033A6D8 (*(Entry **)self)[i]
 
 /* Draws the selection list: two fixed sprites, then one sprite per entry placed around the stored
    position (the radius at +0x204 scales the cosine and the sine of the entry's angle), and for the
@@ -183,71 +182,70 @@ typedef struct { char pad[8]; short n; void (*fn)(char *); } Vtable;
    hoisted out of the loop. The pointer to the modes is assigned where it is first used, and the
    cursor sprite (self + 4) reaches its virtual call through a variable: these decide which
    induction variable and which register the compiler picks. */
-void circle_menu_draw(char *self)
+void circle_menu_draw(UiCircleMenu *self)
 {
-    if (*(int *)(self + 0x20C) != 0) {
-        char *rec0 = self + 0x50;
-        char *rec1 = self + 0x9C;
-        float *position = *(float **)(self + 0x1FC);
+    if (self->enabled != 0) {
+        UiSprite *rec0 = &self->sprites[1];
+        UiSprite *rec1 = &self->sprites[2];
+        float *position = self->position;
         int i;
 
-        object_set_first_float4(rec0, position[0], position[1], 0.0f, 0.0f);
-        object_set_second_float4(rec0, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
-        (*(Vtable **)(self + 0x80))->fn(rec0 + (*(Vtable **)(self + 0x80))->n);
-        position = *(float **)(self + 0x1FC);
-        object_set_first_float4(rec1, position[0], position[1], 0.0f, 0.0f);
-        object_set_second_float4(rec1, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
-        (*(Vtable **)(self + 0xCC))->fn(rec1 + (*(Vtable **)(self + 0xCC))->n);
-        for (i = 0; i < *(int *)(self + 0x1F8); i++) {
-            char *rec = self + 0x134;
+        widget_set_position(rec0, position[0], position[1], 0.0f, 0.0f);
+        widget_set_scale(rec0, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
+        ((Vtable *)self->sprites[1].base.vtable)->fn((char *)rec0 + ((Vtable *)self->sprites[1].base.vtable)->n);
+        position = self->position;
+        widget_set_position(rec1, position[0], position[1], 0.0f, 0.0f);
+        widget_set_scale(rec1, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
+        ((Vtable *)self->sprites[2].base.vtable)->fn((char *)rec1 + ((Vtable *)self->sprites[2].base.vtable)->n);
+        for (i = 0; i < self->count; i++) {
+            UiIcon *rec = &self->icon;
             int *mode;
             int one = 1;
             float cs, sn;
 
-            cs = *(float *)(self + 0x204) * FastCos(ENTRY_0033A6D8.angle);
-            sn = *(float *)(self + 0x204) * FastSin(ENTRY_0033A6D8.angle);
-            hud_set_widget_value_pair(rec, ENTRY_0033A6D8.first, ENTRY_0033A6D8.second);
-            position = *(float **)(self + 0x1FC);
-            object_set_first_float4(rec, position[0] + (float)g_circle_menu_icon_offset_x + cs,
+            cs = self->radius * FastCos(((Entry *)self->entries)[i].angle);
+            sn = self->radius * FastSin(((Entry *)self->entries)[i].angle);
+            icon_set(rec, ((Entry *)self->entries)[i].first, ((Entry *)self->entries)[i].second);
+            position = self->position;
+            widget_set_position(rec, position[0] + (float)g_circle_menu_icon_offset_x + cs,
                           position[1] + (float)g_circle_menu_icon_offset_y + g_circle_menu_sin_scale * sn, 0.0f, 0.0f);
-            mode = (int *)(self + 0x1B8) + i;
-            *object_get_fourth_field(rec) = (*mode == one) ? 0x80808080 : ENTRY_0033A6D8.color;
-            object_set_flag_value(rec, *mode != 2);
-            hud_draw_colored_quad_widget(rec);
-            if (i == *(int *)(self + 0x208)) {
-                char *cursor;
+            mode = ((int *)&self->modes[i]);
+            *widget_get_colors(rec) = (*mode == one) ? 0x80808080 : ((Entry *)self->entries)[i].color;
+            widget_set_visible(rec, *mode != 2);
+            icon_draw(rec);
+            if (i == self->selected) {
+                UiSprite *cursor;
 
-                object_set_second_float4(self + 4, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
+                widget_set_scale(self->sprites, g_circle_menu_second_value_x, g_circle_menu_second_value_y, 0.0f, 0.0f);
                 if (*mode != 2) {
-                    position = *(float **)(self + 0x1FC);
-                    object_set_first_float4(self + 4, position[0] + g_circle_menu_self_offset_x + cs,
+                    position = self->position;
+                    widget_set_position(self->sprites, position[0] + g_circle_menu_self_offset_x + cs,
                                   position[1] + g_circle_menu_self_offset_y + g_circle_menu_sin_scale * sn, 0.0f, 0.0f);
                     {
-                        int text = ENTRY_0033A6D8.text;
+                        int text = ((Entry *)self->entries)[i].text;
 
                         if (text != 0) {
-                            hud_set_widget_field_b(self + 0x170, text);
+                            label_set_text(&self->label, text);
                         } else {
-                            text = GetLocalizedString(ENTRY_0033A6D8.id);
-                            hud_set_widget_field_b(self + 0x170, text);
+                            text = GetLocalizedString(((Entry *)self->entries)[i].id);
+                            label_set_text(&self->label, text);
                         }
-                        text_label_draw(self + 0x170);
+                        label_draw(&self->label);
                     }
                 }
-                cursor = self + 4;
-                (*(Vtable **)(self + 0x34))->fn(cursor + (*(Vtable **)(self + 0x34))->n);
+                cursor = self->sprites;
+                ((Vtable *)self->sprites[0].base.vtable)->fn((char *)cursor + ((Vtable *)self->sprites[0].base.vtable)->n);
             }
         }
     }
 }
-#undef ENTRY_0033A6D8
 
 extern void *pool_alloc_cell(void *);
-extern int *ui_return_second_arg(int, int);
-extern void object_init_derived_arrays(void *, void *, void *);
-extern void hud_init_widget_defaults(void *, void *, void *);
-extern int *object_get_fourth_field(void *);
-extern void object_set_helper_result(void *, void *, int);
+extern int *ui_use_cell(int, int);
+extern void sprite_init(void *, void *, void *);
+extern void label_init(void *, void *, void *);
+extern int *widget_get_colors(void *);
+extern void sprite_set_image(void *, void *, int);
 extern void *memset(void *, int, int);
 extern char g_circle_menu_header_data[], g_circle_menu_icon_data[];
 extern int g_prompt_bar_slot_colors[2] __attribute__((sda));
@@ -257,37 +255,41 @@ extern int g_prompt_bar_slot_colors[2] __attribute__((sda));
    and +0x228, each with an 8-byte offset beside it at +0x278, +0x280 and +0x288.  The blank name
    is D_001ADC88; the slot loop reaches it as D_001ADC80 + 8 and the three sprites through the
    spent list pointer, which keeps the compiler from hoisting it across the loop. */
-void prompt_bar_init(char *object, char *owner, short *list)
+void prompt_bar_init(UiPromptBar *object, UiPool *owner, short *list)
 {
-    char *slotRecord, *rec198, *rec1E0, *rec228, *vel278, *vel280, *vel288;
+    char *slotRecord;
+    UiLabel *rec198;
+    UiLabel *rec1E0;
+    UiLabel *rec228;
+    char *vel278, *vel280, *vel288;
     short *slotFlags, *slotIds;
     int *slotColor;
     int i;
 
-    *(char **)(object + 8) = owner;
+    object->pool = owner;
     if (owner) {
-        int *allocation = ui_return_second_arg(16, pool_alloc_cell(owner));
-        *(int **)object = allocation;
+        int *allocation = ui_use_cell(16, pool_alloc_cell(owner));
+        object->position = allocation;
         allocation[1] = 0;
         allocation[2] = 0;
         allocation[3] = 0;
         allocation[0] = 0;
     }
-    vel278 = object + 0x278;
-    rec198 = object + 0x198;
-    vel288 = object + 0x288;
-    rec228 = object + 0x228;
-    slotFlags = (short *)(object + 0x188);
-    rec1E0 = object + 0x1E0;
+    vel278 = object->first_text_offset;
+    rec198 = &object->first_text;
+    vel288 = object->second_text_offset;
+    rec228 = &object->third_text;
+    slotFlags = (short *)object->button_images;
+    rec1E0 = &object->second_text;
     slotColor = g_prompt_bar_slot_colors;
-    slotRecord = object + 0xC;
-    vel280 = object + 0x280;
+    slotRecord = object->buttons;
+    vel280 = object->third_text_offset;
     slotIds = list;
     for (i = 4; i >= 0; i--) {
         if (*slotIds != 0) {
-            object_init_derived_arrays(slotRecord, g_circle_menu_header_data + 8, owner);
-            *object_get_fourth_field(slotRecord) = *slotColor;
-            object_set_helper_result(slotRecord, g_resident_data_base[0] + 0x8710, *slotIds);
+            sprite_init(slotRecord, g_circle_menu_header_data + 8, owner);
+            *widget_get_colors(slotRecord) = *slotColor;
+            sprite_set_image(slotRecord, g_ui[0]->images, *slotIds);
         }
         *slotFlags = *slotIds;
         slotColor++;
@@ -296,21 +298,21 @@ void prompt_bar_init(char *object, char *owner, short *list)
         slotFlags++;
     }
     slotIds = (short *)g_circle_menu_icon_data;
-    hud_init_widget_defaults(rec198, slotIds, owner);
+    label_init(rec198, slotIds, owner);
     memset(vel278, 0, 8);
-    object_set_first_float4(rec198, 0.0f, 0.0f, 0.0f, 0.0f);
-    *object_get_fourth_field(rec198) = 0x80F0F0F0;
-    hud_init_widget_defaults(rec228, slotIds, owner);
+    widget_set_position(rec198, 0.0f, 0.0f, 0.0f, 0.0f);
+    *widget_get_colors(rec198) = 0x80F0F0F0;
+    label_init(rec228, slotIds, owner);
     memset(vel288, 0, 8);
-    object_set_first_float4(rec228, 0.0f, 0.0f, 0.0f, 0.0f);
-    *object_get_fourth_field(rec228) = 0x80F0F0F0;
-    hud_init_widget_defaults(rec1E0, slotIds, owner);
+    widget_set_position(rec228, 0.0f, 0.0f, 0.0f, 0.0f);
+    *widget_get_colors(rec228) = 0x80F0F0F0;
+    label_init(rec1E0, slotIds, owner);
     memset(vel280, 0, 8);
-    object_set_first_float4(rec1E0, 0.0f, 0.0f, 0.0f, 0.0f);
-    *object_get_fourth_field(rec1E0) = 0x80F0F0F0;
-    *(float *)(object + 0x274) = 0.0f;
-    *(int *)(object + 0x290) = 1;
-    *(int *)(object + 0x294) = 1;
-    *(int *)(object + 4) = 0;
-    *(int *)(object + 0x29C) = 1;
+    widget_set_position(rec1E0, 0.0f, 0.0f, 0.0f, 0.0f);
+    *widget_get_colors(rec1E0) = 0x80F0F0F0;
+    object->spacing = 0.0f;
+    object->texts_enabled = 1;
+    object->extras_enabled = 1;
+    object->unk_004 = 0;
+    object->unk_29C = 1;
 }

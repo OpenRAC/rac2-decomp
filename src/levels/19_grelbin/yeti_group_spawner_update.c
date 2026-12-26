@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/yeti_group_spawner.h"
 #include "structs/moby.h"
 
 extern u16 *g_group_ptr_table[];
@@ -64,7 +65,7 @@ void yeti_group_spawner_update(Moby *moby)
                 break;
             if (other_moby->oclass == MOBY_CLASS_YETI) {
                 other_vars = other_moby->pvars;
-                *(f32 *)(other_vars + 0x22C) = *(f32 *)(state + 0x128) + 10.0f;
+                *(f32 *)(other_vars + 0x22C) = ((YetiGroupSpawnerVars *)state)->force + 10.0f;
                 *(s32 *)(other_vars + 0x26C) = 1;
                 *(s32 *)(other_vars + 0x274) = 1;
             }
@@ -77,7 +78,7 @@ void yeti_group_spawner_update(Moby *moby)
         f32 burst_vec[4];
         s32 gone;
 
-        weapon_select_aim_target(moby, -1, *(f32 *)(state + 0x128), *(f32 *)(state + 0x128), 0, 0);
+        weapon_select_aim_target(moby, -1, ((YetiGroupSpawnerVars *)state)->force, ((YetiGroupSpawnerVars *)state)->force, 0, 0);
         gone = 0;
         if (GROUP(0x138) == -1) {
             gone = 1;
@@ -133,7 +134,7 @@ void yeti_group_spawner_update(Moby *moby)
         u8 *other_vars;
         s32 idle_count;
 
-        weapon_select_aim_target(moby, -1, *(f32 *)(state + 0x128) + 10.0f, *(f32 *)(state + 0x128), 0, 0);
+        weapon_select_aim_target(moby, -1, ((YetiGroupSpawnerVars *)state)->force + 10.0f, ((YetiGroupSpawnerVars *)state)->force, 0, 0);
         if (GROUP(0x64) == 1) {
             idle_count = 0;
             FOR_EACH_ID(p, 0x120) {

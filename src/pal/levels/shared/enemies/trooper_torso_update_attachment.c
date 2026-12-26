@@ -24,9 +24,9 @@ void trooper_torso_update_attachment_pal(Moby *object)
     float angle;
     level_apply_colour_tint(object);
     {
-        char *partner = data->torso;
-        if (!partner || *(short *)(partner + 0xAA) != 0xD0E ||
-            *(unsigned char *)(partner + 0x20) == 254 || *(unsigned char *)(partner + 0x20) == 253)
+        Moby *partner = data->torso;
+        if (!partner || partner->oclass != 0xD0E ||
+            partner->state == 254 || partner->state == 253)
             return;
         moby_copy_color(object, partner);
     }

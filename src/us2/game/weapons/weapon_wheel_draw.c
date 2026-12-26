@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/ui_us2.h"
 #include "structs/weapon_row.h"
 
 /* Weapon wheel. One scratch int holds the colour and then the name's length: the reassignment is why cprop leaves retail's copy into the colour register. */
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float FastAddRotations(float,float);
-extern void menu_show_colored_label(void *,int,float);
+extern void hud_select_ring_slot(void *,int,float);
 extern int hud_is_open_done(void);
 extern int hud_screen_position(void *,int *,int *);
 extern int sprintf(char *,char *,...);
@@ -17,7 +18,7 @@ extern int g_radial_slot_count;
 extern char **g_radial_menu_pages;
 extern int g_radial_menu_page_index __attribute__((sda));
 extern int g_notice_owner __attribute__((sda));
-extern char *g_resident_data_base __attribute__((sda));
+extern UiState *g_ui __attribute__((sda));
 extern u8 g_item_slot_to_record[];
 extern int g_weapon_menu_slots[] MACRO_ADDR;
 extern int g_item_ammo_counts[];
@@ -43,13 +44,13 @@ int weapon_wheel_draw_us2(char *o)
     hud_screen_position(o,&x,&y);
     for(;i<g_radial_slot_count;i++) {
         FastAddRotations(((float)i*2.0f*3.1415927f)/(float)g_radial_slot_count-3.1415927f,1.5707964f);
-        if((*(int *)((char *)(o)+0x74))==i && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_resident_data_base) {
+        if((*(int *)((char *)(o)+0x74))==i && (*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
             float f=(float)(i+7);
             if(f>7.0f) f-=8.0f;
-            menu_show_colored_label(g_resident_data_base+0x376c8,1,f);
+            hud_select_ring_slot(&g_ui->hud.hud,1,f);
         }
-        if((*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_resident_data_base) {
-            char *p=g_resident_data_base+0x38000;
+        if((*(int *)((char *)(g_radial_menu_pages[g_radial_menu_page_index]+i*28)+0)) && g_ui) {
+            char *p=(char *)&g_ui->hud.hud.meter.experience.width;
             (*(int *)((char *)(p)+0x79DC))=hud_is_open_done()?FloatToInt((float)alpha*0.5f):0;
         }
     }

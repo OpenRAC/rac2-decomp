@@ -1,15 +1,6 @@
 #include "common.h"
+#include "pvars/countdown_explosive.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarPlatformRespawnVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ f32 unk_60[4];
-    /* 0x70 */ u8 pad_70[0x30];
-    /* 0xA0 */ f32 unk_A0[4];
-    /* 0xB0 */ u8 pad_B0[0x28];
-    /* 0xD8 */ s32 unk_D8;
-} MaktarPlatformRespawnVars;
 
 extern int g_platform_pulse_colors __attribute__((sda));
 extern int g_platform_pulse_color_end NOT_SDA;
@@ -21,10 +12,10 @@ extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
 /* Puts the timed platform back in its starting place, ready to be used again. */
 void platform_respawn_timed(Moby *self)
 {
-    MaktarPlatformRespawnVars *state = self->pvars;
+    CountdownExplosiveVars *state = self->pvars;
 
-    *(int *)((char *)state + 0xD8) = 0;
-    self->glow_color = PulseColor(g_platform_pulse_colors, g_platform_pulse_color_end, *(float *)&state->unk_D8);
+    *(int *)&state->phase = 0;
+    self->glow_color = PulseColor(g_platform_pulse_colors, g_platform_pulse_color_end, state->phase);
     moby_set_state(self, 1, -1);
     qcopy(self->position, state->unk_A0);
     qcopy(state->unk_60, state->unk_A0);

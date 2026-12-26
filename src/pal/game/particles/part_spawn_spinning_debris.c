@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spark_particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void set_moby_color(void *, int, int, int);
@@ -11,7 +12,7 @@ extern void func_002A0F48(void *);
 unsigned char *part_spawn_spinning_debris_pal(char *position, char *vector, int count, int mode, int flag)
 {
     Moby *moby = CreateMoby(0x7A);
-    char *state;
+    SparkParticleVars *state;
     float lo;
     float hi;
 
@@ -23,20 +24,20 @@ unsigned char *part_spawn_spinning_debris_pal(char *position, char *vector, int 
         state = moby->pvars;
         set_moby_color(moby, 0x7F, 0x7F, 0x7F);
         *(VecQuad *)moby->position = *(VecQuad *)position;
-        *(VecQuad *)state = *(VecQuad *)vector;
+        *(VecQuad *)state->unk_00 = *(VecQuad *)vector;
         lo = 0.12566373f;
         hi = 0.25132746f;
-        *(float *)(state + 0x10) = math_random_float_range(lo, hi);
-        *(float *)(state + 0x14) = math_random_float_range(lo, hi);
-        *(short *)(state + 0x18) = (short)count;
-        *(short *)(state + 0x1A) = (short)count;
+        state->unk_10 = math_random_float_range(lo, hi);
+        state->unk_14 = math_random_float_range(lo, hi);
+        state->timer = (short)count;
+        state->unk_1A = (short)count;
         if (mode == 2) {
             mode = 1;
-            *(int *)(state + 0x20) = mode;
+            state->mode = mode;
         }
         if (mode == 0)
             moby->scale *= math_random_float_range(0.5f, 0.75f);
-        *(float *)(state + 0x1C) = moby->scale;
+        state->unk_1C = moby->scale;
         moby->unk_BC = (unsigned char)(mode | (flag << 1));
         func_002A0F48(moby);
     }

@@ -27,15 +27,15 @@ void hero_set_objects_flag_bit(void)
     u8 *guard;
     u8 *slot;
     Moby *obj;
-    u8 *hero;
-    u8 *tail;
+    Moby *hero;
+    Moby *tail;
     s32 i;
     s32 count;
     s32 found;
     s32 mode;
 
     hero = g_hero.own_moby;
-    *(u16 *)(hero + 0x34) |= 1;
+    hero->flags |= 1;
     guard = g_hero_moby_default;
     for (i = 0; i < 7; i++) {
         base = &g_hero;
@@ -63,14 +63,14 @@ void hero_set_objects_flag_bit(void)
         if (obj) obj->flags |= MOBY_HIDDEN;
     }
     tail = g_hero.items[3].glow_moby;
-    if (tail) *(u16 *)(tail + 0x34) |= 1;
+    if (tail) tail->flags |= 1;
     if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         tail = g_hero.antenna_moby;
-        if (tail) *(u16 *)(tail + 0x34) |= 1;
+        if (tail) tail->flags |= 1;
     }
     if (g_hero.items[0].item_id == ITEM_WRENCH) {
         tail = g_hero.items[0].moby;
-        if (tail && g_game_l00_mode == 0 && tail[0x20])
-            *(u16 *)(tail + 0x34) &= ~0x41;
+        if (tail && g_game_l00_mode == 0 && tail->state)
+            tail->flags &= ~0x41;
     }
 }

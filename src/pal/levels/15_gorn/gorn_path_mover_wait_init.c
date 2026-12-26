@@ -2,6 +2,7 @@
 
 
 #include "common.h"
+#include "pvars/gorn_path_mover.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -136,22 +137,22 @@ extern void level_set_object_state_field(int arg0, int value);
 /* Initialises a path-mover object: speed, flags, motion-data pointer, and starts it on its first path point. */
 void gorn_path_mover_init_pal(char *object) {
     Moby *moby = object;
-    char *vars = moby->pvars;
+    GornPathMoverVars *vars = moby->pvars;
     char *motion = (char *)moby_get_motion_data((unsigned char *)object);
 
     *(int *)(motion + 0x148) = 100;
     moby_init_spawned_sub_object_pal(moby, 1);
-    *(float *)(vars + 0x180) = 100.0f;
+    vars->info.health = 100.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
     moby->flags |= MOBY_OWN_MATRIX;
     moby->scale = 0.20000000298023224f;
-    *(float *)(vars + 0x278) = 12.0f;
-    *(int *)(vars + 0x26C) = 0;
-    *(int *)(vars + 0x270) = 0;
-    *(int *)(vars + 0x274) = 0;
-    *(int *)(motion + 0x154) = (int)(vars + 0x278);
+    vars->unk_278 = 12.0f;
+    vars->unk_26C = 0;
+    vars->unk_270 = 0;
+    vars->unk_274 = 0;
+    *(int *)(motion + 0x154) = (int)&vars->unk_278;
     level_set_object_state_field((int)moby, 0xFFFF);
 }
 

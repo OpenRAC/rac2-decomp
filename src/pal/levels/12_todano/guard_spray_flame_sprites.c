@@ -5,17 +5,9 @@
    and the fifth argument of each func_002BAE50 call is scaled to 50 Hz. */
 
 #include "common.h"
+#include "pvars/guard.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TodanoGuardSprayVars {
-    /* 0x00 */ u8 pad_00[0x1A0];
-    /* 0x1A0 */ f32 unk_1A0[4];
-    /* 0x1B0 */ u8 pad_1B0[0x148];
-    /* 0x2F8 */ void *unk_2F8;
-} TodanoGuardSprayVars;
-
 
 extern s32 g_frame_l12_counter[];
 
@@ -28,8 +20,8 @@ extern char *part_spawn_scaling(void *, void *, s32, s32, s32, s32, s32, s32);
 void guard_spray_flame_sprites_pal(Moby *moby)
 {
     Vec4 hand_a, hand_b, origin, velocity_tmp;
-    TodanoGuardSprayVars *vars = moby->pvars;
-    char *flame = vars->unk_2F8;
+    GuardVars *vars = moby->pvars;
+    char *flame = *(void **)&vars->head_turn.manip.quat[2];
     s32 big, small, flame_state;
 
     if (flame != 0 && *(short *)(flame + 0xAA) == 0x114B) {
@@ -39,9 +31,9 @@ void guard_spray_flame_sprites_pal(Moby *moby)
                 velocity_tmp.q = 0;
                 velocity_tmp.f[2] = -(math_random_float_range(flame, 1.7f, 3.0f) * 0.020000001f);
                 origin.q = (VecQuad)velocity_tmp.q;
-                FastVecAdd(&origin, &origin, vars->unk_1A0);
-                moby_transform_joint_to_world(vars->unk_2F8, 5, &hand_a);
-                moby_transform_joint_to_world(vars->unk_2F8, 6, &hand_b);
+                FastVecAdd(&origin, &origin, &vars->reaction.land_anim_time);
+                moby_transform_joint_to_world(*(void **)&vars->head_turn.manip.quat[2], 5, &hand_a);
+                moby_transform_joint_to_world(*(void **)&vars->head_turn.manip.quat[2], 6, &hand_b);
                 if (g_frame_l12_counter[0] & 1) {
                     part_spawn_scaling(&hand_a, &origin, 0xCF0000FF, 0xCF, ((s32)math_random_int_range(0x12, 0x16) * 5 + 2) / 6, 0x28, -10, 1);
                     part_spawn_scaling(&hand_b, &origin, 0xCF0000FF, 0xCF, ((s32)math_random_int_range(0x12, 0x16) * 5 + 2) / 6, 0x28, -10, 1);

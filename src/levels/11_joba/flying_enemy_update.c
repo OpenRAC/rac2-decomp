@@ -1,10 +1,8 @@
 #include "common.h"
+#include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-typedef struct AnimationView { char pad[0x43]; unsigned char animation; } AnimationView;
-#define ANIM(p) (((AnimationView *)(p))->animation)
 typedef int Quad __attribute__((mode(TI)));
-#define COPY(d,s) (*(Quad *)(d)=*(Quad *)(s))
 extern int g_hero_l11_input_blocked __attribute__((sda));
 extern char *g_hit_l11_result NOT_SDA;
 extern void flying_enemy_hit_and_init(char *),enemy_count_frames_draw_glow(char *),enemy_reset_to_idle(char *);
@@ -46,12 +44,12 @@ void flying_l11_enemy_update(Moby *moby)
     int i,action_flags,path_clear;
     float *spin;
     if (moby->state==1) return;
-    if (*(short *)((u8 *)pvars + 0x286) && !g_hero_l11_input_blocked && moby->state!=11 && moby->state!=10) return;
+    if (((JobaEnemy3Vars *)pvars)->unk_286 && !g_hero_l11_input_blocked && moby->state!=11 && moby->state!=10) return;
     flying_enemy_hit_and_init(moby);
     if (moby->state==1) return;
-    if (*(short *)((u8 *)pvars + 0x286) && !g_hero_l11_input_blocked) return;
-    if (!*(short *)((u8 *)pvars + 0x282)) {
-        *(int *)((u8 *)pvars + 0x270)=0;
+    if (((JobaEnemy3Vars *)pvars)->unk_286 && !g_hero_l11_input_blocked) return;
+    if (!((JobaEnemy3Vars *)pvars)->unk_282) {
+        ((JobaEnemy3Vars *)pvars)->unk_270=0;
         if (moby->behavior==3) {
             moby_set_state(moby,5,2);
             if (math_random_int_below(2)) {
@@ -61,11 +59,11 @@ void flying_l11_enemy_update(Moby *moby)
     }
     arena_center=0;
     if ((char *)moby->parent) arena_center=arena_get_center_point((char *)moby->parent);
-    if (*(int *)((u8 *)pvars + 0x270)) COPY(target_pos,*(char **)((u8 *)pvars + 0x270)+0x10); else COPY(target_pos,&g_hero.motion);
-    if (*(short *)((u8 *)pvars + 0x286)) {
+    if (((JobaEnemy3Vars *)pvars)->unk_270) (*(Quad *)(target_pos)=*(Quad *)((char *)((JobaEnemy3Vars *)pvars)->unk_270+0x10)); else (*(Quad *)(target_pos)=*(Quad *)(&g_hero.motion));
+    if (((JobaEnemy3Vars *)pvars)->unk_286) {
         FastVecSub(delta,target_pos,moby->position);
         target_heading=0;
-        heading_error=vec_get_heading_angle(moby,delta,pvars+0x210);
+        heading_error=vec_get_heading_angle(moby,delta,((JobaEnemy3Vars *)pvars)->unk_210);
     } else {
         target_heading=fast_arc_tan(target_pos[0]-moby->position[0],target_pos[1]-moby->position[1]);
         heading_error=FastDiffRots(target_heading,moby->rot[2]);
@@ -90,14 +88,14 @@ void flying_l11_enemy_update(Moby *moby)
             }
             moby->state_time=math_random_int_below(100);
         }
-        if (*(short *)((u8 *)pvars + 0x282)) {
+        if (((JobaEnemy3Vars *)pvars)->unk_282) {
             moby_set_state(moby,6,3);
             SetAnimation(moby,2,0,10);
         }
         {
-            char *home=pvars+0x250;
+            char *home=(char *)((JobaEnemy3Vars *)pvars)->unk_250;
             if (!moby->unk_BC && vec_distance_xy(moby->position,home)<0.5f) moby->unk_BC=1;
-            else if (*(short *)((u8 *)pvars + 0x286)) moby_aim_at_target_offset(moby,home);
+            else if (((JobaEnemy3Vars *)pvars)->unk_286) moby_aim_at_target_offset(moby,home);
             else moby_l01_turn_toward_target(moby,home);
         }
     }
@@ -108,7 +106,7 @@ void flying_l11_enemy_update(Moby *moby)
             SetAnimation(moby,1,0,0);
             moby->state_time=0;
         }
-        if (!moby->unk_BC && *(short *)((u8 *)pvars + 0x284)<moby->state_time) {
+        if (!moby->unk_BC && ((JobaEnemy3Vars *)pvars)->unk_284<moby->state_time) {
             SetAnimation(moby,6,0,10);
             moby->unk_BC=1;
         } else if (moby->unk_BC==1) {
@@ -121,10 +119,10 @@ void flying_l11_enemy_update(Moby *moby)
             SetAnimation(moby,6,0,10);
             moby->state_time=0;
         }
-        vec_scale_to_length(zero,moby->rot_rows[2],*(float *)((u8 *)pvars + 0x104)+*(float *)((u8 *)pvars + 0x100));
+        vec_scale_to_length(zero,moby->rot_rows[2],((JobaEnemy3Vars *)pvars)->move.clearance+((JobaEnemy3Vars *)pvars)->move.radius);
         FastVecAdd(delta,moby->position,zero);
         path_clear=1;
-        if (coll_test_point(delta,5,moby,*(float *)((u8 *)pvars + 0x100)) && g_hit_l11_result && *(short *)((u8 *)g_hit_l11_result + 0xAA)==MOBY_CLASS_ARACHNOID) path_clear=0;
+        if (coll_test_point(delta,5,moby,((JobaEnemy3Vars *)pvars)->move.radius) && g_hit_l11_result && *(short *)((u8 *)g_hit_l11_result + 0xAA)==MOBY_CLASS_ARACHNOID) path_clear=0;
         if (path_clear) {
             moby->collision=*(int *)((u8 *)(char *)moby->pclass + 0x10);
             moby_set_state(moby,5,2);
@@ -144,7 +142,7 @@ void flying_l11_enemy_update(Moby *moby)
             SetAnimation(moby,5,0,4);
             moby_set_controller_speed_limits(moby,0.002222222276f,0.06666667014f,0.006981317885f,0.2094395459f);
         }
-        if (*(short *)((u8 *)pvars + 0x286)) {
+        if (((JobaEnemy3Vars *)pvars)->unk_286) {
             if (distance<3.0f && heading_error<0.01745329425f) {
                 moby_set_state(moby,9,-1);
                 SetAnimation(moby,3,4,3);
@@ -154,7 +152,7 @@ void flying_l11_enemy_update(Moby *moby)
                 moby_set_state(moby,9,-1);
                 SetAnimation(moby,3,4,3);
             } else if (distance>3.0f) {
-                if (!enemy_aim_at_group_entity_in_cone_short(moby,moby->position)) moby_turn_toward_target_and_step(moby,target_pos,*(float *)((u8 *)pvars + 0x274));
+                if (!enemy_aim_at_group_entity_in_cone_short(moby,moby->position)) moby_turn_toward_target_and_step(moby,target_pos,((JobaEnemy3Vars *)pvars)->angle);
             } else moby_step_controller(moby,moby->position,target_heading);
         }
         break;
@@ -162,17 +160,17 @@ void flying_l11_enemy_update(Moby *moby)
         if (flag_set_first_pending(moby)) moby_set_controller_speed_limits(moby,0.1388888955f,1.666666746f,0.00349065894f,0.1047197729f);
         if (moby->seq==7) {
             if (moby_get_anim_value(moby)<=14.0f) {
-                if (*(short *)((u8 *)pvars + 0x286)) moby_aim_at_target_offset(moby,target_pos);
+                if (((JobaEnemy3Vars *)pvars)->unk_286) moby_aim_at_target_offset(moby,target_pos);
                 else moby_step_controller(moby,target_pos,target_heading);
-                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,*(unsigned char *)((u8 *)pvars + 0x34),1.0f);
+                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,((JobaEnemy3Vars *)pvars)->info.damage,1.0f);
             } else {
                 moby_set_controller_speed_limits(moby,0.05555555597f,0.03333333507f,0.00349065894f,0.1047197729f);
                 vec_scale_to_length(delta,moby->rot_rows,-4.0f);
                 FastVecAdd(delta,moby->position,delta);
-                *(int *)((u8 *)pvars + 0x138)|=0x10;
-                if (*(short *)((u8 *)pvars + 0x286)) moby_aim_at_target_offset(moby,delta); else moby_l01_turn_toward_target(moby,delta);
-                *(int *)((u8 *)pvars + 0x138)&=~0x10;
-                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,*(unsigned char *)((u8 *)pvars + 0x34),1.0f);
+                ((JobaEnemy3Vars *)pvars)->move.flags|=0x10;
+                if (((JobaEnemy3Vars *)pvars)->unk_286) moby_aim_at_target_offset(moby,delta); else moby_l01_turn_toward_target(moby,delta);
+                ((JobaEnemy3Vars *)pvars)->move.flags&=~0x10;
+                coll_test_hit_at_bone(moby,0,1,0,1,0,0.4f,((JobaEnemy3Vars *)pvars)->info.damage,1.0f);
             }
         }
         if (moby->anim_flags&2) {
@@ -183,17 +181,17 @@ void flying_l11_enemy_update(Moby *moby)
         }
         break;
     case 9:
-        if (!*(short *)((u8 *)pvars + 0x286)) moby_step_at_own_position_factor(moby,target_heading);
+        if (!((JobaEnemy3Vars *)pvars)->unk_286) moby_step_at_own_position_factor(moby,target_heading);
         if (moby->anim_flags&2) {
             SetAnimation(moby,7,4,3);
             moby_set_state(moby,8,-1);
         }
         break;
     case 10:
-        action_flags=moby_dispatch_action_by_kind(moby,pvars+0x50);
+        action_flags=moby_dispatch_action_by_kind(moby,&((JobaEnemy3Vars *)pvars)->reaction.fade.timer);
         if (moby->seq==8) {
             if (!math_random_int_below(30) || (action_flags&1)) {
-                if (moby_get_anim_value(moby)<10.0f && *(short *)((u8 *)pvars + 0x286) && !math_random_int_below(2)) moby_set_state(moby,11,-1);
+                if (moby_get_anim_value(moby)<10.0f && ((JobaEnemy3Vars *)pvars)->unk_286 && !math_random_int_below(2)) moby_set_state(moby,11,-1);
                 else { moby_set_anim_type_three(moby,0,-1); enemy_reset_to_idle(moby); }
             }
         } else if (action_flags&2) {
@@ -203,11 +201,11 @@ void flying_l11_enemy_update(Moby *moby)
         break;
     case 11:
         if (flag_set_first_pending(moby)) {
-            FastVecSub(pvars+0x1A0,arena_get_center_point((char *)moby->parent),moby->position);
-            *(float *)((u8 *)pvars + 0x1A8)=0;
-            vec_scale_to_length(pvars+0x1A0,pvars+0x1A0,math_random_float_range(3.0f,5.0f)*0.0166666675f);
-            *(short *)((u8 *)pvars + 0x286)=0;
-            spin=(float *)(pvars+0x260);
+            FastVecSub(((JobaEnemy3Vars *)pvars)->move.velocity,arena_get_center_point((char *)moby->parent),moby->position);
+            ((JobaEnemy3Vars *)pvars)->move.velocity[2]=0;
+            vec_scale_to_length(((JobaEnemy3Vars *)pvars)->move.velocity,((JobaEnemy3Vars *)pvars)->move.velocity,math_random_float_range(3.0f,5.0f)*0.0166666675f);
+            ((JobaEnemy3Vars *)pvars)->unk_286=0;
+            spin=(float *)((JobaEnemy3Vars *)pvars)->unk_260;
             for (i=0;i<3;i++) {
                 spin[i]=math_random_float_range(240.0f,720.0f)*0.0002908882452175021f;
                 qcopy(matrix[i],((char *)moby->rot_rows)+i*16);
@@ -216,13 +214,13 @@ void flying_l11_enemy_update(Moby *moby)
             SetAnimation(moby,9,0,30);
             moby->flags&=0xEFFF;
         }
-        *(float *)((u8 *)pvars + 0x1A8)-=*(float *)((u8 *)pvars + 0x12C);
-        hero_set_control_motion_and_step(moby,pvars+0x1A0);
-        FastVecScale(pvars+0x260,pvars+0x260,0.98f);
+        ((JobaEnemy3Vars *)pvars)->move.velocity[2]-=((JobaEnemy3Vars *)pvars)->move.gravity;
+        hero_set_control_motion_and_step(moby,((JobaEnemy3Vars *)pvars)->move.velocity);
+        FastVecScale(((JobaEnemy3Vars *)pvars)->unk_260,((JobaEnemy3Vars *)pvars)->unk_260,0.98f);
         *(Quad *)zero=0;
-        zero[2]=*(float *)((u8 *)pvars + 0x30);
-        COPY(delta,zero);
-        moby_rotate_about_point(moby,delta,*(float *)((u8 *)pvars + 0x260),*(float *)((u8 *)pvars + 0x264),*(float *)((u8 *)pvars + 0x268));
+        zero[2]=((JobaEnemy3Vars *)pvars)->info.aim_height;
+        (*(Quad *)(delta)=*(Quad *)(zero));
+        moby_rotate_about_point(moby,delta,((JobaEnemy3Vars *)pvars)->unk_260[0],((JobaEnemy3Vars *)pvars)->unk_260[1],((JobaEnemy3Vars *)pvars)->unk_260[2]);
         euler_rotation_basis(moby->rot_rows,moby->rot);
         if (moby->position[2]<*(float *)((u8 *)(arena_get_center_point((char *)moby->parent)) + 8)+5.0f || !math_random_int_below(450) || moby->state_time>=301) {
             moby_set_anim_type_three(moby,0,-1);

@@ -1,13 +1,11 @@
-#include "names.h"
+#include "common.h"
+#include "structs/ui_us2.h"
+
 /* func_US2_003395F0, the USA v2.00 copy of func_00338718: the same C, where rename func_00337E30 becomes func_US2_00338CD8. */
 
-typedef int s32;
 
-typedef unsigned char u8;
 
-typedef float f32;
 
-typedef unsigned int u32;
 
  /* text width */
 
@@ -58,11 +56,11 @@ extern int sprintf(char *, char *, ...);
    buffer at +0x1E14 of the object, then initialises the sub-object at +0x1D6C with a
    count that defaults to 120 when the caller passes -1. The two pointers are defined
    in this order on purpose: it is what puts the buffer in $s1 and the count in $s2. */
-void msg_box_init_localized_us2(char *object, int text_id, int value, int count)
+void msg_box_init_localized_us2(UiTextBox *object, int text_id, int value, int count)
 {
-    char *sub = object + 0x1d8c;
+    char *sub = (char *)object + 0x1d8c;
     int limit = (count == -1) ? 120 : count;
-    char *buffer = object + 0x1e34;
+    char *buffer = (char *)object + 0x1e34;
 
     sprintf(buffer, GetLocalizedString(text_id), value);
     msg_box_init_state_us2(sub, 2, limit, 255.0f, 135.0f);

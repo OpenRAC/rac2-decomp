@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/thrown_object.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -13,7 +14,7 @@ s32 moby_spawn_spinning_object_pal(void *owner, void *start_pos, void *start_vel
 {
     Moby *moby;
     u8 *position;
-    u8 *state;
+    ThrownObjectVars *state;
     f32 angle;
     s32 handle;
 
@@ -25,11 +26,11 @@ s32 moby_spawn_spinning_object_pal(void *owner, void *start_pos, void *start_vel
         moby->unk_BC = 0;
         moby->behavior = 0;
         moby->state = 0;
-        *(u32 *)(state + 0x18) = (u32)owner;
+        *(u32 *)&state->owner = (u32)owner;
         *(VecQuad *)position = *(VecQuad *)start_pos;
-        *(VecQuad *)state = *(VecQuad *)start_vel;
-        *(f32 *)(state + 0x14) = turn_speed * 0.0003490659f;
-        *(f32 *)(state + 0x10) = move_speed * 0.00040000002f;
+        *(VecQuad *)state->unk_00 = *(VecQuad *)start_vel;
+        state->unk_14 = turn_speed * 0.0003490659f;
+        state->unk_10 = move_speed * 0.00040000002f;
         angle = math_random_angle();
         moby->rot[0] = angle;
         angle = math_random_angle();
@@ -37,7 +38,7 @@ s32 moby_spawn_spinning_object_pal(void *owner, void *start_pos, void *start_vel
         angle = math_random_angle();
         moby->rot[2] = angle;
         handle = moby_create_effect_at_position(position, 0);
-        *(u32 *)(state + 0x1C) = handle;
+        *(u32 *)&state->mount = handle;
         if (handle == 0) {
             STUB_printf(g_spinning_object_data);
             DeleteMoby(moby);

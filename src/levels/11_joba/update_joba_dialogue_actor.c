@@ -1,25 +1,7 @@
 #include "common.h"
+#include "pvars/joba_dialogue_actor.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateJobaDialogueActorVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ u8 pad_11C[0x2];
-    /* 0x11E */ u16 timer_11E;
-    /* 0x120 */ s32 cuboid_index;
-} UpdateJobaDialogueActorVars;
 
 extern void moby_reset_matching_effects(void *);
 extern void moby_reset_vars_defaults(void *);
@@ -68,7 +50,7 @@ void UpdateJobaDialogueActor(Moby *moby) {
     float target[4] __attribute__((aligned(16)));
     float origin[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    UpdateJobaDialogueActorVars *data = moby->pvars;
+    JobaDialogueActorVars *data = moby->pvars;
     int track, i;
     float speed, angle, pitch, heading;
 
@@ -203,11 +185,11 @@ void UpdateJobaDialogueActor(Moby *moby) {
         else if (pitch < -0.523598849773407f)
             pitch = -0.523598849773407f;
         data->pitch = pitch;
-        data->unk_68 = angle * 0.6f;
-        data->unk_E8 = angle * 0.4f;
+        data->unk_068 = angle * 0.6f;
+        data->unk_0E8 = angle * 0.4f;
     }
     if (g_unlocked_item_flags)
-        data->unk_70 = 2.75f;
+        data->unk_070 = 2.75f;
     for (i = 0; i < 2; i++)
         moby_update_eased_node(moby, (unsigned char *)data + i * 0x80, i, speed, 0.3f);
 }

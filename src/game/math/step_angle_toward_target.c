@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/bobbing_spinning_object.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
@@ -339,9 +340,9 @@ void mat_transform_via_copy(void *quaternion, void *matrix) {
 }
 
 /* Copies the 8 bytes at offset 0x38 of the hero's moby into the same place in another moby. */
-void hero_copy_field_to_moby(u8 *moby) {
-    u8 *hero_moby = g_hero.moby;
-    *(long *)(moby + 0x38) = *(long *)(hero_moby + 0x38);
+void hero_copy_field_to_moby(Moby *moby) {
+    Moby *hero_moby = g_hero.moby;
+    *(long *)&moby->light = *(long *)&hero_moby->light;
 }
 
 /* Builds a rotation quaternion from an axis and an angle in radians: the axis times sin(angle /
@@ -892,13 +893,13 @@ extern float math_approach_with_velocity(float *position, float target, float *v
    at rest. The requests are cleared afterwards. */
 void moby_update_eased_node(char *moby, JointTurn *manipulator, char *joint, float acceleration, float damping)
 {
-    char *attached_moby = manipulator->moby;
+    Moby *attached_moby = manipulator->moby;
     float scale;
 
     if (attached_moby == 0) {
         manipulator->moby = moby;
     } else if (attached_moby != moby) {
-        if (manipulator->manip.attached != 0 && (unsigned char)attached_moby[0x20] < 0x7F)
+        if (manipulator->manip.attached != 0 && (unsigned char)(char)attached_moby->state < 0x7F)
             moby_detach_manipulator(attached_moby, manipulator);
         manipulator->manip.attached = 0;
         manipulator->moby = moby;
@@ -929,33 +930,33 @@ void moby_update_eased_node(char *moby, JointTurn *manipulator, char *joint, flo
 /* Advances a bobbing phase by phase_step and applies sin(phase) * amplitude to the moby's
    height. With a positive base_height the height is set from it; otherwise the previous offset
    is removed and the new one added. */
-void math_update_wrapped_angle_offset(float *moby_words, float *phase, float *previous_offset,
+void math_update_wrapped_angle_offset(Moby *moby_words, BobbingSpinningObjectVars *phase, float *previous_offset,
                                         float amplitude, float phase_step, float base_height)
 {
     if (base_height > 0.0f) {
-        float new_phase = func_00283B98_11(*phase);
+        float new_phase = func_00283B98_11(phase->phase);
 
-        *phase = new_phase;
-        moby_words[6] = func_00283198_13(new_phase) * amplitude + base_height;
+        phase->phase = new_phase;
+        moby_words->position[2] = func_00283198_13(new_phase) * amplitude + base_height;
     } else {
-        float new_phase = func_00283B98_11(*phase);
+        float new_phase = func_00283B98_11(phase->phase);
 
-        *phase = new_phase;
-        moby_words[6] = moby_words[6] - *previous_offset;
-        *previous_offset = func_00283198_13(*phase) * amplitude;
-        moby_words[6] = moby_words[6] + *previous_offset;
+        phase->phase = new_phase;
+        moby_words->position[2] = moby_words->position[2] - *previous_offset;
+        *previous_offset = func_00283198_13(phase->phase) * amplitude;
+        moby_words->position[2] = moby_words->position[2] + *previous_offset;
     }
 }
 
 /* Sets a moby's x and y rotation to a wobble of the given amplitude from two phase angles, then
    advances each phase by its step. */
-void moby_scale_owner_words_by_angles(float *moby_words, float *tilt_phase, float *turn_phase,
+void moby_scale_owner_words_by_angles(Moby *moby_words, float *tilt_phase, Moby *turn_phase,
                                         float amplitude, float tilt_step, float turn_step)
 {
-    moby_words[60] = amplitude * func_00283198_8(*tilt_phase) * func_00283198_8(*turn_phase);
-    moby_words[61] = amplitude * func_00283198_8(*tilt_phase) * func_00283180_9(*turn_phase);
+    moby_words->rot[0] = amplitude * func_00283198_8(*tilt_phase) * func_00283198_8(turn_phase->bsphere[0]);
+    moby_words->rot[1] = amplitude * func_00283198_8(*tilt_phase) * func_00283180_9(turn_phase->bsphere[0]);
     *tilt_phase = func_00283B98_8(*tilt_phase, tilt_step);
-    *turn_phase = func_00283B98_8(*turn_phase, turn_step);
+    turn_phase->bsphere[0] = func_00283B98_8(turn_phase->bsphere[0], turn_step);
 }
 
 

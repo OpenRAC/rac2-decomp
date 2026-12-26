@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/barrier_pieces.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartEmitColumnVars {
-    /* 0x00 */ u8 pad_00[0xA0];
-    /* 0xA0 */ f32 height;
-} PartEmitColumnVars;
 
 /* func_PAL_L22_003F9B18, the PAL copy of func_L22_003F5688: the same C, where the kind and
  * duration take the 50 Hz scale, the constant 60 becomes 50, and the duration's bounds are
@@ -14,7 +9,6 @@ typedef struct PartEmitColumnVars {
  *
  * -fno-gcse: retail rebuilds the object offsets and the size table's GP base in
  * every iteration, which gcse's PRE would hoist into saved registers. */
-
 
 /* The level's emitter settings.  The first word of each pair is read through $gp,
  * the other words are absolute; `[1]` keeps a word out of a delay slot, as retail. */
@@ -44,7 +38,7 @@ extern void *part_spawn_trail(void *, float *, float *, int, int, int, int, int,
 void part_emit_column_pal(Moby *object, int full_density)
 {
     Vec4 position, scratch, to;
-    PartEmitColumnVars *state = object->pvars;
+    BarrierPiecesVars *state = object->pvars;
     float height = state->height;
     float count = (height * 7.2900004386901855f) * D_L22_001B0A20_gp[0];
     float step;

@@ -54,7 +54,7 @@ extern float math_random_float_range(float, float);
 void shooter_entity_update(Moby *object)
 {
     SiberiusShooterEntityVars *state = object->pvars;
-    char *targetObject;
+    Moby *targetObject;
     float origin[4] __attribute__((aligned(16)));
     float targetPosition[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -88,7 +88,7 @@ void shooter_entity_update(Moby *object)
         }
         break;
     case 3:
-        hitFlags = moby_dispatch_action_by_kind(object, (char *)state + 0x140);
+        hitFlags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if (hitFlags & 1) {
             entity_spawn_death_effects_b(object);
             DeleteMoby(object);
@@ -113,7 +113,7 @@ void shooter_entity_update(Moby *object)
         if (flag_set_first_pending(object) && object->next_seq != 20) anim_start_blended(object, 20, 0, 20);
         if (math_is_value_within_step(object, 17.0f)) {
             moby_transform_joint_to_world(object, 4, origin);
-            targetObject = state->unk_220;
+            targetObject = (void *)state->aim.moby;
             if (targetObject == g_hero.moby) {
                 qcopy(targetPosition, g_hero.motion.near_ground_point);
                 if (state->platform) {
@@ -121,9 +121,9 @@ void shooter_entity_update(Moby *object)
                     FastVecAdd(targetPosition, targetPosition, axis);
                 }
             } else if (targetObject) {
-                qcopy(targetPosition, targetObject + 0x10);
-                targetPosition[2] += *(float *)((u8 *)targetObject + 0xC) * 0.0009765625f;
-            } else qcopy(targetPosition, state->unk_210);
+                qcopy(targetPosition, targetObject->position);
+                targetPosition[2] += targetObject->bsphere[3] * 0.0009765625f;
+            } else qcopy(targetPosition, state->aim.position);
             FastVecSub(unitDirection, targetPosition, origin);
             vec_scale_to_length(unitDirection, unitDirection, 1.0f);
             angle = FastVecDot(object->rot_rows, unitDirection);
@@ -134,7 +134,7 @@ void shooter_entity_update(Moby *object)
                 math_apply_axis_rotation_to_quat(direction, direction, axis, -0.3490658700466156f);
             } else FastVecSub(direction, targetPosition, origin);
             vec_scale_to_length(direction, direction, 0.3333333432674408f);
-            part_spawn_spinning_effect_moby(object, direction, origin, 0, (int)state->platform, (float)state->unk_34);
+            part_spawn_spinning_effect_moby(object, direction, origin, 0, (int)state->platform, (float)state->info.damage);
         } else if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (math_random_int_below(2) ||
                 FastDiffRots(object->rot[2],
@@ -155,16 +155,16 @@ void shooter_entity_update(Moby *object)
                                   g_hero.motion.pos[1] - object->position[1]);
             state->unk_324 = FastAddRotations(angle, math_random_signed_float_range(45.0f, 100.0f) * 0.01745329424738884f);
         }
-        moby_move_to_target_temp_limits(object, g_default_hit_direction, state->unk_88 | 0x10,
+        moby_move_to_target_temp_limits(object, g_default_hit_direction, state->move.flags | 0x10,
                          state->unk_324, -1.0f, -1.0f);
         moby_start_effect_from_entry(object,
-            fast_arc_tan(state->unk_210[0] - object->position[0],
-                          state->unk_210[1] - object->position[1]));
-        if (state->unk_D0 >= 31 || object->state_time >= 121) moby_set_state(object, 3, -1);
+            fast_arc_tan(state->aim.position[0] - object->position[0],
+                          state->aim.position[1] - object->position[1]));
+        if (state->move.blocked_frames >= 31 || object->state_time >= 121) moby_set_state(object, 3, -1);
         break;
     case 7:
         if (!moby_count_group_not_in_state(state->unk_2B8, -1) ||
-            state->unk_20 < (float)state->unk_24)
+            state->info.health < (float)state->info.max_health)
             moby_set_state(object, 8, -1);
         break;
     case 8:
@@ -199,11 +199,11 @@ void shooter_entity_update(Moby *object)
         hero_adjust_jump_speed_to_target(object, 1.0f, 8.0f, 12.5f);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003000000026077032f);
         follow_camera_set_height(g_shooter_cam_height, 0.003000000026077032f);
-        state->unk_180 = object->position[2]-3.0f;
+        state->reaction.min_height = object->position[2]-3.0f;
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             angle = FastDiffRots(object->rot[2],
-                fast_arc_tan(state->unk_210[0] - object->position[0],
-                              state->unk_210[1] - object->position[1]));
+                fast_arc_tan(state->aim.position[0] - object->position[0],
+                              state->aim.position[1] - object->position[1]));
             if (angle < 0.1745329350233078f) moby_set_state(object, 3, 2);
             else moby_set_state(object, 5, 2);
         }

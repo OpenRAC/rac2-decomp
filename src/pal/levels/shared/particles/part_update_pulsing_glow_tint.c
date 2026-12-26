@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/challenge_controller.h"
 #include "structs/moby.h"
 
 typedef struct {
@@ -20,11 +21,11 @@ extern int FastTweenColor(int, int, float);
    the two, to the fourth power. */
 void part_update_pulsing_glow_tint_pal(Moby *self)
 {
-    char *state = self->pvars;
+    ChallengeControllerVars *state = self->pvars;
     L02Pair2 turn = g_glow_turn_pair;
     L02Pair low = g_glow_low_pair;
     L02Pair high = g_glow_high_pair;
-    float *angle = (float *)(state + 0x128);
+    float *angle = (float *)&state->color_a;
     float *step = turn.f;
     int i;
     int j;
@@ -38,13 +39,13 @@ void part_update_pulsing_glow_tint_pal(Moby *self)
         step++;
     }
     if (self->state == 5) {
-        t = FastSin(*(float *)(state + 0x128));
-        t = t + FastSin(*(float *)(state + 0x12C));
+        t = FastSin(state->color_a);
+        t = t + FastSin(state->unk_12C);
         t = t * 0.25f;
         self->glow_color = FastTweenColor(high.a, high.b, t + 0.5f);
     } else {
-        a = FastSin(*(float *)(state + 0x128)) * 0.5f + 0.5f;
-        b = FastSin(*(float *)(state + 0x12C)) * 0.5f + 0.5f;
+        a = FastSin(state->color_a) * 0.5f + 0.5f;
+        b = FastSin(state->unk_12C) * 0.5f + 0.5f;
         if (a < b)
             a = b;
         {

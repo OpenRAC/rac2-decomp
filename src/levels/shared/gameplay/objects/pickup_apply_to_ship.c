@@ -1,22 +1,7 @@
 #include "common.h"
+#include "pvars/space_ship.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PickupApplyVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2FA];
-    /* 0x320 */ s16 unk_320;
-    /* 0x322 */ s16 unk_322;
-    /* 0x324 */ s16 unk_324;
-    /* 0x326 */ u8 pad_326[0x2];
-    /* 0x328 */ s16 unk_328;
-    /* 0x32A */ s16 unk_32A;
-    /* 0x32C */ s16 unk_32C;
-    /* 0x32E */ s16 unk_32E;
-} PickupApplyVars;
 
 extern int g_pickup_message_kind __attribute__((sda));
 
@@ -38,7 +23,7 @@ extern char g_ship_pickup_table[];
  * $gp and through $at are retail's two forms of the same globals. */
 /* Gives the ship the effect of a pickup: more health, more ammo for one side, or more of the third value. Returns 1 when something was raised. */
 int pickup_apply_to_ship(Moby *obj, int unused, int mode, int flag) {
-    PickupApplyVars *state = obj->pvars;
+    SpaceShipVars *state = obj->pvars;
     char *entry = g_ship_pickup_table + flag * 16;
     int result = 0;
 
@@ -55,12 +40,12 @@ int pickup_apply_to_ship(Moby *obj, int unused, int mode, int flag) {
                 g_pickup_message_kind = 0;
             }
         } else {
-            float lim = (float)state->unk_24;
+            float lim = (float)state->info.max_health;
 
-            if (state->unk_20 < lim) {
-                state->unk_20 = state->unk_20 + (float)state->unk_322;
-                if (lim < state->unk_20)
-                    state->unk_20 = lim;
+            if (state->info.health < lim) {
+                state->info.health = state->info.health + (float)state->unk_322;
+                if (lim < state->info.health)
+                    state->info.health = lim;
                 result = 1;
             }
         }

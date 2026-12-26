@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/projectile4482.h"
+#include "pvars/trailing_projectile.h"
 #include "structs/moby.h"
 
 extern int FloatToInt(float);
@@ -21,7 +23,7 @@ char *projectile_spawn_with_target(char *pos, char *vec, int a2, char *target, i
     Moby *projectile = CreateMoby(0x1182);
 
     if (projectile != 0) {
-        char *vars = projectile->pvars;
+        Projectile4482Vars *vars = projectile->pvars;
         float one;
         float travel_frames;
         float frame_time;
@@ -31,18 +33,18 @@ char *projectile_spawn_with_target(char *pos, char *vec, int a2, char *target, i
         projectile->draw_dist = 0x1FF;
         projectile->in_view = 1;
         projectile->state = 1;
-        *(int *)(vars + 0x24) = flag;
+        vars->unk_24 = flag;
         frame_time = (flag ? g_projectile_frame_time_alt : g_projectile_frame_time_normal) * (1.0f / 60.0f);
         travel_frames = (flag ? g_projectile_travel_time_alt : g_projectile_travel_time_normal) / frame_time;
         one = 1.0f;
         count = FloatToInt(travel_frames);
-        *(int *)(vars + 0x28) = g_projectile_spawn_var;
-        *(int *)(vars + 0x18) = count;
-        *(int *)(vars + 0x10) = a2;
-        *(int *)(vars + 0x2C) = extra_param;
-        *(char **)(vars + 0x20) = target;
-        *(int *)(vars + 0x14) = 0;
-        *(float *)(vars + 0x1C) = one / travel_frames;
+        vars->unk_28 = g_projectile_spawn_var;
+        vars->unk_18 = count;
+        vars->unk_10 = a2;
+        vars->unk_2C = extra_param;
+        vars->target = target;
+        vars->unk_14 = 0;
+        vars->unk_1C = one / travel_frames;
         projectile->flags = projectile->flags | MOBY_OWN_MATRIX;
         qcopy(projectile->position, pos);
         vec_scale_to_length(vars, vec, frame_time);
@@ -60,7 +62,7 @@ char *projectile_l05_spawn(char *pos, char *vec, int a2, char *target, int flag)
     Moby *projectile = CreateMoby(0x1191);
 
     if (projectile != 0) {
-        char *vars = projectile->pvars;
+        TrailingProjectileVars *vars = projectile->pvars;
         float one;
         float travel_frames;
         float frame_time;
@@ -70,17 +72,17 @@ char *projectile_l05_spawn(char *pos, char *vec, int a2, char *target, int flag)
         projectile->draw_dist = 0x1FF;
         projectile->in_view = 1;
         projectile->state = 1;
-        *(int *)(vars + 0x24) = flag;
+        vars->unk_24 = flag;
         frame_time = (flag ? g_projectile_l05_frame_time_alt : g_projectile_l05_frame_time_normal) * (1.0f / 60.0f);
         travel_frames = (flag ? g_projectile_l05_travel_time_alt : g_projectile_l05_travel_time_normal) / frame_time;
         one = 1.0f;
         count = FloatToInt(travel_frames);
-        *(int *)(vars + 0x28) = g_projectile_l05_spawn_var;
-        *(int *)(vars + 0x18) = count;
-        *(int *)(vars + 0x10) = a2;
-        *(char **)(vars + 0x20) = target;
-        *(int *)(vars + 0x14) = 0;
-        *(float *)(vars + 0x1C) = one / travel_frames;
+        vars->unk_28 = g_projectile_l05_spawn_var;
+        vars->unk_18 = count;
+        vars->unk_10 = a2;
+        vars->target = target;
+        vars->unk_14 = 0;
+        vars->unk_1C = one / travel_frames;
         projectile->flags = projectile->flags | MOBY_OWN_MATRIX;
         qcopy(projectile->position, pos);
         vec_scale_to_length(vars, vec, frame_time);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/triggered_effect.h"
 #include "structs/moby.h"
 
 extern void moby_set_state(char *a0, int a1, int a2);
@@ -12,14 +13,14 @@ extern void DeleteMoby(char *a0);
    before removing itself (PAL: 50 Hz timings). */
 void triggered_effect_update_pal(Moby *moby)
 {
-    char *vars = moby->pvars;
+    TriggeredEffectVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *(int *)vars == 0)
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && vars->unk_00 == 0)
             moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;

@@ -1,11 +1,6 @@
 #include "common.h"
+#include "pvars/glow.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GlowVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ u32 unk_50;
-} GlowVars;
 
 extern int math_random_int_below(int);
 extern void DeleteMoby(char *);

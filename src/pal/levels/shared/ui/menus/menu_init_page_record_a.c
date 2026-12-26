@@ -1,12 +1,12 @@
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/ui_pal.h"
 
-extern int prompt_bar_destroy(char *p);
+extern int prompt_bar_construct(char *p);
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
 char *menu_init_page_record_a_pal(char *object)
 {
-    prompt_bar_destroy(object + 8);
+    prompt_bar_construct(object + 8);
     return object;
 }
 
@@ -52,26 +52,26 @@ extern volatile unsigned char Fc558ca70_D_001A7B95 __attribute__((sda));
 extern volatile unsigned char Fc558ca70_D_001A7B94 __attribute__((sda));
 
 /* Input handler for a two-option toggle page: moves the selection with the d-pad and flips the selected option flag on X. */
-int menu_handle_page_input_a_pal(char *object, int buttons)
+int menu_handle_page_input_a_pal(UiToggleScreen *object, int buttons)
 {
-    char *child = object + 8;
+    UiPromptBar *child = &object->prompts;
     float *pos;
     int choice;
 
     Fc558ca70_FUN_0033AE28(child);
-    pos = *(float **)(object + 732);
+    pos = object->position;
     Fc558ca70_FUN_0033B018(child, pos[0], pos[1]);
     if (buttons & 0x1000) {
         Fc558ca70_FUN_002E5E58(3, 0, 0);
-        choice = *(int *)(object + 728);
-        *(int *)(object + 728) = (choice + 1) % 2;
+        choice = object->selected;
+        object->selected = (choice + 1) % 2;
     } else if (buttons & 0x4000) {
         Fc558ca70_FUN_002E5E58(3, 0, 0);
-        choice = *(int *)(object + 728);
-        *(int *)(object + 728) = (choice + 1) % 2;
+        choice = object->selected;
+        object->selected = (choice + 1) % 2;
     } else if (buttons & 0x40) {
         Fc558ca70_FUN_002E5E58(4, 0, 0);
-        switch (*(int *)(object + 728)) {
+        switch (object->selected) {
         case 0:
             Fc558ca70_D_001A7B95 = Fc558ca70_D_001A7B95 == 0;
             break;
@@ -223,13 +223,13 @@ int menu_update_two_part_flags_c_pal(char *object, int buttons)
     return (buttons >> 6) & 1;
 }
 
-extern void *prompt_bar_destroy_pal(void *);
-extern unsigned long long menu_pass_through_handle(void *);
+extern void *prompt_bar_construct_pal(void *);
+extern unsigned long long option_list_construct(void *);
 
 /* Tears down the prompt bar and the text_b sub-object of the page and returns the page object. */
 void *menu_init_two_sub_objects_pal(char *object) {
-    prompt_bar_destroy_pal(object + 0x8);
-    menu_pass_through_handle(object + 0x2E0);
+    prompt_bar_construct_pal(object + 0x8);
+    option_list_construct(object + 0x2E0);
     return object;
 }
 
@@ -238,7 +238,7 @@ extern void *cam_init_object_table_d(void *);
 
 /* Tears down the prompt bar and the text_b sub-object of the page and returns the page object. */
 void *menu_visit_two_sub_objects_pal(char *object) {
-    prompt_bar_destroy_pal(object + 0x8);
+    prompt_bar_construct_pal(object + 0x8);
     cam_init_object_table_d(object + 0x2E0);
     return object;
 }

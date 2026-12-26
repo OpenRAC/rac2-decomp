@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/siberius_beam.h"
 #include "structs/moby.h"
 extern float math_random_angle(void);
 extern void matrix_from_basis_rows(void *, void *);
@@ -33,7 +34,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 u8 *beam_spawn(u8 *owner, u8 *support, void *first, void *second, float scale)
 {
     float inverse[16] __attribute__((aligned(16)));
-    u8 *vars;
+    SiberiusBeamVars *vars;
     u8 *next;
     u8 *supportPosition;
     Moby *beam = CreateMoby(0xE28 /* moby class 3624 */);
@@ -43,12 +44,12 @@ u8 *beam_spawn(u8 *owner, u8 *support, void *first, void *second, float scale)
         beam->update_dist = 255;
         beam->parent = owner;
         qcopy(vars, first);
-        next = vars + 0x10;
+        next = ((u8 *)vars->unk_10);
         qcopy(next, second);
-        *(u8 **)(vars + 0x20) = support;
-        *(u32 *)(vars + 0x24) = 0;
-        *(float *)(vars + 0x28) = math_random_angle();
-        *(float *)(vars + 0x2C) = scale;
+        vars->support = support;
+        *(u32 *)&vars->unk_24 = 0;
+        vars->unk_28 = math_random_angle();
+        vars->distance = scale;
         if (support != 0) {
             matrix_from_basis_rows(inverse, support + 0xC0);
             supportPosition = support + 0x10;

@@ -1,21 +1,7 @@
 #include "common.h"
+#include "pvars/flying_vehicle.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct HoveringObjectVars {
-    /* 0x00 */ u8 pad_00[0x1A8];
-    /* 0x1A8 */ f32 angle_1A8;
-    /* 0x1AC */ f32 angle_1AC;
-    /* 0x1B0 */ f32 unk_1B0[4];
-    /* 0x1C0 */ f32 angle_1C0;
-    /* 0x1C4 */ f32 unk_1C4;
-    /* 0x1C8 */ f32 unk_1C8;
-    /* 0x1CC */ f32 unk_1CC;
-    /* 0x1D0 */ s32 unk_1D0;
-    /* 0x1D4 */ s32 unk_1D4;
-    /* 0x1D8 */ s32 unk_1D8;
-} HoveringObjectVars;
 
 typedef union {
     char b[0x400];
@@ -49,7 +35,7 @@ void hovering_object_update_motion(Moby *moby)
     float rate[4], base[4], desired[4], input[4], matrix[16], delta[4];
     float scale, angle;
     int active, i;
-    HoveringObjectVars *vars = moby->pvars;
+    FlyingVehicleVars *vars = moby->pvars;
 
     qcopy(moby->position, vars->unk_1B0);
     memset(input, 0, 12);
@@ -73,7 +59,7 @@ void hovering_object_update_motion(Moby *moby)
         base[i] = g_hover_base_speed_scale[i] * ((math_fabs(input[i]) + 1.0f) * 0.00027777778f);
         rate[i] = base[i] * scale;
         desired[i] = active ? g_hover_input_speed_scale[i] * input[i] : 0;
-        math_step_value_toward_target((char *)vars + 0x1c4 + i * 4, (char *)vars + 0x1d0 + i * 4, desired[i], rate[i], base[i], 0.1f);
+        math_step_value_toward_target(((char *)&vars->unk_1C4) + i * 4, ((char *)&vars->unk_1D0) + i * 4, desired[i], rate[i], base[i], 0.1f);
     }
     base[2] = g_hover_base_z_speed[0] * 0.00027777778f;
     rate[2] = base[2] * scale;

@@ -1,21 +1,7 @@
 #include "common.h"
+#include "pvars/triggered_mover.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TriggeredMoverVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ void *unk_0C;
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ u8 pad_2C[0x8];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-} TriggeredMoverVars;
 
 extern SoundVoices g_sound_state;
 extern void func_00382AF8(int);
@@ -35,7 +21,7 @@ void triggered_l04_mover_update(Moby *moby)
     TriggeredMoverVars *vars = moby->pvars;
     switch ((unsigned char)(s8)moby->state) {
     case 0:
-        vars->unk_0C = (char *)&g_moby_l04_pool[0][*(int *)vars];
+        vars->unk_0C = (char *)&g_moby_l04_pool[0][vars->unk_00];
         moby->state = 1;
         qcopy(vars->unk_10,moby->position);
         vars->unk_20=340.57f;

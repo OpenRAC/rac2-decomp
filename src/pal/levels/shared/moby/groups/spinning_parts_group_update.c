@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spinning_parts_group.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -16,7 +17,7 @@ extern void multiply_matrix3x3(void *, void *, void *);
 
 /* Spins a group of parts: doubles their weight at the start, then turns them every frame. */
 void spinning_parts_group_update_pal(Moby *moby) {
-    int *vars = moby->pvars;
+    SpinningPartsGroupVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0: {
@@ -24,11 +25,11 @@ void spinning_parts_group_update_pal(Moby *moby) {
         Rec32 *e;
         u8 none = 0xFF;
 
-        if (vars[0] == -1)
+        if (vars->unk_00 == -1)
             break;
         moby->update_dist = none;
-        for (p = g_record_lists[vars[0]];
-             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars[0]]) &&
+        for (p = g_record_lists[vars->unk_00];
+             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars->unk_00]) &&
              (e = g_sky_records + (*p & 0x7FFF)) != 0;
              p++)
             e->w = e->w + e->w;
@@ -43,8 +44,8 @@ void spinning_parts_group_update_pal(Moby *moby) {
         float x;
         u8 *g;
 
-        for (p = g_record_lists[vars[0]];
-             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars[0]]) &&
+        for (p = g_record_lists[vars->unk_00];
+             p != 0 && ((p != 0 && (short)p[-1] >= 0) || p == g_record_lists[vars->unk_00]) &&
              (e = g_record_table + ((*p & 0x7FFF) << 6)) != 0;
              p++) {
             *(VecQuad *)v = 0;

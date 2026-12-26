@@ -28,40 +28,40 @@ void extermibot_update_parts(Moby *object)
         ++object->state_time;
     if(state->unk_804<0x7FFF)
         ++(unsigned short)state->unk_804;
-    if(state->target_7C0) {
+    if((void *)state->target_7C0) {
         moby_transform_joint_to_world(object,0,position);
         {
-            unsigned char *child=state->target_7C0;
-            qcopy(child+0x10,position);
-            *(float *)(child+0x48)=object->anim_speed;
+            Moby *child=(void *)state->target_7C0;
+            qcopy(child->position,position);
+            child->anim_speed=object->anim_speed;
         }
-        if(state->unk_7C8)
-            moby_copy_joint_transform_to_object(state->target_7C0,state->unk_7C8,2,0);
-        if(state->unk_7C4) {
-            *(float *)(((unsigned char *)state->unk_7C4)+0x48)=object->anim_speed;
-            moby_transform_joint_to_world(state->target_7C0,0,position);
+        if((void *)state->child_7C8)
+            moby_copy_joint_transform_to_object((void *)state->target_7C0,(void *)state->child_7C8,2,0);
+        if((void *)state->child_7C4) {
+            *(float *)(((unsigned char *)(void *)state->child_7C4)+0x48)=object->anim_speed;
+            moby_transform_joint_to_world((void *)state->target_7C0,0,position);
             {
-                unsigned char *child=state->unk_7C4;
+                unsigned char *child=(void *)state->child_7C4;
                 qcopy(child+0x10,position);
-                qcopy(child+0xF0,((unsigned char *)state->target_7C0)+0xF0);
+                qcopy(child+0xF0,((unsigned char *)(void *)state->target_7C0)+0xF0);
                 func_002A05A8(child);
             }
-            func_002A0F48(state->unk_7C4);
+            func_002A0F48((void *)state->child_7C4);
             {
-                unsigned char *child=state->unk_7C4;
+                unsigned char *child=(void *)state->child_7C4;
                 euler_rotation_basis(child+0xC0,child+0xF0);
             }
-            func_002A10E8(state->unk_7C4);
+            func_002A10E8((void *)state->child_7C4);
         }
     }
     if(object && object->state!=MOBY_FREE && object->state!=MOBY_DELETED && object->state>=2) {
-        if(state->unk_7FC==0 && state->unk_7C8) {
+        if(state->unk_7FC==0 && (void *)state->child_7C8) {
             extermibot_beam_update(object);
             gfx_add_draw_callback_third(DrawPairedBranchingRibbonEffects,object);
         }
         if(object->in_view)
             gfx_add_draw_callback_third(extermibot_update_linked_parts,object);
-        if(!state->target_7C0) {
+        if(!(void *)state->target_7C0) {
             moby_transform_joint_to_world(object,0,position);
             if(math_random_int_below(20)==0)
                 part_spawn_small_spark_smoke(position,math_random_int_range(10,15));
@@ -73,7 +73,7 @@ void extermibot_update_parts(Moby *object)
         object->shadow_range=22;
     }
     {
-        void *child=state->unk_7C4;
+        void *child=(void *)state->child_7C4;
         state->unk_808=0;
         if(child)
             value_set_and_smooth(child,(float *)((unsigned char *)state+0x810),2.5f,5,1);

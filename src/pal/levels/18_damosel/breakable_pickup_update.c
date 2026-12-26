@@ -1,14 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/breakable_pickup.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BreakablePickupUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} BreakablePickupUpdateVars;
 
 extern void moby_set_state(void *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -28,7 +23,7 @@ extern struct { char pad[0xA0]; unsigned char bits; } g_game_flag_table;
 
 /* Breakable pickup: when its effect slot is hit, breaks into pieces and explodes, remembering the pickup in the game flags (PAL: 50 Hz speeds). */
 void breakable_pickup_update_pal(Moby *moby) {
-    BreakablePickupUpdateVars *vars=moby->pvars;
+    BreakablePickupVars *vars=moby->pvars;
     u8 *hit;
     float lower[4] __attribute__((aligned(16))), upper[4] __attribute__((aligned(16)));
     float spread[4] __attribute__((aligned(16)));
@@ -36,7 +31,7 @@ void breakable_pickup_update_pal(Moby *moby) {
     case 0: moby_set_state(moby,1,-1); break;
     case 1:
         hit=moby_get_hit(moby,0x4010000,0);
-        if(hit && !*(int *)vars) {
+        if(hit && !vars->unk_00) {
             *(VecQuad *)spread=0;
             spread[0]=3.0f;
             spread[1]=3.0f;

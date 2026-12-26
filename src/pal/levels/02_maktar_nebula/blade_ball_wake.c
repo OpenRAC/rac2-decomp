@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/blade_ball.h"
+#include "pvars/message_sequence.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -25,22 +27,6 @@ typedef struct BladeBallPalVars {
     /* 0x1B8 */ u16 unk_1B8;
     /* 0x1BA */ u16 wait_threshold;
 } BladeBallPalVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct BladeBall3Vars {
-    /* 0x00 */ u8 pad_00[0x184];
-    /* 0x184 */ s32 unk_184;
-    /* 0x188 */ u8 pad_188[0x14];
-    /* 0x19C */ s32 slot;
-    /* 0x1A0 */ u8 pad_1A0[0x18];
-    /* 0x1B8 */ u16 unk_1B8;
-} BladeBall3Vars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MessageSequenceVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ s32 cuboid_index;
-} MessageSequenceVars;
 
 extern void moby_set_state();
 extern void set_moby_color(void *, void *, void *, void *);
@@ -91,7 +77,7 @@ extern s32 req_launch_queued(u8 *);
    ends the state at +0x1B8 when it is 1 (func_L02_003FC1B0), starts the effect pair when the actor
    is shown (+0x31), then clears the state and the shared fields as func_L02_0040B980 does. */
 void blade_ball_explode_pal(Moby *moby) {
-    BladeBall3Vars *vars = moby->pvars;
+    BladeBallVars *vars = moby->pvars;
     s32 slot = vars->slot;
 
     if (slot != -1) {
@@ -110,7 +96,7 @@ void blade_ball_explode_pal(Moby *moby) {
         snd_play_from_class_bank(0, 0, moby, 0xC3E);
     }
     vars->unk_1B8 = 0;
-    vars->unk_184 = 0;
+    *(s32 *)&vars->unk_184 = 0;
     anim_start_blended(moby, 0, 0, 3);
     func_002A05A8(moby);
     moby_set_state(moby, 1, 0);

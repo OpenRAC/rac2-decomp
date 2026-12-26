@@ -1,14 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
+#include "pvars/spark_records.h"
+#include "pvars/wave_line.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct PartEmitVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} PartEmitVars;
 
 /* func_L00_00412FF8 reads its spawn counters through $gp, and func_L00_004173B0 its
  * spawn configurations, hence -G8. */
@@ -42,7 +38,7 @@ extern char g_spark_burst_particle_def_d __attribute__((sda));
 char *lightning_arc_spawn(char *owner)
 {
     Moby *moby = CreateMoby(0x1195 /* moby class 4501 */);
-    char *vars;
+    WaveLineVars *vars;
     int counter;
     float offset[4];
 
@@ -50,17 +46,17 @@ char *lightning_arc_spawn(char *owner)
         moby->state = 1;
         moby->update_dist = 0xFF;
         vars = moby->pvars;
-        *(unsigned short *)(vars + 0x1E) = g_lightning_arc_flags;
-        *(int *)(vars + 0x18) = -1;
+        vars->unk_1E = g_lightning_arc_flags;
+        vars->unk_18 = -1;
         euler_rotation_basis(moby->rot_rows, g_hero.motion.rot);
         counter = g_lightning_arc_counter;
-        *(char **)(vars + 0) = g_lightning_arc_point_buffers + counter * 0xA0;
-        *(char **)(vars + 4) = g_lightning_arc_state_buffers + counter * 0x140;
+        vars->unk_00 = g_lightning_arc_point_buffers + counter * 0xA0;
+        vars->unk_04 = g_lightning_arc_state_buffers + counter * 0x140;
         if ((unsigned int)counter >= 4)
             g_lightning_arc_counter = 0;
         g_lightning_arc_counter = (g_lightning_arc_counter + 1) % 4;
-        *(int *)(vars + 0x24) = g_lightning_arc_value;
-        *(char **)(vars + 0x20) = owner;
+        vars->unk_24 = g_lightning_arc_value;
+        vars->child = owner;
         FastVecScale(offset, g_hero.moby->rot_rows[2], 0.75f);
         FastVecAdd(moby->position, ((char *)&g_hero + 0x90) - 0x10, offset);
         wave_line_reset_effect(moby);
@@ -72,7 +68,7 @@ char *lightning_arc_spawn(char *owner)
 void part_emit_spark_burst_at_moby(Moby *moby)
 {
     Vec4 up, velocity, pos, pos2, pos3, pos4;
-    PartEmitVars *vars = moby->pvars;
+    SparkRecordsVars *vars = moby->pvars;
     int i;
     float angle, random, life, speed, spread, frame;
 

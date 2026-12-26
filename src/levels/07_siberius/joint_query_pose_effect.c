@@ -23,17 +23,9 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusJointQueryVars {
-    /* 0x00 */ u8 pad_00[0x35];
-    /* 0x35 */ u8 unk_35;
-    /* 0x36 */ u8 pad_36[0x3E2];
-    /* 0x418 */ s32 unk_418;
-} SiberiusJointQueryVars;
-
 
 extern void ref_L07_003F8BB0_00(s32, s32, s8 *);
 extern void ref_L07_003F8BB0_01(s8 *, s32, VecQuad *);
@@ -44,11 +36,11 @@ extern void ref_L07_003F8BB0_03(s8 *, s32, VecQuad *, VecQuad *, f32);
 void joint_query_pose_effect(Moby *moby) {
     VecQuad joint_pos;
     VecQuad joint_dir;
-    SiberiusJointQueryVars *vars;
+    SiberiusBossVars *vars;
 
     vars = moby->pvars;
     ref_L07_003F8BB0_00(3, 0, moby);
     ref_L07_003F8BB0_01(moby, 0, &joint_pos);
     ref_L07_003F8BB0_02(moby, &joint_dir);
-    ref_L07_003F8BB0_03(moby, vars->unk_418, &joint_pos, &joint_dir, (f32)vars->unk_35);
+    ref_L07_003F8BB0_03(moby, (s32)vars->target, &joint_pos, &joint_dir, (f32)vars->info.unk_15[0]);
 }

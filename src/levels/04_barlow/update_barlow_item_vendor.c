@@ -1,29 +1,9 @@
 #include "common.h"
+#include "pvars/barlow_item_vendor.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateBarlowItemVendorVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ void *child;
-    /* 0x120 */ s32 cuboid_index;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ s32 unk_128;
-    /* 0x12C */ s32 unk_12C;
-} UpdateBarlowItemVendorVars;
 
 extern u8 g_skill_point_zone_flag, g_level_event_flag NOT_SDA, g_level_event_byte, g_unlocked_item_flags;
 extern unsigned g_pad_held_flags NOT_SDA;
@@ -83,7 +63,7 @@ extern int moby_handle_request_slot_state(int);
    linked object's flags. D_L04_001B2224[1] is set while the cutscene runs. */
 void UpdateBarlowItemVendor(Moby *object)
 {
-    UpdateBarlowItemVendorVars *vars = object->pvars;
+    BarlowItemVendorVars *vars = object->pvars;
     union { VecQuad q; float f[4]; } target, rotation, difference;
     float smoothing;
     float blend = 0.3f;
@@ -122,13 +102,13 @@ void UpdateBarlowItemVendor(Moby *object)
         }
         moby_reset_vars_defaults(object);
         vars->child = CreateMoby(0xd99 /* moby class 3481 */);
-        child = vars->child;
+        child = (void *)vars->child;
         if (child) {
-            (((char *)vars->child))[0x30] = (s8)object->update_dist;
-            *(u16 *)((u8 *)((char *)vars->child) + 0x32) = *(u16 *)((u8 *)object + 0x32);
-            (((char *)vars->child))[0x31] = 1;
-            func_002A0F48(vars->child);
-            hero_copy_field_to_moby((u8 *)vars->child);
+            (((char *)(void *)vars->child))[0x30] = (s8)object->update_dist;
+            *(u16 *)((u8 *)((char *)(void *)vars->child) + 0x32) = *(u16 *)((u8 *)object + 0x32);
+            (((char *)(void *)vars->child))[0x31] = 1;
+            func_002A0F48((void *)vars->child);
+            hero_copy_field_to_moby((u8 *)(void *)vars->child);
         }
         moby_set_state(object,1,-1);
         if (g_request_flag_table[0x38 / sizeof(u32)] & 0x8000000) {
@@ -295,11 +275,11 @@ stopTracking:
         if (pitch > 0.523598849773407f) pitch = 0.523598849773407f;
         else if (pitch < -0.523598849773407f) pitch = -0.523598849773407f;
         vars->pitch = pitch;
-        vars->unk_68 = yaw*0.6f;
-        vars->unk_E8 = yaw*0.4f;
+        vars->unk_068 = yaw*0.6f;
+        vars->unk_0E8 = yaw*0.4f;
     }
-    if (g_unlocked_item_flags) vars->unk_70 = 2.75f;
+    if (g_unlocked_item_flags) vars->unk_070 = 2.75f;
     moby_update_eased_node(object,vars,0,smoothing,blend);
     moby_update_eased_node(object,(char *)vars+0x80,1,smoothing,blend);
-    if ((int)vars->child) moby_copy_joint_transform_to_object(object,vars->child,2,0);
+    if ((int)(void *)vars->child) moby_copy_joint_transform_to_object(object,(void *)vars->child,2,0);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/megacorp_vendor.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
 extern void FastMemSet(unsigned int *, unsigned int, int);
@@ -296,17 +297,17 @@ void func_0029F6A0(
 }
 
 /* Attaches a manipulator record to a moby and adds it to the moby's list. */
-void AttachManipulator(u8 *moby,u32 jointId,u8 *record) {
+void AttachManipulator(u8 *moby,u32 jointId,MegacorpVendorVars *record) {
  u8 *p;
- if(record[1]!=0) return;
- record[0]=jointId; record[1]=1;
- *(f32 *)(record+0x1c)=1.0f;
- *(f32 *)(record+0x20)=1.0f;
- *(f32 *)(record+0x24)=1.0f;
- *(f32 *)(record+0x28)=1.0f;
- p=*(u8 **)(*(u8 **)(*(u8 **)(moby+0x24)+0x1c)+record[0]*4+4);
- *(u32 *)(record+4)=p[p[0]+4]*0x40+0x70000000;
- *(u8 **)(record+8)=*(u8 **)(moby+0x54);
+ if(record->unk_01!=0) return;
+ record->joint_id=jointId; record->unk_01=1;
+ record->unk_1C=1.0f;
+ record->unk_20=1.0f;
+ record->unk_24=1.0f;
+ record->unk_28=1.0f;
+ p=*(u8 **)(*(u8 **)(*(u8 **)(moby+0x24)+0x1c)+record->joint_id*4+4);
+ record->unk_04=p[p[0]+4]*0x40+0x70000000;
+ record->unk_08=*(u8 **)(moby+0x54);
  *(u8 **)(moby+0x54)=record;
 }
 

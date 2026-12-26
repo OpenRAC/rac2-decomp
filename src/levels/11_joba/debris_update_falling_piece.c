@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/debris_falling_piece.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -29,29 +30,29 @@ extern f32 g_debris_velocity_scale __attribute__((sda));
 /* Updates a falling, swinging piece of debris: it slows down, drops and spins. */
 void debris_update_falling_piece(u8 *moby_arg) {
     Moby *moby = moby_arg;
-    u8 *vars = moby->pvars;
+    DebrisFallingPieceVars *vars = moby->pvars;
     f32 value_a, value_b, fall_speed, minFall;
 
     FastVecAdd(moby->position, moby->position, (f32 *)vars);
-    fall_speed = *(f32 *)(vars + 0x8) - 0.0041666667f;
-    value_a = *(f32 *)(vars + 0x0) * g_debris_velocity_scale;
-    value_b = *(f32 *)(vars + 0x4) * g_debris_velocity_scale;
-    minFall = *(f32 *)(vars + 0x20);
-    *(f32 *)(vars + 0x8) = fall_speed;
-    *(f32 *)(vars + 0x0) = value_a;
-    *(f32 *)(vars + 0x4) = value_b;
+    fall_speed = vars->fall_speed - 0.0041666667f;
+    value_a = vars->unk_00 * g_debris_velocity_scale;
+    value_b = vars->unk_04 * g_debris_velocity_scale;
+    minFall = vars->min_fall;
+    vars->fall_speed = fall_speed;
+    vars->unk_00 = value_a;
+    vars->unk_04 = value_b;
     if (fall_speed < minFall)
-        *(f32 *)(vars + 0x8) = minFall;
-    moby->rot[2] = FastAddRotations(moby->rot[2], *(f32 *)(vars + 0x28));
-    moby->rot[0] = FastAddRotations(moby->rot[0], *(f32 *)(vars + 0x2C) * (f32)*(s32 *)(vars + 0x24));
+        vars->fall_speed = minFall;
+    moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_28);
+    moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_2C * (f32)vars->unk_24);
     value_a = math_fabs(moby->rot[0]);
     if (value_a > 0.78539824f)
-        *(s32 *)(vars + 0x24) = -*(s32 *)(vars + 0x24);
-    if (fast_dec_word_timer(vars + 0x1C) != 0) {
+        vars->unk_24 = -vars->unk_24;
+    if (fast_dec_word_timer(&vars->unk_1C) != 0) {
         DeleteMoby(moby);
     } else if (moby->in_view == 0) {
         DeleteMoby(moby);
-    } else if (*(s32 *)(vars + 0x1C) < 0x1E) {
+    } else if (vars->unk_1C < 0x1E) {
         if (fast_dec_byte_timer(&moby->alpha) != 0)
             DeleteMoby(moby);
     }

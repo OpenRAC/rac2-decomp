@@ -11,7 +11,7 @@ extern float g_hud_overlay_fade[] SDATA(D_L01_001A90C4);
 extern float g_hud_label_offsets[] __attribute__((sda));
 extern unsigned char g_render_scales[];
 extern void UpdateViewContext(void);
-extern void *table_find_by_id(void *, int);
+extern void *image_table_find(void *, int);
 extern void gfx_draw_scaled_object_two_axes(void *, int, float, float, float, float, float);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern float IntToFloat(int);
@@ -22,7 +22,7 @@ extern void hud_draw_sprite(int, int, int, int, int, int);
 
 extern int g_hud_mode_table[] __attribute__((sda));
 
-/* dead-test helper allowed by owner ruling (master precedent: src/game/render/page_viewer_draw_short.c) */
+/* dead-test helper allowed by owner ruling (master precedent: src/game/render/paintings_page_draw.c) */
 
 /* Returns scale * value + half truncated to an integer, used for label coordinates. The test on
    the HUD mode does not change the result. */
@@ -91,7 +91,7 @@ int hud_draw_overlay(void)
     rounding = 0.5f;
     one = 1;
     node_offset = 0x8710;
-    node = (unsigned char *)table_find_by_id(g_hud_node_table + node_offset, 142);
+    node = (unsigned char *)image_table_find(g_hud_node_table + node_offset, 142);
     labelY = hud_coord(span, g_hud_label_offsets[0], rounding, one);
     height = 1.0f;
     unit = height;
@@ -99,11 +99,11 @@ int hud_draw_overlay(void)
     zero = height;
     height = (float)labelY;
     gfx_draw_scaled_object_two_axes(node, 0x60442D00, 250.0f, height, unit, unit, zero);
-    node = (unsigned char *)table_find_by_id(g_hud_node_table + node_offset, 143);
+    node = (unsigned char *)image_table_find(g_hud_node_table + node_offset, 143);
     labelY = hud_coord(span, g_hud_label_offsets[0], rounding, one);
     height = (float)labelY;
     gfx_draw_scaled_object_two_axes(node, 0x60241700, 250.0f, height, unit, unit, zero);
-    node = (unsigned char *)table_find_by_id(g_hud_node_table + node_offset, 144);
+    node = (unsigned char *)image_table_find(g_hud_node_table + node_offset, 144);
     labelY = hud_coord(span, g_hud_label_offsets[0], rounding, one);
     height = (float)labelY;
     gfx_draw_scaled_object_two_axes(node, 0x55F0C070, 250.0f, height, unit, unit, zero);

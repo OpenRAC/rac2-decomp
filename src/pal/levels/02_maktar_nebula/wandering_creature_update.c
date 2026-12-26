@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/wandering_creature.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -24,11 +25,11 @@ extern float g_wandering_creature_wave_angle_window __attribute__((sda));
 void wandering_l02_creature_update_pal(Moby *moby) {
     float bounds[4];
     float center[4];
-    int *vars = moby->pvars;
+    WanderingCreatureVars *vars = moby->pvars;
     Moby *target;
     float fullness, orbit_angle, heading, delta;
     int anim;
-    if (!moby_is_state_at_least_2(g_moby_l02_pool + *vars * 0x100)) return;
+    if (!moby_is_state_at_least_2(g_moby_l02_pool + vars->unk_00 * 0x100)) return;
     *(VecQuad *)center = 0;
     center[0] = moby->position[0];
     center[1] = moby->position[1];
@@ -41,7 +42,7 @@ void wandering_l02_creature_update_pal(Moby *moby) {
     }
     moby->draw_dist = 255;
     moby_start_idle_anim_variant_pal(moby);
-    target = (u8 *)(*vars * 0x100 + (int)g_moby_l02_pool);
+    target = (u8 *)(vars->unk_00 * 0x100 + (int)g_moby_l02_pool);
     fullness = *(float *)(target->pvars + 0x6C);
     switch (moby->state) {
     case 1:

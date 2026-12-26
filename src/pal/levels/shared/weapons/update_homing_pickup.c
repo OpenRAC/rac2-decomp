@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/homing_pickup.h"
 #include "structs/moby.h"
 typedef struct { int bolts; int counter; u8 suffix[0x38]; } PlayerStatBlock;
 extern PlayerStatBlock g_player_bolts __attribute__((sda));
@@ -21,14 +22,14 @@ extern int level_l00_call_module_handler_with_arg_9_pal(int, int);
    player-stat counter and deletes itself; until then it keeps turning. */
 void UpdateHomingPickup_pal(Moby *object)
 {
-    char *state = object->pvars;
+    HomingPickupVars *state = object->pvars;
     float distance;
 
     if (g_homing_pickup_target != 0) {
         distance = fast_vec_dist((void *)(g_homing_pickup_target + 0x10), object->position);
 
         if (g_current_map_index[0] == 0x14) {
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->unk_40,
                          0.012800001f, 0.0048f, 1.2800001f);
         } else if (distance < 6e+01f) {
             float *class_data = object->pclass;
@@ -41,7 +42,7 @@ void UpdateHomingPickup_pal(Moby *object)
                 if (new_scale < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_homing_pickup_target + 0x10), state->unk_40,
                          0.008f, 0.0024f, 0.6f);
         }
         if (distance < 0.5f) {

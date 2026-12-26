@@ -1,15 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/aranos_linked_pair.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct LinkedPairWatcherUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-} LinkedPairWatcherUpdateVars;
 
 extern unsigned char *g_moby_array_base __attribute__((sda));
 extern void moby_set_state(char *, int, int);
@@ -19,7 +13,7 @@ extern void DeleteMoby(char *);
 
 /* Waits for either of two linked mobys to be removed, then plays a sound and effect and marks itself spawned (PAL). */
 void linked_pair_watcher_update_pal(Moby *moby) {
-    LinkedPairWatcherUpdateVars *pair;
+    AranosLinkedPairVars *pair;
     char *linked_moby;
     unsigned int link_state;
     union { VecQuad q; float f[4]; } effect_params;

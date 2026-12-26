@@ -1,57 +1,11 @@
 #include "common.h"
+#include "pvars/destructible_object.h"
+#include "pvars/extermibot.h"
+#include "pvars/spinning_target.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ExtermibotBeamVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ f32 unk_1F0[4];
-    /* 0x200 */ u8 pad_200[0x410];
-    /* 0x610 */ f32 unk_610[4];
-    /* 0x620 */ f32 unk_620[4];
-    /* 0x630 */ u8 pad_630[0x80];
-    /* 0x6B0 */ f32 unk_6B0[4];
-    /* 0x6C0 */ f32 unk_6C0[4];
-    /* 0x6D0 */ u8 pad_6D0[0x90];
-    /* 0x760 */ f32 unk_760[4];
-    /* 0x770 */ f32 unk_770[4];
-    /* 0x780 */ u8 pad_780[0x3C];
-    /* 0x7BC */ void *unk_7BC;
-    /* 0x7C0 */ u8 pad_7C0[0x8];
-    /* 0x7C8 */ void *unk_7C8;
-    /* 0x7CC */ u8 pad_7CC[0x14];
-    /* 0x7E0 */ f32 unk_7E0;
-    /* 0x7E4 */ void *attached;
-    /* 0x7E8 */ u8 pad_7E8[0x8];
-    /* 0x7F0 */ s32 sound;
-    /* 0x7F4 */ u8 pad_7F4[0x10];
-    /* 0x804 */ s16 unk_804;
-    /* 0x806 */ s16 unk_806;
-} ExtermibotBeamVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinningTargetVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x31];
-    /* 0x57 */ u8 unk_57;
-    /* 0x58 */ u8 unk_58;
-    /* 0x59 */ u8 unk_59;
-    /* 0x5A */ u8 pad_5A[0xA];
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ s32 sound;
-} SpinningTargetVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DestructibleObjectVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0xDC];
-    /* 0x100 */ s32 voice_index;
-} DestructibleObjectVars;
 
 extern float FastAddRotations(float, float);
 
@@ -66,7 +20,6 @@ extern char g_water_l18_grid_data[];
 extern float g_camera_l18_position[];
 
 extern float math_random_float_range(float, float);
-
 
 extern void FastVecSub(float *, const float *, const float *);
 
@@ -95,7 +48,6 @@ extern void gfx_start_color_fade(void *, void *);
 extern void gfx_update_color_fade(void *, void *);
 
 extern void moby_set_state(void *, int, int);
-
 
 extern int FloatToInt(float);
 extern int flag_set_first_pending(void *);
@@ -126,7 +78,7 @@ void part_effect_callback(void) {
 
 /* Updates the two lightning arcs of the Extermibot beam: it eases their angles toward the targets and works out the sideways offsets. */
 void extermibot_update_arc_offsets(Moby *moby) {
-    ExtermibotBeamVars *state = moby->pvars;
+    ExtermibotVars *state = moby->pvars;
     s32 i;
     for (i = 0; i < 2; i++) {
         u8 *arc_point = &((u8 *)state)[i * 0xA0 + 0x610];
@@ -168,22 +120,22 @@ typedef struct {
 void extermibot_beam_update(Moby *moby) {
  float start_point[4] __attribute__((aligned(16))),end_point[4] __attribute__((aligned(16))),delta[4] __attribute__((aligned(16)));
  struct { float direction[4] __attribute__((aligned(16))); int owner,mode; u8 type,flags;u16 id; float distance;int enabled; } hit;
- ExtermibotBeamVars *vars=moby->pvars;
+ ExtermibotVars *vars=moby->pvars;
  u8 *stuck_moby;float progress;
- moby_transform_joint_to_world(vars->unk_7C8,0,start_point);moby_transform_joint_to_world(vars->unk_7C8,1,end_point);vars->unk_7E0=0;
+ moby_transform_joint_to_world((void *)vars->child_7C8,0,start_point);moby_transform_joint_to_world((void *)vars->child_7C8,1,end_point);vars->unk_7E0=0;
  switch(vars->unk_806) {
  /* Idle: the beam stays folded and its sound is stopped. */
  case 0:
   qcopy(vars->unk_610,start_point);qcopy(vars->unk_620,end_point);qcopy(vars->unk_6B0,end_point);qcopy(vars->unk_6C0,start_point);
-  if(vars->sound!=-1) {
-   VoicePoolRow *entry = VOICE_ROW(vars->sound);
-   if((u8 *)entry->voice.moby==moby && entry->voice.state)snd_stop_voice(vars->sound);
+  if(vars->voice_slot!=-1) {
+   VoicePoolRow *entry = VOICE_ROW(vars->voice_slot);
+   if((u8 *)entry->voice.moby==moby && entry->voice.state)snd_stop_voice(vars->voice_slot);
   }
-  vars->sound=-1;break;
+  vars->voice_slot=-1;break;
  /* Charging. */
  case 1:
   qcopy(vars->unk_610,start_point);qcopy(vars->unk_620,end_point);qcopy(vars->unk_6B0,end_point);qcopy(vars->unk_6C0,start_point);
-  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)((u8 *)vars)[0x34],1);
+  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)vars->info.damage,1);
   if(vars->unk_804>=6) {
    u8 *target=vars->unk_760;
    u8 *amplitudes_b=(u8 *)vars+0x6a0,*amplitudes_a=(u8 *)vars+0x690,*angle_speeds_b=(u8 *)vars+0x680,*angle_speeds_a=(u8 *)vars+0x670;
@@ -195,14 +147,14 @@ void extermibot_beam_update(Moby *moby) {
     angle_speeds_a+=0xa0;angle_speeds_b+=0xa0;amplitudes_a+=0xa0;amplitudes_b+=0xa0;
    }
    vars->unk_804=0;vars->unk_806=2;
-   if(!snd_is_voice_playing_for_owner(moby,vars->sound))vars->sound=PlayMobySound(1,4,moby);
-   if(vars->unk_7BC)qcopy(target,((u8 *)vars->unk_7BC)+0x10);else qcopy(target,vars->unk_1F0);
+   if(!snd_is_voice_playing_for_owner(moby,vars->voice_slot))vars->voice_slot=PlayMobySound(1,4,moby);
+   if((void *)vars->target_7BC)qcopy(target,((u8 *)(void *)vars->target_7BC)+0x10);else qcopy(target,vars->aim.position);
   } else vars->unk_7E0=IntToFloat(vars->unk_804)/IntToFloat(5);
   break;
  /* Shooting out toward the target point until it hits something or runs out of time. */
  case 2:
   qcopy(vars->unk_610,start_point);qcopy(vars->unk_6B0,end_point);
-  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)((u8 *)vars)[0x34],1);
+  coll_sweep_from_object(moby,start_point,0x10001,0,1,0,0.2f,(float)vars->info.damage,1);
   if(vars->unk_804<6) {
    progress=IntToFloat(vars->unk_804)/IntToFloat(5);
    vars->unk_620[0]=start_point[0]+(vars->unk_760[0]-start_point[0])*progress;
@@ -210,7 +162,7 @@ void extermibot_beam_update(Moby *moby) {
    vars->unk_620[2]=start_point[2]+(vars->unk_760[2]-start_point[2])*progress;
    qcopy(vars->unk_6C0,vars->unk_620);
    FastVecSub(delta,vars->unk_620,vars->unk_610);vec_scale_to_length(delta,delta,1.0f/30.0f);
-   make_hit_descriptor(&hit,moby,0x210001,delta,(float)((u8 *)vars)[0x34]);
+   make_hit_descriptor(&hit,moby,0x210001,delta,(float)vars->info.damage);
    hit.type=5;hit.flags=3;hit.id=(u16)moby->oclass;
    if(CollLine(vars->unk_610,vars->unk_620,0,moby,&hit)) {
     part_spawn_large_spark_smoke(vars->unk_620,15);qcopy(vars->unk_760,vars->unk_620);vars->unk_804=0;
@@ -260,7 +212,6 @@ void extermibot_beam_update(Moby *moby) {
  }
  extermibot_update_arc_offsets(moby);
 }
-
 
 /* func_L18_00433B70 lives in L18_00433B70.c. */
 
@@ -491,7 +442,6 @@ extern void gfx_start_color_fade(void *, void *);
 
 extern void gfx_update_color_fade(void *, void *);
 
-
 /* A spinning target: it turns slowly, flashes and loses health when hit, and plays a sound while it is being hit. */
 void spinning_target_update(Moby *obj) {
     SpinningTargetVars *state;
@@ -502,8 +452,8 @@ void spinning_target_update(Moby *obj) {
     state = obj->pvars;
     switch (obj->state) {
     case 0:
-        state->unk_24 = 0x12;
-        state->unk_20 = 18.0f;
+        state->info.max_health = 0x12;
+        state->info.health = 18.0f;
         moby_set_state(obj, 1, -1);
         return;
     case 1:
@@ -519,14 +469,13 @@ void spinning_target_update(Moby *obj) {
             state->unk_58 = 0x40;
             state->unk_59 = 0;
             gfx_start_color_fade(obj, hit_flash);
-            state->unk_20 = state->unk_20 - hit_damage;
+            state->info.health = state->info.health - hit_damage;
         }
         gfx_update_color_fade(obj, hit_flash);
         obj->hit_slot = MOBY_NO_HIT;
         return;
     }
 }
-
 
 /* func_L18_0043C258 lives in L18_0043C258-g8.c. */
 
@@ -569,8 +518,6 @@ void math_cubic_spline_point(float *out, float *start, float *end, float *before
     out[3] = 0.0f;
 }
 
-
-
 /* func_L18_0043FC70 is defined in L18_0043FC70-g8.c. */
 
 /* func_L18_00440718 is defined in L18_00440718-g8.c. */
@@ -599,8 +546,8 @@ void destructible_object_update(Moby *object)
     case 0:
         state->voice_index = -1;
         object->flags |= MOBY_IS_TARGET;
-        ((char *)state)[0x48] = FloatToInt(15.0f);
-        ((char *)state)[0x4a] = FloatToInt(6.0f);
+        state->info.look_range = FloatToInt(15.0f);
+        state->info.look_height = FloatToInt(6.0f);
         moby_set_state(object, 1, -1);
         break;
     case 1:
@@ -618,8 +565,8 @@ void destructible_object_update(Moby *object)
         zero = 0.0f;
         damage = moby_update_aim_target_strength(object, hit);
         object->hit_slot = MOBY_NO_HIT;
-        state->unk_20 -= damage;
-        if (state->unk_20 <= zero) {
+        state->info.health -= damage;
+        if (state->info.health <= zero) {
             SpawnExplosionEffects(object, object->position, 0, zero, zero, 10, 3, 9,
                          4.0f, 2.0f, 9.0f, zero, -1, 15.0f, 1, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);

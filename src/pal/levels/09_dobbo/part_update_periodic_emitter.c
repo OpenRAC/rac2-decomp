@@ -1,6 +1,7 @@
 #include "names.h"
 /* func_PAL_L09_00427530, the PAL copy of func_L09_00421D60: the same C, where rename func_002A7750 becomes func_002A7820; rename-macro func_L00_002EC248 becomes func_PAL_L00_002ED7E8; scale func_316A68(0, 0xF0); scale func_316A68(0x78, 0xF0); rename func_316A68 becomes func_002A7820; rename func_316958 becomes func_002A7750; rename func_2EA0E0 becomes func_00282948; rename func_2E8450 becomes func_PAL_L00_002ED7E8. */
 #include "common.h"
+#include "pvars/part_periodic_emitter.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -85,10 +86,10 @@ extern char *g_dobbo_point_table SDATA(D_L09_001B294C);
 
 /* Periodic emitter: counts down a random timer, then throws a puff of sparks and re-arms the timer (PAL: 50 Hz timings). */
 void part_update_periodic_emitter_pal(Moby *moby) {
-    char *vars = moby->pvars;
+    PartPeriodicEmitterVars *vars = moby->pvars;
     switch (moby->state) {
     case 0:
-        *(int *)vars = (((int)(func_316A68(0, 0xF0)) * 5 + 2) / 6);
+        vars->unk_00 = (((int)(func_316A68(0, 0xF0)) * 5 + 2) / 6);
         func_316958(moby, 1, -1);
         break;
     case 1:
@@ -103,7 +104,7 @@ void part_update_periodic_emitter_pal(Moby *moby) {
                 b.f[2] = 2.0f;
                 func_2E8450(moby, b.f, a.f, func_316A68(3, 7), 0, 0.0f, 0.040000003f, 0.7f, 15.0f, 1.0f);
             }
-            *(int *)vars = (((int)(func_316A68(0x78, 0xF0)) * 5 + 2) / 6);
+            vars->unk_00 = (((int)(func_316A68(0x78, 0xF0)) * 5 + 2) / 6);
         }
         break;
     }

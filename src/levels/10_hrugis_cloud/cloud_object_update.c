@@ -1,13 +1,6 @@
 #include "common.h"
+#include "pvars/cloud_object.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CloudObjectVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 pad_18[0x10];
-    /* 0x28 */ s32 unk_28;
-} CloudObjectVars;
 
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);

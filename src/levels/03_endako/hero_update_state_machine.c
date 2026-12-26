@@ -211,7 +211,7 @@ void hero_l03_update_state_machine(void) {
     s32 forced_blend;
     f32 run_accel;
     void *impulse;
-    void* face_moby_23;
+    Moby *face_moby_23;
     void* velocity_state_74;
     f32 launch_accel;
     void* launch_velocity;
@@ -535,15 +535,15 @@ void hero_l03_update_state_machine(void) {
     void* ptr37;
     void* position_swing;
     void* attack_params;
-    void* held_moby;
+    Moby *held_moby;
     void* position_on_rail;
     void* ptr42;
     void* velocity_rope;
     void* position_rope;
     Moby *anim_moby_back;
-    void* pull_target;
+    Moby *pull_target;
     void* swing_moby_pvars;
-    void* speed_limit_moby;
+    Moby *speed_limit_moby;
     Moby *anim_moby_forward;
     Moby *anim_moby_2f;
     Moby *swing_moby;
@@ -556,7 +556,7 @@ void hero_l03_update_state_machine(void) {
     void* ptr58;
     void* velocity_slide;
     void* velocity_hop;
-    void* face_moby_8a;
+    Moby *face_moby_8a;
 
     /* Remember the substate and animation so their timers can be cleared at the end if either
        changes. */
@@ -727,7 +727,7 @@ void hero_l03_update_state_machine(void) {
         }
         face_moby_8a = g_hero.pull_target;
         if (face_moby_8a != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(face_moby_8a) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(face_moby_8a) + 0x14)) - (hero_moby->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((face_moby_8a->position[0]) - (hero_moby->position[0]), (face_moby_8a->position[1]) - (hero_moby->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -745,7 +745,7 @@ void hero_l03_update_state_machine(void) {
         }
         face_moby_23 = g_hero.grapple_target;
         if (face_moby_23 != 0) {
-            g_hero.motion.move_yaw = fast_arc_tan((*(f32*)((s8 *)(face_moby_23) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(face_moby_23) + 0x14)) - (hero_moby->position[1]));
+            g_hero.motion.move_yaw = fast_arc_tan((face_moby_23->position[0]) - (hero_moby->position[0]), (face_moby_23->position[1]) - (hero_moby->position[1]));
             hero_steer_heading(0, 0.02f, 0.15f, 0.10471977f);
         }
         break;
@@ -763,7 +763,7 @@ void hero_l03_update_state_machine(void) {
         if (pull_substate == 0) {
             ApproachValue((s32) &g_hero.grapple_pull_speed, 0.45000002f, 0.022222223f);
             pull_target = g_hero.grapple_target;
-            target_yaw = fast_arc_tan((*(f32*)((s8 *)(pull_target) + 0x10)) - (hero_moby->position[0]), (*(f32*)((s8 *)(pull_target) + 0x14)) - (hero_moby->position[1]));
+            target_yaw = fast_arc_tan((pull_target->position[0]) - (hero_moby->position[0]), (pull_target->position[1]) - (hero_moby->position[1]));
             if (g_hero.platform_moby != 0) {
                 if (FastDiffRots(g_hero.motion.rot[2], target_yaw) > 1.5707964f) {
                     target_yaw = FastAddRotations(target_yaw, 3.1415927f);
@@ -881,7 +881,7 @@ void hero_l03_update_state_machine(void) {
         }
         speed_limit_moby = g_hero.swing_target_moby;
         if (speed_limit_moby != 0) {
-            speed_limit_pvars = (*(void**)((s8 *)(speed_limit_moby) + 0x68));
+            speed_limit_pvars = (speed_limit_moby->pvars);
             velocity_limited = g_hero.motion.velocity;
             if (speed_limit_pvars != 0) {
                 speed = FastVecLength((s32) velocity_limited);
@@ -1281,7 +1281,7 @@ void hero_l03_update_state_machine(void) {
                     vec0[3] = HIT_PUSH_MARK;
                     (*(u8*)((u8*)vec10+8)) = 0;
                     probe_angle = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)vec10+10)) = (*(u16*)((s8 *)(held_moby) + 0xAA));
+                    (*(u16*)((u8*)vec10+10)) = ((u16)held_moby->oclass);
                     vec40[0] = FastCos(probe_angle) * 0.8f;
                     probe_y_center = FastSin(probe_angle) * 0.8f;
                     vec40[2] = 0.55f;

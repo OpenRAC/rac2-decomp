@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/charge_boots_pickup.h"
+#include "pvars/trigger_linked_records.h"
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -178,7 +180,7 @@ void trigger_linked_records_update(Moby *self)
 
     switch (self->state) {
     case 0:
-        if (*(int *)(priv + 0x38) == -1 && *(int *)(priv + 0x3C) == -1) {
+        if (((TriggerLinkedRecordsVars *)priv)->cuboid_index == -1 && ((TriggerLinkedRecordsVars *)priv)->unk_3C == -1) {
             DeleteMoby(self);
             return;
         }
@@ -186,15 +188,15 @@ void trigger_linked_records_update(Moby *self)
         self->state = 1;
         break;
     case 1:
-        if ((*(int *)(priv + 0x38) != -1 && IsPointInCuboid(g_camera_l00_position, *(int *)(priv + 0x38))) ||
-            (*(int *)(priv + 0x3C) != -1 && coll_point_inside_region(g_camera_l00_position, *(int *)(priv + 0x3C)))) {
+        if ((((TriggerLinkedRecordsVars *)priv)->cuboid_index != -1 && IsPointInCuboid(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid_index)) ||
+            (((TriggerLinkedRecordsVars *)priv)->unk_3C != -1 && coll_point_inside_region(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->unk_3C))) {
             MARK_LISTS(|= 4)
             self->state = 2;
         }
         break;
     case 2:
-        if ((*(int *)(priv + 0x38) == -1 || IsPointInCuboid(g_camera_l00_position, *(int *)(priv + 0x38)) == 0) &&
-            (*(int *)(priv + 0x3C) == -1 || coll_point_inside_region(g_camera_l00_position, *(int *)(priv + 0x3C)) == 0)) {
+        if ((((TriggerLinkedRecordsVars *)priv)->cuboid_index == -1 || IsPointInCuboid(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->cuboid_index) == 0) &&
+            (((TriggerLinkedRecordsVars *)priv)->unk_3C == -1 || coll_point_inside_region(g_camera_l00_position, ((TriggerLinkedRecordsVars *)priv)->unk_3C) == 0)) {
             MARK_LISTS(&= 0xFB)
             self->state = 1;
         } else {
@@ -209,9 +211,9 @@ void trigger_linked_records_update(Moby *self)
 extern void *bouncer_spawn_debris_object(int, int, int);
 
 /* Spawns a piece of debris and remembers which object launched it. */
-int bouncer_spawn_debris(int owner, int position, int velocity)
+int bouncer_spawn_debris(Moby *owner, int position, int velocity)
 {
-    int debris = bouncer_spawn_debris_object(position, velocity, *(short *)(owner + 0xAA) == MOBY_CLASS_HEAVY_BOUNCER);
+    int debris = bouncer_spawn_debris_object(position, velocity, owner->oclass == MOBY_CLASS_HEAVY_BOUNCER);
 
     if (debris != 0) {
         *(int *)(debris + 0xB8) = owner;
@@ -292,7 +294,7 @@ void moby_draw_attached_effect(AnalysisOwner *owner)
 /* Sets the starting values of a glowing effect: four random phases, fixed sizes and fading brightness steps. */
 void glow_effect_init_vars(Moby *self)
 {
-    float *vars = self->pvars;
+    ChargeBootsPickupVars *vars = self->pvars;
     float *writePtr = vars;
     int *intPtr;
     int value;
@@ -305,13 +307,13 @@ void glow_effect_init_vars(Moby *self)
         writePtr++;
     }
 
-    vars[4] = -1.0000000000000000000000e+00f;
-    vars[5] = -2.2500000000000000000000e+00f;
-    vars[6] = 1.2500000000000000000000e+00f;
-    vars[7] = 2.5000000000000000000000e+00f;
+    vars->unk_10 = -1.0000000000000000000000e+00f;
+    vars->unk_14 = -2.2500000000000000000000e+00f;
+    vars->unk_18 = 1.2500000000000000000000e+00f;
+    vars->unk_1C = 2.5000000000000000000000e+00f;
 
     j = 3;
-    intPtr = (int *)(vars + 11);
+    intPtr = (int *)((float *)vars + 11);
     value = 255;
     for (; j >= 0; j--)
     {
@@ -320,9 +322,9 @@ void glow_effect_init_vars(Moby *self)
         value -= 64;
     }
 
-    vars[12] = 2.5000000000000000000000e+00f;
-    vars[13] = 3.0000000000000000000000e+00f;
-    vars[15] = 2.5000000000000000000000e+00f;
-    vars[14] = 3.0000000000000000000000e+00f;
+    vars->unk_30 = 2.5000000000000000000000e+00f;
+    vars->unk_34 = 3.0000000000000000000000e+00f;
+    vars->unk_3C = 2.5000000000000000000000e+00f;
+    vars->unk_38 = 3.0000000000000000000000e+00f;
 }
 

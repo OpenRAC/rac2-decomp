@@ -28,6 +28,7 @@
 /* func_PAL_002D5C20, the PAL copy of func_002D5048: the same C, where the D_001A7BB4 store goes
    through the table D_PAL_001ABB58. */
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 
 typedef struct {
@@ -38,33 +39,22 @@ typedef struct {
     int fallback;
 } CallbackState;
 extern PadState g_pad_state;
-extern CallbackState g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern unsigned char g_language;
 extern int g_menu_selection_input_state __attribute__((nosda));
 /* PAL only: indexed by D_001A7BB4, which USA stores directly. Its extent is not established, so it
    stays incomplete behind the GP view retail uses. */
 extern int g_ui_value_table[] SDATA(D_PAL_001ABB58);
-int menu_check_selection_input_pal(int selection)
+int controls_help_page_update_pal(int selection)
 {
-    CallbackState *state = &g_pause_menu_state;
+    CallbackState *state = (CallbackState *)&g_menu_system;
     g_menu_selection_input_state = g_ui_value_table[g_language];
     if (*(int *)(state->source + 0xE8) != selection)
         return 0;
     if ((g_pad_state.pressed_unmasked & (PAD_SELECT | PAD_START)) && state->fallback == 0)
         return 1;
     if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
-        CallbackState *update = &g_pause_menu_state;
-        int value = *(int *)(update->source + 0xE0);
-        int result;
-        if (value != 0)
-            update->value = value;
-        else if (update->fallback == 0) {
-            result = -1;
-            goto return_value;
-        }
-        result = 0;
-return_value:
-        return result;
+        return menu_go_back();
     }
     return 0;
 }

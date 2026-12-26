@@ -151,9 +151,9 @@ restore_collision:
     case 3:
         if(flag_set_second_pending(object) && object->anim_speed<0.0f) object->anim_speed=1.0f;
         if(object->state!=8) {
-            flags=moby_dispatch_action_by_kind(object,(char *)vars+0x60);
+            flags=moby_dispatch_action_by_kind(object,&vars->reaction.fade.timer);
             if(flags&1) {
-                vars->unk_98=0;
+                vars->reaction.flags=0;
                 if(object->bolts) SetDeathBits(object,0,3);
         else SetDeathBits(object,0x1000,3);
                 part_queue_moby_for_glow(object,0,0);
@@ -174,7 +174,7 @@ restore_collision:
         break;
     }
     if(object->position[2]-vars->unk_3D0[2]>10.0f || object->position[2]<10.0f) {
-        vars->unk_98=0;
+        vars->reaction.flags=0;
         qzero_nc(object->rot);
         if(object->bolts) SetDeathBits(object,0,3);
         else SetDeathBits(object,0x1000,3);
@@ -182,7 +182,7 @@ restore_collision:
         return;
     }
     if(object->position[2]<75.0f && g_current_map_index==11) {
-        vars->unk_98=0;
+        vars->reaction.flags=0;
         qzero_nc(object->rot);
         if(object->bolts) SetDeathBits(object,0,3);
         else SetDeathBits(object,0x1000,3);
@@ -236,7 +236,7 @@ restore_collision:
     case 4:
         if(flag_set_first_pending(object)) vars->timer_418=math_random_int_range(80,100);
         object->anim_speed=1.0f;
-        if(vec_distance_xy(object->position,((char *)vars->target_408)+0x10)<=g_grulch_near_distance) {
+        if(vec_distance_xy(object->position,((char *)(void *)vars->target_408)+0x10)<=g_grulch_near_distance) {
             moby_set_state(object,5,2);
             if(object->next_seq!=6) anim_start_blended(object,6,2,6);
             vars->angle=0;
@@ -263,8 +263,8 @@ restore_collision:
                     if(coll_sweep_from_object(object,1.0f,object->position,0x4000001,vars->unk_430,1.0f,0,1,0)>0) vars->unk_448=1;
                     else vars->unk_448=0;
                 } else if(object->seq==6 && ((object->anim_flags&2) || math_is_value_within_step(object,11.0f))) {
-                    if(vec_distance_xy(object->position,((char *)vars->target_408)+0x10)>g_grulch_near_distance) {
-                        if((vec_distance_xy(object->position,((char *)vars->target_408)+0x10)==0.0f ? 1.0f : 0.0f)>g_grulch_near_distance) {
+                    if(vec_distance_xy(object->position,((char *)(void *)vars->target_408)+0x10)>g_grulch_near_distance) {
+                        if((vec_distance_xy(object->position,((char *)(void *)vars->target_408)+0x10)==0.0f ? 1.0f : 0.0f)>g_grulch_near_distance) {
                             if(math_random_int_range(0,7)>0) {
                                 moby_set_state(object,11,2);
                                 if(object->next_seq!=7) anim_start_blended(object,7,0,14);
@@ -287,7 +287,7 @@ restore_collision:
     case 6:
         moby_set_controller_speed_limits(object,0.005f,0.10000001f,0.017453294f,1.0471977f);
         if(flag_set_first_pending(object)) {
-            FastVecSub(vars->target_3E0,object->position,((char *)vars->target_408)+0x10);
+            FastVecSub(vars->target_3E0,object->position,((char *)(void *)vars->target_408)+0x10);
             vars->target_3E0[2]=0;
             vec_scale_to_length(vars->target_3E0,vars->target_3E0,10.0f);
             FastVecAdd(vars->target_3E0,vars->target_3E0,object->position);
@@ -319,7 +319,7 @@ restore_animation_speed:
         if(vec_distance_xy(object->position,vars->unk_3D0)>6.0f) moby_set_state(object,4,2);
         break;
     case 3:
-        angle=FastAddRotations(fast_arc_tan(*(float *)((u8 *)((char *)vars->target_408) + 0x10)-object->position[0],*(float *)((u8 *)((char *)vars->target_408) + 0x14)-object->position[1]),vars->angle);
+        angle=FastAddRotations(fast_arc_tan(*(float *)((u8 *)((char *)(void *)vars->target_408) + 0x10)-object->position[0],*(float *)((u8 *)((char *)(void *)vars->target_408) + 0x14)-object->position[1]),vars->angle);
         MobySpringTurn(object,angle,(float *)((char *)vars+0x410),0.05f,0.3f,0.10471977f);
         if(object->anim_flags&2) {
             moby_set_state(object,4,-1);

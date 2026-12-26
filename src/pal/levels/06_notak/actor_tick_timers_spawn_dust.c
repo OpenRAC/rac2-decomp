@@ -1,19 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorTickVars {
-    /* 0x00 */ u8 pad_00[0x204];
-    /* 0x204 */ s32 unk_204;
-    /* 0x208 */ u8 pad_208[0x40];
-    /* 0x248 */ s32 timer;
-    /* 0x24C */ u8 pad_24C[0x44];
-    /* 0x290 */ f32 unk_290;
-    /* 0x294 */ u8 pad_294[0x4];
-    /* 0x298 */ f32 unk_298;
-} NotakActorTickVars;
 
 extern int fast_dec_word_timer(char *);
 extern int math_random_int_below(int);
@@ -27,7 +16,7 @@ extern char *part_spawn_spinning_spark_pal(char *, float, float, float, int, cha
 /* Counts down the actor's timers and puffs out a few dust particles each frame (PAL: 50 Hz timings). */
 void actor_tick_timers_spawn_dust_pal(Moby *obj)
 {
-    NotakActorTickVars *data = obj->pvars;
+    NotakPathGunnerVars *data = obj->pvars;
     float velocity[4], position[4];
     int count;
     unsigned char *first, *particle;
@@ -37,7 +26,7 @@ void actor_tick_timers_spawn_dust_pal(Moby *obj)
         if (data->timer < 250)
             data->timer = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
     }
-    if (fast_dec_word_timer((char *)data + 0x24C) && data->unk_204 != 2)
+    if (fast_dec_word_timer(&data->unk_24C) && data->unk_204 != 2)
         fast_dec_word_timer(&data->timer);
     fast_dec_word_timer((char *)data + 0x240);
     if (obj->state_time < 65534) ++obj->state_time;

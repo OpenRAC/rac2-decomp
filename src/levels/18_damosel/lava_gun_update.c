@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/damosel_lava_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,26 +7,6 @@
 #include "structs/hit_info.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselLavaGunVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x14];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 handle;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ u8 pad_4C[0x4];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-} DamoselLavaGunVars;
 
 extern u8 g_sound_state[], g_item_slot_to_record[];
 extern PadState g_pad_state;
@@ -113,8 +94,8 @@ void lava_l18_gun_update(Moby *obj)
             entry = g_lava_gun_entries + 0x8B8;
             for (i = 34; i >= 0; i--, entry -= 64) *(int *)entry = invalid;
         }
-        state->unk_3C = 0; state->unk_48 = 0;
-        state->unk_40 = 0; state->unk_44 = 0;
+        state->unk_3C = 0; state->ring_head = 0;
+        state->unk_40 = 0; state->ring_count = 0;
         state->unk_54 = 0; state->unk_50 = 0;
         state->unk_58 = 0; state->unk_5C = 0;
         state->unk_60 = 0; state->unk_64 = 0;
@@ -205,8 +186,8 @@ void lava_l18_gun_update(Moby *obj)
     if (state->unk_50 != 0.0f) {
         lava_gun_update_blobs(obj); lava_gun_update_ring_entries(obj);
     } else {
-        state->unk_44 = 0; state->unk_3C = 0;
-        state->unk_48 = 0; state->unk_40 = 0;
+        state->ring_count = 0; state->unk_3C = 0;
+        state->ring_head = 0; state->unk_40 = 0;
     }
     part_l00_update_effect_slots_2(obj);
     if (g_game_l18_mode_state != 2 && obj->in_view) gfx_add_draw_callback_third(lava_gun_draw_shot, obj);

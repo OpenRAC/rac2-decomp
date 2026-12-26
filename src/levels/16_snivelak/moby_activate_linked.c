@@ -1,17 +1,8 @@
 #include "common.h"
+#include "pvars/rotation_cycle.h"
+#include "pvars/linked_activator.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakMobyActivateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad_08[0x8];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-} SnivelakMobyActivateVars;
 
 extern char *g_moby_instance_table __attribute__((sda));
 extern char *D_L16_001B2B1C_2;
@@ -19,7 +10,7 @@ extern s32 func_00319BE8(char *, s32);
 
 /* runs the object's start-up state once and marks the four sub-objects it carries as alive */
 void moby_activate_linked(Moby *moby) {
-    SnivelakMobyActivateVars *vars = moby->pvars;
+    LinkedActivatorVars *vars = moby->pvars;
     char *entry;
     u8 entryState;
 
@@ -28,7 +19,7 @@ void moby_activate_linked(Moby *moby) {
     if (moby->state != 1)
         return;
 
-    entry = (*(s32 *)vars << 8) + D_L16_001B2B1C_2;
+    entry = (vars->unk_00 << 8) + D_L16_001B2B1C_2;
     if (entry != 0) {
         entryState = *(u8 *)(entry + 0x20);
         if (entryState != 0xFE) {
@@ -100,9 +91,9 @@ extern void func_0031C698(char *, char *, char *, f32, f32, f32);
 /* submits the sub-object at 0x68 with the level's angle scale */
 void gfx_submit_subobject_angle_scale(char *moby) {
     Moby *self = moby;
-    char *st = self->pvars;
+    RotationCycleVars *st = self->pvars;
 
-    func_0031C698(self, st + 4, st, g_subobject_spin_param, g_subobject_angle_scale * 0.000290888245f, -1.0f);
+    func_0031C698(self, &st->unk_04, st, g_subobject_spin_param, g_subobject_angle_scale * 0.000290888245f, -1.0f);
 }
 
 extern s32 g_turret_local_offset __attribute__((sda));

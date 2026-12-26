@@ -36,9 +36,9 @@ void megaturret_fire_shot(Moby *moby)
     moby_get_facing_direction(moby->position, up_dir);
     if (vars->unk_5C == 0.0f) {
         if (vars->unk_50 != 0) {
-            if (vars->target != 0) {
-                target_info = moby_get_private_value_0(vars->target);
-                target = vars->target;
+            if ((void *)vars->target != 0) {
+                target_info = moby_get_private_value_0((void *)vars->target);
+                target = (void *)vars->target;
                 qcopy(target_pos, target + 0x10);
                 if (target_info != 0) {
                     FastVecScale(target_motion, target + 0xE0, *(float *)(target_info + 0x10));
@@ -49,10 +49,10 @@ void megaturret_fire_shot(Moby *moby)
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
                 snd_play_from_class_bank(0, 0, moby, MOBY_CLASS_MEGATURRET);
-                effect = shot_moby_create(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, vars->target);
+                effect = shot_moby_create(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, (void *)vars->target);
                 if (effect != 0)
                     *(s32 *)(effect + 0xB8) = vars->unk_68;
-                vars->unk_40 = g_megaturret_shot_param;
+                vars->d_001aec68 = g_megaturret_shot_param;
                 vars->unk_44 = 6;
                 if (--vars->unk_60 <= 0)
                     moby->state = 8;

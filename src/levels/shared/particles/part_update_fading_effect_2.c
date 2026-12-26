@@ -353,9 +353,9 @@ extern int g_menu_input_flags; /* the pressed buttons */
 extern int g_level_reset_value;
 extern int D_L00_001A904C_3 __attribute__((sda)); /* linker name; the address of the module, 0: not loaded (assumed) */
 
-extern int grid_menu_get_selected_text_id(int grid);
-extern void *tab_menu_get_selected_value(int tabs); /* a text */
-extern MenuEntry *tab_menu_get_selected_entry(int tabs);
+extern int item_screen_get_selected_text(int grid);
+extern void *tab_screen_get_selected_value(int tabs); /* a text */
+extern MenuEntry *tab_screen_get_selected_entry(int tabs);
 extern int list_page_get_selected_record(int page); /* a MenuEntry * */
 extern int list_menu_get_selected_record(int list); /* a MenuEntry * */
 extern void menu_start_action(MenuAction *action);
@@ -479,7 +479,7 @@ int level_l00_run_setup_return_zero_2(void)
 int level_l00_store_table_entry_in_object(MenuWidget *widget)
 {
     if (D_L00_001A904C_3 != 0) {
-        widget->text = grid_menu_get_selected_text_id(D_L00_001A904C_3 + MENU_GRID);
+        widget->text = item_screen_get_selected_text(D_L00_001A904C_3 + MENU_GRID);
     }
     return 0;
 }
@@ -503,7 +503,7 @@ int return_l00_zero_5(void)
 int level_l00_store_table_entry_in_object_2(MenuWidget *widget)
 {
     if (D_L00_001A904C_3 != 0) {
-        widget->text = (int)tab_menu_get_selected_value(D_L00_001A904C_3 + MENU_TABS);
+        widget->text = (int)tab_screen_get_selected_value(D_L00_001A904C_3 + MENU_TABS);
     }
     return 0;
 }
@@ -602,7 +602,7 @@ done:
     } else {
         module_l00_call_handler_with_arg_12(pressed);
         if ((pad->pressed & PAD_CROSS) && D_L00_001A904C_3) {
-            MenuEntry *entry = tab_menu_get_selected_entry(D_L00_001A904C_3 + MENU_TABS);
+            MenuEntry *entry = tab_screen_get_selected_entry(D_L00_001A904C_3 + MENU_TABS);
             MenuAction request;
 
             request.id = entry->action;
@@ -884,7 +884,7 @@ int setup_l00_run_three_return_zero_3(void)
 int table_store_entry_in_object(MenuWidget *widget)
 {
     if (D_L00_001A904C_3 != 0) {
-        widget->text = (int)tab_menu_get_selected_value(D_L00_001A904C_3 + MENU_TABS);
+        widget->text = (int)tab_screen_get_selected_value(D_L00_001A904C_3 + MENU_TABS);
     }
     return 0;
 }

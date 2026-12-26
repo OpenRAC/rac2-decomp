@@ -8,7 +8,7 @@ extern int text_draw_centered_small(s32, s32, u64, s32, s32);
 extern char *GetLocalizedString(s32);
 
 /* Shows a message in the middle of the screen. With no item chosen it shows one line, otherwise two lines for the chosen item. */
-s32 menu_entry_message_draw_pal(s8 *menu) {
+s32 skill_point_level_draw_pal(s8 *menu) {
     s8 *focus;
     s32 message_index;
 

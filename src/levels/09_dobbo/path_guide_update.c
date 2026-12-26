@@ -1,29 +1,8 @@
 #include "common.h"
+#include "pvars/dobbo_path_guide.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DobboPathGuideVars {
-    /* 0x00 */ u8 pad_00[0x250];
-    /* 0x250 */ f32 unk_250[4];
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ f32 unk_264;
-    /* 0x268 */ f32 unk_268;
-    /* 0x26C */ void *path;
-    /* 0x270 */ u8 pad_270[0x4];
-    /* 0x274 */ s32 unk_274;
-    /* 0x278 */ f32 radius;
-    /* 0x27C */ f32 red;
-    /* 0x280 */ f32 green;
-    /* 0x284 */ f32 blue;
-    /* 0x288 */ f32 unk_288;
-    /* 0x28C */ u8 pad_28C[0x4];
-    /* 0x290 */ s32 timer_290;
-    /* 0x294 */ s32 timer_294;
-    /* 0x298 */ s32 timer_298;
-    /* 0x29C */ f32 unk_29C;
-} DobboPathGuideVars;
 
 typedef struct DobboAnimation {
     char pad[0x43];
@@ -66,7 +45,7 @@ extern void DeleteMoby(void *);
 void path_guide_update(Moby *obj)
 {
     DobboPathGuideVars *vars = obj->pvars;
-    char *glider;
+    Moby *glider;
     float distance, angle, inverse;
     VecQuad target;
     switch (obj->state) {
@@ -85,7 +64,7 @@ void path_guide_update(Moby *obj)
     case 2:
         if (g_hero.state.current==HERO_STATE_RIDE) {
             glider=g_hero.ship_moby;
-            if(glider && *(short *)(glider+0xaa)==MOBY_CLASS_GLIDER && *(unsigned char *)(glider + 0x20)!=0xfe && *(unsigned char *)(glider + 0x20)!=0xfd) {
+            if(glider && glider->oclass==MOBY_CLASS_GLIDER && glider->state!=0xfe && glider->state!=0xfd) {
                 obj->update_dist=0xff; obj->draw_dist=0x3ff; vars->unk_268=0;
                 if(((DobboAnimation *)obj)->animation!=4) anim_start_blended(obj,4,0,10);
                 moby_set_state(obj,1,-1);

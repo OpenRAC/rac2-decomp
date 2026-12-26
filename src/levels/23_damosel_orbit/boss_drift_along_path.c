@@ -5,25 +5,9 @@
    mask: `masks + 8` stays a sum of its own until combine moves the +8 into the ld displacement,
    which leaves the table base as the first operand of the addu, as in func_L23_00418FD0. */
 #include "common.h"
+#include "pvars/mothership.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DamoselOrbitBossDriftVars {
-    /* 0x00 */ u8 pad_00[0x392];
-    /* 0x392 */ s16 unk_392;
-    /* 0x394 */ s16 unk_394;
-    /* 0x396 */ s16 unk_396;
-    /* 0x398 */ u8 pad_398[0x8];
-    /* 0x3A0 */ f32 unk_3A0[4];
-    /* 0x3B0 */ u8 pad_3B0[0x1D8];
-    /* 0x588 */ f32 height_offset;
-    /* 0x58C */ u8 pad_58C[0x2C];
-    /* 0x5B8 */ f32 unk_5B8;
-    /* 0x5BC */ u8 pad_5BC[0x34];
-    /* 0x5F0 */ s32 unk_5F0;
-} DamoselOrbitBossDriftVars;
-
 
 extern float g_boss_timer_value __attribute__((sda));
 extern float g_boss_path_half_width __attribute__((sda));
@@ -44,7 +28,7 @@ extern void FastVecAdd(char *, char *, char *);
 
 /* Moves the boss along its path toward the next point, reverses or picks a new path at the ends, and eases it back toward the middle. */
 void boss_drift_along_path(Moby *obj) {
-    DamoselOrbitBossDriftVars *state = obj->pvars;
+    MothershipVars *state = obj->pvars;
     char *slots;
     int *list;
     VecQuad vec;
@@ -59,7 +43,7 @@ void boss_drift_along_path(Moby *obj) {
         if (mid - g_boss_path_half_width < x) {
             side = 3;
             dev = math_fabs(x - mid);
-            if (*(u32 *)((char *)state + 0x5F0) >= 2) {
+            if ((u32)state->unk_5F0 >= 2) {
                 flip = 1;
                 state->unk_392 = -state->unk_392;
             }

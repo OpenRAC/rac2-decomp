@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/spark_shot4707.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -16,7 +17,7 @@ char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *d
                        int kind, int flags, float x, float y, float z)
 {
     Moby *object = CreateMoby(0x1263 /* moby class 4707 */);
-    char *state;
+    SparkShot4707Vars *state;
     float angle;
     int lifetime;
 
@@ -35,21 +36,21 @@ char *receiver_bot_spawn_streak_projectile(void *position, Moby *owner, float *d
         object->rot[2] = fast_arc_tan(direction[0], direction[1]);
         angle = vec_length_xy(direction);
         object->rot[1] = -fast_arc_tan(angle, direction[2]);
-        *(char **)(state + 0x30) = part_spawn_sized(object, -1, 0.1f, 0xf0208080, 0.01f, 0x60);
-        *(float *)(state + 0x1c) = y;
+        state->child = part_spawn_sized(object, -1, 0.1f, 0xf0208080, 0.01f, 0x60);
+        state->unk_1C = y;
         qcopy(object->rot_rows, state);
         FastVecCross(object->rot_rows[1], object->rot_rows, g_hero.gravity_dir);
         vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], -1.0f);
         FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
         angle = FastVecLength(direction);
-        angle = *(float *)(state + 0x1c) / angle;
+        angle = state->unk_1C / angle;
         lifetime = FloatToInt(angle);
-        *(float *)(state + 0x24) = z;
-        *(int *)(state + 0x34) = lifetime;
-        *(float *)(state + 0x20) = x;
-        *(int *)(state + 0x28) = kind;
-        *(int *)(state + 0x2c) = flags;
-        *(char **)(state + 0x10) = owner;
+        state->unk_24 = z;
+        state->lifetime = lifetime;
+        state->unk_20 = x;
+        state->unk_28 = kind;
+        state->unk_2C = flags;
+        state->owner = owner;
         if (owner->oclass == MOBY_CLASS_RECEIVER_BOT)
             PlayMobySound(5, 0, owner);
         object->in_view = 0;

@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/spinning_trigger.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SpinningTriggerBurstUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} SpinningTriggerBurstUpdateVars;
 
 extern void moby_set_state(char *, int, int);
 extern void *moby_get_hit(void *, int, int);
@@ -19,23 +14,23 @@ extern void DeleteMoby(char *);
 void spinning_trigger_burst_update_pal(Moby *moby)
 {
     int state = moby->state;
-    SpinningTriggerBurstUpdateVars *vars = moby->pvars;
+    SpinningTriggerVars *vars = moby->pvars;
     float vec[4];
     char *effect_slot;
     char *hit_moby;
 
     switch (state) {
     case 0:
-        vars->unk_04 = 0;
+        vars->state_id = 0;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        mat_apply_offset_to_object(moby, 0.0f, 0.0f, -(*(float *)vars * 0.0003490659f));
+        mat_apply_offset_to_object(moby, 0.0f, 0.0f, -(vars->unk_00 * 0.0003490659f));
         effect_slot = moby_get_hit(moby, 0x4010000, 0);
         if (effect_slot != 0) {
             hit_moby = *(char **)(effect_slot + 0x20);
             if (hit_moby != 0 && *(short *)(hit_moby + 0xAA) == 0x12C4) {
-                vars->unk_04 = state;
+                vars->state_id = state;
             }
             moby_set_state(moby, 2, -1);
         }
@@ -43,7 +38,7 @@ void spinning_trigger_burst_update_pal(Moby *moby)
         break;
     case 2:
         *(VecQuad *)vec = 0;
-        if (vars->unk_04 != 0) {
+        if (vars->state_id != 0) {
             vec[0] = -0.20000002f;
         } else {
             vec[0] = 0.20000002f;

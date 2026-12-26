@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hoverbomb_projectile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -29,7 +30,7 @@ extern unsigned int g_area_hit_targets[];
 #endif
 
 /* Hurts everything near a projectile when it blows up, and plays the hit sound for each thing hit. */
-void projectile_damage_nearby_on_hit(Moby *moby, char *vars, char *position)
+void projectile_damage_nearby_on_hit(Moby *moby, HoverbombProjectileVars *vars, char *position)
 {
     HitInfo s;
     int count;
@@ -37,10 +38,10 @@ void projectile_damage_nearby_on_hit(Moby *moby, char *vars, char *position)
     unsigned int *p;
 
     s.flags = 0x810000;
-    s.damage = *(float *)(vars + 0x18);
+    s.damage = vars->unk_18;
     s.has_push = 1;
     *(unsigned int *)&s.source = (unsigned int)moby;
-    *(VecQuad *)s.push.f = *(VecQuad *)vars;
+    *(VecQuad *)s.push.f = *(VecQuad *)vars->unk_00;
     vec_scale_to_length(&s, &s, 1.0f);
     s.push.f[3] = HIT_PUSH_MARK;
     s.kind = 3;

@@ -531,7 +531,7 @@ void hero_l01_update_state_machine(void) {
     void* temp_s2;
     void* temp_s2_2;
     void* attack_timing;
-    void* held_moby;
+    Moby *held_moby;
     void* temp_s2_5;
     void* temp_s4;
     void* temp_s4_2;
@@ -1028,7 +1028,7 @@ void hero_l01_update_state_machine(void) {
                     work_vec0[3] = 5627.925f;
                     (*(u8*)((u8*)work_vec1+8)) = 0;
                     probe_angle = g_hero.motion.rot[2];
-                    (*(u16*)((u8*)work_vec1+10)) = (*(u16*)((s8 *)(held_moby) + 0xAA));
+                    (*(u16*)((u8*)work_vec1+10)) = ((u16)held_moby->oclass);
                     hit_point[0] = FastCos(probe_angle) * 0.8f;
                     probe_y = FastSin(probe_angle) * 0.8f;
                     hit_point[2] = 0.55f;

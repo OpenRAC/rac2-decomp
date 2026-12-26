@@ -1,14 +1,6 @@
 #include "common.h"
+#include "pvars/notak_path_gunner.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct NotakActorMove2Vars {
-    /* 0x00 */ u8 pad_00[0x220];
-    /* 0x220 */ f32 unk_220[4];
-    /* 0x230 */ f32 unk_230[4];
-    /* 0x240 */ u8 pad_240[0x14];
-    /* 0x254 */ s32 sound;
-} NotakActorMove2Vars;
 
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(float *, float *, float *);
@@ -27,7 +19,7 @@ int actor_move_toward_goal(Moby *moby, float accel, float maxSpeed, float target
     char *handleRecord;
     float distance;
     float speed;
-    NotakActorMove2Vars *vars = moby->pvars;
+    NotakPathGunnerVars *vars = moby->pvars;
     int done = 0;
     float maxStep = maxSpeed * 0.016666668f;
     float brakeRatio;
@@ -37,7 +29,7 @@ int actor_move_toward_goal(Moby *moby, float accel, float maxSpeed, float target
 
     FastVecSub(toGoal, vars->unk_220, moby->position);
     distance = FastVecLength(toGoal);
-    speed = FastVecLength(vars->unk_230);
+    speed = FastVecLength(vars->movement);
     handleRecord = g_effect_target_records + vars->sound * 0x70;
     brakeRatio = speed / accelStep;
     if (*(char **)(handleRecord + 0x88) != moby || *(unsigned char *)(handleRecord + 0x74) == 0)
@@ -49,7 +41,7 @@ int actor_move_toward_goal(Moby *moby, float accel, float maxSpeed, float target
         speed += accelStep * math_ease_out_quad((maxStep - speed) / maxStep);
     }
     vec_scale_to_length(toGoal, toGoal, speed);
-    velocity = vars->unk_230;
+    velocity = vars->movement;
     FastVecScale(velocity, velocity, blend);
     FastVecScale(toGoal, toGoal, 1.0f - blend);
     FastVecAdd(velocity, velocity, toGoal);

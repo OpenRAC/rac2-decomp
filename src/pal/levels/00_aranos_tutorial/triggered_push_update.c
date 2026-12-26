@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/triggered_push.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 extern s32 ref_L00_003CF438_00(s32, s32);
@@ -13,15 +14,15 @@ typedef struct { f32 first; f32 second; s32 flag; s32 pad; } StackArgs;
 
 /* Waits for a trigger, then pushes the object along its heading for about 100 frames and removes it (PAL: 50 Hz speed). */
 void triggered_push_update_pal(Moby *object) {
-    s32 *state  = object->pvars;
+    TriggeredPushVars *state  = object->pvars;
     f32 angle ;
     f32 pi ;
     f32 ratio ;
     StackArgs args;
     s32 count;
-    if (*(volatile u8 *)&object->state == 0 && ref_L00_003CF438_00((s32)&g_hero.motion, state[0]) != 0) {
+    if (*(volatile u8 *)&object->state == 0 && ref_L00_003CF438_00((s32)&g_hero.motion, state->unk_00) != 0) {
         *(volatile u8 *)&object->state = 1;
-        state[1] = 0;
+        state->unk_04 = 0;
         ref_L00_003CF438_01(0, 0, object);
     }
     if (*(volatile u8 *)&object->state == 1) {
@@ -32,8 +33,8 @@ void triggered_push_update_pal(Moby *object) {
         args.second = ref_L00_003CF438_03(*(volatile f32 *)&object->rot[2] + pi) * ratio;
         args.flag = 0;
         ref_L00_003CF438_04(object->position, object->position, &args);
-        count = state[1] + 1;
-        state[1] = count;
+        count = state->unk_04 + 1;
+        state->unk_04 = count;
         if (count >= 0x65) {
             ref_L00_003CF438_05(object);
         }

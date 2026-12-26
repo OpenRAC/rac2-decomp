@@ -1,12 +1,7 @@
 #include "common.h"
+#include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntityFinishVars {
-    /* 0x00 */ u8 pad_00[0x2DC];
-    /* 0x2DC */ f32 smoothed_angle;
-} SiberiusEntityFinishVars;
 
 /* func_L07_003E6E00 copies a 16-byte vector, which needs the grouped quadword
    copy: it is in this sibling file, and config/cflags.txt gives it the
@@ -36,7 +31,7 @@ extern void enemy_attach_turn_child_parts(char *, char *, int, void *, float);
    shared launcher. */
 void entity_finish_update(Moby *moby)
 {
-    SiberiusEntityFinishVars *vars;
+    SiberiusEntityActionsVars *vars;
     char *src;
     char *dst;
     VecQuad oldPos;
@@ -44,7 +39,7 @@ void entity_finish_update(Moby *moby)
     float smoothedAngle;
 
     vars = moby->pvars;
-    fast_dec_word_timer((char *)vars + 0x344);
+    fast_dec_word_timer(&vars->unk_344);
     fast_dec_word_timer((char *)vars + 0x348);
     timer = moby->state_time;
     if (timer <= 0xFFFE)
@@ -59,11 +54,11 @@ void entity_finish_update(Moby *moby)
     if (moby->behavior == 2) {
         smoothedAngle = FastAddRotations(vars->smoothed_angle, 0.20943954586982727f);
         vars->smoothed_angle = smoothedAngle;
-        enemy_attach_turn_child_parts(moby, (char *)vars + 0x330, 1, &oldPos, smoothedAngle);
+        enemy_attach_turn_child_parts(moby, &vars->unk_330, 1, &oldPos, smoothedAngle);
     } else {
         smoothedAngle = FastAddRotations(vars->smoothed_angle, 0.011635531f);
         vars->smoothed_angle = smoothedAngle;
-        enemy_attach_turn_child_parts(moby, (char *)vars + 0x330, 0, &oldPos, smoothedAngle);
+        enemy_attach_turn_child_parts(moby, &vars->unk_330, 0, &oldPos, smoothedAngle);
     }
     value_set_and_smooth(moby, (char *)vars + 0x230, 7, 1, 2.5f);
 }

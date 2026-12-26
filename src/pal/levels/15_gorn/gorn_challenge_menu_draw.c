@@ -39,7 +39,7 @@ extern s32 D_L15_001B15D8_gp[][3] SDATA(D_L15_001B15D8);
 extern f32 IntToFloat(s32);
 extern s32 FloatToInt(f32);
 extern u32 FastTweenColor(u32, u32, f32);
-extern void *table_find_by_id(void *, s32);
+extern void *image_table_find(void *, s32);
 extern void gfx_draw_scaled_object(void *, f32, f32, s32, f32, f32);
 extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
 extern char *GetLocalizedString(s32);
@@ -136,9 +136,9 @@ s32 gorn_challenge_menu_draw_pal(void) {
         return 1;
     if (g_challenge_menu_data != 0) {
         g_gorn_menu_scratch_flag = 0;
-        sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x45);
+        sprite = image_table_find(g_challenge_menu_data + 0x8710, 0x45);
         gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_screen_l15_scale, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
-        sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x44);
+        sprite = image_table_find(g_challenge_menu_data + 0x8710, 0x44);
         gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_screen_l15_scale, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
         pulse_phase = g_gorn_challenge_count % 50;
         if (pulse_phase >= 25)
@@ -147,11 +147,11 @@ s32 gorn_challenge_menu_draw_pal(void) {
             fade = (f32)pulse_phase * 0.04f;
         blend = FastTweenColor(0x80FFDE8D, 0x60442D00, fade);
         color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blend;
-        sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x4A);
+        sprite = image_table_find(g_challenge_menu_data + 0x8710, 0x4A);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 259.0f, image_y, 1.0f, 1.0f, 0.0f);
         color = (g_pad_state.held & PAD_LEFT) ? 0x80007FFF : blend;
-        sprite = table_find_by_id(g_challenge_menu_data + 0x8710, 0x4B);
+        sprite = image_table_find(g_challenge_menu_data + 0x8710, 0x4B);
         image_y = (f32)sprite_y(sprite, 291.0f, 2.0f);
         gfx_draw_scaled_object_two_axes(sprite, color, 251.0f, image_y, 1.0f, 1.0f, 0.0f);
         sprintf(buf, GetLocalizedString(0xE97), g_gorn_selected_challenge + 1);

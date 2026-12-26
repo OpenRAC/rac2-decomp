@@ -1,18 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/siberius_entity_actions.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusEntitySpawnVars {
-    /* 0x00 */ u8 pad_00[0x1C0];
-    /* 0x1C0 */ f32 unk_1C0[4];
-    /* 0x1D0 */ u8 pad_1D0[0x144];
-    /* 0x314 */ s32 owner_314;
-    /* 0x318 */ u8 pad_318[0x20];
-    /* 0x338 */ s32 owner_338;
-} SiberiusEntitySpawnVars;
 
 extern void matrix_mul_vec3(VecQuad *, VecQuad *, char *);
 extern void group_destroy_attached_parts(char *, char *);
@@ -31,25 +22,24 @@ extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, f
    float copies, in the call's delay slot, as the retail has it. */
 void entity_spawn_death_effects_pal(Moby *moby)
 {
-    SiberiusEntitySpawnVars *vars;
+    SiberiusEntityActionsVars *vars;
     VecQuad local_pos[1];
     VecQuad push_vel;
 
     vars = moby->pvars;
     moby->flags = (moby->flags | (MOBY_HIDDEN | MOBY_NO_ANIM)) & 0xEFFF;
     moby->collision = 0;
-    group_destroy_attached_parts(moby, (char *)vars + 0x330);
+    group_destroy_attached_parts(moby, &vars->unk_330);
     SetDeathBits_pal(moby, 0, 3);
     local_pos[0] = 0;
     ((float *)local_pos)[2] = 0.75f;
     matrix_mul_vec3(local_pos, local_pos, moby->rot_rows);
     FastVecAdd(local_pos, local_pos, moby->position);
-    SpawnExplosion_pal(local_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, vars->owner_338);
+    SpawnExplosion_pal(local_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, (s32)vars->platform);
     PlayMobySound(6, 0, moby);
-    vec_scale_to_length(&push_vel, vars->unk_1C0, 0.060000002f);
+    vec_scale_to_length(&push_vel, vars->reaction.velocity, 0.060000002f);
     part_spawn_masked_debris_pal(moby, 1016, &push_vel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
 }
-
 
 extern void moby_set_state(int, int, int);
 extern int math_random_int_range(int, int);

@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/maktar_nebula_lift.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarNebulaLiftVars {
-    /* 0x00 */ u8 pad_00[0xB0];
-    /* 0xB0 */ f32 unk_B0;
-    /* 0xB4 */ f32 unk_B4;
-    /* 0xB8 */ f32 unk_B8;
-} MaktarNebulaLiftVars;
 
 extern float FastAddRotations(float, float);
 extern float FastSin(float);
@@ -27,17 +20,17 @@ void lift_apply_wobble(Moby *object)
     float next;
     float wave;
 
-    *(VecQuad *)object->position = *(VecQuad *)((u8 *)state + 0x90);
-    *(VecQuad *)object->rot = *(VecQuad *)((u8 *)state + 0xA0);
+    *(VecQuad *)object->position = *(VecQuad *)state->unk_090;
+    *(VecQuad *)object->rot = *(VecQuad *)state->unk_0A0;
     step = 0.00029088825f;
-    state->unk_B8 = FastAddRotations(state->unk_B8, g_lift_wobble_rot_rate * step);
-    wave = FastSin(state->unk_B8);
+    state->unk_0B8 = FastAddRotations(state->unk_0B8, g_lift_wobble_rot_rate * step);
+    wave = FastSin(state->unk_0B8);
     next = g_lift_wobble_x_rate * step;
     object->rot[0] += g_lift_wobble_x_scale * wave;
-    state->unk_B4 = FastAddRotations(state->unk_B4, next);
-    wave = FastSin(state->unk_B4);
+    state->unk_0B4 = FastAddRotations(state->unk_0B4, next);
+    wave = FastSin(state->unk_0B4);
     next = g_lift_wobble_y_rate * step;
     object->rot[1] += g_lift_wobble_y_scale * wave;
-    state->unk_B0 = FastAddRotations(state->unk_B0, next);
-    object->position[2] += g_lift_wobble_height_scale * FastSin(state->unk_B0);
+    state->unk_0B0 = FastAddRotations(state->unk_0B0, next);
+    object->position[2] += g_lift_wobble_height_scale * FastSin(state->unk_0B0);
 }

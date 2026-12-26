@@ -32,7 +32,7 @@ extern void *g_menu_command_jump_table[];
 
 extern s32 g_menu_action_callback_a;
 extern s32 g_menu_action_callback_b;
-extern s8 g_menu_request_screen_data[];
+extern s8 g_page_options[];
 extern void select_moby_context(s32);
 extern void request_set_setting_b(s32);
 extern s32 request_begin_slot(s32, s32, s32, s32, s32);
@@ -72,7 +72,7 @@ goto *g_menu_command_jump_table[rc2_selector];
         }
         goto rc2_switch_end;
     rc2_case_3:
-        result = menu_send_request(3, g_menu_request_screen_data);
+        result = menu_send_request(3, g_page_options);
         goto rc2_switch_end;
     rc2_case_4:
         if (request_begin_slot(4, 2, 8, 4, 0) == 0) {

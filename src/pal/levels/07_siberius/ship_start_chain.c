@@ -36,17 +36,17 @@ void ship_start_chain_pal(Moby *moby)
     Moby *member;
     u8 *member_vars;
 
-    path = g_path_l07_table[vars->unk_90];
+    path = g_path_l07_table[vars->pathid];
     inv_length = 1.0f / fast_vec_dist(path + 0x10, path + 0x20);
     fast = inv_length * 0.020000001f * g_ship_chain_fast_scale;
     slow = inv_length * 0.00040000002f * g_ship_chain_slow_scale;
-    vars->unk_11C = 0;
-    vars->unk_F4 = moby;
-    vars->unk_5C |= 2;
-    vars->unk_E0 = 0;
+    *(s32 *)&vars->unk_11C = 0;
+    vars->unk_0F4 = moby;
+    vars->unk_05C |= 2;
+    vars->unk_0E0 = 0;
     vars->unk_1A4 = slow;
     vars->unk_1A0 = fast;
-    *(VecQuad *)((u8 *)vars + 0x40) = *(VecQuad *)moby->rot;
+    *(VecQuad *)vars->unk_040 = *(VecQuad *)moby->rot;
     ship_build_joint_pointers(moby);
     moby->flags |= MOBY_HIDDEN;
     moby->in_view = 0;

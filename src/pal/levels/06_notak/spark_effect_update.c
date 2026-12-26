@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/spark_effect.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, float, float, int);
@@ -21,7 +22,7 @@ extern float g_spark_local_offset_y, g_spark_local_point_z;
 /* Updates a spark effect object: once its effect ends it breaks into pieces and sparks, then removes itself. */
 void spark_l06_effect_update_pal(Moby *moby) {
     float pos[4], vel[4];
-    char *vars = moby->pvars;
+    SparkEffectVars *vars = moby->pvars;
     int i;
     switch (moby->state) {
     case 0: {
@@ -37,7 +38,7 @@ void spark_l06_effect_update_pal(Moby *moby) {
         /* fall through */
     }
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) && *(int *)vars == 0) moby_set_state(moby, 2, -1);
+        if (moby_get_hit(moby, 0x4010000, 0) && vars->unk_00 == 0) moby_set_state(moby, 2, -1);
         moby->hit_slot = MOBY_NO_HIT;
         break;
     case 2:

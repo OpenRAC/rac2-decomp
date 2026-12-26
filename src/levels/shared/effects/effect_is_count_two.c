@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hoverbomb_gun.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -120,7 +121,7 @@ extern void *SpawnProjectile(char *a0, void *a1, char *a2, int a3, float f12, fl
 void moby_fire_shot(Moby *moby, char *shot)
 {
     char velocity[16];
-    char *vars = moby->pvars;
+    HoverbombGunVars *vars = moby->pvars;
     char *class_record;
     char *class_record2;
     float speed;
@@ -150,7 +151,7 @@ void moby_fire_shot(Moby *moby, char *shot)
     value = FastVecLength(velocity);
     extra = g_moby_fire_shot_extra;
     new_moby = SpawnProjectile(shot, velocity, moby, 0, value, second_value, extra);
-    *(int *)vars = (int)new_moby;
+    vars->shot = (int)new_moby;
     if (new_moby != 0) {
         *(int *)((char *)new_moby + 0xB8) = (int)moby;
     }

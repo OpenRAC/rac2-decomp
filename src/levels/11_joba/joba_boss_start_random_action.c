@@ -1,8 +1,8 @@
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-#include "pvars/joba_boss.h"
 
 extern const float g_joba_boss_group_damage_trigger __attribute__((sda));
 extern const s32 g_joba_boss_group_losses_trigger __attribute__((sda));
@@ -17,7 +17,7 @@ extern int arena_queue_voice_line(char *, int);
 
 /* Collects the actions the Joba boss may use now and starts a random one after a random cooldown. */
 void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delta, float level_value) {
-    JobaBossVars *state = moby->pvars;
+    JobaArenaVars *state = moby->pvars;
     MusicStreamState *world = &g_music_state;
     Hero *hero;
     Hero *hero2;
@@ -55,9 +55,9 @@ void joba_boss_start_random_action(Moby *moby, s32 count_delta, float accum_delt
         state->counter = 0;
         state->unk_194 = 0;
     }
-    if (fast_dec_word_timer((char *)state + 0x1B0) != 0) {
+    if (fast_dec_word_timer(&state->timer_1B0) != 0) {
         state->counter = 0;
-        state->timer = 300;
+        state->timer_1B0 = 300;
         state->unk_194 = 0;
     }
     if (g_joba_boss_hero_damage_trigger < level_value) {

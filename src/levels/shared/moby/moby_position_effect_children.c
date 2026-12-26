@@ -1,14 +1,6 @@
 #include "common.h"
+#include "pvars/timed_child_effects.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MobyPositionVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ void *unk_10;
-    /* 0x14 */ u8 pad_14[0x1C];
-    /* 0x30 */ s32 unk_30;
-} MobyPositionVars;
 
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -24,7 +16,7 @@ extern void func_002A10E8(void *);
    stored offsets and rotations; each child takes its colour faded by the same timer. */
 void moby_position_effect_children(Moby *obj)
 {
-    MobyPositionVars *sub = obj->pvars;
+    TimedChildEffectsVars *sub = obj->pvars;
     char offset[16] __attribute__((aligned(16)));
     char rotation[16] __attribute__((aligned(16)));
     char **slot;

@@ -1,14 +1,7 @@
 #include "common.h"
+#include "pvars/cloud_puff.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct CloudPuffInitVars {
-    /* 0x00 */ u8 pad_00[0x180];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 pad_184[0xE4];
-    /* 0x268 */ s32 unk_268;
-} CloudPuffInitVars;
 
 extern u32 *func_0037BA88(u8 *arg0);
 extern s32 func_003351C0(s32 mode);
@@ -37,18 +30,17 @@ extern s32 g_unused_sda_word_b __attribute__((sda));
 /* Sets the cloud puff up: the builder's record gets state 2, the effect is
    started, the object's own state and flags are written and its timer is set. */
 void cloud_puff_init_pal(Moby *moby) {
-    CloudPuffInitVars *vars = moby->pvars;
+    CloudPuffVars *vars = moby->pvars;
     u8 *motion = (u8 *)func_0037BA88(moby);
 
     *(s32 *)(motion + 0x148) = 2;
     func_0037CCB0(moby, 1);
-    vars->unk_268 = -1;
-    vars->unk_180 = 2.0f;
+    vars->sound = -1;
+    vars->info.health = 2.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x1FF;
     moby->flags |= MOBY_OWN_MATRIX;
     moby->scale = 0.16f;
 }
-
 

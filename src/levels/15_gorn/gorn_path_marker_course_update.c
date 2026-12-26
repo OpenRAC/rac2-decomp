@@ -2,18 +2,9 @@
  * the $gp-relative state needs -G8, and retail clears the stack vector at 0($sp)
  * with a materialised por zero (-frac2-zero-ti-por). */
 #include "common.h"
+#include "pvars/gorn_controller.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GornPathMarkerVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0xC];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ u8 pad_34[0x30];
-    /* 0x64 */ s32 timer;
-} GornPathMarkerVars;
 
 typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
 typedef struct { char pad[0x2C]; int reset; char gap[8]; int route; } PathPhase;
@@ -61,8 +52,9 @@ extern int D_L15_001B3698_1 __attribute__((sda));
 void gorn_path_marker_course_update(Moby *moby)
 {
     Vec4 up, camera, fromHero, fromCamera;
-    GornPathMarkerVars *vars = moby->pvars;
-    char *object, *hero;
+    GornControllerVars *vars = moby->pvars;
+    Moby *object;
+    char *hero;
     PathRoute *path;
     char **list;
     float heroDot, cameraDot;
@@ -89,26 +81,26 @@ void gorn_path_marker_course_update(Moby *moby)
         while ((!first || !next) && index != path->pointCount) {
             if (path->point[index].f[3] != -1) {
             object = CreateMoby(0x114A /* moby class 4426 */);
-            ((unsigned char *)object)[0x30] = 0xFF;
-            objectFlags = *(unsigned short *)(object + 0x34);
+            object->update_dist = 0xFF;
+            objectFlags = object->flags;
             oldFirst = first;
-            *(short *)(object + 0x32) = 0x1FF;
-            *(unsigned short *)(object + 0x34) = objectFlags | 0x100;
+            object->draw_dist = 0x1FF;
+            object->flags = objectFlags | 0x100;
             if (!oldFirst) first = object; else next = object;
             if (index == path->pointCount - 1) {
-                FastVecSub(object + 0xC0, &path->point[index - 1], &path->point[index]);
-                *(int *)(object + 0xCC) = 0;
-                vec_scale_to_length(object + 0xC0, object + 0xC0, -1);
+                FastVecSub(object->rot_rows, &path->point[index - 1], &path->point[index]);
+                *(int *)&object->rot_rows[0][3] = 0;
+                vec_scale_to_length(object->rot_rows, object->rot_rows, -1);
             } else {
-                FastVecSub(object + 0xC0, &path->point[index + 1], &path->point[index]);
-                *(int *)(object + 0xCC) = 0;
-                vec_scale_to_length(object + 0xC0, object + 0xC0, 1);
+                FastVecSub(object->rot_rows, &path->point[index + 1], &path->point[index]);
+                *(int *)&object->rot_rows[0][3] = 0;
+                vec_scale_to_length(object->rot_rows, object->rot_rows, 1);
             }
-            FastVecCross(object + 0xD0, object + 0xC0, &up);
-            vec_scale_to_length(object + 0xD0, object + 0xD0, 1);
-            FastVecCross(object + 0xE0, object + 0xD0, object + 0xC0);
-            qcopy(object + 0x10, &path->point[index]);
-            *(int *)(object + 0x1C) = 0;
+            FastVecCross(object->rot_rows[1], object->rot_rows, &up);
+            vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1);
+            FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
+            qcopy(object->position, &path->point[index]);
+            *(int *)&object->position[3] = 0;
             }
             index++;
         }
@@ -116,12 +108,12 @@ void gorn_path_marker_course_update(Moby *moby)
     if (!first && !next && !waiting) { gorn_finish_challenge_stage(moby, 3); return; }
     if (level_get_saved_value_b(level_find_object_by_class_id(0xF82 /* moby class 3970 */))) {
         waiting = 1;
-        if (fast_dec_word_timer((int *)&vars->timer)) { waiting = 0; vars->timer = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
+        if (fast_dec_word_timer((int *)&vars->timer_64)) { waiting = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
         else level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31DE), -1);
     } else if (misses >= 12) {
         waiting = 1;
-        if (!fast_dec_word_timer((int *)&vars->timer)) level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31DE), -1);
-        else { waiting = 0; vars->timer = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
+        if (!fast_dec_word_timer((int *)&vars->timer_64)) level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31DE), -1);
+        else { waiting = 0; vars->timer_64 = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
     }
     if (waiting) return;
     count = g_gorn_course_timer + 1;
@@ -143,22 +135,22 @@ void gorn_path_marker_course_update(Moby *moby)
         while (!next && index != path->pointCount) {
             if (path->point[index].f[3] != -1) {
             object = CreateMoby(0x114A /* moby class 4426 */);
-            ((Moby *)object)->update_dist = 0xFF; ((Moby *)object)->draw_dist = 0x1FF; ((Moby *)object)->flags |= 0x100;
+            object->update_dist = 0xFF; object->draw_dist = 0x1FF; object->flags |= 0x100;
             next = object;
             if (index == path->pointCount - 1) {
-                FastVecSub(object + 0xC0, &path->point[index - 1], &path->point[index]);
-                *(int *)(object + 0xCC) = 0;
-                vec_scale_to_length(object + 0xC0, object + 0xC0, -1);
+                FastVecSub(object->rot_rows, &path->point[index - 1], &path->point[index]);
+                *(int *)&object->rot_rows[0][3] = 0;
+                vec_scale_to_length(object->rot_rows, object->rot_rows, -1);
             } else {
-                FastVecSub(object + 0xC0, &path->point[index + 1], &path->point[index]);
-                *(int *)(object + 0xCC) = 0;
-                vec_scale_to_length(object + 0xC0, object + 0xC0, 1);
+                FastVecSub(object->rot_rows, &path->point[index + 1], &path->point[index]);
+                *(int *)&object->rot_rows[0][3] = 0;
+                vec_scale_to_length(object->rot_rows, object->rot_rows, 1);
             }
-            FastVecCross(object + 0xD0, object + 0xC0, &up);
-            vec_scale_to_length(object + 0xD0, object + 0xD0, 1);
-            FastVecCross(object + 0xE0, object + 0xD0, object + 0xC0);
-            qcopy(object + 0x10, &path->point[index]);
-            *(int *)(object + 0x1C) = 0;
+            FastVecCross(object->rot_rows[1], object->rot_rows, &up);
+            vec_scale_to_length(object->rot_rows[1], object->rot_rows[1], 1);
+            FastVecCross(object->rot_rows[2], object->rot_rows[1], object->rot_rows);
+            qcopy(object->position, &path->point[index]);
+            *(int *)&object->position[3] = 0;
             }
             index++;
         }

@@ -75,7 +75,7 @@ typedef struct {
 } Hero;
 
 /* Every access names the resident block through a struct cast, so the address's
-   %hi stays in one saved register and each stretch of the body re-materialises
+   %hi stays in one saved register and each frame of the body re-materialises
    its own %lo base. */
 #define HERO ((Hero *)g_hero)
 
@@ -200,7 +200,7 @@ extern void ref_L22_002B70F8_02(void);
 /* Restarts the run: resets the racer's state block, plays the two subsystem
    start-ups, then arms the racer for the mode the caller asked for.
    The state block is reached through three block-scoped copies of its address,
-   so each stretch of the body re-materialises the base instead of keeping it
+   so each frame of the body re-materialises the base instead of keeping it
    live across the calls; the three table entries are the routines the tuning
    table points at, whose places differ from level to level. */
 void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {

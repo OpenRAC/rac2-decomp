@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/museum_projectile4586.h"
 #include "structs/moby.h"
 extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
@@ -15,9 +16,9 @@ extern int g_spark_particle_texture_a __attribute__((sda)), g_spark_particle_tex
 extern char g_particle_spawn_template[] __attribute__((sda)) NOT_SDA;
 
 /* Creates a museum projectile with the given velocity, owner and scale, turned to face its direction, with two spark effects at its start (PAL version). */
-char *museum_projectile_spawn_pal(char *owner, float *velocity, void *position, int type, float scale) {
+char *museum_projectile_spawn_pal(Moby *owner, float *velocity, void *position, int type, float scale) {
     Moby *projectile = CreateMoby(0x11EA);
-    char *vars;
+    MuseumProjectile4586Vars *vars;
     float angle, size;
     if (projectile) {
         projectile->update_dist = 0xFF;
@@ -25,13 +26,13 @@ char *museum_projectile_spawn_pal(char *owner, float *velocity, void *position, 
         projectile->in_view = 1;
         projectile->unk_BC = type;
         projectile->state = 0;
-        *(unsigned long long *)&projectile->light = *(unsigned long long *)(owner + 0x38);
+        *(unsigned long long *)&projectile->light = owner->light;
         qcopy(projectile->position, position);
         vars = projectile->pvars;
         qcopy(vars, velocity);
-        *(char **)(vars + 0x10) = owner;
-        *(float *)(vars + 0x14) = scale;
-        *(float *)(vars + 0x20) = 0.15f;
+        vars->owner = owner;
+        vars->unk_14 = scale;
+        vars->unk_20 = 0.15f;
         projectile->flags |= 0x208;
         projectile->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), 1.5707964897155762f);
         projectile->rot[0] = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
@@ -42,7 +43,7 @@ char *museum_projectile_spawn_pal(char *owner, float *velocity, void *position, 
         projectile->alpha = 0x80;
         projectile->scale = g_projectile_spawn_scale;
         projectile->flags |= MOBY_OWN_MATRIX;
-        *(int *)(vars + 0x24) = 0;
+        vars->unk_24 = 0;
         size = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(projectile->position, 12, g_spark_particle_texture_a, size * 0.3f, size, 0, 10, g_particle_spawn_template, 0.0f, 0);
         part_spawn_ground_effect(projectile->position, 12, g_spark_particle_texture_b, size * 0.04f, size * 0.4f, 1, -10, g_particle_spawn_template, 0.0f, 0);

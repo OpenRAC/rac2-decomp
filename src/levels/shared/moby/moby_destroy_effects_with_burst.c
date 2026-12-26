@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/homing_shot2748.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern int math_random_int_below(int);
@@ -10,14 +11,14 @@ extern u8 *part_spawn_velocity_particle(void *,void *,int,int,float);
 extern unsigned char *SpawnSpinningSparkParticle(void *,float,float,float,float,int,void *,int,int);
 /* Frees the 17 effects attached to the moby and, if asked, bursts sparks and puffs of smoke around it. */
 void moby_destroy_effects_with_burst(Moby *moby,int sparks) {
-    unsigned char *vars;
+    HomingShot2748Vars *vars;
     unsigned char **effect_slot;
     int i=16, j, color, sign;
     int baseColor, negativeSign;
     union { VecQuad q; float f[4]; } scratch;
     unsigned char *puff,*puff_data;
     vars=moby->pvars;
-    effect_slot=(unsigned char **)(vars+0x1C);
+    effect_slot=(unsigned char **)&vars->target;
     for(;i>=0;i--,effect_slot++) {
         if(*effect_slot)part_kill(*effect_slot);
         *effect_slot=0;

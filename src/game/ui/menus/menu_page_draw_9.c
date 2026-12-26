@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/menu.h"
+#include "structs/ui.h"
 #include "structs/pad.h"
 
 /*
@@ -51,7 +53,7 @@ extern int F7cb419c1_FUN_002DE618(int arg);
 
 /* Candidate function: FUN_002d3390 */
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
-unsigned long long menu_page_draw_9(void)
+unsigned long long old_options_page_draw(void)
 {
     SetupGifPaging(0);
     resident_list_page_draw();
@@ -59,81 +61,65 @@ unsigned long long menu_page_draw_9(void)
     return 0;
 }
 
-extern char *g_resident_data_base[] __attribute__((sda));
+extern UiState *g_ui[] __attribute__((sda));
 extern float g_resident_list_page_records[];
 extern void ref_L00_002D33C0_01(unsigned char *, float *);
 
 /* Sets up the model preview helper object for the menu if the menu is open. */
-int menu_preview_helper_init(void)
+int old_options_page_enter(void)
 {
-    if (g_resident_data_base[0] != 0)
-        ref_L00_002D33C0_01((unsigned char *)(g_resident_data_base[0] + 0x3EDB8), g_resident_list_page_records);
+    if (g_ui[0] != 0)
+        ref_L00_002D33C0_01(&g_ui[0]->list_page, g_resident_list_page_records);
     return 0;
 }
 
 
-typedef struct {
-    char reserved00[0x14];
-    char *source;
-    int value;
-    char reserved1c[0x118];
-    int fallback;
-} CallbackState;
 
 extern PadState g_pad_state;
-extern CallbackState g_pause_menu_state;
-extern int resident_item_menu_update(int);
+extern MenuSystem g_menu_system;
+extern int resident_item_list_screen_update(int);
 
 /* Handles button input for a menu page: reports cancel or accept, and otherwise passes the current message to the page handler. */
-int menu_page_update_pass_message(void)
+int item_help_page_update(void)
 {
     int flags = (int)g_pad_state.pressed_unmasked;
     int result = 0;
-    if (flags & 0x10) {
-        int value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            value = -1;
-            goto return_value;
-        }
-        value = 0;
-return_value:
-        return value;
+    if (flags & PAD_TRIANGLE) {
+        return menu_go_back();
     }
     if (flags & 0x900)
         result = 1;
     else
-        resident_item_menu_update((int)g_pad_state.held_unmasked);
+        resident_item_list_screen_update((int)g_pad_state.held_unmasked);
     return result;
 }
 
-extern void resident_item_menu_draw(void);
+extern void resident_item_list_screen_draw(void);
 
 /* Draws one menu page by calling its page-specific draw routine between the common start and end of menu drawing. */
-int menu_page_draw_10(void) {
+int item_help_page_draw(void) {
     SetupGifPaging(0);
-    resident_item_menu_draw();
+    resident_item_list_screen_draw();
     DoGifPaging();
     return 0;
 }
 
-extern char *g_resident_data_base[] __attribute__((sda));
-extern void item_menu_set_title_mode(char *, int);
-extern void item_menu_fill_list(char *, char *);
-extern void item_menu_clear_selection_state(char *);
-extern void item_menu_set_extra_value(char *, char *);
+extern UiState *g_ui[] __attribute__((sda));
+extern void item_list_screen_set_title_mode(char *, int);
+extern void item_list_screen_fill(char *, char *);
+extern void item_list_screen_reset(char *);
+extern void item_list_screen_set_extra_value(char *, char *);
 extern char g_menu_item_table_first[];
 extern char g_preview_extra_value_first[];
 
 /* Sets up the first model preview object of the menu with its model data. */
-int menu_preview_object_init_first(void)
+int weapon_help_page_enter(void)
 {
-    if (g_resident_data_base[0] != 0) {
-        item_menu_set_title_mode(g_resident_data_base[0] + 0x3C108, 0);
-        item_menu_fill_list(g_resident_data_base[0] + 0x3C108, g_menu_item_table_first);
-        item_menu_clear_selection_state(g_resident_data_base[0] + 0x3C108);
-        item_menu_set_extra_value(g_resident_data_base[0] + 0x3C108, g_preview_extra_value_first);
+    if (g_ui[0] != 0) {
+        item_list_screen_set_title_mode(&g_ui[0]->item_list_screen, 0);
+        item_list_screen_fill(&g_ui[0]->item_list_screen, g_menu_item_table_first);
+        item_list_screen_reset(&g_ui[0]->item_list_screen);
+        item_list_screen_set_extra_value(&g_ui[0]->item_list_screen, g_preview_extra_value_first);
     }
     return 0;
 }
@@ -142,13 +128,13 @@ extern char g_menu_item_table_second[];
 extern char g_preview_extra_value_second[];
 
 /* Sets up the second model preview object of the menu with its model data. */
-int menu_preview_object_init_second(void)
+int gadget_help_page_enter(void)
 {
-    if (g_resident_data_base[0] != 0) {
-        item_menu_set_title_mode(g_resident_data_base[0] + 0x3C108, 1);
-        item_menu_fill_list(g_resident_data_base[0] + 0x3C108, g_menu_item_table_second);
-        item_menu_clear_selection_state(g_resident_data_base[0] + 0x3C108);
-        item_menu_set_extra_value(g_resident_data_base[0] + 0x3C108, g_preview_extra_value_second);
+    if (g_ui[0] != 0) {
+        item_list_screen_set_title_mode(&g_ui[0]->item_list_screen, 1);
+        item_list_screen_fill(&g_ui[0]->item_list_screen, g_menu_item_table_second);
+        item_list_screen_reset(&g_ui[0]->item_list_screen);
+        item_list_screen_set_extra_value(&g_ui[0]->item_list_screen, g_preview_extra_value_second);
     }
     return 0;
 }
@@ -232,7 +218,7 @@ void DrawPreviewChoiceIcon(int index, int x)
 /* func_002D4948 is defined in 002D4948-options-g8.c. */
 
 /* Updates the saved choice number in the menu state using a helper. */
-int menu_update_choice_number(void)
+int ship_page_leave(void)
 {
     char *p = F7cb419c1_D_001F2840;
 
@@ -246,20 +232,20 @@ int menu_update_choice_number(void)
 extern int g_menu_choice_counter;
 
 /* Clears the menu counter back to zero. */
-int menu_clear_counter_2(void) {
+int moves_list_enter(void) {
     g_menu_choice_counter = 0;
     return 0;
 }
 
 
 
-extern char *g_resident_data_base[] __attribute__((sda));
-extern void *tab_menu_get_selected_value(void *);
+extern UiState *g_ui[] __attribute__((sda));
+extern void *tab_screen_get_selected_value(void *);
 
 /* Stores the preview object of the open menu into the given menu item. */
-int menu_item_set_preview(char *object) {
-    if (g_resident_data_base[0] != 0)
-        *(void **)(object + 0x34) = tab_menu_get_selected_value(g_resident_data_base[0] + 0x3BE08);
+int options_page_text_update(char *object) {
+    if (g_ui[0] != 0)
+        *(void **)(object + 0x34) = tab_screen_get_selected_value(&g_ui[0]->tab_screen);
     return 0;
 }
 
@@ -268,17 +254,17 @@ int menu_item_set_preview(char *object) {
 /* func_002D53F0 is defined in 002D53F0.c. */
 
 extern void menu_clear_counter(void);
-extern void tab_menu_set_tables(char *, char *, char *, char *);
-extern void tab_menu_switch_tab(char *, int);
-extern char g_extras_tab_table_a[], g_extras_tab_table_b[], g_extras_tab_table_c[];
+extern void tab_screen_set_tables(char *, char *, char *, char *);
+extern void tab_screen_switch_tab(char *, int);
+extern char g_help_rows[], g_options_rows[], g_special_rows[];
 
 /* Sets up the preview object of the open menu with its data tables and turns it on. */
-int menu_preview_data_init(void)
+int options_page_enter(void)
 {
     menu_clear_counter();
-    if (g_resident_data_base[0] != 0) {
-        tab_menu_set_tables(g_resident_data_base[0] + 0x3BE08, g_extras_tab_table_a, g_extras_tab_table_b, g_extras_tab_table_c);
-        tab_menu_switch_tab(g_resident_data_base[0] + 0x3BE08, 1);
+    if (g_ui[0] != 0) {
+        tab_screen_set_tables(&g_ui[0]->tab_screen, g_help_rows, g_options_rows, g_special_rows);
+        tab_screen_switch_tab(&g_ui[0]->tab_screen, 1);
     }
     return 0;
 }
@@ -287,7 +273,7 @@ extern int g_menu_input_flags;
 extern int resident_popup_update_position_alt(int);
 
 /* Runs the common menu button handling with the current pressed buttons. */
-int menu_handle_buttons(void) {
+int load_prompts_update(void) {
     resident_popup_update_position_alt(g_menu_input_flags);
     return 0;
 }
@@ -296,7 +282,7 @@ extern int g_menu_input_flags;
 extern int resident_popup_update_position_alt(int);
 
 /* Runs the common menu button handling with the current pressed buttons. */
-int menu_handle_buttons_alt(void) {
+int save_prompts_update(void) {
     resident_popup_update_position_alt(g_menu_input_flags);
     return 0;
 }

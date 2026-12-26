@@ -1,6 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/breakable_object4484.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern float g_breakable_corner_table[16] __attribute__((sda));
@@ -56,7 +57,7 @@ void breakable_l18_object_update_pal(Moby *obj) {
         break;
     case 1:
         effect = moby_get_hit(obj, 0x4010000, 0);
-        if (effect && !*(int *)state) {
+        if (effect && !((BreakableObject4484Vars *)state)->unk_00) {
             *(VecQuad *)corner_b = 0;
             corner_b[0] = 3.f;
             corner_b[1] = 3.f;

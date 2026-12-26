@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/ribbon_trail.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -18,29 +19,29 @@ extern float math_random_angle(void);
 void *ribbon_trail_create(u8 *startPos, u8 *owner, u8 *targetPos, u8 alpha, u8 outerAlpha, short randRange, short angleShift, s32 baseColor, float coreWidth, float width,
                         float extend, float curveScale, s32 outerColor, s32 drawTwice, s32 lifetime, s32 useOverride) {
     Moby *ribbon;
-    u8 *vars;
+    RibbonTrailVars *vars;
 
     ribbon = CreateMoby(0x11AC /* moby class 4524 */);
     if (ribbon != 0) {
         vars = ribbon->pvars;
-        vars[0x28] = alpha;
-        vars[0x29] = outerAlpha;
-        *(float *)(vars + 0x10) = coreWidth;
-        *(float *)(vars + 0x14) = width;
-        *(float *)(vars + 0x18) = extend;
-        *(float *)(vars + 0x1C) = curveScale;
-        *(short *)(vars + 0xC) = randRange;
-        *(short *)(vars + 0xE) = angleShift;
-        *(s32 *)vars = baseColor;
-        *(s32 *)(vars + 4) = outerColor;
-        vars[0x2A] = drawTwice;
-        *(s32 *)(vars + 0x2C) = lifetime;
-        vars[0x2B] = useOverride;
+        vars->alpha = alpha;
+        vars->outer_alpha = outerAlpha;
+        vars->core_width = coreWidth;
+        vars->width = width;
+        vars->extend = extend;
+        vars->curve_scale = curveScale;
+        vars->unk_0C = randRange;
+        vars->angle_shift = angleShift;
+        vars->base_color = baseColor;
+        vars->outer_color = outerColor;
+        vars->draw_twice = drawTwice;
+        vars->timer = lifetime;
+        vars->use_override = useOverride;
         ribbon->update_dist = 0xFF;
         ribbon->parent = owner;
         ribbon->state = 0;
-        *(u8 **)(vars + 0x20) = targetPos;
-        *(u8 **)(vars + 0x24) = startPos;
+        vars->unk_20 = targetPos;
+        vars->unk_24 = startPos;
         *(VecQuad *)ribbon->position = *(VecQuad *)startPos;
         ribbon->rot[0] = math_random_angle();
         ribbon->rot[1] = math_random_angle();

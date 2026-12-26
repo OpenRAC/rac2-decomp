@@ -4,29 +4,10 @@
  * State 1 checks the automatic height transitions after handling its trigger.
  */
 #include "common.h"
+#include "pvars/boldan_vertical_platform.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateBoldanVerticalPlatformVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x8];
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s32 unk_7C;
-    /* 0x80 */ f32 unk_80[4];
-    /* 0x90 */ f32 unk_90[4];
-    /* 0xA0 */ u8 pad_A0[0x10];
-    /* 0xB0 */ s32 sound_id;
-    /* 0xB4 */ s32 unk_B4;
-    /* 0xB8 */ void *unk_B8;
-    /* 0xBC */ s32 unk_BC;
-} UpdateBoldanVerticalPlatformVars;
 
 extern SoundVoices g_sound_state NOT_SDA;
 extern u8 *g_hit_l13_result;
@@ -42,7 +23,7 @@ extern float math_step_value_toward_target(float *,float *,float,float,float,flo
 extern void FastVecSub(void *,void *,void *);
 extern void mat_combine_and_store(void *,void *,void *,void *);
 void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
-    UpdateBoldanVerticalPlatformVars *vars=moby->pvars;
+    BoldanVerticalPlatformVars *vars=moby->pvars;
     u8 old_pos[16] __attribute__((aligned(16)));
     u8 old_rot[16] __attribute__((aligned(16)));
     u8 delta[16] __attribute__((aligned(16)));

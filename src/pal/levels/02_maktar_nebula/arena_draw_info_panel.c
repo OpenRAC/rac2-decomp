@@ -5,12 +5,6 @@
 #include "pvars/maktar_nebula_arena.h"
 #include "enums/item_id.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarMenuSelectVars {
-    /* 0x00 */ u8 pad_00[0x118];
-    /* 0x118 */ s16 unk_118;
-} MaktarMenuSelectVars;
-
 extern void arena_draw_menu_help_prompts(char *, int);
 extern char *GetLocalizedString(int);
 extern long long GetEffectTextureDescriptor(int);
@@ -89,7 +83,7 @@ void arena_draw_info_panel_pal(Moby *moby) {
     } else {
         text = (char *)GetLocalizedString(0xE87);
         msg = (char *)GetLocalizedString(0xE83);
-        sprintf(buf2, g_str_level_debug_format, text, state->unk_110, msg);
+        sprintf(buf2, g_str_level_debug_format, text, state->score, msg);
         text_draw_window_large(buf1, g_text_l02_window_large_param, buf2, func_001157AC(buf2));
     }
     text = (char *)GetLocalizedString(0xE6C);
@@ -151,7 +145,7 @@ extern s32 fast_dec_word_timer(void *);
    D_001395B8[0x3C].  Otherwise, when func_L00_0032EF10(0x10, 0x3C, 0) holds, func_PAL_L02_004011D8
    runs; if neither test holds the callback func_PAL_L02_00403FF0 is registered for the object. */
 void menu_select_next_usable_pal(Moby *moby) {
-    MaktarMenuSelectVars *state = moby->pvars;
+    MaktarNebulaArenaVars *state = moby->pvars;
     s32 i;
     Record *r;
 

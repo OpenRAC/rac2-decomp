@@ -1,22 +1,8 @@
 #include "common.h"
+#include "pvars/water_sheet2583.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdateWaterSheetVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad_08[0x4];
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x4];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x4];
-    /* 0x28 */ f32 unk_28;
-} UpdateWaterSheetVars;
 
 extern float g_frame_delta_scale;
 extern int IsPointInCuboid(void *,int);
@@ -53,7 +39,7 @@ extern void DrawWaterSheet(void *);
 /* Updates the Oozla water sheet. It scrolls the wave layers, sets the water height and queues the water to be drawn. */
 void UpdateWaterSheet(Moby *moby)
 {
-    UpdateWaterSheetVars *state=moby->pvars;
+    WaterSheet2583Vars *state=moby->pvars;
     float delta[4] __attribute__((aligned(16))),scaled[4] __attribute__((aligned(16)));
     int i,blocked,id;
     int *regions;

@@ -5,13 +5,13 @@
    cost test and later the D_001A7A40 slot; that reuse makes the base live in two blocks, so global
    allocation puts it in $a0 as retail does. */
 #include "common.h"
+#include "structs/menu.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
 
-typedef struct { char prefix[0x14]; char *source; int value; char gap[0x118]; int fallback; } SelectionCallback;
 typedef struct { unsigned char f0; unsigned char f1; unsigned char item; unsigned char cost; } ShopEntry;
 
-extern SelectionCallback g_pause_menu_state;
+extern MenuSystem g_menu_system;
 extern PadState g_pad_state;
 extern int g_unlockable_options_cursor __attribute__((sda));
 extern ShopEntry g_unlockable_shop_table[] MACRO_ADDR;
@@ -42,7 +42,7 @@ static __inline__ int shop_item(int index)
 }
 
 /* Handles input on the unlockable options menu: moves the cursor and toggles an option if the player has enough skill points. */
-int menu_handle_unlockable_options_input(void)
+int cheats_page_update(void)
 {
     int result = 0;
     int entry_cost;
@@ -50,19 +50,9 @@ int menu_handle_unlockable_options_input(void)
     int available = save_count_nonzero_flags();
     int flags = (int)g_pad_state.pressed_unmasked;
 
-    if (flags & 0x10) {
-        int value, return_code;
+    if (flags & PAD_TRIANGLE) {
         g_unlockable_options_cursor = 0;
-        value = *(int *)(g_pause_menu_state.source + 0xE0);
-        if (value != 0)
-            g_pause_menu_state.value = value;
-        else if (g_pause_menu_state.fallback == 0) {
-            return_code = -1;
-            goto finish;
-        }
-        return_code = 0;
-finish:
-        return return_code;
+        return menu_go_back();
     }
     if (flags & 0x900) {
         g_unlockable_options_cursor = 0;

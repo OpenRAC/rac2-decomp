@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/oscillating_height.h"
 #include "structs/moby.h"
 
 /* Update a rising platform and retire it near either endpoint. */
@@ -14,32 +15,32 @@ extern float g_oscillation_speed __attribute__((sda));
    height, playing a sound near each end of the swing. The speed is in degrees per second. The
    motion pauses while the linked moby (index in the first pvars word) has the byte at +0x14 of
    its pvars set. */
-void oscillating_height_update(char *moby)
+void oscillating_height_update(Moby *moby)
 {
-    char *vars = *(char **)(moby + 0x68);
+    OscillatingHeightVars *vars = moby->pvars;
     int advance;
     Moby *parent;
     float wave;
     if (vars == 0)
         return;
-    if (*(unsigned char *)(moby + 0x20) == 0) {
+    if (moby->state == 0) {
         anim_start_immediate(moby, 0, 0);
-        *(int *)(moby + 0x48) = 0;
-        *(float *)(vars + 0xc) = *(float *)(vars + 4);
-        *(unsigned char *)(moby + 0x20) = 1;
-        *(float *)(vars + 8) = *(float *)(moby + 0x18);
+        *(int *)&moby->anim_speed = 0;
+        vars->unk_0C = vars->unk_04;
+        moby->state = 1;
+        vars->unk_08 = moby->position[2];
     }
     advance = 1;
-    if (*(int *)vars > 0) {
-        parent = g_moby_l06_table + (*(int *)vars << 8);
+    if (vars->unk_00 > 0) {
+        parent = g_moby_l06_table + (vars->unk_00 << 8);
         if (parent != 0 && *(unsigned char *)(parent->pvars + 0x14) != 0)
             advance = 0;
     }
-    if (FastDiffRots(*(float *)(vars + 0xc), 0.0f) < g_oscillation_speed * 0.00029088824521750211716f ||
-        FastDiffRots(*(float *)(vars + 0xc), 3.14159297943115234375f) < g_oscillation_speed * 0.00029088824521750211716f)
+    if (FastDiffRots(vars->unk_0C, 0.0f) < g_oscillation_speed * 0.00029088824521750211716f ||
+        FastDiffRots(vars->unk_0C, 3.14159297943115234375f) < g_oscillation_speed * 0.00029088824521750211716f)
         PlayMobySound(0, 0, moby);
     if (advance)
-        *(float *)(vars + 0xc) = FastAddRotations(*(float *)(vars + 0xc), g_oscillation_speed * 0.00029088824521750211716f);
-    wave = FastSin(*(float *)(vars + 0xc));
-    *(float *)(moby + 0x18) = (*(float *)(vars + 8) - 2.0f) + (wave + wave);
+        vars->unk_0C = FastAddRotations(vars->unk_0C, g_oscillation_speed * 0.00029088824521750211716f);
+    wave = FastSin(vars->unk_0C);
+    moby->position[2] = (vars->unk_08 - 2.0f) + (wave + wave);
 }

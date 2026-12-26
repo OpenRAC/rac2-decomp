@@ -57,7 +57,12 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
     float scale, distance, height, ground;
     int color;
     BurstWeapon *weapon;
-    char *pa, *pb, *pc, *pd, *pe, *pf;
+    Moby *pa;
+    Moby *pb;
+    char *pc;
+    Moby *pd;
+    char *pe;
+    Moby *pf;
     int *pg;
     int kind, z1, z2;
 
@@ -93,9 +98,9 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
             weapon->enabled != 0);
         }
     }
-    *(float *)(pa + 0x18) += 1.0f;
+    pa->position[2] += 1.0f;
     height = coll_get_ground_height_at_position(pc + 0x10, (char *)&shard);
-    *(float *)(pb + 0x18) -= 1.0f;
+    pb->position[2] -= 1.0f;
     pd = object;
     pe = object;
     pf = object;
@@ -118,7 +123,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
         }
     }
     pg[0] = 0;
-    pd[0xBC] = 0;
+    pd->unk_BC = 0;
     snd_play_from_class_bank(kind, z1, pe, z2);
     {
     short cr = 0x60;
@@ -126,7 +131,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
     short cb = 0x7F;
     int delay = 0;
 
-    random.q = *(VecQuad *)(pf + 0x10);
+    random.q = *(VecQuad *)pf->position;
     random.f[2] += 3.5f;
     height = coll_probe_ground_height_below(&random, 0, 0.5f);
     ground = coll_get_ground_height_under_object(&random);
@@ -165,7 +170,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
         {
             int i;
             int count = 20, full = 0x7F000000, black = 0, lmin = 75, lmax = 125, one = 1, ntex = -1, zero = 0;
-            char *o4 = object;
+            Moby *o4 = object;
             int c4 = color;
             short r3 = cr;
             float h5 = height;
@@ -179,7 +184,7 @@ void part_l00_spawn_impact_burst_pal(Moby *object, Vec4 *velocity, Vec4 *normal)
                 point.f[2] = math_random_float_range(0.080000006f, 0.28000003f);
                 vec_scale_to_length(&point, &point, math_random_float_range(1.5f, 3.0f) * 0.020000001f);
                 point.f[2] = math_random_float_range(3.0f, 6.0f) * 0.020000001f;
-                drift.q = *(VecQuad *)(o4 + 0x10);
+                drift.q = *(VecQuad *)o4->position;
                 drift.f[2] = h5;
                 life = math_random_float_range(31500.001953125f, 52500.0f);
                 part_spawn_spark(&drift, &point, color1, color2, life, math_random_int_range(lmin, lmax),

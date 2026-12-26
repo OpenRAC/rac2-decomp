@@ -23,6 +23,7 @@
  * SOFTWARE.
  */
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 
@@ -34,7 +35,7 @@ extern s32 *g_path_table[];
 
 
 /* Checks how close a spot is to the hero and returns 2 for the near zone, 1 for the far zone or 0 for neither. */
-s32 hero_check_distance_zones(void *object, s32 *out_hero, s32 near_index, s32 far_index, void *pos_override, f32 near_distance, f32 far_distance) {
+s32 hero_check_distance_zones(Moby *object, s32 *out_hero, s32 near_index, s32 far_index, void *pos_override, f32 near_distance, f32 far_distance) {
     VecQuad position;
     f32 distance;
     s32 hero;
@@ -44,7 +45,7 @@ s32 hero_check_distance_zones(void *object, s32 *out_hero, s32 near_index, s32 f
     if (pos_override != 0) {
         position = *(VecQuad *)pos_override;
     } else {
-        position = *(VecQuad *)((s8 *)object + 0x10);
+        position = *(VecQuad *)object->position;
     }
     hero = g_hero_moby.w0;
     *out_hero = hero;

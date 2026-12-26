@@ -81,7 +81,7 @@ typedef struct {
     char reserved1C[0xE4];
     int saved_selection;
 } ModalSelection;
-extern ModalSelection g_pause_menu_state;
+extern ModalSelection g_menu_system;
 extern int *g_save_packet_buffer NOT_SDA;
 extern unsigned short g_subtitle_history[];
 extern unsigned char g_render_flag_byte;
@@ -374,8 +374,8 @@ void UpdateModalState_pal(void)
         case 1:
         case 16:
             request_end_slot(0, 0);
-            g_pause_menu_state.selection = g_modal_state.selection;
-            g_pause_menu_state.saved_selection = g_modal_state.selection;
+            g_menu_system.selection = g_modal_state.selection;
+            g_menu_system.saved_selection = g_modal_state.selection;
             break;
         case 12:
             if (!g_message_panel_flags)

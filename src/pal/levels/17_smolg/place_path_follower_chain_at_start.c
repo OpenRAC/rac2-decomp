@@ -1,20 +1,9 @@
 #include "include_asm.h"
 
 #include "common.h"
+#include "pvars/path_hazard.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct UpdatePathFollowerChainVars {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 phase;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ u8 pad_14[0x8];
-    /* 0x1C */ void *unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-} UpdatePathFollowerChainVars;
 
 extern char *g_path_l17_table[];
 extern int g_flash_frame_counter[] __attribute__((sda));
@@ -147,13 +136,13 @@ int UpdatePathFollowerChain_pal(Moby *obj)
     int flash;
     float fraction, length, phase, angle;
     float low, middle, high;
-    UpdatePathFollowerChainVars *ctx = obj->pvars;
-    Moby *next = ctx->unk_1C;
+    PathHazardVars *ctx = obj->pvars;
+    Moby *next = ctx->link;
     char *path, *next_ctx;
 
-    if (*(int *)ctx == -1)
+    if (ctx->unk_00 == -1)
         return 0;
-    path = g_path_l17_table[*(int *)ctx];
+    path = g_path_l17_table[ctx->unk_00];
     length = IntToFloat(*(int *)path) * *(float *)(path + 0x1C);
     ctx->phase += ctx->unk_10 * 0.020000001f;
     if (length < ctx->phase)

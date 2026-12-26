@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/bouncing_debris2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern void moby_init_child_from_parent(void *,void *);
@@ -17,7 +18,7 @@ extern int g_debris_l16_life_max __attribute__((nosda));
 char *bouncing_debris_create(char *parent,char *position,char *rotation)
 {
     Moby *object=CreateMoby(0xa80);
-    char *state;
+    BouncingDebris2Vars *state;
     float factor;
     if (object != 0) {
         state=object->pvars;
@@ -27,9 +28,9 @@ char *bouncing_debris_create(char *parent,char *position,char *rotation)
         *(VecQuad *)object->position=*(VecQuad *)position;
         *(VecQuad *)object->rot=*(VecQuad *)rotation;
         vec_random_direction((float *)state,0.05000000447f,0.1166666746f);
-        vec_random_direction((float *)(state+0x10),g_debris_l16_angle_min*0.0002908882452f,g_debris_l16_angle_max*0.0002908882452f);
-        *(float *)(state+0x20)=math_random_float_range(g_debris_spin_min,g_debris_spin_max)*0.0002777777845f;
-        *(int *)(state+0x24)=math_random_int_range(g_debris_l16_life_min,g_debris_l16_life_max);
+        vec_random_direction((float *)&state->unk_10,g_debris_l16_angle_min*0.0002908882452f,g_debris_l16_angle_max*0.0002908882452f);
+        *(float *)((char *)state+0x20)=math_random_float_range(g_debris_spin_min,g_debris_spin_max)*0.0002777777845f;
+        state->timer_24=math_random_int_range(g_debris_l16_life_min,g_debris_l16_life_max);
     }
     return object;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -44,7 +45,7 @@ extern void moby_play_anim_and_link(char *, int, int, int, int, float);
 /* Moves the enemy to a random spot near the hero and restarts its attack. The spawn counters go up by one. */
 void enemy_relocate_near_hero(Moby *moby) {
     static void *cases[8] = {&&c0, &&c1, &&c2, &&c3, &&c4, &&c5, &&c6, &&c7};
-    char *pvars = moby->pvars;
+    DamoselEnemy2Vars *pvars = moby->pvars;
     VecQuad vec[7];
     unsigned int choice;
 
@@ -107,7 +108,7 @@ tail:
     FastVecAdd((char *)vec, (char *)vec, (char *)&vec[1]);
     boss_find_nearest_path_point(moby->position, (char *)vec, 1);
     mothership_project_point_onto_surface(moby->position, 0.0f);
-    *(VecQuad *)(pvars + 0x290) = *(VecQuad *)moby->position;
+    *(VecQuad *)pvars->unk_290 = *(VecQuad *)moby->position;
     enemy_reset_calm(moby);
     moby_set_state(moby, 5, 0);
     moby_play_anim_and_link(moby, 3, 0, 0x14, 3, 1.0f);

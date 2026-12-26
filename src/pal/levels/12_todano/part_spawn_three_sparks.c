@@ -1,14 +1,8 @@
 #include "include_asm.h"
 
-
 #include "common.h"
+#include "pvars/flying_boss.h"
 #include "structs/moby.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TodanoPartSpawnVars {
-    /* 0x00 */ u8 pad_00[0x7C];
-    /* 0x7C */ f32 unk_7C;
-} TodanoPartSpawnVars;
 
 extern s32 *g_path_zone_table[];
 extern s32 *g_path_zone_table[];
@@ -30,7 +24,7 @@ extern u8 *part_spawn_spinning_spark_pal(void *, f32, f32, f32, s32, void *, f32
 /* Sprays three small spark particles upward from the object (PAL: 50 Hz timings). */
 void part_spawn_three_sparks_pal(Moby *self)
 {
-    TodanoPartSpawnVars *vars = self->pvars;
+    FlyingBossVars *vars = self->pvars;
     f32 pos[4];
     f32 velocity[4];
     u8 *first_spark;
@@ -75,6 +69,4 @@ void part_spawn_three_sparks_pal(Moby *self)
         next_spark[3] = 0x44;
     }
 }
-
-
 

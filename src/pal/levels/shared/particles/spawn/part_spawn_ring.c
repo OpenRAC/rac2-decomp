@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/mining_vehicle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 
@@ -32,7 +33,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
                       float start_scale, float end_scale)
 {
     struct { Vec4 offset, velocity, acceleration, inherited; } frame;
-    char *state = object->pvars;
+    MiningVehicleVars *state = object->pvars;
     int start_color = g_ring_l08_color_start;
     int end_color = g_ring_l08_color_end;
     int n;
@@ -59,7 +60,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
         magnitude = speed * ((outer_radius - length) * 0.020000001f) / outer_radius;
         vec_scale_to_length(&frame.velocity, &frame.offset,
                      math_random_float_range(magnitude / g_ring_speed_min_divisor, magnitude));
-        frame.inherited.q = *(VecQuad *)state;
+        frame.inherited.q = *(VecQuad *)state->unk_000;
         frame.inherited.f[2] *= g_ring_boost_scale;
         FastVecAdd(&frame.velocity, &frame.velocity, &frame.inherited);
         acceleration = &frame.acceleration;
